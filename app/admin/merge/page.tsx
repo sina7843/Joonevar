@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../src/ui/access-denied.tsx';
 import { ADMIN_NAV, OpsShell } from '../../../src/ui/shell.tsx';
-import { Panel, ViewChips } from '../../../src/ui/desk.tsx';
+import { Panel } from '../../../src/ui/desk.tsx';
+import { NavTabs } from '../../../src/ui/nav-tabs.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
 import { db } from '../../../src/db/client.ts';
 import { mergeCandidates, mergedRecords } from '../../../src/admin/merge.ts';
@@ -37,18 +38,19 @@ export default async function AdminMergePage({ searchParams }: { searchParams: P
           رکوردی که خودش تکراری ثبت شده دوباره ادغام نمی‌شود تا زنجیره‌ای از هدایت ساخته نشود.
         </span>
       </p>
-      <div data-testid="merge-kinds">
-        <ViewChips
-          label="نوع رکورد"
-          chips={MERGE_KINDS.map((value) => ({
-            key: value,
-            href: '/admin/merge?kind=' + value,
-            label: MERGE_KIND_FA[value],
-            current: value === kind,
-            testId: 'merge-kind-' + value,
-          }))}
-        />
-      </div>
+      {/* DS MergeTool › kind tabs are Tabs (.hz-tabs--sm), not view chips (CMPB-110). */}
+      <NavTabs
+        label="نوع رکورد"
+        dense
+        testId="merge-kinds"
+        tabs={MERGE_KINDS.map((value) => ({
+          key: value,
+          href: '/admin/merge?kind=' + value,
+          label: MERGE_KIND_FA[value],
+          current: value === kind,
+          testId: 'merge-kind-' + value,
+        }))}
+      />
 
       <div className="hz-desk">
         <Panel title={'ثبت تکراری — ' + MERGE_KIND_FA[kind]}>

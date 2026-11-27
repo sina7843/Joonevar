@@ -4,7 +4,7 @@ import { useActionState, useRef, useState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { SelectField, TextField } from '../ui/field.tsx';
 import { Result, submitWith } from '../vets/directory-forms.tsx';
-import { MERGE_KINDS, MERGE_KIND_FA, type MergeKind } from './merge-model.ts';
+import type { MergeKind } from './merge-model.ts';
 import { mergeRecordAction, type MergeFormState } from './actions.ts';
 
 const EMPTY: MergeFormState = {};
@@ -99,24 +99,3 @@ export function MergeForm({ kind, options }: { kind: MergeKind; options: readonl
   );
 }
 
-/** Switching the directory is a plain link, so the address says what is on screen. */
-export function MergeKindTabs({ current }: { current: MergeKind }) {
-  return (
-    <nav aria-label="نوع رکورد" className="flex flex-wrap gap-xs" data-testid="merge-kinds">
-      {MERGE_KINDS.map((kind) => (
-        <a
-          key={kind}
-          href={'/admin/merge?kind=' + kind}
-          aria-current={kind === current ? 'page' : undefined}
-          className={[
-            'inline-flex min-h-[var(--size-control-sm)] items-center rounded-md border px-md text-label-sm',
-            kind === current ? 'border-border-brand text-text-brand' : 'border-border-subtle text-text-secondary',
-          ].join(' ')}
-          data-testid={'merge-kind-' + kind}
-        >
-          {MERGE_KIND_FA[kind]}
-        </a>
-      ))}
-    </nav>
-  );
-}

@@ -548,7 +548,7 @@ RTO-019,T33,3,medium,needs decision,RTO,,`/admin/merge` به‌جای MergeTool 
 RTO-020,T33,3,medium,needs decision,RTO,,ستون‌های AuditRow در تاریخچه ناقص یا خام‌اند,*AuditRow*,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. Related: GAPS #10 approved per proposal (DEC-0235)
 RTO-025,T33,3,medium,needs decision,RTO,,پیکربندی نژاد Tabs و ImageUploader ندارد,P11 › Anatomy 7 (Entity config pages),,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
 CMPA1-025,T33,3,low,code,CMPA1,,AuditRow کامپوننت مشترک ندارد و نسخه موبایل/تبلت با طراحی فرق دارد,AuditRow,,,
-CMPB-110,T33,3,low,code,CMPB,,MergeTool · تب‌های نوع رکورد ViewChips هستند و MergeKindTabs مرده است,MergeTool › Kind tabs,,,
+CMPB-110,T33,3,low,code,CMPB,,MergeTool · تب‌های نوع رکورد ViewChips هستند و MergeKindTabs مرده است,MergeTool › Kind tabs,FIXED,DEC-0255,تب‌های نوع رکورد با NavTabs (.hz-tabs--sm)؛ MergeKindTabs مرده حذف شد
 CMPA1-033,T34,3,medium,code,CMPA1,,پنل «مشخصات نژاد» در داده ناقص پنهان می‌شود و حالت `--unset` با طراحی فرق دارد,BreedCard — Profile panel,FIXED,DEC-0255,«شناسنامه نژاد» همیشه با شش ردیف ثابت و «—»؛ ویژگی بی‌مقدار سنجه توخالی و «—»
 CMPA1-048,T34,3,medium,needs decision,CMPA1,,ClubCard رویداد پیش‌رو را فقط با شمارش نشان می‌دهد و تعداد اعضا ندارد,ClubCard,FIXED,DEC-0255,کارت کلاب: رویداد بعدی با عنوان، تاریخ و محل، و «n عضو» فعال
 CMPB-126,T34,3,medium,needs decision,CMPB,,VerificationResult · حالت «باطل‌شده»، جملهٔ نتیجه، فیلدهای عمومی و کنش‌های «پیدا نشد» وجود ندارد,VerificationResult در `/verify` و `/verify/[code]`,PARTIAL,DEC-0255,پیدا نشد: کد بازتاب، فهرست بررسی و دو کنش؛ حالت باطل‌شده داده ندارد
