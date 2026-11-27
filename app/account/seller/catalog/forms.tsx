@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyField } from '../../../../src/ui/money-field.tsx';
 import { useActionState } from 'react';
 import { Button } from '../../../../src/ui/button.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
@@ -222,7 +223,7 @@ export function SkuForm({
         <SelectField label="تنوع" name="variantId" required options={variants} data-testid={'sku-variant-' + offerId} />
       ) : null}
       <TextField label="کد کالا" name="sku" required ltr data-testid={'sku-code-' + offerId} />
-      <TextField label="قیمت (تومان)" name="price" required ltr inputMode="numeric" data-testid={'sku-price-' + offerId} />
+      <MoneyField label="قیمت" name="price" required testId={'sku-price-' + offerId} />
       <TextField label="موجودی اولیه" name="stock" required ltr inputMode="numeric" data-testid={'sku-stock-' + offerId} />
       <Button type="submit" tone="secondary" disabled={pending} data-testid={'add-sku-' + offerId}>
         {pending ? 'در حال ثبت…' : 'افزودن قیمت و موجودی'}

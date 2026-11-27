@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyField } from '../ui/money-field.tsx';
 import { useActionState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
@@ -292,15 +293,7 @@ export function LedgerEntryForm({ action, sellerId }: { action: Action; sellerId
         ]}
         data-testid={'ledger-kind-' + sellerId}
       />
-      <TextField
-        label="مبلغ (تومان)"
-        name="amount"
-        required
-        ltr
-        inputMode="numeric"
-        hint="برای اصلاح دستی، عدد منفی هم پذیرفته است."
-        data-testid={'ledger-amount-' + sellerId}
-      />
+      <MoneyField label="مبلغ" name="amount" hint="برای اصلاح دستی، عدد منفی هم پذیرفته است." required testId={'ledger-amount-' + sellerId} />
       <TextAreaField
         label="دلیل"
         name="reason"

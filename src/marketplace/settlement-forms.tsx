@@ -7,6 +7,7 @@
  * than from the services that reach the database and the file system.
  */
 import { useActionState, useState } from 'react';
+import { MoneyField } from '../ui/money-field.tsx';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
@@ -116,14 +117,7 @@ export function DisputeDecisionForm({
         data-testid={'dispute-decision-select-' + disputeId}
       />
       {decision === 'BUYER_FAVOURED' ? (
-        <TextField
-          label={'مبلغ استرداد (تومان) — بیعانه این معامله ' + depositFa + ' تومان بود'}
-          name="refundToman"
-          ltr
-          inputMode="numeric"
-          hint="خالی بگذارید تا کل بیعانه مسترد شود. بیشتر از بیعانه پذیرفته نمی‌شود."
-          data-testid={'dispute-refund-amount-' + disputeId}
-        />
+        <MoneyField label={'مبلغ استرداد — بیعانه این معامله ' + depositFa + ' تومان بود'} name="refundToman" hint="خالی بگذارید تا کل بیعانه مسترد شود. بیشتر از بیعانه پذیرفته نمی‌شود." testId={'dispute-refund-amount-' + disputeId} />
       ) : null}
       <TextAreaField label="دلیل رأی" name="reason" rows={3} required data-testid={'dispute-reason-' + disputeId} />
       <Button type="submit" disabled={pending} data-testid={'dispute-decide-' + disputeId}>
@@ -171,7 +165,7 @@ export function CommissionRuleForm({ speciesOptions }: { speciesOptions: readonl
         ]}
         data-testid="rule-seller-kind"
       />
-      <TextField label="بخش ثابت کارمزد (تومان)" name="fixedToman" required ltr inputMode="numeric" data-testid="rule-fixed" />
+      <MoneyField label="بخش ثابت کارمزد" name="fixedToman" required testId="rule-fixed" />
       <TextField
         label="بخش درصدی (basis point)"
         name="percentBp"
@@ -181,8 +175,8 @@ export function CommissionRuleForm({ speciesOptions }: { speciesOptions: readonl
         hint="۱۰۰ یعنی یک درصد و ۱۰۰۰۰ یعنی صد درصد."
         data-testid="rule-percent"
       />
-      <TextField label="کف کارمزد (تومان)" name="minToman" ltr inputMode="numeric" data-testid="rule-min" />
-      <TextField label="سقف کارمزد (تومان)" name="maxToman" ltr inputMode="numeric" data-testid="rule-max" />
+      <MoneyField label="کف کارمزد" name="minToman" testId="rule-min" />
+      <MoneyField label="سقف کارمزد" name="maxToman" testId="rule-max" />
       <TextAreaField label="توضیح این نسخه" name="note" rows={2} required data-testid="rule-note" />
       <Button type="submit" disabled={pending} data-testid="rule-publish">
         {pending ? 'در حال انتشار…' : 'انتشار نسخه تازه'}

@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyField } from '../ui/money-field.tsx';
 import { useActionState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { Icon } from '../ui/icon.tsx';
@@ -350,23 +351,8 @@ export function ShippingMethodForm({
         ]}
         data-testid="method-pricing"
       />
-      <TextField
-        label="هزینه پایه (تومان)"
-        name="baseFee"
-        required
-        ltr
-        inputMode="numeric"
-        hint={'صفر یعنی رایگان.' + (maxFeeFa ? ' سقف مجاز: ' + maxFeeFa + ' تومان.' : '')}
-        data-testid="method-base-fee"
-      />
-      <TextField
-        label="نرخ هر کیلوگرم (تومان)"
-        name="perKg"
-        ltr
-        inputMode="numeric"
-        hint="فقط برای قیمت‌گذاری وزنی."
-        data-testid="method-per-kg"
-      />
+      <MoneyField label="هزینه پایه" name="baseFee" hint={'صفر یعنی رایگان.' + (maxFeeFa ? ' سقف مجاز: ' + maxFeeFa + ' تومان.' : '')} required testId="method-base-fee" />
+      <MoneyField label="نرخ هر کیلوگرم" name="perKg" hint="فقط برای قیمت‌گذاری وزنی." testId="method-per-kg" />
       <TextField
         label="وزن شامل هزینه پایه (گرم)"
         name="includedGrams"
@@ -375,14 +361,7 @@ export function ShippingMethodForm({
         hint="فقط برای قیمت‌گذاری وزنی. صفر هم پذیرفته است."
         data-testid="method-included-grams"
       />
-      <TextField
-        label="حد نصاب ارسال رایگان (تومان)"
-        name="freeThreshold"
-        ltr
-        inputMode="numeric"
-        hint="خالی بگذارید اگر ارسال رایگان ندارید."
-        data-testid="method-free-threshold"
-      />
+      <MoneyField label="حد نصاب ارسال رایگان" name="freeThreshold" hint="خالی بگذارید اگر ارسال رایگان ندارید." testId="method-free-threshold" />
       <TextField
         label="مهلت آماده‌سازی (روز)"
         name="preparationDays"

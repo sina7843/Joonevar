@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyField } from '../ui/money-field.tsx';
 import { useActionState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { SelectField, TextAreaField, TextField } from '../ui/field.tsx';
@@ -83,15 +84,7 @@ export function PublishPlanForm({
       <input type="hidden" name="durationMonths" value={durationMonths} />
       <input type="hidden" name="expectedCurrentVersion" value={expectedCurrentVersion} />
       <TextField label="عنوان طرح" name="titleFa" required maxLength={120} defaultValue={defaults.titleFa} data-testid={'finder-plan-title-' + testId} />
-      <TextField
-        label="قیمت (تومان)"
-        name="priceToman"
-        inputMode="numeric"
-        ltr
-        hint="خالی = هنوز تعیین نشده؛ طرح نمایش داده می‌شود ولی فروخته نمی‌شود."
-        defaultValue={defaults.priceToman}
-        data-testid={'finder-plan-price-' + testId}
-      />
+      <MoneyField label="قیمت" name="priceToman" defaultValue={defaults.priceToman} hint="خالی = هنوز تعیین نشده؛ طرح نمایش داده می‌شود ولی فروخته نمی‌شود." testId={'finder-plan-price-' + testId} />
       <TextField
         label="ظرفیت حیوان فعال"
         name="activeAnimalCapacity"

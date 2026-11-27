@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyField } from '../ui/money-field.tsx';
 import { useActionState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
@@ -329,9 +330,9 @@ export function DiscountForm({
         hint="هر ۱۰۰ یعنی یک درصد. مثلاً ۱۰۰۰ یعنی ۱۰٪."
         data-testid="discount-percent"
       />
-      <TextField label="مبلغ ثابت تخفیف (تومان)" name="amount" ltr inputMode="numeric" data-testid="discount-amount" />
-      <TextField label="سقف تخفیف (تومان)" name="maxDiscount" ltr inputMode="numeric" data-testid="discount-max" />
-      <TextField label="حداقل مبلغ سبد (تومان)" name="minBasket" ltr inputMode="numeric" data-testid="discount-min" />
+      <MoneyField label="مبلغ ثابت تخفیف" name="amount" testId="discount-amount" />
+      <MoneyField label="سقف تخفیف" name="maxDiscount" testId="discount-max" />
+      <MoneyField label="حداقل مبلغ سبد" name="minBasket" testId="discount-min" />
       <SelectField
         label="دسته"
         name="categoryId"

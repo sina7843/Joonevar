@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyField } from '../ui/money-field.tsx';
 import { useActionState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ActionRow, Button } from '../ui/button.tsx';
@@ -158,7 +159,7 @@ export function ClubRulesForm({
         <legend className="text-label-lg">شرایط، حق عضویت و مدت</legend>
         <TextAreaField label="متن شرایط کلاب" name="termsFa" rows={4} maxLength={4000} defaultValue={terms.termsFa ?? ''} data-testid="club-terms-text" />
         <TextField label="نسخه شرایط" name="termsVersion" maxLength={40} defaultValue={terms.termsVersion ?? ''} hint="مثلاً c1؛ پذیرش عضو روی همین نسخه ثبت می‌شود." data-testid="club-terms-version" />
-        <TextField label="حق عضویت (تومان)" name="feeToman" ltr maxLength={12} defaultValue={terms.feeToman ?? ''} data-testid="club-fee" />
+        <MoneyField label="حق عضویت" name="feeToman" defaultValue={terms.feeToman ?? ''} testId="club-fee" />
         <TextField label="مدت عضویت (روز)" name="membershipDays" ltr maxLength={4} defaultValue={terms.membershipDays ?? ''} hint="خالی یعنی عضویت خودبه‌خود منقضی نمی‌شود." data-testid="club-membership-days" />
         <ReasonField name="noteFa" label="یادداشت این نسخه" rows={2} audience={null} defaultValue={terms.noteFa ?? ''} testId="club-rules-note" />
       </fieldset>
