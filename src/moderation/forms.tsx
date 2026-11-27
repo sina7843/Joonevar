@@ -47,7 +47,7 @@ export function ReportForm({ contentId, backHref }: { contentId: string; backHre
         {REPORT_REASONS.map((reason) => (
           <label
             key={reason}
-            className="flex min-h-[var(--size-touch-min)] cursor-pointer items-center gap-sm rounded-lg border border-border-default bg-bg-surface px-md text-body-sm has-[:checked]:border-border-brand has-[:checked]:bg-bg-brand-subtle"
+            className="hz-radio flex min-h-[var(--size-touch-min)] cursor-pointer items-center gap-sm rounded-lg border border-border-default bg-bg-surface px-md text-body-sm has-[:checked]:border-border-brand has-[:checked]:bg-bg-brand-subtle"
           >
             <input type="radio" name="reason" value={reason} required data-testid={'report-reason-' + reason} />
             {REASON_FA[reason]}

@@ -61,7 +61,7 @@ export function TrustedApplicationForm({
         <div className="max-h-64 overflow-y-auto rounded-lg border border-border-default p-md text-body-sm whitespace-pre-line" data-testid="trusted-terms-text">
           {termsFa}
         </div>
-        <label className="flex items-start gap-sm text-body-sm">
+        <label className="hz-check flex items-start gap-sm text-body-sm">
           <input
             type="checkbox"
             checked={accepted}
@@ -75,7 +75,7 @@ export function TrustedApplicationForm({
 
       <section className="space-y-sm">
         <h3 className="text-label-lg">{'خوداظهاری تجهیزات (نسخه ' + declarationVersion + ')'}</h3>
-        <label className="flex items-start gap-sm text-body-sm">
+        <label className="hz-check flex items-start gap-sm text-body-sm">
           <input
             type="checkbox"
             checked={declared}

@@ -328,7 +328,7 @@ export function ShippingMethodForm({
         </p>
         <div className="hz-rail flex flex-wrap gap-sm">
           {provinces.map((province) => (
-            <label key={province.code} className="flex items-center gap-2xs text-caption">
+            <label key={province.code} className="hz-check flex items-center gap-2xs text-caption">
               <input
                 type="checkbox"
                 name="provinces"

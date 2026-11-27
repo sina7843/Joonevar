@@ -63,7 +63,7 @@ export function CreateContentForm({
         <SelectField label="نوع" name="kind" required options={kinds} data-testid="content-kind" />
         <TextField label="عنوان" name="titleFa" required data-testid="content-title-new" />
         {state.duplicate ? (
-          <label className="flex items-center gap-sm text-body-sm">
+          <label className="hz-check flex items-center gap-sm text-body-sm">
             <input type="checkbox" name="confirmDuplicate" value="YES" data-testid="confirm-duplicate" />
             با وجود عنوان مشابه، نوشته تازه ساخته شود
           </label>

@@ -3265,3 +3265,15 @@
 - **Decision:** مقیاس تایپ سیستم فقط `label` ‏(15/24·700) و `label-sm` ‏(13/20·600) دارد. `text-label-md` ‏(14/22·600) در ۴۷ فایل به `text-label-sm` رفت (همان وزن، سبک موجود در سیستم) و توکن آن از `@theme` در `globals.css` حذف شد. `check:ds` قانون تازه «type style outside the system» گرفت تا این سبک دوباره نیاید (FND-015، بخشی). فایل‌های WIP مالک این کلاس را نداشتند.
 - **Limitation:** breakpointهای `sm:`/`xl:` (۶۰ جا)، توکن‌های اضافه `@theme`، اندازه‌های دلخواه، آینه‌سازی آیکن، وزن fill آیکن‌ها و ترنزیشن‌های پیش‌فرض ساخته نشدند.
 
+
+## DEC-0256 — فیلدهای فرم: کد ملی، TextArea، Select، FileField، چک‌باکس‌ها (T21)
+
+- **تاریخ:** ۲۰۲۶-۱۱-۲۷ · **نوع:** TECHNICAL_CHOICE / USER_INSTRUCTION (DEC-0235) · **منبع:** یافته‌های T21، `Field`، `NationalIdField`، `TextAreaField`، `SelectField`، `FileField`، `Checkbox`
+- **Decision:**
+  - **NationalIdField** (`src/ui/field.tsx`): رقم کنترل هنگام ترک فیلد سنجیده می‌شود (خطای «ده رقم» یا «معتبر نیست»، خط موفقیت «کد ملی معتبر است»)، `dir="ltr"`، `inputMode="numeric"`، حداکثر ده رقم. پس از احراز هویت یک input واقعی `readOnly` با برچسب وصل است، نه div. سرور همچنان مرجع است.
+  - **Field** «(اختیاری)» را فقط با پراپ `optional` نشان می‌دهد؛ یک فرم یا اجباری‌ها را علامت می‌زند یا اختیاری‌ها را.
+  - **TextAreaField** پیش‌فرض ۳ ردیف و با `maxLength` شمارنده «n / max» (هشدار در سقف) دارد.
+  - **SelectField** برای فیلد اجباری «انتخاب کنید» را غیرفعال می‌کند.
+  - **FileField** حجم را با رقم فارسی و فرمت‌های پذیرفته را با نام (JPG، PNG، PDF) می‌گوید.
+  - ۱۲ فایل چک‌باکس/رادیوی خام کلاس `hz-check`/`hz-radio` (۲۰px، هدف لمسی ۴۴) گرفتند.
+- **Limitation:** فیلد تاریخ جلالی، Combobox نژاد، ImageUploader/MultiFileUploader، LocationField با استان/شهر از فهرست و نقشه، SearchField کامل، RadioGroup/RadioCard و FieldGroup ساخته نشدند.

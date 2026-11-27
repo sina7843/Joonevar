@@ -89,7 +89,7 @@ export function LicenceApplicationForm({
               ['SPECIALIST', 'دکتر دامپزشک متخصص'],
             ] as const
           ).map(([value, label]) => (
-            <label key={value} className="flex items-center gap-sm text-body-sm">
+            <label key={value} className="hz-radio flex items-center gap-sm text-body-sm">
               <input
                 type="radio"
                 name="practiceScope"

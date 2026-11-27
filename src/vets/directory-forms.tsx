@@ -62,7 +62,7 @@ export function Check({
   testId: string;
 }) {
   return (
-    <label className="flex min-h-[var(--size-control-sm)] items-center gap-sm text-body-sm">
+    <label className="hz-check flex min-h-[var(--size-control-sm)] items-center gap-sm text-body-sm">
       <input type="checkbox" name={name} value={value} defaultChecked={defaultChecked} className="size-[18px]" data-testid={testId} />
       {label}
     </label>

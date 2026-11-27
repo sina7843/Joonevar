@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { Alert } from '../../src/ui/alert.tsx';
 import { ActionRow, Button } from '../../src/ui/button.tsx';
-import { LocationField, TextField } from '../../src/ui/field.tsx';
+import { LocationField, NationalIdField, TextField } from '../../src/ui/field.tsx';
 import { useState } from 'react';
 import {
   completeProfileAction,
@@ -68,29 +68,12 @@ export function IdentityForm({
       <TextField label="نام" name="firstName" required defaultValue={values.firstName ?? ''} data-testid="first-name" />
       <TextField label="نام خانوادگی" name="lastName" required defaultValue={values.lastName ?? ''} data-testid="last-name" />
 
-      {nationalIdLocked ? (
-        <div className="hz-field">
-          <span className="hz-field__label">کد ملی</span>
-          <div className="hz-input hz-input--ltr flex items-center" aria-readonly="true" aria-disabled="true">
-            <bdi dir="ltr" data-testid="national-id-readonly">
-              {values.nationalId}
-            </bdi>
-          </div>
-          <div className="hz-field__hint">کد ملی پس از تأیید احراز هویت قابل تغییر نیست.</div>
-          <input type="hidden" name="nationalId" value={values.nationalId ?? ''} />
-        </div>
-      ) : (
-        <TextField
-          label="کد ملی"
-          name="nationalId"
-          required
-          ltr
-          inputMode="numeric"
-          hint="ده رقم، بدون خط تیره."
-          defaultValue={values.nationalId ?? ''}
-          data-testid="national-id"
-        />
-      )}
+      <NationalIdField
+        name="nationalId"
+        defaultValue={values.nationalId ?? ''}
+        locked={nationalIdLocked}
+        testId={nationalIdLocked ? 'national-id-readonly' : 'national-id'}
+      />
 
       <TextField
         label="تاریخ تولد"

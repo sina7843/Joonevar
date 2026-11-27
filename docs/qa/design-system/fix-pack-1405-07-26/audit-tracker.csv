@@ -313,14 +313,14 @@ KPUB-042,T20,2,low,needs decision,KPUB,K8,K8: پیوند «ویرایش شمار
 KPUB-043,T20,2,low,code,KPUB,K8,K8: پیام ضدفیشینگ، متن معرفی و پانویس,K8 — InlineMessage، footer,,,
 CMPA2-034,T21,2,high,code,CMPA2,,"JalaliDateField وجود ندارد؛ ۱۵ ورودی تاریخ بومی میلادی (`type=""date""`/`datetime-local`) باقی است",JalaliDateField (P0),,,
 CMPB-005,T21,2,high,code,CMPB,,MoneyField · مبلغ تومان همه‌جا به‌صورت ورودی LTR با رقم لاتین و بی‌جداکننده گرفته می‌شود,MoneyField — قیمت آگهی، قیمت SKU، پیشنهاد قیمت، کارمزدها و تعرفه‌ها، تخفیف، حق عضویت، فیلتر قیمت بازار,PARTIAL,DEC-0252,MoneyField در آگهی و پیشنهادهای قیمت؛ تنظیمات/پلن/کالا هنوز TextField
-CMPA1-046,T21,2,medium,code,CMPA1,,Checkbox و CheckboxGroup ساخته نشده؛ ۳۱ ورودی خام که ۱۰ تا هنوز `hz-check` ندارند,Checkbox,,,
+CMPA1-046,T21,2,medium,code,CMPA1,,Checkbox و CheckboxGroup ساخته نشده؛ ۳۱ ورودی خام که ۱۰ تا هنوز `hz-check` ندارند,Checkbox,PARTIAL,DEC-0256,همه چک‌باکس‌ها hz-check؛ کامپوننت CheckboxGroup نه
 CMPA1-050,T21,2,medium,code,CMPA1,,Combobox ساخته نشده؛ BreedPicker الگوی combobox و یکسان‌سازی «ی/ي، ک/ك» ندارد,Combobox / BreedPicker,,,
-CMPA2-025,T21,2,medium,code,CMPA2,,FileField: عدد لاتین در حجم، بدون فهرست فرمت‌ها، بدون حالت آپلودشده/پیشرفت/حذف/اصلاح و برچسب «تغییر فایل»,FileField (۲۲ استفاده),,,
+CMPA2-025,T21,2,medium,code,CMPA2,,FileField: عدد لاتین در حجم، بدون فهرست فرمت‌ها، بدون حالت آپلودشده/پیشرفت/حذف/اصلاح و برچسب «تغییر فایل»,FileField (۲۲ استفاده),PARTIAL,DEC-0256,رقم فارسی و فهرست فرمت؛ پیشرفت/حذف/اصلاح نه
 CMPA2-032,T21,2,medium,needs decision,CMPA2,,ImageUploader وجود ندارد؛ تصویرهای رکورد با FileField بدون پیش‌نمایش، برش و (گاهی) متن جایگزین بارگذاری می‌شوند,ImageUploader,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
 CMPA2-038,T21,2,medium,code,CMPA2,,LocationField: استان و شهر متن آزادند، نقشه پیاده نشده و فرم‌ها مختصات را تایپی می‌خواهند,LocationField,,,
-CMPB-006,T21,2,medium,code,CMPB,,NationalIdField · کد ملی بدون اعتبارسنجی رقم کنترل، خط موفقیت و ویژگی‌های ورودی,NationalIdField — فرم احراز هویت پروفایل، شناسهٔ فروشنده,,,
-CMPB-007,T21,2,medium,code,CMPB,,NationalIdField · حالت قفل‌شده یک div جعلی است و برچسبش به کنترل وصل نیست,NationalIdField — پروفایل پس از تأیید احراز هویت,,,
-CMPB-010,T21,2,medium,code,CMPB,,TextAreaField · شمارندهٔ نویسه و ردیف پایین ندارد و `maxLength` متن را بی‌صدا کوتاه می‌کند,TextAreaField — ۴۵ استفاده با `maxLength` در ۱۹ فایل,,,
+CMPB-006,T21,2,medium,code,CMPB,,NationalIdField · کد ملی بدون اعتبارسنجی رقم کنترل، خط موفقیت و ویژگی‌های ورودی,NationalIdField — فرم احراز هویت پروفایل، شناسهٔ فروشنده,FIXED,DEC-0256,رقم کنترل در کلاینت، خط موفقیت، ویژگی‌های ورودی
+CMPB-007,T21,2,medium,code,CMPB,,NationalIdField · حالت قفل‌شده یک div جعلی است و برچسبش به کنترل وصل نیست,NationalIdField — پروفایل پس از تأیید احراز هویت,FIXED,DEC-0256,input واقعی readOnly با برچسب وصل
+CMPB-010,T21,2,medium,code,CMPB,,TextAreaField · شمارندهٔ نویسه و ردیف پایین ندارد و `maxLength` متن را بی‌صدا کوتاه می‌کند,TextAreaField — ۴۵ استفاده با `maxLength` در ۱۹ فایل,FIXED,DEC-0256,شمارنده نویسه
 CMPB-012,T21,2,medium,code,CMPB,,TextField · آیکن، دکمهٔ انتهایی و اندازهٔ `sm` در API نیست و چند ورودی دستی بیرون از Field ساخته شده,TextField — تنظیمات ادمین، یابندهٔ جفت، فیلترهای عمومی، ویزارد حیوان، استعلام صفحهٔ اصلی,,,
 CMPB-013,T21,2,medium,code,CMPB,K5 K14 K15 K19,"SearchField · دکمهٔ پاک‌کردن، فهرست پیشنهاد، دکمهٔ فیلتر و `dir=""auto""` پیاده نشده و برچسب با placeholder یکی است",SearchField — ۱۳ صفحهٔ فهرست (دامپزشکان K05، بازار K14، تنظیمات K15، نمونه‌های ژنتیک K19 و …) و جست‌وجوی سربرگ,,,
 CMPB-014,T21,2,medium,code,CMPB,,SearchField · کنترل‌های شبیه‌سازی‌شده با Tailwind در `/search` و BreedPicker قاعدهٔ فوکوس v1.0.1 را می‌شکنند,SearchField (و selectهای فیلتر هم‌شکل SelectField) — صفحهٔ جست‌وجوی سراسری، انتخاب‌گر نژاد,,,
@@ -328,12 +328,12 @@ CMPB-018,T21,2,medium,code,CMPB,,Radio · کامپوننت `RadioGroup` ندار
 CMPB-019,T21,2,medium,code,CMPB,,RadioCard · روش ارسال در سبد خرید پیوندهایی با ظاهر `.hz-option` است، نه کارت رادیویی با قیمت در انتها,RadioCard — سبد خرید (روش ارسال هر فروشنده)، انتخاب مسیر در پروفایل دامپزشک,,,
 CMPB-026,T21,2,medium,code,CMPB,,MultiFileUploader · رسانهٔ آگهی، تصویر کالا و مدارک فروشنده یکی‌یکی با FileField بارگذاری می‌شوند,MultiFileUploader — ویرایش آگهی بازار، تصاویر کالای فروشگاه، مدارک فروشنده، رسانهٔ پروفایل جفت‌یابی,,,
 FND-002,T21,2,medium,code,FND,,قاعدهٔ focus در globals.css فوکوس اختصاصی فیلدهای متنی و offsetهای کامپوننت‌ها را از کار می‌اندازد,همهٔ فیلدهای متنی (TextField، TextAreaField، SelectField، OtpField، Combobox، MessageComposer) و Tabs، SegmentedControl، PopoverMenu، NotificationItem، Accordion، PlaceMap pin,,,
-FND-018,T21,2,medium,code,FND,,۲۱ checkbox/radio خام با ظاهر پیش‌فرض مرورگر و هدف لمسی کمتر از ۴۴px,فرم‌های پروفایل دامپزشک، کلاب، فروشگاه (ترجیحات، مالی، سفارش)، ژنتیک، محتوا، گزارش,,,
-CMPA2-023,T21,2,low,code,CMPA2,,Field: در یک فرم هم «*» و هم «(اختیاری)» نشان داده می‌شود و پراپ `optional` ندارد,Field,,,
+FND-018,T21,2,medium,code,FND,,۲۱ checkbox/radio خام با ظاهر پیش‌فرض مرورگر و هدف لمسی کمتر از ۴۴px,فرم‌های پروفایل دامپزشک، کلاب، فروشگاه (ترجیحات، مالی، سفارش)، ژنتیک، محتوا، گزارش,FIXED,DEC-0256,hz-check/hz-radio روی ۱۲ فایل خام
+CMPA2-023,T21,2,low,code,CMPA2,,Field: در یک فرم هم «*» و هم «(اختیاری)» نشان داده می‌شود و پراپ `optional` ندارد,Field,FIXED,DEC-0256,«(اختیاری)» فقط با پراپ optional
 CMPA2-024,T21,2,low,code,CMPA2,,Field: `FieldGroup`/`.hz-fieldset` برای گروه‌های چک‌باکس و رادیو استفاده نشده است (۳۳ fieldset محلی),Field (group),,,
-CMPB-008,T21,2,low,code,CMPB,,SelectField · گزینهٔ «انتخاب کنید» غیرفعال نیست و همیشه رندر می‌شود,SelectField — همهٔ ۱۵۹ استفاده در ۴۰ فایل,,,
+CMPB-008,T21,2,low,code,CMPB,,SelectField · گزینهٔ «انتخاب کنید» غیرفعال نیست و همیشه رندر می‌شود,SelectField — همهٔ ۱۵۹ استفاده در ۴۰ فایل,FIXED,DEC-0256,«انتخاب کنید» در فیلد اجباری غیرفعال
 CMPB-009,T21,2,low,code,CMPB,,SelectField · اندازهٔ `sm`، گروه‌بندی `optgroup` و حالت بارگذاری در API نیست,SelectField,,,
-CMPB-011,T21,2,low,code,CMPB,,TextAreaField · پیش‌فرض `rows` برابر ۵ است، نه ۳,TextAreaField,,,
+CMPB-011,T21,2,low,code,CMPB,,TextAreaField · پیش‌فرض `rows` برابر ۵ است، نه ۳,TextAreaField,FIXED,DEC-0256,rows پیش‌فرض ۳
 CMPB-020,T21,2,low,needs decision,CMPB,,RadioCard · انتخاب نوع خدمت در درخواست تازه قیمت و حالت «تعیین‌نشده» ندارد,RadioCard — `/requests/new` (نوع خدمت هر حیوان),,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
 CMPA1-006,T24,2,medium,code,CMPA1,,AccessDenied بیرون از شل رندر می‌شود و سایدبار حذف می‌شود,AccessDenied و RecordNotFound (`<AccessDenied` در ۱۸۴ فایل و `<RecordNotFound` در ۳۳ فایل از `app/`),,,
 CMPA1-007,T24,2,medium,code,CMPA1,,خط «آنچه کم است» کد خطای انگلیسی نشان می‌دهد و نقش لازم را نمی‌گوید,AccessDenied,FIXED,DEC-0253,آنچه کم است به فارسی؛ کد در data-code

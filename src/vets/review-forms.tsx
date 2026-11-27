@@ -70,7 +70,7 @@ export function ReviewPanel({ review, isSuperadmin }: { review: ReviewPanelState
               <legend className="px-2xs text-label-sm">{check.labelFa}</legend>
               <div className="flex flex-wrap gap-md">
                 {REVIEW_CHECK_RESULTS.map((result) => (
-                  <label key={result} className="flex items-center gap-xs text-body-sm">
+                  <label key={result} className="hz-radio flex items-center gap-xs text-body-sm">
                     <input
                       type="radio"
                       name={'check_' + check.code}

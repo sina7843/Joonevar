@@ -173,7 +173,7 @@ export function AnswerAppealForm({ appealId, version }: { appealId: string; vers
       <input type="hidden" name="version" value={version} />
       <Result state={state} />
       <TextField label="پاسخ مرکز" name="response" required data-testid="appeal-response-text" />
-      <label className="flex items-center gap-sm text-body-sm">
+      <label className="hz-check flex items-center gap-sm text-body-sm">
         <input
           type="checkbox"
           name="correct"

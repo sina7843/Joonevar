@@ -260,7 +260,7 @@ export function PreferencesForm({
   return (
     <form action={submit} className="space-y-sm" data-testid="preferences-form">
       <Result state={state} testId="preferences-result" />
-      <label className="flex items-center gap-sm text-body-sm">
+      <label className="hz-check flex items-center gap-sm text-body-sm">
         <input
           type="checkbox"
           name="recommendationsOff"
@@ -269,11 +269,11 @@ export function PreferencesForm({
         />
         پیشنهادها را بر اساس بازدیدها و خریدهای من نساز
       </label>
-      <label className="flex items-center gap-sm text-body-sm">
+      <label className="hz-check flex items-center gap-sm text-body-sm">
         <input type="checkbox" name="historyOff" defaultChecked={historyOff} data-testid="pref-history" />
         تاریخچه بازدید من را نگه ندار
       </label>
-      <label className="flex items-center gap-sm text-body-sm">
+      <label className="hz-check flex items-center gap-sm text-body-sm">
         <input
           type="checkbox"
           name="priceAlertsOff"
@@ -418,7 +418,7 @@ export function StackingForm({ action }: { action: Action }) {
           هر جفتی که انتخاب نشود، با هم جمع نمی‌شود. تا انتشار یک نسخه، هیچ دو تخفیفی جمع نمی‌شوند.
         </p>
         {pairs.map(([left, right]) => (
-          <label key={left + right} className="flex items-center gap-sm text-caption">
+          <label key={left + right} className="hz-check flex items-center gap-sm text-caption">
             <input
               type="checkbox"
               name="combinable"

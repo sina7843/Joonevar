@@ -79,7 +79,7 @@ export function ClubRulesForm({
             const value = valueOf(kind);
             return (
               <li key={kind} className="rounded-lg border border-border-default p-md">
-                <label className="flex items-center gap-sm text-body-sm">
+                <label className="hz-check flex items-center gap-sm text-body-sm">
                   <input
                     type="checkbox"
                     name="rule"
@@ -93,7 +93,7 @@ export function ClubRulesForm({
                     {RULE_STAGE[kind] === 'FACT' ? '(شرط واقعیت)' : '(مرحله عضویت)'}
                   </span>
                 </label>
-                <label className="mt-xs flex items-center gap-sm text-caption text-text-secondary">
+                <label className="hz-check mt-xs flex items-center gap-sm text-caption text-text-secondary">
                   <input
                     type="checkbox"
                     name="anyOf"

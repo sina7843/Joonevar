@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import { Icon } from './icon.tsx';
+import { isValidNationalId, toLatinDigits } from '../domain/identity.ts';
 
 /**
  * Form fields — DS *Field*, *TextField*, *SelectField*, *TextAreaField*,
@@ -19,10 +20,17 @@ interface FieldShellProps {
   hint?: string;
   error?: string;
   required?: boolean;
+  /**
+   * Show «(اختیاری)» — a form marks its required fields or its optional ones,
+   * never both, so «(اختیاری)» appears only where asked for (CMPA2-023).
+   */
+  optional?: boolean;
+  /** Extra row under the control, at the end (TextArea counter, success line). */
+  end?: ReactNode;
   children: (ids: { inputId: string; describedBy: string | undefined; invalid: boolean }) => ReactNode;
 }
 
-export function Field({ label, hint, error, required, children }: FieldShellProps) {
+export function Field({ label, hint, error, required, optional = false, end, children }: FieldShellProps) {
   const id = useId();
   const inputId = id + '-input';
   const hintId = id + '-hint';
@@ -37,14 +45,21 @@ export function Field({ label, hint, error, required, children }: FieldShellProp
           <span className="hz-field__req" aria-hidden="true">
             *
           </span>
-        ) : (
+        ) : optional ? (
           <span className="hz-field__opt">(اختیاری)</span>
-        )}
+        ) : null}
       </label>
       {children({ inputId, describedBy, invalid: Boolean(error) })}
-      {hint ? (
-        <div id={hintId} className="hz-field__hint">
-          {hint}
+      {hint || end ? (
+        <div className="flex items-start justify-between gap-sm">
+          {hint ? (
+            <div id={hintId} className="hz-field__hint">
+              {hint}
+            </div>
+          ) : (
+            <span />
+          )}
+          {end}
         </div>
       ) : null}
       {error ? (
@@ -108,17 +123,36 @@ export function TextAreaField({
   hint,
   error,
   required,
-  rows = 5,
+  optional,
+  rows = 3,
   className = '',
+  onChange,
   ...rest
 }: {
   label: string;
   hint?: string;
   error?: string;
   required?: boolean;
+  optional?: boolean;
 } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  // With a maxLength the limit is visible as it is reached, never a silent cut (CMPB-010).
+  const max = typeof rest.maxLength === 'number' ? rest.maxLength : null;
+  const [length, setLength] = useState(() => String(rest.defaultValue ?? rest.value ?? '').length);
   return (
-    <Field label={label} hint={hint} error={error} required={required}>
+    <Field
+      label={label}
+      hint={hint}
+      error={error}
+      required={required}
+      optional={optional}
+      end={
+        max !== null ? (
+          <span className={length >= max ? 'hz-field__hint text-status-warning-text' : 'hz-field__hint'} aria-live="polite">
+            {length.toLocaleString('fa-IR') + ' / ' + max.toLocaleString('fa-IR')}
+          </span>
+        ) : undefined
+      }
+    >
       {({ inputId, describedBy, invalid }) => (
         <textarea
           id={inputId}
@@ -127,6 +161,10 @@ export function TextAreaField({
           aria-describedby={describedBy}
           aria-required={required || undefined}
           className={['hz-textarea', className].join(' ').trim()}
+          onChange={(event) => {
+            setLength(event.target.value.length);
+            onChange?.(event);
+          }}
           {...rest}
         />
       )}
@@ -161,9 +199,13 @@ export function SelectField({
             aria-describedby={describedBy}
             aria-required={required || undefined}
             className={['hz-select', className].join(' ').trim()}
+            {...(rest.value === undefined && rest.defaultValue === undefined ? { defaultValue: '' } : {})}
             {...rest}
           >
-            <option value="">{placeholder}</option>
+            {/* A required choice cannot be put back to «انتخاب کنید» (CMPB-008). */}
+            <option value="" disabled={required}>
+              {placeholder}
+            </option>
             {options.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -260,10 +302,21 @@ export function FileField({
   const [chosen, setChosen] = useState<{ name: string; sizeFa: string } | null>(null);
   const megabytes = Math.floor(maxBytes / (1024 * 1024));
 
+  // Persian digits, and the accepted formats by name rather than MIME type (CMPA2-025).
   const sizeFa = (bytes: number): string => {
     const mb = bytes / (1024 * 1024);
-    return mb >= 1 ? mb.toFixed(1) + ' مگابایت' : Math.max(1, Math.round(bytes / 1024)) + ' کیلوبایت';
+    return mb >= 1
+      ? mb.toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + ' مگابایت'
+      : Math.max(1, Math.round(bytes / 1024)).toLocaleString('fa-IR') + ' کیلوبایت';
   };
+  const formatsFa = accept
+    .split(',')
+    .map((type) => {
+      const sub = type.trim().split('/').pop() ?? '';
+      return sub === '*' ? 'تصویر' : sub === 'jpeg' ? 'JPG' : sub.replace('.', '').toUpperCase();
+    })
+    .filter((value, index, all) => value !== '' && all.indexOf(value) === index)
+    .join('، ');
 
   return (
     <Field label={label} hint={hint} required={required} error={error ?? undefined}>
@@ -276,7 +329,7 @@ export function FileField({
             <span className="hz-file__name" data-testid={testId ? testId + '-name' : undefined}>
               {chosen ? chosen.name : 'فایلی انتخاب نشده'}
             </span>
-            <span className="hz-file__meta">{chosen ? chosen.sizeFa : 'حداکثر ' + megabytes + ' مگابایت'}</span>
+            <span className="hz-file__meta">{chosen ? chosen.sizeFa : (formatsFa ? formatsFa + '، ' : '') + 'حداکثر ' + megabytes.toLocaleString('fa-IR') + ' مگابایت'}</span>
           </span>
           <span className="hz-file__actions">
             <input
@@ -289,7 +342,7 @@ export function FileField({
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 if (file && file.size > maxBytes) {
-                  setError('حجم این فایل بیش از حد مجاز است (حداکثر ' + megabytes + ' مگابایت).');
+                  setError('حجم این فایل بیش از حد مجاز است (حداکثر ' + megabytes.toLocaleString('fa-IR') + ' مگابایت).');
                   event.target.value = '';
                   setChosen(null);
                   return;
@@ -306,6 +359,72 @@ export function FileField({
             </label>
           </span>
         </div>
+      )}
+    </Field>
+  );
+}
+
+/**
+ * DS *NationalIdField*: ten digits, left to right, the check digit tested as
+ * the person leaves the field (the server tests it again). Once KYC is approved
+ * it is a real read-only input whose label is wired to it (CMPB-006, CMPB-007).
+ */
+export function NationalIdField({
+  name,
+  defaultValue = '',
+  locked = false,
+  testId,
+}: {
+  name: string;
+  defaultValue?: string;
+  locked?: boolean;
+  testId?: string;
+}) {
+  const [state, setState] = useState<'idle' | 'valid' | 'invalid' | 'short'>('idle');
+  return (
+    <Field
+      label="کد ملی"
+      required={!locked}
+      hint={locked ? 'کد ملی پس از تأیید احراز هویت قابل تغییر نیست.' : state === 'valid' ? undefined : 'ده رقم، بدون خط تیره.'}
+      error={
+        state === 'invalid'
+          ? 'کد ملی واردشده معتبر نیست؛ رقم‌ها را دوباره بررسی کنید.'
+          : state === 'short'
+            ? 'کد ملی باید دقیقاً ده رقم باشد.'
+            : undefined
+      }
+      end={
+        state === 'valid' ? (
+          <span className="hz-field__hint inline-flex items-center gap-2xs text-status-success-text">
+            <Icon name="checkCircle" size="xs" />
+            کد ملی معتبر است
+          </span>
+        ) : undefined
+      }
+    >
+      {({ inputId, describedBy, invalid }) => (
+        <input
+          id={inputId}
+          name={name}
+          defaultValue={defaultValue}
+          readOnly={locked}
+          aria-readonly={locked || undefined}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          aria-required={!locked || undefined}
+          dir="ltr"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={10}
+          className="hz-input hz-input--ltr"
+          onBlur={(event) => {
+            if (locked) return;
+            const value = toLatinDigits(event.target.value).trim();
+            setState(value === '' ? 'idle' : value.length !== 10 ? 'short' : isValidNationalId(value) ? 'valid' : 'invalid');
+          }}
+          onChange={() => (state !== 'idle' ? setState('idle') : undefined)}
+          data-testid={testId}
+        />
       )}
     </Field>
   );
