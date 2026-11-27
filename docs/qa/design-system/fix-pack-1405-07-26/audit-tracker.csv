@@ -533,7 +533,7 @@ CMPB-045,T31,3,medium,code,CMPB,,OrderSummary · وقتی هزینهٔ ارسا�
 CMPB-047,T31,3,medium,code,CMPB,,OrderSummary · حالت‌های به‌روزرسانی/انتقال به درگاه، live region و نوار چسبان موبایل وجود ندارند,سبد خرید، حالت‌ها و موبایل,,,
 CMPB-063,T31,3,medium,code,CMPB,,SubOrderCard · نوار مسیر ارسال (track) پنج‌مرحله‌ای وجود ندارد,جزئیات سفارش، کارت هر زیرسفارش,FIXED,DEC-0255,نوار پنج‌مرحله‌ای مسیر ارسال با aria-label و برچسب، پنهان بیرون از مسیر
 CMPB-065,T31,3,medium,code,CMPB,,SubOrderCard · سر سفارش، زیرعنوان «زیرسفارش ۱ از ۲، کرج»، تصویر کالا و ActionOwner طبق طراحی نیستند,جزئیات سفارش,PARTIAL,DEC-0255,زیرعنوان «زیرسفارش n از m»؛ تصویر کالا و ActionOwner نه
-CMPB-046,T31,3,low,code,CMPB,,OrderSummary · زیرردیف ارسال هر فروشگاه داخل خلاصه نیست,سبد چندفروشگاهی,,,
+CMPB-046,T31,3,low,code,CMPB,,OrderSummary · زیرردیف ارسال هر فروشگاه داخل خلاصه نیست,سبد چندفروشگاهی,FIXED,DEC-0255,زیرردیف ارسال هر فروشگاه در خلاصه سبد چندفروشگاهی
 CMPA1-053,T32,3,medium,code,CMPA1,,ContractCard ساخته نشده؛ قرارداد جفت‌یابی خط متنی است و کد یک‌بارمصرف OtpField نیست,ContractCard (P2),,,
 CMPB-035,T32,3,medium,code,CMPB,,MatingProfileCard · امتیاز عددی سازگاری به‌جای برچسب متنی,نتایج جفت‌یابی، جعبهٔ سازگاری (`.hz-fit`),,,
 CMPB-036,T32,3,medium,code,CMPB,,MatingProfileCard · فوتر کارت بدون «ارسال درخواست» و با متن متفاوت,کارت نتیجهٔ جفت‌یابی، `.hz-card__footer`,,,

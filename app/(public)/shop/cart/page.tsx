@@ -281,6 +281,23 @@ export default async function CartPage({
                     )}
                   </dd>
                 </div>
+                {/* One sub-row per shop when the basket spans several (CMPB-046). */}
+                {cart.groups.length > 1
+                  ? cart.groups.map((group) => (
+                      <div key={group.sellerId} className="hz-summary__row hz-summary__row--sub">
+                        <dt>{group.sellerNameFa}</dt>
+                        <dd>
+                          {group.shippingToman === null ? (
+                            <span className="hz-unset">اعلام نشده</span>
+                          ) : group.shippingToman === 0n ? (
+                            'رایگان'
+                          ) : (
+                            fa(group.shippingToman) + ' تومان'
+                          )}
+                        </dd>
+                      </div>
+                    ))
+                  : null}
                 {cart.discountTotalToman > 0n ? (
                   <div className="hz-summary__row" data-testid="cart-discount">
                     <dt>تخفیف</dt>
