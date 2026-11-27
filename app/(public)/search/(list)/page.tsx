@@ -258,7 +258,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               <li key={result.kind + result.slug}>
                 <Link
                   href={result.path}
-                  className="flex items-start gap-md rounded-xl border border-border-default bg-bg-surface p-lg transition-colors hover:border-border-control"
+                  className="flex items-start gap-md rounded-xl border border-border-default bg-bg-surface p-lg transition-colors duration-(--duration-fast) ease-(--ease-standard) hover:border-border-control"
                   data-testid={'result-' + result.kind + '-' + result.slug}
                 >
                   <span className="flex size-[40px] shrink-0 items-center justify-center rounded-md bg-bg-brand-subtle text-text-brand">

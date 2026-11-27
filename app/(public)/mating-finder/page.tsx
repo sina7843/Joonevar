@@ -117,7 +117,7 @@ export default async function MatingFinderSearchPage({ searchParams }: { searchP
               <details className="group border-t border-border-subtle pt-md" open={advanced}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-sm text-label-sm text-text-brand" data-testid="finder-more-filters">
                   فیلترهای بیشتر
-                  <Icon name="caretDown" size="sm" className="transition-transform group-open:rotate-180" />
+                  <Icon name="caretDown" size="sm" className="transition-transform duration-(--duration-fast) ease-(--ease-standard) group-open:rotate-180" />
                 </summary>
                 <div className="mt-md flex flex-col gap-md">
                   <Input name="province" label="استان" value={f.province ?? ''} testId="finder-filter-province" />

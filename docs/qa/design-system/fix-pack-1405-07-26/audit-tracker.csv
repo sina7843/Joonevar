@@ -439,7 +439,7 @@ FND-017,T26,3,low,code,FND,,مقدارهای دلخواه اندازه و فاص
 FND-020,T26,3,low,code,FND,,وزن fill برای آیکن‌های بیرون از فهرست ۱۳تایی و برای «خوانده‌نشده»,سایدبار PublicShell/OpsShell، tab bar موبایل، زنگ اعلان، امتیاز محصول,,,
 FND-021,T26,3,low,code,FND,,آیکن‌های بیرون از مجموعهٔ ۱۲۸تایی,رویدادهای انجمن/کلاب، شرایط عضویت کلاب,,,
 FND-022,T26,3,low,code,FND,,آینه‌سازی آیکن‌های جهت‌دار ناقص و چند glyph دستی برعکس,منوی موبایل SiteShell، بازگشت به فروشگاه، لینک‌های بیرونی، آیتم‌های ناوبری «مرجوعی»,,,
-FND-023,T26,3,low,code,FND,,ترنزیشن‌ها با مدت و منحنی پیش‌فرض Tailwind,caret بازشوی فیلترها (finder، فیلترهای عمومی)، کارت‌های نتیجهٔ جست‌وجو,,,
+FND-023,T26,3,low,code,FND,,ترنزیشن‌ها با مدت و منحنی پیش‌فرض Tailwind,caret بازشوی فیلترها (finder، فیلترهای عمومی)، کارت‌های نتیجهٔ جست‌وجو,FIXED,DEC-0255,دو ترنزیشن پیش‌فرض Tailwind توکن‌های --duration-fast و --ease-standard گرفتند
 CMPA2-021,T29,3,medium,needs decision,CMPA2,,Hero مجله (StoryHero) و FeaturedList «منتخب همزیست» در صفحه‌های فرود محتوا پیاده نشده‌اند,Hero (StoryHero) + FeaturedList,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
 CMPB-108,T29,3,medium,code,CMPB,K1 K4,ReadTime · زمان مطالعه هیچ‌جا ساخته و نمایش داده نمی‌شود,ReadTime در ArticleCard، Hero و FeaturedList خانه (K1) و سرصفحهٔ مقاله (K4),FIXED,DEC-0254,readMinutes در صفحه مقاله و خانه
 CMPB-125,T29,3,medium,code,CMPB,K4,RelatedColumn · آیتم‌ها عنوان h3 و متای «زمان مطالعه · تاریخ» ندارند,RelatedColumn در سرصفحهٔ مقاله (K4)، `/breeds/[slug]` و `/veterinarians/[slug]`,FIXED,DEC-0255,عنوان h3 و متای «زمان مطالعه، تاریخ»
