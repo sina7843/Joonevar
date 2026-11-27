@@ -53,7 +53,7 @@ export default async function VetLicencePeriodReturnPage({ searchParams }: { sea
           مبلغ ثبت‌شده همان است و می‌توانید دوباره از پروفایل دامپزشکی اقدام کنید.
         </PaymentResult>
       ) : (
-        <PaymentResult state="UNKNOWN" title="این بازگشت پرداخت شناسایی نشد" actions={back}>
+        <PaymentResult state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} title="این بازگشت پرداخت شناسایی نشد" actions={back}>
           هیچ پرداختی با این شناسه پیدا نشد. اگر مبلغی از حساب شما کسر شده، از پشتیبانی پیگیری کنید.
         </PaymentResult>
       )}

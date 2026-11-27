@@ -68,7 +68,7 @@ export default async function OrderReturnPage({
           سفارش شما حفظ شده است و تا پایان مهلت نگه‌داشتن کالاها قابل پرداخت است.
         </PaymentResult>
       ) : (
-        <PaymentResult state="UNKNOWN" testId="order-payment-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
+        <PaymentResult state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} testId="order-payment-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
           اگر مبلغی از حساب شما کم شده است، وضعیت سفارش را از صفحه خود سفارش دوباره بررسی کنید.
         </PaymentResult>
       )}

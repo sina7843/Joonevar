@@ -228,6 +228,27 @@ test('a verified payment activates the package once, and a replayed return chang
   );
 });
 
+test('a gateway that cannot be asked leaves the payment pending, and the next answer settles it (CMPB-048)', async () => {
+  await setPrice(FEATURED_30, '500000');
+  const community = await ownedCommunity('کلاب در انتظار');
+  const intent = await startPackagePurchase(testDb.db, owner, {
+    targetType: 'COMMUNITY',
+    targetId: community.id,
+    planId: await planIdFor(FEATURED_30),
+  });
+  const paying = payingGateway(5_000_000n);
+  const started = await startAttempt(testDb.db, owner, { batchId: intent.batch.id, callbackUrl: '/account/packages/return' }, paying, 'test-gateway');
+  const silent = { ...paying, async verify(): Promise<never> { throw new Error('timeout'); } };
+
+  const pending = await verifyAttempt(testDb.db, { reference: started.reference }, silent, paidEffects);
+  assert.equal(pending.state, 'PENDING');
+  const [waiting] = await testDb.db.select().from(adSubscriptions).where(eq(adSubscriptions.id, intent.subscription.id));
+  assert.notEqual(waiting!.status, 'ACTIVE', 'no answer must activate nothing');
+
+  const settled = await verifyAttempt(testDb.db, { reference: started.reference }, paying, paidEffects);
+  assert.equal(settled.state, 'PAID');
+});
+
 test('renewing while a package is live starts the new period where the live one ends', async () => {
   await setPrice(FEATURED_30, '500000');
   const community = await ownedCommunity('کلاب تمدید');

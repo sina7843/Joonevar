@@ -62,7 +62,7 @@ export default async function SellerPlanReturnPage({
           پرونده فروشگاه حفظ شده است و خرید پلن دوباره قابل انجام است.
         </PaymentResult>
       ) : (
-        <PaymentResult state="UNKNOWN" testId="plan-payment-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
+        <PaymentResult state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} testId="plan-payment-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
           اگر مبلغی از حساب شما کم شده است، از صفحه فروشگاه وضعیت پلن را دوباره بررسی کنید.
         </PaymentResult>
       )}

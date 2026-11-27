@@ -478,7 +478,7 @@ RTU-002,T30,3,high,code,RTU,,فهرست‌های P05 نوار فیلتر خان�
   - `app/account/mating-finder/{favorites,saved-searches,blocks,appeals}/page.tsx`
   - هیچ‌کدام `<FilterChips>` یا `<Pagination>` ندارند.",,,
 CMPA2-004,T30,3,medium,code,CMPA2,,فهرست‌های رکوردی پنل کاربر در دسکتاپ هم فقط کارت‌اند (جدول ≥1024 ندارند),DataTable,,,
-CMPB-048,T30,3,medium,needs decision,CMPB,,PaymentResult · حالت PENDING (در حال تأیید) وجود ندارد,صفحه‌های بازگشت از درگاه (۱۲ مسیر),,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
+CMPB-048,T30,3,medium,needs decision,CMPB,,PaymentResult · حالت PENDING (در حال تأیید) وجود ندارد,صفحه‌های بازگشت از درگاه (۱۲ مسیر),FIXED,,verifyAttempt returns PENDING when the gateway throws; PaymentResult PENDING state re-checks every 10s; tests/db/advertising.test.ts
 CMPB-049,T30,3,medium,code,CMPB,,PaymentResult · فکت‌ها، دکمهٔ پرداخت دوباره و کپی شناسه ناقص‌اند,کارت نتیجهٔ پرداخت,,,
 CMPB-051,T30,3,medium,code,CMPB,,PaymentRow · ستون شناسه، کد درگاه را نشان می‌دهد نه شناسهٔ `HZP-`,فهرست پرداخت‌ها,,,
 CMPB-052,T30,3,medium,code,CMPB,,PaymentRow · ستون اقدام و «پرداخت دوباره» برای پرداخت ناموفق وجود ندارد,فهرست پرداخت‌ها,,,

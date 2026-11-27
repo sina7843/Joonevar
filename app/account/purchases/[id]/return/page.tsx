@@ -66,7 +66,7 @@ export default async function DepositReturnPage({
           درخواست شما حفظ شده است و تا پایان مهلت قابل پرداخت است.
         </PaymentResult>
       ) : (
-        <PaymentResult state="UNKNOWN" testId="deposit-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
+        <PaymentResult state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} testId="deposit-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
           اگر مبلغی از حساب شما کم شده است، از صفحه گفت‌وگو وضعیت پرداخت را دوباره بررسی کنید.
         </PaymentResult>
       )}

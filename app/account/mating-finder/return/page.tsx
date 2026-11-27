@@ -57,7 +57,7 @@ export default async function FinderReturnPage({
           {outcome.reasonFa}
         </PaymentResult>
       ) : (
-        <PaymentResult state="UNKNOWN" testId="finder-unknown" title="این نشانی بازگشت شناخته نشد" actions={back}>
+        <PaymentResult state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} testId="finder-unknown" title="این نشانی بازگشت شناخته نشد" actions={back}>
           اگر پرداختی انجام داده‌اید، از صفحه اشتراک جفت‌یابی وضعیت آن را ببینید.
         </PaymentResult>
       )}
