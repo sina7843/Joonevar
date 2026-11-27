@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Icon } from './icon.tsx';
 import { isValidNationalId, toLatinDigits } from '../domain/identity.ts';
+import { formatJalaliInput, parseDateInput } from '../domain/jalali.ts';
 
 /**
  * Form fields — DS *Field*, *TextField*, *SelectField*, *TextAreaField*,
@@ -91,6 +92,21 @@ export function TextField({
   /** A unit at the end: «تومان»، «کیلوگرم». */
   suffix?: string;
 } & React.InputHTMLAttributes<HTMLInputElement>) {
+  // Every date field speaks the Persian calendar (CMPA2-034); the stored value stays ISO.
+  if (rest.type === 'date') {
+    return (
+      <JalaliDateField
+        label={label}
+        hint={hint}
+        error={error}
+        required={required}
+        name={String(rest.name ?? '')}
+        defaultValue={rest.defaultValue === undefined || rest.defaultValue === null ? '' : String(rest.defaultValue)}
+        disabled={rest.disabled}
+        testId={(rest as Record<string, unknown>)['data-testid'] as string | undefined}
+      />
+    );
+  }
   return (
     <Field label={label} hint={hint} error={error} required={required}>
       {({ inputId, describedBy, invalid }) => {
@@ -425,6 +441,80 @@ export function NationalIdField({
           onChange={() => (state !== 'idle' ? setState('idle') : undefined)}
           data-testid={testId}
         />
+      )}
+    </Field>
+  );
+}
+
+/**
+ * DS *JalaliDateField*: the date is typed in the Persian calendar
+ * («۱۴۰۵/۰۷/۰۱», Persian or Latin digits) and shown back in it, while the form
+ * posts the ISO civil date the server stores. An ISO Gregorian date (autofill,
+ * an old link) is accepted too and shown in Jalali. Below the field: the
+ * weekday and month in words, so a mistyped digit is visible.
+ */
+export function JalaliDateField({
+  label,
+  name,
+  defaultValue = '',
+  hint,
+  error,
+  required,
+  disabled,
+  testId,
+}: {
+  label: string;
+  name: string;
+  /** ISO civil date. */
+  defaultValue?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  testId?: string;
+}) {
+  const [text, setText] = useState(() => (defaultValue ? formatJalaliInput(defaultValue) : ''));
+  const [iso, setIso] = useState(defaultValue);
+  const [bad, setBad] = useState(false);
+  const words = iso
+    ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'))
+    : null;
+  return (
+    <Field
+      label={label}
+      hint={words ?? hint ?? 'سال/ماه/روز، مثلاً ۱۴۰۵/۰۷/۰۱'}
+      error={error ?? (bad ? 'تاریخ را به شکل سال/ماه/روز وارد کنید، مثلاً ۱۴۰۵/۰۷/۰۱.' : undefined)}
+      required={required}
+    >
+      {({ inputId, describedBy, invalid }) => (
+        <>
+          <input
+            id={inputId}
+            dir="ltr"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="۱۴۰۵/۰۷/۰۱"
+            className="hz-input hz-input--ltr"
+            value={text}
+            required={required}
+            disabled={disabled}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
+            aria-required={required || undefined}
+            onChange={(event) => {
+              setText(event.target.value);
+              const parsed = parseDateInput(event.target.value);
+              setIso(parsed ?? '');
+              if (parsed) setBad(false);
+            }}
+            onBlur={() => {
+              if (iso) setText(formatJalaliInput(iso));
+              setBad(text.trim() !== '' && !iso);
+            }}
+            data-testid={testId}
+          />
+          <input type="hidden" name={name} value={iso} disabled={disabled} />
+        </>
       )}
     </Field>
   );
