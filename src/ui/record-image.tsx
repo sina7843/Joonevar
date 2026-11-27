@@ -8,6 +8,7 @@
  * empty grey box (DS rule 4).
  */
 import type { ReactNode } from 'react';
+import { RecordImageImg } from './record-image-img.tsx';
 
 export type RecordImageVariant = 'banner' | '4x3' | '3x2' | '1x1' | 'thumb' | 'thumb-lg' | 'avatar';
 
@@ -49,15 +50,13 @@ export function RecordImage({
           <span className={small ? 'hz-visually-hidden' : 'hz-media__alt'}>{altFa ?? 'تصویر ثبت نشده'}</span>
         </div>
       ) : (
-        <img
+        <RecordImageImg
           src={'/media/' + fileId}
           alt={altFa ?? ''}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding="async"
-          fetchPriority={priority ? 'high' : 'auto'}
+          small={small}
+          priority={priority}
           width={frame.width}
           height={frame.height}
-          data-testid="record-image"
         />
       )}
       {children}
