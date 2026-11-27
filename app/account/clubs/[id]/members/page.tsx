@@ -89,7 +89,7 @@ export default async function ClubMembersPage({ params }: { params: Promise<{ id
               'کلاب می‌بیند که شرط‌هایش برقرار است یا نه، و چند شرط برقرار نیست؛ دلیل‌ها نزد خود متقاضی می‌ماند.',
             ]}
             actions={
-              <ButtonLink tone="secondary" href={'/account/clubs/' + id + '/rules'} iconStart="listChecks" data-testid="club-rules-link">
+              <ButtonLink tone="secondary" href={'/account/clubs/' + id + '/rules'} iconStart="clipboardText" data-testid="club-rules-link">
                 نوشتن شرایط عضویت
               </ButtonLink>
             }

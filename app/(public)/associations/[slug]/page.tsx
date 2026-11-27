@@ -152,7 +152,7 @@ export default async function CommunityPage({ params }: Params) {
                         )}
                       </div>
                       <p className="hz-entity__line hz-body-sm text-text-secondary">
-                        <Icon name="calendarDots" size="xs" />
+                        <Icon name="calendarBlank" size="xs" />
                         {dateFa(event.startsOn) + (event.endsOn ? ' تا ' + dateFa(event.endsOn) : '')}
                         {event.cityNameFa || event.placeFa ? '، ' + [event.cityNameFa, event.placeFa].filter(Boolean).join('، ') : ''}
                       </p>

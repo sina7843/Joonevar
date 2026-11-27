@@ -119,7 +119,7 @@ export default async function ClubPage({ params }: Params) {
                         {event.cancelled ? <StatusBadge status="CANCELLED" /> : null}
                       </div>
                       <p className="hz-entity__line hz-body-sm text-text-secondary">
-                        <Icon name="calendarDots" size="xs" />
+                        <Icon name="calendarBlank" size="xs" />
                         {dateFa(event.startsOn) + (event.endsOn ? ' تا ' + dateFa(event.endsOn) : '') + (event.cityNameFa ? '، ' + event.cityNameFa : '')}
                       </p>
                       {event.descriptionFa ? <p className="hz-body-sm">{event.descriptionFa}</p> : null}

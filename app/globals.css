@@ -236,8 +236,10 @@ body {
 }
 
 /* Headings are Bold 700 with Persian-safe line height (Typography). */
-:where(h1, h2, h3, h4, h5, h6) {
-  font-weight: 700;
+@layer base {
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
+  }
 }
 
 /*

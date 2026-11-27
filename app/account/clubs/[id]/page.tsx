@@ -68,7 +68,7 @@ export default async function AccountClubPage({ params }: { params: Promise<{ id
 
   const links: { href: string; label: string; icon: IconName; testId?: string }[] = [];
   if (can('RULES')) {
-    links.push({ href: '/account/clubs/' + club.id + '/rules', label: 'شرایط عضویت کلاب', icon: 'listChecks', testId: 'club-rules-link' });
+    links.push({ href: '/account/clubs/' + club.id + '/rules', label: 'شرایط عضویت کلاب', icon: 'clipboardText', testId: 'club-rules-link' });
     links.push({ href: '/account/clubs/' + club.id + '/members', label: 'اعضا و درخواست‌ها', icon: 'users', testId: 'club-members-link' });
   }
   if (view.role === 'OWNER') {
