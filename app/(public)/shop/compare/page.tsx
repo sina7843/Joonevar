@@ -48,7 +48,7 @@ export default async function ComparePage({
   return (
     <div className="space-y-lg">
       <Breadcrumbs items={crumbs} origin={site().origin} />
-      <h1 className="text-h2">مقایسه کالا</h1>
+      <h1 className="hz-h2">مقایسه کالا</h1>
 
       {'refusalFa' in outcome ? (
         <Alert tone="info" title="مقایسه انجام نشد">

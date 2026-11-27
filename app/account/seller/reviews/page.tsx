@@ -55,7 +55,7 @@ export default async function SellerReviewsPage({
       <div className="space-y-xl">
         <Card>
           <SectionHeader size="sm" title="امتیاز فروشگاه" />
-          <p className="mt-sm text-h2" data-testid="seller-rating">
+          <p className="mt-sm hz-h2" data-testid="seller-rating">
             {aggregate.count === 0 ? '—' : fa(aggregate.overall)}
           </p>
           <p className="mt-2xs text-caption text-text-secondary" data-testid="seller-rating-note">

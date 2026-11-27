@@ -34,7 +34,7 @@ export default async function RewardsPage() {
       <div className="space-y-xl">
         <Card className="space-y-sm">
           <SectionHeader title="مانده امتیاز" size="sm" />
-          <p className="text-h1" data-testid="loyalty-balance">
+          <p className="hz-h1" data-testid="loyalty-balance">
             {fa(view.balance)}
           </p>
           <p className="hz-caption" data-testid="loyalty-value">

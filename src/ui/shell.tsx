@@ -241,7 +241,7 @@ export async function PublicShell({
 
           <main id="main" tabIndex={-1} className="hz-main__inner flex-1 outline-none">
             {contexts.length > 1 ? <RoleSwitcher contexts={contexts} active={actor.context} returnTo={pathname} /> : null}
-            {header ?? <h1 className="text-h1">{title}</h1>}
+            {header ?? <h1 className="hz-h1">{title}</h1>}
             <div className="space-y-xl">{children}</div>
           </main>
 

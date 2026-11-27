@@ -37,7 +37,7 @@ export default async function ReportListingPage({ params }: { params: Promise<{ 
       <div className="space-y-lg p-lg">
         <Card>
           <p className="text-caption text-text-secondary">آگهی</p>
-          <h2 className="text-h3">
+          <h2 className="hz-h3">
             <Link href={listing.path} className="hover:text-text-brand" data-testid="report-listing-title">
               {listing.titleFa}
             </Link>

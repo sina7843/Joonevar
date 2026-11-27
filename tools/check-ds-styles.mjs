@@ -34,6 +34,8 @@ const RULES = [
     re: /(?<![\w-])(?:-?(?:ml|mr|pl|pr|left|right|border-l|border-r|rounded-l|rounded-r|rounded-tl|rounded-tr|rounded-bl|rounded-br|scroll-ml|scroll-mr)-[\w[\]().%-]+|text-left|text-right|float-left|float-right)(?![\w-])/g,
   },  // FND-004: the type scale has `label` (15/24·700) and `label-sm` (13/20·600); 14/22 is not in the system.
   { name: 'type style outside the system', re: /(?<![\w-])text-label-md(?![\w-])/g },
+  // CMPB-107: headings use the system's responsive .hz-h1…h4, not the mobile-only text-h* utilities.
+  { name: 'heading utility instead of .hz-h*', re: /(?<![\w-])text-h[1-4](?![\w-])/g },
 ];
 
 const files = [];

@@ -50,12 +50,12 @@ export default async function AssociationRegulationsPage() {
       <Breadcrumbs items={CRUMBS} origin={origin} />
 
       <header className="space-y-sm">
-        <h1 className="text-h2 md:text-h1">{TITLE}</h1>
+        <h1 className="hz-h1">{TITLE}</h1>
         <p className="text-body-md text-text-secondary">{DESCRIPTION}</p>
       </header>
 
       <section aria-labelledby="regulations-text-title" className="space-y-md">
-        <h2 id="regulations-text-title" className="text-h4">
+        <h2 id="regulations-text-title" className="hz-h4">
           متن مقررات
         </h2>
         {regulations.configured ? (
@@ -72,7 +72,7 @@ export default async function AssociationRegulationsPage() {
       </section>
 
       <section aria-labelledby="regulations-enforced-title" className="space-y-md">
-        <h2 id="regulations-enforced-title" className="text-h4">
+        <h2 id="regulations-enforced-title" className="hz-h4">
           قواعدی که سامانه اجرا می‌کند
         </h2>
         <ul className="list-disc space-y-xs ps-lg text-body-md" data-testid="regulations-enforced">
@@ -83,7 +83,7 @@ export default async function AssociationRegulationsPage() {
       </section>
 
       <section aria-labelledby="regulations-notices-title" className="space-y-md">
-        <h2 id="regulations-notices-title" className="text-h4">
+        <h2 id="regulations-notices-title" className="hz-h4">
           اطلاعیه‌های انجمن
         </h2>
         {notices.items.length === 0 ? (

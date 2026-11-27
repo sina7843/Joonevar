@@ -109,7 +109,7 @@ export function FilterPanel({
       >
         <div className={open ? 'flex min-h-0 flex-1 flex-col overflow-y-auto p-lg' : 'hz-card lg:sticky lg:top-[calc(var(--header-site)+24px)]'}>
           <div className="flex items-center justify-between gap-sm">
-            <h2 className="hz-section-header__title text-h4">
+            <h2 className="hz-section-header__title hz-h4">
               <span className="hz-section-header__bar" aria-hidden="true" />
               فیلترها
             </h2>

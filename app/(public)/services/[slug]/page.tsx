@@ -60,12 +60,12 @@ export default async function ServicePage({ params }: Params) {
       ) : null}
 
       <header className="space-y-sm">
-        <h1 className="text-h2 md:text-h1">{service.titleFa}</h1>
+        <h1 className="hz-h1">{service.titleFa}</h1>
         <p className="text-body-md text-text-secondary">{service.summaryFa}</p>
       </header>
 
       <section aria-labelledby="service-definition-title">
-        <h2 id="service-definition-title" className="text-h3">
+        <h2 id="service-definition-title" className="hz-h3">
           این خدمت چیست
         </h2>
         <p className="mt-md text-body-md">{service.definitionFa}</p>
@@ -95,7 +95,7 @@ export default async function ServicePage({ params }: Params) {
       </section>
 
       <section aria-labelledby="service-prerequisites-title">
-        <h2 id="service-prerequisites-title" className="text-h3">
+        <h2 id="service-prerequisites-title" className="hz-h3">
           پیش‌نیازها
         </h2>
         <ul className="mt-md list-disc space-y-xs ps-lg text-body-md" data-testid="service-prerequisites">
@@ -106,7 +106,7 @@ export default async function ServicePage({ params }: Params) {
       </section>
 
       <section aria-labelledby="service-steps-title">
-        <h2 id="service-steps-title" className="text-h3">
+        <h2 id="service-steps-title" className="hz-h3">
           مراحل
         </h2>
         <ol className="mt-md space-y-sm" data-testid="service-steps">
@@ -125,7 +125,7 @@ export default async function ServicePage({ params }: Params) {
       </section>
 
       <section aria-labelledby="service-documents-title">
-        <h2 id="service-documents-title" className="text-h3">
+        <h2 id="service-documents-title" className="hz-h3">
           مدارک
         </h2>
         <ul className="mt-md list-disc space-y-xs ps-lg text-body-md" data-testid="service-documents">
@@ -137,7 +137,7 @@ export default async function ServicePage({ params }: Params) {
 
       {service.faq.length > 0 ? (
         <section aria-labelledby="service-faq-title">
-          <h2 id="service-faq-title" className="text-h3">
+          <h2 id="service-faq-title" className="hz-h3">
             پرسش‌های پرتکرار
           </h2>
           <dl className="mt-md space-y-md" data-testid="service-faq">
@@ -152,7 +152,7 @@ export default async function ServicePage({ params }: Params) {
       ) : null}
 
       <section aria-labelledby="service-cta-title" className="rounded-lg bg-bg-brand-subtle p-lg">
-        <h2 id="service-cta-title" className="text-h3">
+        <h2 id="service-cta-title" className="hz-h3">
           شروع این خدمت
         </h2>
         <p className="mt-xs text-body-sm text-text-secondary">

@@ -38,7 +38,7 @@ export default async function SellerOrdersPage({
   if (store === null) {
     return (
       <div className="space-y-lg">
-        <h2 className="text-h2">سفارش‌های فروشگاه</h2>
+        <h2 className="hz-h2">سفارش‌های فروشگاه</h2>
         <p className="text-body-sm text-text-secondary" data-testid="seller-orders-no-store">
           هنوز فروشگاهی ندارید.
         </p>
@@ -51,7 +51,7 @@ export default async function SellerOrdersPage({
   return (
     <PublicShell actor={guard.actor} title="سفارش‌های فروشگاه" pathname="/account/seller" header={<PageHeader title="سفارش‌های فروشگاه" back={{ href: '/account/seller', label: 'فروشگاه من' }} />}>
       <div className="space-y-xl">
-      <h2 className="text-h2">سفارش‌های {store.displayNameFa ?? 'فروشگاه'}</h2>
+      <h2 className="hz-h2">سفارش‌های {store.displayNameFa ?? 'فروشگاه'}</h2>
 
       {stores.length > 1 ? (
         <nav className="hz-rail flex gap-sm" data-testid="seller-order-stores">

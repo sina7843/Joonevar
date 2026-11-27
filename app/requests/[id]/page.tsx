@@ -119,7 +119,7 @@ export default async function RequestPage({
           {referral === null ? null : (
             <Card>
               <SectionHeader size="sm" title="کد مراجعه" />
-              <p className="mt-md text-h3" data-testid="referral-code">
+              <p className="mt-md hz-h3" data-testid="referral-code">
                 <Identifier value={referral.code} copy />
               </p>
               <p className="mt-sm text-caption text-text-secondary">

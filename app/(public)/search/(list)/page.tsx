@@ -125,7 +125,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <Breadcrumbs items={CRUMBS} origin={origin} />
 
       <header className="space-y-sm">
-        <h1 className="text-h2 md:text-h1">{TITLE}</h1>
+        <h1 className="hz-h1">{TITLE}</h1>
         <p className="max-w-2xl text-body-md text-text-secondary">
           دامپزشک، مرکز، انجمن و کلاب، نژاد، آموزش و خبر را با هم جست‌وجو کنید. نتیجه‌های تبلیغاتی با برچسب «تبلیغ» می‌آیند و
           تبلیغ، تأیید حرفه‌ای یا معتمدبودن نمی‌سازد.

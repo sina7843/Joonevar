@@ -61,7 +61,7 @@ function StepHead({ step }: { step: number }) {
   return (
     <div className="mb-lg">
       <p className="text-caption text-text-secondary">مرحله {step.toLocaleString('fa-IR')} از ۶</p>
-      <h2 className="text-h3">{STEPS[step - 1]}</h2>
+      <h2 className="hz-h3">{STEPS[step - 1]}</h2>
     </div>
   );
 }

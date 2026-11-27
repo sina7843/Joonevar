@@ -34,7 +34,7 @@ export default async function ReportClubPage({ params }: { params: Promise<{ id:
       <div className="space-y-lg">
         <Card>
           <p className="text-caption text-text-secondary">کلاب</p>
-          <h2 className="text-h3">
+          <h2 className="hz-h3">
             <Link href={'/clubs/' + club.publicSlug} className="hover:text-text-brand">
               {club.displayNameFa}
             </Link>

@@ -140,7 +140,7 @@ export default async function AccountPackagesPage() {
                         return (
                           <li key={entry.plan.id} className="hz-card hz-card--compact flex flex-col gap-xs" data-testid={'plan-card-' + testId}>
                             <p className="text-label-lg">{entry.tierFa + ' ' + entry.periodFa}</p>
-                            <p className={entry.priceFa ? 'text-h4' : 'hz-unset text-label-sm'} data-testid={'plan-price-' + testId}>
+                            <p className={entry.priceFa ? 'hz-h4' : 'hz-unset text-label-sm'} data-testid={'plan-price-' + testId}>
                               {entry.priceFa ?? 'قیمت ثبت‌نشده'}
                             </p>
                             {entry.plan.featuresFa ? (

@@ -70,12 +70,12 @@ export default async function AssociationMembershipPage() {
       <JsonLdScript data={faqLd({ path: '/association/membership', questions: FAQ }, origin)} />
 
       <header className="space-y-sm">
-        <h1 className="text-h2 md:text-h1">{TITLE}</h1>
+        <h1 className="hz-h1">{TITLE}</h1>
         <p className="text-body-md text-text-secondary">{DESCRIPTION}</p>
       </header>
 
       <section aria-labelledby="membership-steps-title" className="space-y-md">
-        <h2 id="membership-steps-title" className="text-h4">
+        <h2 id="membership-steps-title" className="hz-h4">
           مسیر عضویت
         </h2>
         <ol className="list-decimal space-y-sm ps-lg text-body-md" data-testid="membership-steps">
@@ -89,7 +89,7 @@ export default async function AssociationMembershipPage() {
       </section>
 
       <section aria-labelledby="membership-terms-title" className="space-y-md">
-        <h2 id="membership-terms-title" className="text-h4">
+        <h2 id="membership-terms-title" className="hz-h4">
           متن شرایط عضویت
         </h2>
         {terms.configured ? (
@@ -106,7 +106,7 @@ export default async function AssociationMembershipPage() {
       </section>
 
       <section aria-labelledby="membership-faq-title" className="space-y-md">
-        <h2 id="membership-faq-title" className="text-h4">
+        <h2 id="membership-faq-title" className="hz-h4">
           پرسش‌های پرتکرار
         </h2>
         <dl className="space-y-md" data-testid="membership-faq">

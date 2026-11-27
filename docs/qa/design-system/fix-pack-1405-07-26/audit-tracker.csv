@@ -415,7 +415,7 @@ CMPB-096,T22,3,low,code,CMPB,,SectionHeader · شمارش بدون اسم واح
 CMPB-097,T22,3,low,code,CMPB,,SectionHeader · لینک «مشاهده همه» بدون نام بخش برای صفحه‌خوان,SectionHeader (لینک انتها),FIXED,DEC-0255,نام بخش پنهان پس از «مشاهده همه»
 CMPB-105,T22,3,low,code,CMPB,,TextLink · کامپوننت TextLink نیست و لینک‌های خارجی زبانهٔ تازه را اعلام نمی‌کنند,TextLink (۱۷۵ کاربرد خام `hz-link`، ۶۴ تای آن‌ها `hz-link--standalone`),,,
 CMPB-106,T22,3,low,code,CMPB,,TextLink · دکمهٔ کنش با ظاهر TextLink,TextLink در LocationField,,,
-CMPB-107,T22,3,low,code,CMPB,,TextStyles · چند heading دو بار سبک دارند: `text-h*` تیلویند کنار `.hz-h*`,TextStyles,,,
+CMPB-107,T22,3,low,code,CMPB,,TextStyles · چند heading دو بار سبک دارند: `text-h*` تیلویند کنار `.hz-h*`,TextStyles,FIXED,DEC-0255,text-h* → hz-h* در ۲۲ فایل؛ check:ds آن را منع می‌کند
 RTO-024,T22,3,low,code,RTO,,نشانه‌گذاری محلی پیش از سیستم طراحی هنوز مانده است (بدون رنگ پالت),SectionHeader، Card title، Radio/Checkbox، KeyValueList,,,
 CMPA1-011,T23,3,medium,code,CMPA1,,کامپوننت Accordion ساخته نشده و `<details>`های خام هنوز سر جایشان هستند,Accordion,,,
 CMPA1-012,T23,3,medium,code,CMPA1,,بخش‌های «پرسش‌های پرتکرار» به جای Accordion با `dl` و کارت محلی ساخته شده‌اند,Accordion (FAQ),,,
