@@ -104,6 +104,19 @@ export function NetworkErrorState({ retryHref, compact = false }: { retryHref: s
   );
 }
 
+/**
+ * A page or section failed to render (DS *PageStates* error). Nothing about the
+ * failure is shown; the caller supplies the retry (a `reset()` button in an
+ * error boundary). CMPB-080.
+ */
+export function PageErrorState({ action, title = 'این صفحه باز نشد' }: { action?: ReactNode; title?: string }) {
+  return (
+    <StateBox role="alert" tone="error" icon="warningCircle" title={title} action={action}>
+      مشکلی در نمایش این صفحه پیش آمد. چند لحظه بعد دوباره تلاش کنید.
+    </StateBox>
+  );
+}
+
 /** Needs correction: the previous valid data and files are kept (§26). */
 export function NeedsCorrectionState({ reason, correctionHref }: { reason: string; correctionHref: string }) {
   return (

@@ -338,10 +338,10 @@ CMPB-020,T21,2,low,needs decision,CMPB,,RadioCard · انتخاب نوع خدم�
 CMPA1-006,T24,2,medium,code,CMPA1,,AccessDenied بیرون از شل رندر می‌شود و سایدبار حذف می‌شود,AccessDenied و RecordNotFound (`<AccessDenied` در ۱۸۴ فایل و `<RecordNotFound` در ۳۳ فایل از `app/`),,,
 CMPA1-007,T24,2,medium,code,CMPA1,,خط «آنچه کم است» کد خطای انگلیسی نشان می‌دهد و نقش لازم را نمی‌گوید,AccessDenied,FIXED,DEC-0253,آنچه کم است به فارسی؛ کد در data-code
 CMPA1-008,T24,2,medium,code,CMPA1,,متن و اکشن‌های AccessDenied با جدول طراحی فرق دارد؛ «تغییر نقش» و `returnTo` نیست,AccessDenied,,,
-CMPB-080,T24,2,medium,code,CMPB,,PageStates · NetworkErrorState فقط در گالری استفاده شده و صفحهٔ خطا با Alert ساخته شده است,خطای بارگذاری صفحه یا بخش,,,
+CMPB-080,T24,2,medium,code,CMPB,,PageStates · NetworkErrorState فقط در گالری استفاده شده و صفحهٔ خطا با Alert ساخته شده است,خطای بارگذاری صفحه یا بخش,FIXED,,PageErrorState (DS .hz-state--error) in app/(public)/error.tsx and new app/error.tsx for every other route; no Alert
 CMPB-085,T24,2,medium,code,CMPB,,UnsetValue · کامپوننت و formatter مشترک نیست؛ مقدار تهی در دو جا به «۰ تومان» یا عدد ناقص تبدیل می‌شود,حق عضویت کلاب، سبد خرید,PARTIAL,DEC-0255,UnsetValue و formatToman ساخته شد (src/ui/unset.tsx)؛ هیچ مبلغ تهی در UI به ۰ نمی‌رود؛ همه فرمت‌گرهای محلی هنوز یکی نشده‌اند
 KOPS-040,T24,2,medium,code,KOPS,K3 K13 K14 K15 K16 K19,حالت‌های بارگذاری (Skeleton) و خطای شبکه (NetworkErrorState) برای صفحه‌های عملیاتی وجود ندارد,K3، K13، K14، K15، K16، K19 · Loading / Error states,,,
-RTO-013,T24,2,medium,code,RTO,,حالت‌های بارگذاری، خطا، نبود دسترسی و «پیدا نشد» در محیط عملیاتی ناقص یا ناهمسان‌اند,*PageStates*، *AccessDenied*، P09 و P10 › States,,,
+RTO-013,T24,2,medium,code,RTO,,حالت‌های بارگذاری، خطا، نبود دسترسی و «پیدا نشد» در محیط عملیاتی ناقص یا ناهمسان‌اند,*PageStates*، *AccessDenied*، P09 و P10 › States,PARTIAL,,"error boundary for ops/user routes (app/error.tsx); loading skeletons are the owner's in-progress loading.tsx work, not touched"
 RTU-004,T24,2,medium,code,RTU,,حالت بارگذاری (اسکلت) و مرز خطا برای مسیرهای کاربر نیست,"
   - همه صفحه‌های `PublicShell` به‌جز `/account/packages`.
   - در `SiteShell`، این فهرست‌ها `loading.tsx` ندارند: `/animals-market`، `/clubs`، `/shop`، `/mating-finder`، `/places/[province]`، `/places/[province]/[city]`.
