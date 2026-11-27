@@ -44,7 +44,7 @@ export function SuspendTrustedForm({ accountId }: { accountId: string }) {
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <Button type="button" tone="ghost" onClick={() => setOpen(true)} data-testid="open-suspend-trusted">
+      <Button type="button" tone="destructive-outline" onClick={() => setOpen(true)} data-testid="open-suspend-trusted">
         تعلیق دسترسی معتمد
       </Button>
     );

@@ -45,7 +45,7 @@ export function DeleteSavedSearchForm({ id }: { id: string }) {
   return (
     <form onSubmit={submitWith(submit)} className="flex items-center gap-sm">
       <input type="hidden" name="id" value={id} />
-      <Button type="submit" tone="ghost" disabled={pending} data-testid={'finder-saved-delete-' + id}>
+      <Button type="submit" tone="destructive-outline" disabled={pending} data-testid={'finder-saved-delete-' + id}>
         حذف
       </Button>
       <Result state={state} testId={'finder-saved-delete-result-' + id} />

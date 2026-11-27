@@ -86,7 +86,7 @@ export function RemoveLineForm({ action, skuId }: { action: Action; skuId: strin
     <form action={submit} data-testid={'cart-remove-form-' + skuId}>
       <input type="hidden" name="skuId" value={skuId} />
       <input type="hidden" name="quantity" value="0" />
-      <Button type="submit" tone="ghost" disabled={pending} data-testid={'cart-remove-' + skuId}>
+      <Button type="submit" tone="destructive-outline" disabled={pending} data-testid={'cart-remove-' + skuId}>
         حذف از سبد
       </Button>
       <Result state={state} testId={'cart-remove-result-' + skuId} />

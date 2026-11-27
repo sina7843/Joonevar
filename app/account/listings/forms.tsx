@@ -257,7 +257,7 @@ export function RemoveMediaForm({ listingId, mediaId }: { listingId: string; med
       <input type="hidden" name="listingId" value={listingId} />
       <input type="hidden" name="mediaId" value={mediaId} />
       {state.message && !state.ok ? <Alert tone="error" title={state.message} /> : null}
-      <Button type="submit" tone="ghost" disabled={pending} data-testid={'remove-media-' + mediaId}>
+      <Button type="submit" tone="destructive-outline" disabled={pending} data-testid={'remove-media-' + mediaId}>
         حذف
       </Button>
     </form>

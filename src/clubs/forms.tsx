@@ -199,7 +199,7 @@ export function ClubVerificationDecisionForm({ clubId, version }: { clubId: stri
           </Button>
         }
       >
-        <Button type="submit" tone="secondary" name="outcome" value="REJECT" disabled={pending} data-testid="club-reject">
+        <Button type="submit" tone="destructive-outline" name="outcome" value="REJECT" disabled={pending} data-testid="club-reject">
           رد درخواست
         </Button>
       </ActionRow>
@@ -240,7 +240,7 @@ export function ClubOwnershipDecisionForm({ requestId, version }: { requestId: s
           </Button>
         }
         secondary={
-          <Button type="submit" tone="secondary" name="approve" value="false" disabled={pending} data-testid={'club-ownership-reject-' + requestId}>
+          <Button type="submit" tone="destructive-outline" name="approve" value="false" disabled={pending} data-testid={'club-ownership-reject-' + requestId}>
             رد درخواست
           </Button>
         }

@@ -274,7 +274,7 @@ export function MemberRowForm({ sellerId, memberId }: { sellerId: string; member
       <Button type="submit" tone="secondary" disabled={pending} data-testid={'member-save-' + memberId}>
         ذخیره نقش
       </Button>
-      <Button type="submit" name="remove" value="YES" tone="secondary" disabled={pending} data-testid={'member-remove-' + memberId}>
+      <Button type="submit" name="remove" value="YES" tone="destructive-outline" disabled={pending} data-testid={'member-remove-' + memberId}>
         حذف از فروشگاه
       </Button>
     </form>

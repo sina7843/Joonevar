@@ -76,11 +76,11 @@ export function MembershipStateForm({ accountId, suspended, suffix }: { accountI
             برداشتن تعلیق
           </Button>
         ) : (
-          <Button type="button" tone="ghost" onClick={() => setOpen('SUSPEND')} data-testid={'toggle-membership-' + suffix}>
+          <Button type="button" tone="destructive-outline" onClick={() => setOpen('SUSPEND')} data-testid={'toggle-membership-' + suffix}>
             تعلیق عضویت
           </Button>
         )}
-        <Button type="button" tone="ghost" onClick={() => setOpen('REVOKE')} data-testid={'revoke-membership-' + suffix}>
+        <Button type="button" tone="destructive-outline" onClick={() => setOpen('REVOKE')} data-testid={'revoke-membership-' + suffix}>
           لغو عضویت
         </Button>
       </div>

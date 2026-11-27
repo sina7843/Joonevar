@@ -174,7 +174,7 @@ export function KennelBreeds({
               <form action={remove} data-testid={'remove-breed-form-' + row.breedId}>
                 <input type="hidden" name="kennelId" value={kennelId} />
                 <input type="hidden" name="breedId" value={row.breedId} />
-                <Button tone="ghost" type="submit" disabled={removing} data-testid={'remove-breed-' + row.breedId}>
+                <Button tone="destructive-outline" type="submit" disabled={removing} data-testid={'remove-breed-' + row.breedId}>
                   حذف
                 </Button>
               </form>

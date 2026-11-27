@@ -412,7 +412,7 @@ export function CancelDealForm({ inquiryId, party }: { inquiryId: string; party:
         hint="برای دلیل‌هایی که ادعا درباره حیوان، آگهی یا جلسه تحویل‌اند، این شرح لازم است و داور بر اساس آن تصمیم می‌گیرد."
         data-testid="cancel-statement"
       />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="cancel-deal-submit" loading={pending} loadingLabel="در حال ثبت…">
+      <Button type="submit" tone="destructive-outline" disabled={pending} data-testid="cancel-deal-submit" loading={pending} loadingLabel="در حال ثبت…">
         لغو معامله
       </Button>
     </form>

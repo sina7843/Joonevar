@@ -104,7 +104,7 @@ export function MediaItemForms({ animalId, mediaId, canBePrimary }: { animalId: 
       <form onSubmit={submitWith(remove)}>
         <input type="hidden" name="animalId" value={animalId} />
         <input type="hidden" name="mediaId" value={mediaId} />
-        <Button type="submit" tone="ghost" disabled={removing} data-testid={'finder-media-remove-' + mediaId}>
+        <Button type="submit" tone="destructive-outline" disabled={removing} data-testid={'finder-media-remove-' + mediaId}>
           حذف
         </Button>
       </form>

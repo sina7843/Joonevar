@@ -273,7 +273,7 @@ export function ClubLeaveForm({ clubId, membershipId, version }: { clubId: strin
       <input type="hidden" name="membershipId" value={membershipId} />
       <input type="hidden" name="expectedVersion" value={version} />
       <Result state={state} testId="club-leave-result" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="club-leave-submit">
+      <Button type="submit" tone="destructive-outline" disabled={pending} data-testid="club-leave-submit">
         خروج از این کلاب
       </Button>
     </form>
@@ -296,7 +296,7 @@ export function ClubMembershipDecisionForm({ clubId, membershipId, version }: { 
           </Button>
         }
         secondary={
-          <Button type="submit" tone="secondary" name="approve" value="false" disabled={pending} data-testid={'club-membership-reject-' + membershipId}>
+          <Button type="submit" tone="destructive-outline" name="approve" value="false" disabled={pending} data-testid={'club-membership-reject-' + membershipId}>
             رد درخواست
           </Button>
         }
