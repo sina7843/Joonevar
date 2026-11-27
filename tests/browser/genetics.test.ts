@@ -573,7 +573,7 @@ test('a receipt belongs to its payer, and the centre queue is closed to everyone
 
     // And the centre environment is not reachable from a public context.
     await stranger.page.goto(BASE_URL + '/genetics/receipts', { waitUntil: 'load' });
-    await expectText(stranger.page, 'دسترسی مجاز نیست');
+    await expectText(stranger.page, 'این بخش با نقش فعلی شما باز نیست');
     await stranger.page.screenshot({ path: path.join(SHOTS, 'receipt-not-yours.png'), fullPage: true });
   } finally {
     await owner.context.close();

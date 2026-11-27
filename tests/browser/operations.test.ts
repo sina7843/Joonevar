@@ -343,7 +343,7 @@ test('every panel navigation entry opens a real page, with no dead link', async 
         const response = await page.goto(BASE_URL + href, { waitUntil: 'load' });
         assert.equal(response?.status(), 200, href + ' must render');
         const body = await page.locator('body').innerText();
-        assert.ok(!body.includes('دسترسی مجاز نیست'), href + ' must be open to its own panel');
+        assert.ok(!body.includes('این بخش با نقش فعلی شما باز نیست'), href + ' must be open to its own panel');
         assert.ok(!body.includes('Application error'), href + ' must not crash');
       }
       const navHrefs = await page
@@ -364,7 +364,7 @@ test('every panel navigation entry opens a real page, with no dead link', async 
         const extra = await page.goto(BASE_URL + href, { waitUntil: 'load' });
         assert.equal(extra?.status(), 200, href + ' is offered by the ' + panel.name + ' navigation but does not render');
         const extraBody = await page.locator('body').innerText();
-        assert.ok(!extraBody.includes('دسترسی مجاز نیست'), href + ' is offered to a panel that may not open it');
+        assert.ok(!extraBody.includes('این بخش با نقش فعلی شما باز نیست'), href + ' is offered to a panel that may not open it');
         assert.ok(!extraBody.includes('Application error'), href + ' must not crash');
       }
     } finally {
@@ -489,7 +489,7 @@ test('a lapsed membership keeps the assigned work and closes new assignment', as
     await page.screenshot({ path: path.join(SHOTS, 'vet-inactive-membership.png'), fullPage: true });
 
     await page.goto(BASE_URL + '/vet/requests/' + ownerRequestId, { waitUntil: 'load' });
-    assert.equal((await page.locator('body').innerText()).includes('دسترسی مجاز نیست'), false);
+    assert.equal((await page.locator('body').innerText()).includes('این بخش با نقش فعلی شما باز نیست'), false);
   } finally {
     await vet.close();
   }

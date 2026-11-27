@@ -7,12 +7,24 @@ import { useEffect, useRef, type ReactNode } from 'react';
  * person just completed elsewhere (payment return, KUSR-052), so a screen
  * reader starts at the outcome instead of the top of the page.
  */
-export function FocusHeading({ id, className, children }: { id?: string; className?: string; children: ReactNode }) {
+export function FocusHeading({
+  id,
+  className,
+  as: Tag = 'h2',
+  testId,
+  children,
+}: {
+  id?: string;
+  className?: string;
+  as?: 'h1' | 'h2';
+  testId?: string;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
-    <h2 ref={ref} id={id} className={className} tabIndex={-1} style={{ outline: 'none' }}>
+    <Tag ref={ref} id={id} className={className} tabIndex={-1} style={{ outline: 'none' }} data-testid={testId}>
       {children}
-    </h2>
+    </Tag>
   );
 }

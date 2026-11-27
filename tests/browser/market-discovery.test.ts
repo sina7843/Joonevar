@@ -454,7 +454,7 @@ test('the public advert separates what Hamzist holds from what the seller says',
     // A stranger with no account is offered the report link but must sign in.
     await page.goto(BASE_URL + '/report/listing/' + listingId, { waitUntil: 'load' });
     const body = await page.locator('body').innerText();
-    assert.ok(body.includes('ورود') || body.includes('دسترسی مجاز نیست'), body.slice(0, 200));
+    assert.ok(body.includes('ورود') || body.includes('این بخش با نقش فعلی شما باز نیست'), body.slice(0, 200));
   } finally {
     await context.close();
   }

@@ -527,7 +527,7 @@ test('a third account cannot read the transcript', async () => {
     await page.goto(BASE_URL + '/account/purchases/' + inquiryId, { waitUntil: 'load' });
     const body = await page.locator('body').innerText();
     assert.ok(
-      body.includes('پیدا نشد') || body.includes('دسترسی مجاز نیست'),
+      body.includes('پیدا نشد') || body.includes('این بخش با نقش فعلی شما باز نیست'),
       'a stranger must not read the thread: ' + body.slice(0, 300),
     );
   } finally {

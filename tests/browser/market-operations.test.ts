@@ -239,7 +239,7 @@ test('a moderator opens the shell but is stopped at the work it was not given', 
     await page.goto(BASE_URL + '/market/settings?group=SETTLEMENT', { waitUntil: 'load' });
     const body = await page.locator('body').innerText();
     assert.ok(
-      body.includes('دسترسی مجاز نیست') || body.includes('گروهی برای نمایش نیست'),
+      body.includes('این بخش با نقش فعلی شما باز نیست') || body.includes('گروهی برای نمایش نیست'),
       'a group the role may not read is never rendered: ' + body.slice(0, 300),
     );
 
@@ -277,7 +277,7 @@ test('an ordinary account never reaches the marketplace shell', async () => {
     const page = await context.newPage();
     await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
     const body = await page.locator('body').innerText();
-    assert.ok(body.includes('دسترسی مجاز نیست'), 'the shell is closed to a public account: ' + body.slice(0, 300));
+    assert.ok(body.includes('این بخش با نقش فعلی شما باز نیست'), 'the shell is closed to a public account: ' + body.slice(0, 300));
     // And it is not offered anywhere either: an operational shell is never a
     // chip in the public role switcher (D11).
     await page.goto(BASE_URL + '/dashboard', { waitUntil: 'load' });

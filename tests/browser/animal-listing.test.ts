@@ -487,7 +487,7 @@ test('another account cannot open the advert, and the market banner is honest wh
     await page.goto(BASE_URL + '/account/listings/' + listingId, { waitUntil: 'load' });
     const body = await page.locator('body').innerText();
     assert.ok(
-      body.includes('پیدا نشد') || body.includes('دسترسی مجاز نیست'),
+      body.includes('پیدا نشد') || body.includes('این بخش با نقش فعلی شما باز نیست'),
       'another account must not read the advert: ' + body.slice(0, 300),
     );
   } finally {

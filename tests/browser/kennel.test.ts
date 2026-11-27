@@ -577,7 +577,7 @@ test('a kennel file belongs to its owner alone', async () => {
 
     // And the association environment stays closed to a public context.
     await stranger.page.goto(BASE_URL + '/assoc/kennels', { waitUntil: 'load' });
-    await expectText(stranger.page, 'دسترسی مجاز نیست');
+    await expectText(stranger.page, 'این بخش با نقش فعلی شما باز نیست');
     await stranger.page.screenshot({ path: path.join(SHOTS, 'kennel-not-yours.png'), fullPage: true });
   } finally {
     await owner.context.close();

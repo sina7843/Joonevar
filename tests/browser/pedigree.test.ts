@@ -619,7 +619,7 @@ test('a pedigree and its postal request belong to their owner alone', async () =
 
     // And the centre environment stays closed to a public context.
     await stranger.page.goto(BASE_URL + '/genetics/appeals', { waitUntil: 'load' });
-    await expectText(stranger.page, 'دسترسی مجاز نیست');
+    await expectText(stranger.page, 'این بخش با نقش فعلی شما باز نیست');
   } finally {
     await owner.context.close();
     await stranger.context.close();
