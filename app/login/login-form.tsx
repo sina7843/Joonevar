@@ -69,7 +69,7 @@ export function LoginForm({ next }: { next: string | null }) {
 
       <main id="main" tabIndex={-1} className="hz-container flex flex-1 flex-col items-center gap-xl py-s40 outline-none">
         <div className="flex max-w-[520px] flex-col items-center gap-md text-center">
-          <Logo variant="symbol" height={64} />
+          <Logo variant="symbol" size="symbol" decorative />
           <h1 className="hz-h1">ورود یا ثبت‌نام در همزیست</h1>
           <p className="hz-body-lg">با شماره موبایل خود وارد شوید. اگر با این شماره حسابی ندارید، پس از تأیید کد ساخته می‌شود.</p>
         </div>

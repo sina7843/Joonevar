@@ -49,7 +49,7 @@ export default async function CompleteAccountPage({
 
       <main id="main" tabIndex={-1} className="hz-container flex flex-1 flex-col items-center gap-xl py-s40 outline-none">
         <div className="flex max-w-(--size-content-lg) flex-col items-center gap-md text-center">
-          <Logo variant="symbol" height={64} />
+          <Logo variant="symbol" size="symbol" decorative />
           <h1 className="hz-h1">تکمیل حساب</h1>
           <p className="hz-body-lg">برای ادامه، اطلاعات هویتی خود را وارد کنید. احراز هویت مرحله جداگانه‌ای است.</p>
         </div>

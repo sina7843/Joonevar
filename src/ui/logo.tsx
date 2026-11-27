@@ -21,18 +21,21 @@ export function Logo({
   size,
   height,
   className = '',
+  decorative = false,
 }: {
   variant?: 'lockup' | 'symbol';
   size?: LogoSize;
   height?: number;
   className?: string;
+  /** Beside a heading that already names the page: the mark is decoration (alt=""). */
+  decorative?: boolean;
 }) {
   const asset = variant === 'symbol' ? SYMBOL : LOCKUP_FA;
   const resolved = size ?? (variant === 'symbol' ? 'symbol' : 'mobile');
   const style = height === undefined ? undefined : { height, width: 'auto' };
   return (
     <span className={[SIZE_CLASS[resolved], className].join(' ')}>
-      <img src={asset.path} alt="همزیست" width={asset.width} height={asset.height} style={style} />
+      <img src={asset.path} alt={decorative ? '' : 'همزیست'} width={asset.width} height={asset.height} style={style} />
     </span>
   );
 }
