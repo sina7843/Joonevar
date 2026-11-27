@@ -23,7 +23,7 @@ export const dynamic = 'force-dynamic';
 
 const moneyFa = (value: bigint | null) => (value === null ? '—' : value.toLocaleString('fa-IR'));
 const when = (value: Date) =>
-  new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(value);
+  new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
 
 /**
  * The arbitration queue — PROMPT-006.

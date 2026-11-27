@@ -462,8 +462,7 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
                   <li key={entry.id} className="flex flex-wrap items-center gap-sm py-sm text-body-sm">
                     <span>
                       {new Intl.DateTimeFormat('fa-IR', {
-                        dateStyle: 'medium',
-                      }).format(entry.transferredAt)}
+                        dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(entry.transferredAt)}
                     </span>
                     <span className="text-caption text-text-secondary">
                       {entry.reason === 'MARKETPLACE_SALE' ? 'فروش در بازار همزیست' : 'اصلاح توسط پشتیبانی'}

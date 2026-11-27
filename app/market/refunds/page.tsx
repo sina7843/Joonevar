@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
 
 const moneyFa = (value: bigint) => value.toLocaleString('fa-IR');
 const when = (value: Date) =>
-  new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(value);
+  new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
 
 /**
  * Deposits owed back — PROMPT-006.

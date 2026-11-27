@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 const dateTimeFa = (value: Date | null) =>
   value === null
     ? '—'
-    : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(value);
+    : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
 
 const moneyFa = (value: bigint | null) => (value === null ? 'تعیین‌نشده' : value.toLocaleString('fa-IR') + ' تومان');
 

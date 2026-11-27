@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 
 const percentFa = (bp: number) => (bp / 100).toLocaleString('fa-IR') + '٪';
 const when = (value: Date | null) =>
-  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(value);
+  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(value);
 
 /**
  * Seller plans — PROMPT-008.

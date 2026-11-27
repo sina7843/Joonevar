@@ -37,7 +37,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 const dateFa = (value: Date | null) =>
-  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(value);
+  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(value);
 
 /** The store's own areas; each page checks the role on the server. */
 const SECTIONS: ReadonlyArray<{ href: string; label: string; icon: IconName }> = [

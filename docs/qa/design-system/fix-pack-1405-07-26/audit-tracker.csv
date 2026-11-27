@@ -365,7 +365,7 @@ FND-011,T25,2,medium,code,FND,,ارقام لاتین و تاریخ ISO خام د
 RTO-022,T25,2,medium,code,RTO,,کلید Latin خام به‌جای برچسب فارسی به اپراتور نشان داده می‌شود,برچسب‌ها و محتوای عملیاتی (*08-content*),,,
 CMPA2-015,T25,2,low,code,CMPA2,,Divider: کامپوننت و کلاس `hz-divider` در کد استفاده نشده است,Divider,,,
 CMPA2-016,T25,2,low,code,CMPA2,,جداکننده‌ی «·» کنار عدد فارسی در سطرهای meta,Divider (vertical بین آیتم‌های meta),,,
-FND-012,T25,2,low,code,FND,,قالب‌بندی تاریخ بدون منطقهٔ زمانی `Asia/Tehran` (۳۹ جا),بازار (عملیات و کاربر)، سفارش‌ها، خریدها، پاداش‌ها، ذخیره‌شده‌ها، فروشنده، داشبورد، هیرو خانه,,,
+FND-012,T25,2,low,code,FND,,قالب‌بندی تاریخ بدون منطقهٔ زمانی `Asia/Tehran` (۳۹ جا),بازار (عملیات و کاربر)، سفارش‌ها، خریدها، پاداش‌ها، ذخیره‌شده‌ها، فروشنده، داشبورد، هیرو خانه,FIXED,DEC-0255,۲۲ قالب‌بندی تاریخ timeZone: Asia/Tehran گرفتند؛ تاریخ مدنی همچنان UTC (درست)؛ دو فایل WIP مالک دست نخورد
 FND-014,T25,2,low,code,FND,,"شناسه و کد نژادنامه در `<span dir=""ltr"" class=""font-mono"">` به‌جای `<bdi dir=""ltr"">` با سبک `id`",`/mating/permits/[id]` (کد شجرهٔ نر و ماده)، تاریخچهٔ تاریخ جفت‌گیری، فرم پاسخ تاریخ,,,
 FND-024,T27,2,medium,needs decision,FND,,۱۰ عکس تأییدشدهٔ افراد (people/*) هیچ‌جا در برنامه نیستند,Avatar در منوی حساب، نوار بالا، ردیف دامپزشک/مالک، متقاضی میز تصمیم، گفت‌وگو,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. Related: GAPS #6 approved per proposal (DEC-0235)
 FND-025,T27,2,medium,code,FND,,seed نمایشی تصویرهای ساختگی گرادیان + emoji + متن تولید می‌کند,پروفایل‌های جفت‌یابی (FULL_BODY و FACE)، و تصاویر پرکنندهٔ آگهی‌های بازار,,,

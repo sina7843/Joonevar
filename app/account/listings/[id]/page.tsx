@@ -38,7 +38,7 @@ const MOVE_LABEL: Partial<Record<ListingStatus, string>> = {
 };
 
 const dateFa = (value: Date | null) =>
-  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(value);
+  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(value);
 
 /**
  * One advert — PROMPT-003. P06 record file: the advert's sections in the main
@@ -329,7 +329,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                       نسخه {revision.number.toLocaleString('fa-IR')} — <bdi dir="ltr">{revision.action}</bdi>
                     </span>
                     <span className="hz-setting__hint">
-                      {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(revision.createdAt)}
+                      {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(revision.createdAt)}
                       {revision.reasonFa ? ' — ' + revision.reasonFa : ''}
                     </span>
                   </div>
@@ -392,7 +392,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             <span data-testid="handover-note">
               {detail.handover.allowed ? 'این حیوان به حداقل سن مجاز تحویل رسیده است.' : (detail.handover.reasonFa ?? '')}
               {detail.handover.from !== null
-                ? ' زودترین تاریخ تحویل: ' + new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(detail.handover.from) + '.'
+                ? ' زودترین تاریخ تحویل: ' + new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(detail.handover.from) + '.'
                 : ''}
             </span>
           </Alert>

@@ -445,7 +445,7 @@ export async function issueHandoverCodeAction(
         'کد تحویل شما: ' +
         issued.code +
         ' — تا ' +
-        new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short' }).format(issued.expiresAt) +
+        new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(issued.expiresAt) +
         ' معتبر است و فقط باید هنگام تحویل به فروشنده گفته شود.',
     };
   } catch (error) {

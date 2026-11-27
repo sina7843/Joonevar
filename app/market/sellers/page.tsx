@@ -27,7 +27,7 @@ import { readQueueQuery, sliceQueue } from '../../../src/domain/queue-query.ts';
 export const dynamic = 'force-dynamic';
 
 const when = (value: Date | null) =>
-  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(value);
+  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
 
 /**
  * Seller applications — PROMPT-008.

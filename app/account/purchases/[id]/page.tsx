@@ -67,10 +67,10 @@ export const dynamic = 'force-dynamic';
 const dateTimeFa = (value: Date | null) =>
   value === null
     ? '—'
-    : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(value);
+    : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
 
-const dayFa = (value: Date) => new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(value);
-const timeFa = (value: Date) => new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short' }).format(value);
+const dayFa = (value: Date) => new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(value);
+const timeFa = (value: Date) => new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
 
 const moneyFa = (value: bigint | null) => (value === null ? '—' : value.toLocaleString('fa-IR'));
 /** A money line: «تعیین‌نشده» when the server has no number yet, never «۰». */

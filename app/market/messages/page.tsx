@@ -17,7 +17,7 @@ import { readQueueQuery, sliceQueue } from '../../../src/domain/queue-query.ts';
 export const dynamic = 'force-dynamic';
 
 const when = (value: Date) =>
-  new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(value);
+  new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
 
 /**
  * Reported chat messages — PROMPT-005.

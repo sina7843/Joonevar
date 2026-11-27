@@ -224,7 +224,7 @@ const fa = (value: bigint | null) => (value === null ? '—' : value.toLocaleStr
  * the money settled outside, or anything else that happened in that room.
  */
 export function handoverStatement(input: StatementInput): string {
-  const when = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full', timeStyle: 'short' }).format(input.at);
+  const when = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(input.at);
   return [
     'صورت‌جلسه تحویل حیوان — نسخه ' + input.version,
     '',

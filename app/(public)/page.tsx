@@ -47,7 +47,7 @@ export function generateMetadata(): Metadata {
 
 const fa = (value: number): string => value.toLocaleString('fa-IR');
 const dateFa = (date: Date): string =>
-  new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+  new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Tehran' }).format(date);
 const row = (cols: number, colsMd: number, item: string): CSSProperties =>
   ({ '--cols': cols, '--cols-md': colsMd, '--row-item': item }) as CSSProperties;
 

@@ -23,7 +23,7 @@ import { updateMarketSettingAction } from '../../actions.ts';
 export const dynamic = 'force-dynamic';
 
 const formatted = (value: Date) =>
-  new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(value);
+  new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
 
 /**
  * The history of one managed value — Phase 3, PROMPT-002.

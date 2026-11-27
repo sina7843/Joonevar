@@ -391,7 +391,7 @@ export async function publicListing(
     handoverFromFa:
       handover.from === null
         ? null
-        : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(handover.from),
+        : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(handover.from),
     listingRevision: row.version,
   };
 }

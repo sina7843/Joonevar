@@ -33,7 +33,7 @@ export const dynamic = 'force-dynamic';
 
 const fa = (value: number): string => value.toLocaleString('fa-IR');
 const when = (value: Date) =>
-  new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(value);
+  new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
 
 const PATH = '/market/listings';
 type Search = Promise<Record<string, string | string[] | undefined>>;
