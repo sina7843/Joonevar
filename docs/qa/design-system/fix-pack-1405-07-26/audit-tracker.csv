@@ -210,13 +210,13 @@ KPUB-040,T12,2,low,needs decision,KPUB,K7 K1,ProductCard: امتیاز، خط ب
 CMPA2-036,T13,2,high,needs decision,CMPA2,K1 K6,ListingCard: آگهی «توافقی» مبلغ را نشان نمی‌دهد و «قیمت توافقی» جای مبلغ می‌نشیند (K1، K6),ListingCard + PriceDisplay آگهی,FIXED,DEC-0245,7g: مبلغ + قابل مذاکره؛ migration 0060
 CMPB-054,T13,2,high,code,CMPB,K1 K14 K6,PriceDisplay · قیمت آگهی «قیمت توافقی» بدون مبلغ است و «قابل مذاکره» نمایش داده نمی‌شود,کارت آگهی (K1، K14) و جعبهٔ خرید آگهی (K6),FIXED,DEC-0245,ListingPrice مبلغ + تومان + قابل مذاکره
 KPUB-027,T13,2,high,code,KPUB,K6,K6 ستون کناری: فرم درون‌خطی «درخواست خرید» به‌جای یک دکمهٔ «پیام به فروشنده»,K6 — کارت قیمت و اقدام,,,
-KPUB-032,T13,2,high,code,KPUB,K6,K6 بخش «والدین» (پدر و مادر) نیست,K6 — «والدین»,,,
+KPUB-032,T13,2,high,code,KPUB,K6,K6 بخش «والدین» (پدر و مادر) نیست,K6 — «والدین»,PARTIAL,DEC-0259,parents section needs a product decision (GAPS #27)
 CMPA2-037,T13,2,medium,code,CMPA2,,ListingCard: سن در meta نیست، «فروخته‌شده» نمایش داده نمی‌شود و ردیف و نشان اضافه دارد,ListingCard,,,
-CMPB-062,T13,2,medium,code,CMPB,K6,SellerCard · کارت فروشندهٔ آگهی بدون لینک، لوگو، badge «تأییدشده» و خطوط کنل است,buy box آگهی حیوان (K6),,,
+CMPB-062,T13,2,medium,code,CMPB,K6,SellerCard · کارت فروشندهٔ آگهی بدون لینک، لوگو، badge «تأییدشده» و خطوط کنل است,buy box آگهی حیوان (K6),PARTIAL,DEC-0259,GAPS #26
 KPUB-029,T13,2,medium,needs decision,KPUB,K6 K1,قیمت آگهی: «قیمت توافقی» بدون مبلغ به‌جای «مبلغ + تومان + قابل مذاکره»,K6، ListingCard (K1 بازار، `/animals-market`، آگهی‌های مشابه) — PriceDisplay,FIXED,DEC-0245,7g
-KPUB-031,T13,2,medium,needs decision,KPUB,K6,K6 «مشخصات حیوان»: ردیف‌ها و پیوند استعلام با طرح فرق دارد,K6 — KeyValueList,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
+KPUB-031,T13,2,medium,needs decision,KPUB,K6,K6 «مشخصات حیوان»: ردیف‌ها و پیوند استعلام با طرح فرق دارد,K6 — KeyValueList,PARTIAL,,birth date Jalali; fact rows kept
 KPUB-033,T13,2,medium,needs decision,KPUB,K6,K6 کارت «مدارک و سلامت» در ستون کناری نیست؛ اظهارات فروشنده و بخش‌های اضافه در ستون اصلی,K6 — «مدارک و سلامت»، پیام‌های اطلاع,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
-KPUB-034,T13,2,medium,needs decision,KPUB,K6,SellerCard در K6: بدون پیوند به کنل، نشان «تأییدشده» و خط‌های کنل,K6 — SellerCard,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
+KPUB-034,T13,2,medium,needs decision,KPUB,K6,SellerCard در K6: بدون پیوند به کنل، نشان «تأییدشده» و خط‌های کنل,K6 — SellerCard,PARTIAL,DEC-0259,no public kennel page or kennel badge data (GAPS #26)
 KPUB-028,T13,2,low,code,KPUB,K6,K6: شمارش معکوس «N روز تا پایان نمایش» نیست,K6 — `hz-countdown`,FIXED,DEC-0255,«N روز تا پایان نمایش» از expiresAt
 KPUB-035,T13,2,low,code,KPUB,K6 K1,ListingCard: فیلدهای خط متا و خط فروشنده,ListingCard (K6 مشابه، `/animals-market`، K1),,,
 KPUB-045,T14,2,high,code,KPUB,,قواعد مشترک P02 در همهٔ فهرست‌های عمومی رعایت نشده است,P02 — `/veterinarians`، `/centers`، `/breeds`، `/associations`، `/clubs`، `/shop`، `/animals-market`، `/places/*`، `/search`، `/mating-finder`، `/vets` (PublicShell),PARTIAL,DEC-0246,ستون فیلتر و Drawer مشترک؛ بقیه قواعد P02 باز

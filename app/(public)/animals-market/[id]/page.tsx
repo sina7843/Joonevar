@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { db } from '../../../../src/db/client.ts';
@@ -228,7 +229,7 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
                   {sexFa ?? 'ثبت نشده'}
                 </Row>
                 <Row label="تاریخ تولد" empty={!listing.animal.birthDate}>
-                  <bdi>{listing.animal.birthDate ?? 'ثبت نشده'}</bdi>
+                  {listing.animal.birthDate ? formatCivilDateFa(listing.animal.birthDate) : 'ثبت نشده'}
                   {listing.animal.birthDateApproximate ? ' (تقریبی)' : ''}
                 </Row>
                 <Row label="میکروچیپ" testId="listing-fact-chip">
