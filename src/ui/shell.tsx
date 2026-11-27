@@ -62,12 +62,18 @@ async function withCounts(actor: Actor, nav: readonly NavItem[]): Promise<readon
   });
 }
 
+/** Up to two initials from a Persian name («سارا احمدی» → «س‌ا»), DS Avatar (CMPA1-026). */
+function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return words.length === 0 ? 'ح' : words.slice(0, 2).map((word) => word.charAt(0)).join('\u200c');
+}
+
 async function who(actor: Actor): Promise<{ name: string; initial: string; role: string; roleCity: string }> {
   const [profile, residence] = await Promise.all([findProfile(db(), actor.accountId), findResidence(db(), actor.accountId)]);
   const name = profile === null ? 'حساب من' : profile.firstName + ' ' + profile.lastName;
   const roleFa = CONTEXT_LABEL_FA[actor.context as ActorContextName];
   // PublicShell user box: «نقش · شهر», the role alone when no city is on file (SHL-024).
-  return { name, initial: name.trim().charAt(0) || 'ح', role: roleFa, roleCity: residence?.city ? roleFa + '، ' + residence.city : roleFa };
+  return { name, initial: initialsOf(name), role: roleFa, roleCity: residence?.city ? roleFa + '، ' + residence.city : roleFa };
 }
 
 /** The account popover's items: the panel, the profile and the way out. */

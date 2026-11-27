@@ -118,7 +118,7 @@ export default function AssociationStatusPage() {
         <ol className="space-y-lg" data-testid="status-trusted">
           {TRUSTED_STEPS.map((step, index) => (
             <li key={step.title} className="flex gap-md">
-              <span className="hz-avatar shrink-0" aria-hidden="true">
+              <span className="hz-step__dot shrink-0" aria-hidden="true">
                 {(index + 1).toLocaleString('fa-IR')}
               </span>
               <span className="min-w-0">
