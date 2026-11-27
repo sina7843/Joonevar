@@ -41,10 +41,7 @@ export function DateHistory({
               <div className="flex items-start justify-between gap-md">
                 <div className="min-w-0">
                   <p className="text-label-sm">
-                    نسخه {row.version} ·{' '}
-                    <bdi dir="ltr" className="hz-id">
-                      {row.matedOn}
-                    </bdi>
+                    {'نسخه ' + row.version.toLocaleString('fa-IR') + '، ' + formatCivilDateFa(row.matedOn)}
                   </p>
                   <p className="mt-2xs text-caption text-text-secondary">
                     اعلام‌کننده: {names[row.declaredByAccountId] ?? '—'} ·{' '}
@@ -52,7 +49,7 @@ export function DateHistory({
                   </p>
                   {row.replacesVersion !== null ? (
                     <p className="mt-2xs text-caption text-text-secondary">
-                      نسخه اصلاحی برای نسخه {row.replacesVersion}
+                      {'نسخه اصلاحی برای نسخه ' + row.replacesVersion.toLocaleString('fa-IR')}
                     </p>
                   ) : null}
                   {row.conflictsWithId ? (

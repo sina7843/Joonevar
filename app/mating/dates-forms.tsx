@@ -1,5 +1,6 @@
 'use client';
 
+import { formatCivilDateFa } from '../../src/domain/calendar.ts';
 import { useActionState, useState } from 'react';
 import { Card } from '../../src/ui/card.tsx';
 import { Button } from '../../src/ui/button.tsx';
@@ -91,14 +92,12 @@ export function RespondToDateForm({
       <div className="hz-section-header hz-section-header--sm">
         <h2 className="hz-section-header__title">
           <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>پاسخ شما به نسخه {version}</span>
+          <span>{'پاسخ شما به نسخه ' + version.toLocaleString('fa-IR')}</span>
         </h2>
       </div>
       <p className="mt-md text-body-sm" data-testid="pending-date-value">
         تاریخ اعلام‌شده:{' '}
-        <bdi dir="ltr" className="hz-id">
-          {matedOn}
-        </bdi>
+        {formatCivilDateFa(matedOn)}
       </p>
 
       <form action={confirm} className="mt-lg space-y-lg" data-testid="confirm-date-form">

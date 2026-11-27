@@ -9,7 +9,7 @@ import { Alert } from '../../../src/ui/alert.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
 import { db } from '../../../src/db/client.ts';
 import { AppError } from '../../../src/domain/errors.ts';
-import { sellerDetail, sellerReviewQueue } from '../../../src/commerce/sellers.ts';
+import { SELLER_DOCUMENT_KIND_FA, sellerDetail, sellerReviewQueue } from '../../../src/commerce/sellers.ts';
 import {
   IBAN_NOTE_FA,
   SELLER_KIND_FA,
@@ -146,8 +146,8 @@ export default async function SellerReviewPage({ searchParams }: { searchParams:
                               <DocFrame
                                 key={document.id}
                                 href={'/api/files/' + document.fileId}
-                                label={document.kind}
-                                linkLabel={'مشاهده ' + document.kind}
+                                label={(SELLER_DOCUMENT_KIND_FA[document.kind] ?? document.kind)}
+                                linkLabel={'مشاهده ' + (SELLER_DOCUMENT_KIND_FA[document.kind] ?? document.kind)}
                                 meta={document.noteFa ?? undefined}
                               />
                             ))}

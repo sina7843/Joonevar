@@ -174,7 +174,7 @@ export async function ContentPanelList({ actor, panel, search }: { actor: Actor;
                           {item.titleFa}
                         </Link>
                         <span className="hz-case__sub">
-                          {'آخرین تغییر: ' + formatInstantFa(item.updatedAt) + ' · نسخه ' + fa(item.revisionNumber)}
+                          {'آخرین تغییر: ' + formatInstantFa(item.updatedAt) + '، نسخه ' + fa(item.revisionNumber)}
                           {item.publicState === 'SCHEDULED' && item.publishAt ? ' · انتشار: ' + formatInstantFa(item.publishAt) : ''}
                         </span>
                       </div>

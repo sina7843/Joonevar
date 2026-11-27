@@ -341,6 +341,14 @@ export async function acceptSellerAgreement(
   return updated!;
 }
 
+/** Persian names of seller document kinds, for the applicant's form and the operator's review (RTO-022). */
+export const SELLER_DOCUMENT_KIND_FA: Readonly<Record<string, string>> = {
+  BUSINESS_LICENCE: 'مجوز کسب‌وکار',
+  REPRESENTATIVE_ID: 'مدرک هویتی نماینده',
+  BANK_PROOF: 'مدرک مالکیت حساب',
+  OTHER: 'مدرک دیگر',
+};
+
 export interface SellerDocumentInput {
   readonly sellerId: string;
   readonly kind: 'BUSINESS_LICENCE' | 'REPRESENTATIVE_ID' | 'BANK_PROOF' | 'OTHER';

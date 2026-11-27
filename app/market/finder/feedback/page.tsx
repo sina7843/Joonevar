@@ -26,7 +26,7 @@ export default async function FinderFeedbackPage({ searchParams }: { searchParam
   }
   const query = readQueueQuery(await searchParams);
   const titleOf = (r: (typeof rows)[number]) =>
-    r.score.toLocaleString('fa-IR') + ' از ۵ · ' + REQUEST_STATUS_FA[r.outcome as RequestStatus] + ' · ' + ROUTE_FA[r.route];
+    r.score.toLocaleString('fa-IR') + ' از ۵، ' + REQUEST_STATUS_FA[r.outcome as RequestStatus] + ' · ' + ROUTE_FA[r.route];
   const page = sliceQueue(rows, query, {
     text: (r) => titleOf(r) + ' ' + (r.bodyFa ?? ''),
     at: (r) => r.createdAt,

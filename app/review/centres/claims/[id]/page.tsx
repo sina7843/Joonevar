@@ -141,7 +141,7 @@ export default async function ReviewCentreClaimPage({ params }: { params: Promis
           ) : null}
           {claim.reviewNoteFa ? (
             <p className="text-caption text-text-secondary" data-testid="claim-last-note">
-              {'آخرین تصمیم: ' + claim.reviewNoteFa + (claim.reviewedAt ? ' · ' + formatInstantFa(claim.reviewedAt) : '')}
+              {'آخرین تصمیم: ' + claim.reviewNoteFa + (claim.reviewedAt ? '، ' + formatInstantFa(claim.reviewedAt) : '')}
             </p>
           ) : null}
         </Panel>

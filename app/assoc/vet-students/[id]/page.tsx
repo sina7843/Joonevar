@@ -124,7 +124,7 @@ export default async function AssocVetStudentCasePage({ params }: { params: Prom
             <ol className="space-y-sm text-body-sm" data-testid="student-submissions">
               {detail.submissions.map((submission) => (
                 <li key={submission.version}>
-                  {'نسخه ' + submission.version.toLocaleString('fa-IR') + ' · ' + formatInstantFa(submission.submittedAt) + ' · '}
+                  {'نسخه ' + submission.version.toLocaleString('fa-IR') + '، ' + formatInstantFa(submission.submittedAt) + '، '}
                   {submission.fields.universityFa + ' · '}
                   <bdi dir="ltr">{submission.fields.studentNumber}</bdi>
                 </li>

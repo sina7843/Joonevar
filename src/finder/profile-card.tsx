@@ -95,7 +95,7 @@ export function MatingProfileCardView({
             {
               key: 'سابقه ثبت‌شده',
               value:
-                fa(card.confirmedMatings) + ' جفت‌گیری تأییدشده · ' + fa(card.births) + ' زایمان · ' + fa(card.registeredOffspring) + ' توله ثبت‌شده',
+                fa(card.confirmedMatings) + ' جفت‌گیری تأییدشده، ' + fa(card.births) + ' زایمان، ' + fa(card.registeredOffspring) + ' توله ثبت‌شده',
             },
             {
               key: 'شجره‌نامه',

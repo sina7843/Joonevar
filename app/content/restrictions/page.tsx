@@ -59,7 +59,7 @@ export default async function ContentRestrictionsPage({ searchParams }: { search
               sub={
                 <>
                   <span className="block text-body-sm text-text-primary">{row.reason}</span>
-                  {'از ' + formatInstantFa(row.startsAt) + ' · ' + (row.endsAt ? 'تا ' + formatInstantFa(row.endsAt) : 'تا برداشتن')}
+                  {'از ' + formatInstantFa(row.startsAt) + '، ' + (row.endsAt ? 'تا ' + formatInstantFa(row.endsAt) : 'تا برداشتن')}
                   {row.liftedAt ? ' · برداشته شد: ' + formatInstantFa(row.liftedAt) + ' — ' + (row.liftReason ?? '') : ''}
                 </>
               }

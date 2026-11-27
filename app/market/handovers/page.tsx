@@ -91,7 +91,7 @@ export default async function HandoverRecoveryPage({ searchParams }: { searchPar
                     name={entry.animalNameFa}
                     sub={
                       <>
-                        {'زمان قرار: ' + when(entry.scheduledAt) + ' · '}
+                        {'زمان قرار: ' + when(entry.scheduledAt) + '، '}
                         <Link href={'/account/purchases/' + entry.inquiryId} className="hz-link">
                           پرونده معامله
                         </Link>

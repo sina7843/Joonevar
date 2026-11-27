@@ -67,7 +67,7 @@ export default async function SellerPlansPage() {
                     {plan.code}
                   </bdi>
                   <span className="hz-setting__hint">
-                    {'نسخه ' + plan.version.toLocaleString('fa-IR') + ' · ' + plan.durationDays.toLocaleString('fa-IR') + ' روز · سقف محصول: ' +
+                    {'نسخه ' + plan.version.toLocaleString('fa-IR') + '، ' + plan.durationDays.toLocaleString('fa-IR') + ' روز · سقف محصول: ' +
                       (plan.productLimit === null ? 'بدون سقف' : plan.productLimit.toLocaleString('fa-IR')) + ' · کارمزد ' + percentFa(plan.commissionPercentBp)}
                   </span>
                 </div>
@@ -96,7 +96,7 @@ export default async function SellerPlansPage() {
                     <span className="hz-setting__name">{plan.labelFa}</span>
                     <span className="hz-setting__hint">
                       <bdi dir="ltr">{plan.code}</bdi>
-                      {' — نسخه ' + plan.version.toLocaleString('fa-IR') + ' · ' + when(plan.publishedAt)}
+                      {' — نسخه ' + plan.version.toLocaleString('fa-IR') + '، ' + when(plan.publishedAt)}
                     </span>
                   </div>
                   <div className="hz-setting__end">

@@ -517,7 +517,7 @@ test('the owner declares pregnancy without a vet, and the permit is untouched', 
   await owner.getByTestId('submit-pregnancy').click();
   await owner.getByTestId('declaration-2').waitFor();
   const history = await owner.getByTestId('declaration-history').innerText();
-  assert.ok(history.includes('تعداد تخمینی 4') && history.includes('تعداد تخمینی 5'));
+  assert.ok(history.includes('تعداد تخمینی ۴') && history.includes('تعداد تخمینی ۵'));
   await owner.screenshot({ path: path.join(SHOTS, 'pregnancy-versions.png'), fullPage: true });
 
   // The permit itself is exactly as it was issued.
@@ -597,7 +597,7 @@ test('the assigned vet records an independent result and a difference stays neut
 
   // The declaration itself was not rewritten by the vet's number.
   const declaration = await dam.getByTestId('declaration-history').innerText();
-  assert.ok(declaration.includes('تعداد تخمینی 5'));
+  assert.ok(declaration.includes('تعداد تخمینی ۵'));
 });
 
 test('birth counts, provisional puppies, a correction and a later death', async () => {

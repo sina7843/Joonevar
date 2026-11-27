@@ -85,7 +85,7 @@ export default async function FinderOverviewPage() {
             </dl>
           </Panel>
           <Panel title="ظرفیت">
-            <p className="text-body-sm">{'پروفایل فعال: ' + fa(view.capacity.activeProfiles) + ' · ظرفیت اشتراک‌های فعال: ' + fa(view.capacity.subscribedCapacity)}</p>
+            <p className="text-body-sm">{'پروفایل فعال: ' + fa(view.capacity.activeProfiles) + '، ظرفیت اشتراک‌های فعال: ' + fa(view.capacity.subscribedCapacity)}</p>
             <Rows rows={view.capacity.byState} testId="finder-overview-states" />
           </Panel>
           <Panel title={'قیف درخواست (' + fa(view.sinceDays) + ' روز اخیر)'}>
@@ -99,14 +99,14 @@ export default async function FinderOverviewPage() {
             </dl>
           </Panel>
           <Panel title="قرارداد و مسیر">
-            <p className="text-body-sm">{'آغازشده: ' + fa(view.contracts.started) + ' · تأییدشده: ' + fa(view.contracts.confirmed) + ' · لغوشده: ' + fa(view.contracts.cancelled)}</p>
+            <p className="text-body-sm">{'آغازشده: ' + fa(view.contracts.started) + '، تأییدشده: ' + fa(view.contracts.confirmed) + '، لغوشده: ' + fa(view.contracts.cancelled)}</p>
             <Rows rows={view.handoff} testId="finder-overview-handoff" />
-            <p className="text-body-sm">{'تاریخ تأییدشده: ' + fa(view.dates.confirmed) + ' · در انتظار تأیید: ' + fa(view.dates.pending) + ' · مغایرت: ' + fa(view.dates.conflicted)}</p>
+            <p className="text-body-sm">{'تاریخ تأییدشده: ' + fa(view.dates.confirmed) + '، در انتظار تأیید: ' + fa(view.dates.pending) + '، مغایرت: ' + fa(view.dates.conflicted)}</p>
           </Panel>
           <Panel title="گزارش‌ها و محدودیت‌ها">
-            <p className="text-body-sm">{'باز: ' + fa(view.reports.open) + ' · تصمیم‌گرفته: ' + fa(view.reports.decided) + ' · اعتراض باز: ' + fa(view.reports.openAppeals)}</p>
+            <p className="text-body-sm">{'باز: ' + fa(view.reports.open) + '، تصمیم‌گرفته: ' + fa(view.reports.decided) + '، اعتراض باز: ' + fa(view.reports.openAppeals)}</p>
             <Rows rows={view.reports.byCategory} testId="finder-overview-categories" />
-            <p className="text-body-sm">{'تعلیق جفت‌یابی فعال: ' + fa(view.sanctions.finderAccess) + ' · حساب محدود: ' + fa(view.sanctions.account)}</p>
+            <p className="text-body-sm">{'تعلیق جفت‌یابی فعال: ' + fa(view.sanctions.finderAccess) + '، حساب محدود: ' + fa(view.sanctions.account)}</p>
           </Panel>
           <Panel title="سلامت اعلان‌ها">
             <p className="text-caption text-text-secondary">«ارسال‌شده» برای پیامک یعنی ارائه‌دهنده پذیرفته است، نه اینکه به گوشی رسیده باشد؛ در حالت محلی هیچ ارسال واقعی رخ نمی‌دهد.</p>

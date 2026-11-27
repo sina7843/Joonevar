@@ -36,7 +36,7 @@ export default async function AssocClubsPage({ searchParams }: { searchParams: P
     <OpsShell actor={guard.actor} title="کلاب‌ها" pathname="/assoc/clubs" nav={ASSOC_NAV}>
       <p className="hz-page-header__meta">
         <span className="hz-page-header__meta-item">
-          {queue.waiting.length.toLocaleString('fa-IR') + ' کلاب در انتظار تأیید · ' + queue.requests.length.toLocaleString('fa-IR') + ' درخواست مالکیت'}
+          {queue.waiting.length.toLocaleString('fa-IR') + ' کلاب در انتظار تأیید، ' + queue.requests.length.toLocaleString('fa-IR') + ' درخواست مالکیت'}
         </span>
         <span className="hz-page-header__meta-item">
           تأیید اولیه کلاب و تصمیم درباره مالکیت آن با انجمن است. هر تصمیم دلیل می‌خواهد و در تاریخچه می‌ماند.

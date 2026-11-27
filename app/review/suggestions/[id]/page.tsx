@@ -127,7 +127,7 @@ export default async function ReviewSuggestionPage({ params }: { params: Promise
           {suggestion.noteFa ? <p className="whitespace-pre-line text-body-sm">{suggestion.noteFa}</p> : null}
           {suggestion.reviewNoteFa ? (
             <p className="text-caption text-text-secondary" data-testid="suggestion-last-note">
-              {'آخرین تصمیم: ' + suggestion.reviewNoteFa + (suggestion.reviewedAt ? ' · ' + formatInstantFa(suggestion.reviewedAt) : '')}
+              {'آخرین تصمیم: ' + suggestion.reviewNoteFa + (suggestion.reviewedAt ? '، ' + formatInstantFa(suggestion.reviewedAt) : '')}
             </p>
           ) : null}
         </Panel>

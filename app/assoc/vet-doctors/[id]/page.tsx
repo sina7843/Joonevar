@@ -145,7 +145,7 @@ export default async function AssocVetDoctorCasePage({ params }: { params: Promi
             <ol className="space-y-sm text-body-sm" data-testid="doctor-submissions">
               {detail.submissions.map((submission) => (
                 <li key={submission.version}>
-                  {'نسخه ' + submission.version.toLocaleString('fa-IR') + ' · ' + formatInstantFa(submission.submittedAt) + ' · ' + (SCOPE_FA[submission.fields.practiceScope] ?? '') + ' · '}
+                  {'نسخه ' + submission.version.toLocaleString('fa-IR') + '، ' + formatInstantFa(submission.submittedAt) + '، ' + (SCOPE_FA[submission.fields.practiceScope] ?? '') + ' · '}
                   <bdi dir="ltr">{submission.fields.councilCode}</bdi>
                 </li>
               ))}

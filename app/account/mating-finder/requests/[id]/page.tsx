@@ -179,7 +179,7 @@ export default async function FinderRequestPage({ params }: { params: Promise<{ 
               <span data-testid="finder-contract-state">
                 <StatusBadge status={contract.contract.status === 'DRAFTING' ? 'DRAFT' : contract.contract.status} />
               </span>
-              <span className="text-caption">{'نسخه ' + fa(contract.current.number) + ' · تأیید شما: ' + (contract.approvedByMe ? 'بله' : 'نه') + ' · تأیید طرف مقابل: ' + (contract.approvedByOther ? 'بله' : 'نه')}</span>
+              <span className="text-caption">{'نسخه ' + fa(contract.current.number) + '، تأیید شما: ' + (contract.approvedByMe ? 'بله' : 'نه') + ' · تأیید طرف مقابل: ' + (contract.approvedByOther ? 'بله' : 'نه')}</span>
             </div>
             <p className="mt-xs text-caption">
               <bdi dir="ltr" className="hz-id break-all" data-testid="finder-contract-hash">{contract.current.contentHash}</bdi>

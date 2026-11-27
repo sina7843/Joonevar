@@ -84,7 +84,7 @@ export default async function ContentReportsPage({ searchParams }: { searchParam
                 linkTestId={'report-queue-item-' + entry.contentId}
                 sub={
                   <>
-                    {'نخستین گزارش: ' + formatInstantFa(entry.firstAt) + ' · آخرین گزارش: ' + formatInstantFa(entry.latestAt)}
+                    {'نخستین گزارش: ' + formatInstantFa(entry.firstAt) + '، آخرین گزارش: ' + formatInstantFa(entry.latestAt)}
                     {' · '}
                     <span className={entry.openReports >= 3 ? 'hz-report__count hz-report__count--high' : 'hz-report__count'}>
                       {fa(entry.openReports) + ' گزارش باز'}

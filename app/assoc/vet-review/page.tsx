@@ -138,7 +138,7 @@ export default async function AssocVetReviewPage({ searchParams }: { searchParam
                   code={item.code}
                   sub={
                     <>
-                      {'نسخه ' + item.submissionVersion.toLocaleString('fa-IR') + ' · ' + formatInstantFa(new Date(item.updatedAt))}
+                      {'نسخه ' + item.submissionVersion.toLocaleString('fa-IR') + '، ' + formatInstantFa(new Date(item.updatedAt))}
                       {' · '}
                       {item.claimedByMe || item.claimedByOther ? (
                         <span data-testid="review-item-claim">{item.claimedByMe ? 'در دست شما' : 'در دست بررسی‌کننده دیگر'}</span>

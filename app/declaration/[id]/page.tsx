@@ -152,7 +152,7 @@ export default async function DeclarationPage({ params }: { params: Promise<{ id
                 <li key={note.id} className="rounded-lg border border-border-default p-lg">
                   <p className="text-label-sm">
                     {NOTE_KIND_FA[note.kind] ?? note.kind}
-                    {note.noteDate ? ' · ' + formatCivilDateFa(note.noteDate) : ''}
+                    {note.noteDate ? '، ' + formatCivilDateFa(note.noteDate) : ''}
                   </p>
                   {note.noteFa ? <p className="mt-sm text-body-sm">{note.noteFa}</p> : null}
                   <p className="mt-2xs text-caption text-text-secondary">UNVERIFIED</p>

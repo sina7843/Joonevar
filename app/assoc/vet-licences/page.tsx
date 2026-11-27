@@ -77,7 +77,7 @@ export default async function AssocVetLicencesPage({
                 href={'/assoc/vet-licences/' + item.id}
                 linkLabel="بررسی پرونده"
                 linkTestId="open-licence-case"
-                sub={<>{(item.newDoctor ? 'دکتر تازه (کد نظام و پروانه) · ' : 'دکتر با کد نظام تأییدشده · ') + 'کد پروانه '}<bdi dir="ltr">{item.licenceCode ?? '—'}</bdi>{' · نسخه ' + item.submissionVersion.toLocaleString('fa-IR') + ' · ' + formatInstantFa(new Date(item.updatedAt))}</>}
+                sub={<>{(item.newDoctor ? 'دکتر تازه (کد نظام و پروانه) · ' : 'دکتر با کد نظام تأییدشده · ') + 'کد پروانه '}<bdi dir="ltr">{item.licenceCode ?? '—'}</bdi>{' · نسخه ' + item.submissionVersion.toLocaleString('fa-IR') + '، ' + formatInstantFa(new Date(item.updatedAt))}</>}
                 ageDays={ageInDays(new Date(item.firstSubmittedAt ?? item.updatedAt))}
                 status={keyStatus(vetCaseKey(item.status))}
                 owner={view === 'OPEN' ? 'ASSOCIATION' : view === 'CORRECTION' ? 'USER' : null}

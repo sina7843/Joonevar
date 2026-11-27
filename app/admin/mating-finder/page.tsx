@@ -170,7 +170,7 @@ export default async function AdminMatingFinderPage() {
                       </h3>
                       {current ? (
                         <span className="hz-setting__hint">
-                          {current.titleFa + ' · ' + price(current.priceToman) + ' · ظرفیت ' + fa(current.activeAnimalCapacity) + ' · ' + SUSPENSION_POLICY_FA[current.suspensionPolicy]}
+                          {current.titleFa + ' · ' + price(current.priceToman) + ' · ظرفیت ' + fa(current.activeAnimalCapacity) + '، ' + SUSPENSION_POLICY_FA[current.suspensionPolicy]}
                           {slot.problemFa ? ' · ' + slot.problemFa : ''}
                         </span>
                       ) : (
@@ -223,7 +223,7 @@ export default async function AdminMatingFinderPage() {
                         {FINDER_AUDIENCE_FA[row.audience] + ' ' + FINDER_DURATION_FA[row.durationMonths as FinderDuration] + ' · نسخه ' + fa(row.version)}
                       </span>
                       <span className="hz-setting__hint">
-                        {price(row.priceToman) + ' · ظرفیت ' + fa(row.activeAnimalCapacity) + ' · ' + formatInstantFa(row.publishedAt) + ' · ' + row.reasonFa}
+                        {price(row.priceToman) + ' · ظرفیت ' + fa(row.activeAnimalCapacity) + '، ' + formatInstantFa(row.publishedAt) + '، ' + row.reasonFa}
                         {row.archiveReasonFa ? ' · بایگانی: ' + row.archiveReasonFa : ''}
                       </span>
                     </div>

@@ -142,7 +142,7 @@ export default async function ContentReportDetailPage({ params }: { params: Prom
                 ...data.decided.map((report) => ({
                   id: report.id,
                   title: REASON_FA[report.reason] + (report.decision ? ' ← ' + DECISION_FA[report.decision] : ''),
-                  whenFa: (report.decidedByName ?? 'ادمین محتوا') + (report.decidedAt ? ' · ' + formatInstantFa(report.decidedAt) : ''),
+                  whenFa: (report.decidedByName ?? 'ادمین محتوا') + (report.decidedAt ? '، ' + formatInstantFa(report.decidedAt) : ''),
                   status: { tone: report.status === 'DISMISSED' ? ('neutral' as const) : ('success' as const), label: REPORT_STATUS_FA[report.status] },
                   body: report.decisionReason ?? undefined,
                   at: report.decidedAt ?? undefined,
@@ -150,7 +150,7 @@ export default async function ContentReportDetailPage({ params }: { params: Prom
                 ...data.open.map((report, index) => ({
                   id: 'open-' + report.id,
                   title: 'گزارش دریافت شد: ' + REASON_FA[report.reason],
-                  whenFa: 'گزارش‌دهنده ' + fa(reporterNumber.get(report.id) ?? 0) + ' · ' + formatInstantFa(report.createdAt),
+                  whenFa: 'گزارش‌دهنده ' + fa(reporterNumber.get(report.id) ?? 0) + '، ' + formatInstantFa(report.createdAt),
                   current: index === 0,
                   at: report.createdAt,
                 })),

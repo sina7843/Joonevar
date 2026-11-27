@@ -178,7 +178,7 @@ export default async function VetProfileAccountPage({ searchParams }: { searchPa
                     {'وضعیت دوره معتمد: '}
                     <span data-testid="trusted-period-standing">{trustedPeriod.isTrustedNow ? (trustedPeriod.inGrace ? 'در مهلت ارفاقی' : 'فعال') : 'فعال نیست'}</span>
                     {' · پایان دوره ' + formatInstantFa(new Date(trustedPeriod.endsAt))}
-                    {trustedPeriod.daysLeft !== null && trustedPeriod.isTrustedNow ? ' · ' + trustedPeriod.daysLeft.toLocaleString('fa-IR') + ' روز مانده' : ''}
+                    {trustedPeriod.daysLeft !== null && trustedPeriod.isTrustedNow ? '، ' + trustedPeriod.daysLeft.toLocaleString('fa-IR') + ' روز مانده' : ''}
                   </p>
                 ) : null}
 
@@ -388,7 +388,7 @@ export default async function VetProfileAccountPage({ searchParams }: { searchPa
             </div>
             {licenceCase.fields ? (
               <p className="hz-caption">
-                {(SCOPE_FA[licenceCase.fields.practiceScope] ?? '') + ' · تاریخ پروانه ' + formatCivilDateFa(licenceCase.fields.licenceDate) + ' · نسخه ' + licenceCase.submissionVersion.toLocaleString('fa-IR')}
+                {(SCOPE_FA[licenceCase.fields.practiceScope] ?? '') + ' · تاریخ پروانه ' + formatCivilDateFa(licenceCase.fields.licenceDate) + '، نسخه ' + licenceCase.submissionVersion.toLocaleString('fa-IR')}
               </p>
             ) : null}
             {licenceCase.status === 'NEEDS_CORRECTION' || licenceCase.status === 'LICENSE_APPROVED_AWAITING_PAYMENT' ? (
@@ -409,7 +409,7 @@ export default async function VetProfileAccountPage({ searchParams }: { searchPa
                   {'وضعیت دوره فعالیت: '}
                   <span data-testid="licence-period-standing">{LICENCE_STANDING_FA[licence.standing]}</span>
                   {licence.endsAt ? ' · پایان دوره ' + formatInstantFa(new Date(licence.endsAt)) : ''}
-                  {licence.daysLeft !== null && licence.standing === 'ACTIVE' ? ' · ' + licence.daysLeft.toLocaleString('fa-IR') + ' روز مانده' : ''}
+                  {licence.daysLeft !== null && licence.standing === 'ACTIVE' ? '، ' + licence.daysLeft.toLocaleString('fa-IR') + ' روز مانده' : ''}
                 </p>
                 {licence.standing === 'GRACE' ? (
                   <Alert tone="warning" title="دوره فعالیت شما تمام شده و در مهلت ارفاقی است">

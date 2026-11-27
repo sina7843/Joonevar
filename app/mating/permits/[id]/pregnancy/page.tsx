@@ -147,7 +147,7 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
                 >
                   <p className="text-label-sm">
                     نسخه {row.version} · {yesNo(row.pregnant)}
-                    {row.expectedCount !== null ? ' · تعداد تخمینی ' + row.expectedCount : ''}
+                    {row.expectedCount !== null ? '، تعداد تخمینی ' + row.expectedCount.toLocaleString('fa-IR') : ''}
                   </p>
                   <p className="mt-2xs text-caption text-text-secondary">
                     {formatCivilDateFa(row.declaredAt.toISOString().slice(0, 10))} · UNVERIFIED
@@ -190,7 +190,7 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
                     <div>
                       <p className="text-label-sm" data-testid="vet-result-value">
                         {yesNo(latest.pregnant)}
-                        {latest.expectedCount !== null ? ' · تعداد تخمینی ' + latest.expectedCount : ''}
+                        {latest.expectedCount !== null ? '، تعداد تخمینی ' + latest.expectedCount.toLocaleString('fa-IR') : ''}
                       </p>
                       <p className="mt-2xs text-caption text-text-secondary" data-testid="vet-result-identity">
                         {latest.vetNameFa} · کد نظام {latest.councilCode} · {locationNameFa ?? '—'} ·{' '}
@@ -201,9 +201,9 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
                         (records.declaration.expectedCount ?? null) !== (latest.expectedCount ?? null)) ? (
                         <p className="mt-sm text-body-sm" data-testid="mismatch-values">
                           {MISMATCH_LABEL_FA}: اعلام مالک «{yesNo(records.declaration.pregnant)}
-                          {records.declaration.expectedCount !== null ? ' · ' + records.declaration.expectedCount : ''}»
+                          {records.declaration.expectedCount !== null ? '، ' + records.declaration.expectedCount.toLocaleString('fa-IR') : ''}»
                           و نتیجه دامپزشک «{yesNo(latest.pregnant)}
-                          {latest.expectedCount !== null ? ' · ' + latest.expectedCount : ''}».
+                          {latest.expectedCount !== null ? '، ' + latest.expectedCount.toLocaleString('fa-IR') : ''}».
                         </p>
                       ) : null}
                       {results.length > 1 ? (

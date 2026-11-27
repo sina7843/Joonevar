@@ -19,7 +19,7 @@ import { createRequest, respondToRequest } from '../../src/finder/requests.ts';
 import { confirmContract, contractView, requestContractCode, startContract } from '../../src/finder/contracts.ts';
 import { localTestSmsSender } from '../../src/adapters/registry.ts';
 import { loadEnv } from '../../src/config/env.ts';
-import { addDays, todayCivil } from '../../src/domain/calendar.ts';
+import { addDays, formatCivilDateFa, todayCivil } from '../../src/domain/calendar.ts';
 import type { Actor } from '../../src/authz/actor.ts';
 import type { AccountId } from '../../src/domain/ids.ts';
 import { BASE_URL, DATABASE_URL, MOBILE, clearSyntheticOtp, expectText, newSyntheticMobile, signIn, syntheticNationalId } from './support.ts';
@@ -156,7 +156,7 @@ test('consequence screen, personal record, a date proposed by one owner and conf
     await a.getByTestId('awaiting-counterparty').waitFor();
 
     await b.goto(personalUrl, { waitUntil: 'load' });
-    assert.match(await b.getByTestId('pending-date-value').innerText(), new RegExp(today));
+    assert.match(await b.getByTestId('pending-date-value').innerText(), new RegExp(formatCivilDateFa(today)));
     await b.getByTestId('confirm-date').click();
     // The confirm form leaves the page once nothing is pending; the page state is the evidence.
     await expectText(b, 'جفت‌گیری تأییدشده');

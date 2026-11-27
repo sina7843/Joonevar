@@ -160,7 +160,7 @@ export default async function AssocVetLicenceCasePage({ params }: { params: Prom
             <ol className="space-y-sm text-body-sm" data-testid="licence-submissions">
               {detail.submissions.map((submission) => (
                 <li key={submission.version}>
-                  {'نسخه ' + submission.version.toLocaleString('fa-IR') + ' · ' + formatInstantFa(submission.submittedAt) + ' · کد پروانه '}
+                  {'نسخه ' + submission.version.toLocaleString('fa-IR') + '، ' + formatInstantFa(submission.submittedAt) + '، کد پروانه '}
                   <bdi dir="ltr">{submission.fields.licenceCode}</bdi>
                   {' · تاریخ ' + formatCivilDateFa(submission.fields.licenceDate)}
                 </li>

@@ -77,7 +77,7 @@ export default async function AssocVetStudentsPage({
                 href={'/assoc/vet-students/' + item.id}
                 linkLabel="بررسی پرونده"
                 linkTestId="open-student-case"
-                sub={<>{(item.universityFa ?? '—') + ' · شماره دانشجویی '}<bdi dir="ltr">{item.studentNumber ?? '—'}</bdi>{' · نسخه ' + item.submissionVersion.toLocaleString('fa-IR') + ' · ' + formatInstantFa(new Date(item.updatedAt))}</>}
+                sub={<>{(item.universityFa ?? '—') + ' · شماره دانشجویی '}<bdi dir="ltr">{item.studentNumber ?? '—'}</bdi>{' · نسخه ' + item.submissionVersion.toLocaleString('fa-IR') + '، ' + formatInstantFa(new Date(item.updatedAt))}</>}
                 ageDays={ageInDays(new Date(item.firstSubmittedAt ?? item.updatedAt))}
                 status={keyStatus(vetCaseKey(item.status))}
                 owner={view === 'OPEN' ? 'ASSOCIATION' : view === 'CORRECTION' ? 'USER' : null}

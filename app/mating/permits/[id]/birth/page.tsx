@@ -110,8 +110,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">تعداد اعلام‌شده در نسخه فعلی</dt>
                 <dd className="hz-kv__value" data-testid="current-counts">
-                  {view.current?.liveCount ?? 0} زنده · {view.current?.deadCount ?? 0} مرده (نسخه{' '}
-                  {view.current?.version ?? 1})
+                  {(view.current?.liveCount ?? 0).toLocaleString('fa-IR') + ' زنده، ' + (view.current?.deadCount ?? 0).toLocaleString('fa-IR') + ' مرده (نسخه ' + (view.current?.version ?? 1).toLocaleString('fa-IR') + ')'}
                 </dd>
               </div>
               <div className="hz-kv__row">
@@ -249,8 +248,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
                   data-testid={'birth-version-' + row.version}
                 >
                   <p className="text-label-sm">
-                    نسخه {row.version} · {row.liveCount} زنده · {row.deadCount} مرده ·{' '}
-                    {row.kind === 'INITIAL' ? 'گزارش اولیه' : 'اصلاح'}
+                    {'نسخه ' + row.version.toLocaleString('fa-IR') + '، ' + row.liveCount.toLocaleString('fa-IR') + ' زنده، ' + row.deadCount.toLocaleString('fa-IR') + ' مرده، ' + (row.kind === 'INITIAL' ? 'گزارش اولیه' : 'اصلاح')}
                   </p>
                   <p className="mt-2xs text-caption text-text-secondary">
                     {formatCivilDateFa(row.declaredAt.toISOString().slice(0, 10))}

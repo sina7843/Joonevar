@@ -415,9 +415,9 @@ export async function noticeCorrectedResult(
 
   const noticeFa =
     'نتیجه اصلاحی نسخه ' +
-    correctedVersion +
+    correctedVersion.toLocaleString('fa-IR') +
     ' برای این حیوان ثبت شده است. این سند بر اساس نسخه ' +
-    document.issuedFromResultVersion +
+    document.issuedFromResultVersion.toLocaleString('fa-IR') +
     ' صادر شده و بدون تغییر باقی می‌ماند.';
 
   await tx

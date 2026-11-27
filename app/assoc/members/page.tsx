@@ -114,7 +114,7 @@ export default async function AssocMembersPage({
                     key={item.id}
                     testId="membership-awaiting-correction"
                     type="درخواست عضویت"
-                    name={'در انتظار اصلاح متقاضی · ' + formatInstantFa(new Date(item.updatedAt)) + (item.reviewNoteFa ? ' — ' + item.reviewNoteFa : '')}
+                    name={'در انتظار اصلاح متقاضی، ' + formatInstantFa(new Date(item.updatedAt)) + (item.reviewNoteFa ? ' — ' + item.reviewNoteFa : '')}
                     status={keyStatus('NEEDS_CORRECTION')}
                     owner="USER"
                   />

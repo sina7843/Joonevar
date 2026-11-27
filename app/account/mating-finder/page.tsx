@@ -215,7 +215,7 @@ export default async function MatingFinderAccountPage() {
                 >
                   <span className="hz-body-sm min-w-0">
                     {'طرح ' + FINDER_AUDIENCE_FA[row.audience] + ' ' + FINDER_DURATION_FA[row.durationMonths as FinderDuration] +
-                      ' · نسخه ' + fa(row.planVersion) + ' · ' + price(row.priceToman) +
+                      ' · نسخه ' + fa(row.planVersion) + '، ' + price(row.priceToman) +
                       (row.startsAt && row.endsAt ? ' · از ' + formatInstantFa(row.startsAt) + ' تا ' + formatInstantFa(row.endsAt) : '')}
                   </span>
                   <StatusBadge status={row.status === 'ACTIVE' && row.endsAt && row.endsAt.getTime() <= now.getTime() ? 'EXPIRED' : row.status} />

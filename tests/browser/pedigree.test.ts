@@ -576,7 +576,7 @@ test('an appeal is answered by the centre and a correction never rewrites the is
     await owner.page.waitForURL('**/pedigree/appeals/**');
     assert.equal((await owner.page.getByTestId('appeal-status').textContent())?.trim(), 'پاسخ داده شد');
     await expectText(owner.page, 'بازبینی انجام شد');
-    await expectText(owner.page, 'نتیجه اصلاحی نسخه 2');
+    await expectText(owner.page, 'نتیجه اصلاحی نسخه ۲');
     await expectText(owner.page, 'ثبت اعتراض اجازه ویرایش آن را به کاربر نمی‌دهد');
     await owner.page.screenshot({ path: path.join(SHOTS, 'appeal-answered.png'), fullPage: true });
 

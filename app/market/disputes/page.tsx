@@ -89,7 +89,7 @@ export default async function DisputeQueuePage({ searchParams }: { searchParams:
                   name={entry.animalNameFa}
                   sub={
                     <>
-                      {'بیعانه: ' + moneyFa(entry.depositAmountToman) + ' تومان · طرح‌کننده: ' + (entry.openedByParty === 'BUYER' ? 'خریدار' : 'فروشنده') + ' · ' + when(entry.createdAt) + ' · '}
+                      {'بیعانه: ' + moneyFa(entry.depositAmountToman) + ' تومان · طرح‌کننده: ' + (entry.openedByParty === 'BUYER' ? 'خریدار' : 'فروشنده') + '، ' + when(entry.createdAt) + '، '}
                       <Link href={'/account/purchases/' + entry.inquiryId} className="hz-link">
                         گفت‌وگوی معامله
                       </Link>

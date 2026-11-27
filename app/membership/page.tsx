@@ -113,7 +113,7 @@ export default async function MembershipPage() {
                     <dd className="hz-kv__value" data-testid="membership-ends-at">
                       {formatCivilDateFa(standing.endsAt.slice(0, 10))}
                       {standing.daysLeft !== null && standing.valid
-                        ? ' · ' + standing.daysLeft.toLocaleString('fa-IR') + ' روز مانده'
+                        ? '، ' + standing.daysLeft.toLocaleString('fa-IR') + ' روز مانده'
                         : ''}
                     </dd>
                   </div>

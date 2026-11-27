@@ -87,7 +87,7 @@ export default async function RefundQueuePage({ searchParams }: { searchParams: 
                     <>
                       {entry.animalNameFa + ' · گیرنده: '}
                       <bdi dir="ltr">{entry.recipientMobile}</bdi>
-                      {' · تلاش‌ها: ' + entry.attempts.toLocaleString('fa-IR') + ' · ' + when(entry.createdAt) + ' · '}
+                      {' · تلاش‌ها: ' + entry.attempts.toLocaleString('fa-IR') + '، ' + when(entry.createdAt) + '، '}
                       <Link href={'/account/purchases/' + entry.inquiryId} className="hz-link">
                         معامله
                       </Link>

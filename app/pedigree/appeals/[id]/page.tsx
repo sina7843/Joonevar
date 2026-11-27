@@ -76,7 +76,7 @@ export default async function AppealPage({ params }: { params: Promise<{ id: str
         <Card>
           <SectionHeader title="نتیجه مورد اعتراض" size="sm" as="h3" />
           <p className="mt-md text-body-sm" data-testid="disputed-result">
-            نسخه {disputed?.resultVersion ?? '—'} · {disputed ? RESULT_STATUS_FA[disputed.status] : '—'}
+            {'نسخه ' + (disputed ? disputed.resultVersion.toLocaleString('fa-IR') : '—') + '، ' + (disputed ? RESULT_STATUS_FA[disputed.status] : '—')}
           </p>
           <p className="mt-sm text-caption text-text-secondary">
             این نتیجه پاک نمی‌شود و ثبت اعتراض اجازه ویرایش آن را به کاربر نمی‌دهد.
@@ -92,7 +92,7 @@ export default async function AppealPage({ params }: { params: Promise<{ id: str
             {corrected ? (
               <Alert tone="info" title="نتیجه اصلاحی ثبت شد">
                 <span data-testid="corrected-result">
-                  نتیجه اصلاحی نسخه {corrected.resultVersion} است و نتیجه قبلی در سابقه باقی می‌ماند.
+                  {'نتیجه اصلاحی نسخه ' + corrected.resultVersion.toLocaleString('fa-IR')} است و نتیجه قبلی در سابقه باقی می‌ماند.
                 </span>
               </Alert>
             ) : null}

@@ -78,7 +78,7 @@ export default async function AssocVetTrustedPage({
                 href={'/assoc/vet-trusted/' + item.id}
                 linkLabel="بررسی درخواست"
                 linkTestId="open-trusted-case"
-                sub={<>{'نسخه ' + item.submissionVersion.toLocaleString('fa-IR') + ' · ' + formatInstantFa(new Date(item.updatedAt))}</>}
+                sub={<>{'نسخه ' + item.submissionVersion.toLocaleString('fa-IR') + '، ' + formatInstantFa(new Date(item.updatedAt))}</>}
                 ageDays={ageInDays(new Date(item.firstSubmittedAt ?? item.updatedAt))}
                 status={keyStatus(vetCaseKey(item.status))}
                 owner={item.status === 'NEEDS_CORRECTION' ? 'USER' : item.status === 'SUBMITTED' || item.status === 'UNDER_REVIEW' ? 'ASSOCIATION' : null}

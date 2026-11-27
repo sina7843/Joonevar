@@ -141,7 +141,7 @@ export default async function ReviewVetApplicationPage({ params }: { params: Pro
           ) : null}
           {application.reviewNoteFa ? (
             <p className="text-caption text-text-secondary" data-testid="review-last-note">
-              {'آخرین تصمیم: ' + application.reviewNoteFa + (application.reviewedAt ? ' · ' + formatInstantFa(application.reviewedAt) : '')}
+              {'آخرین تصمیم: ' + application.reviewNoteFa + (application.reviewedAt ? '، ' + formatInstantFa(application.reviewedAt) : '')}
             </p>
           ) : null}
         </Panel>

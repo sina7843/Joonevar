@@ -79,7 +79,7 @@ export default async function AssocVetDoctorsPage({
                 href={'/assoc/vet-doctors/' + item.id}
                 linkLabel="بررسی پرونده"
                 linkTestId="open-doctor-case"
-                sub={<>{(item.claim ? 'Claim پروفایل بدون مالک · ' : 'پروفایل تازه · ') + (item.practiceScope ? SCOPE_FA[item.practiceScope] + ' · ' : '') + 'کد نظام '}<bdi dir="ltr">{item.councilCode ?? '—'}</bdi>{' · نسخه ' + item.submissionVersion.toLocaleString('fa-IR') + ' · ' + formatInstantFa(new Date(item.updatedAt))}</>}
+                sub={<>{(item.claim ? 'Claim پروفایل بدون مالک · ' : 'پروفایل تازه · ') + (item.practiceScope ? SCOPE_FA[item.practiceScope] + ' · ' : '') + 'کد نظام '}<bdi dir="ltr">{item.councilCode ?? '—'}</bdi>{' · نسخه ' + item.submissionVersion.toLocaleString('fa-IR') + '، ' + formatInstantFa(new Date(item.updatedAt))}</>}
                 ageDays={ageInDays(new Date(item.firstSubmittedAt ?? item.updatedAt))}
                 status={keyStatus(vetCaseKey(item.status))}
                 owner={view === 'OPEN' ? 'ASSOCIATION' : view === 'CORRECTION' ? 'USER' : null}
