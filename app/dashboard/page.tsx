@@ -9,6 +9,7 @@ import { ButtonLink } from '../../src/ui/button.tsx';
 import { Identifier, StatusBadge } from '../../src/ui/status.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { db } from '../../src/db/client.ts';
+import { readMoney } from '../../src/settings/service.ts';
 import { unreadCount } from '../../src/notifications/service.ts';
 import { myPayments } from '../../src/billing/receipts.ts';
 import { findProfile } from '../../src/identity/account.ts';
@@ -209,6 +210,24 @@ export default async function DashboardPage() {
   ]);
 
   const open = SERVICE_CARDS.filter((entry) => services[entry.service].allowed);
+  // K2 service cards carry their tariff from the managed fee table (KUSR-008):
+  // «تعیین‌نشده» while unset, a fee-less service says so, nothing is invented.
+  const FEE_KEY: Partial<Record<ServiceName, string>> = {
+    REGISTRATION_SHEET: 'fee.registration_sheet_toman',
+    PEDIGREE: 'fee.pedigree_toman',
+    KENNEL: 'fee.kennel_registration_toman',
+    MATING_PERMIT: 'fee.mating_permit_toman',
+  };
+  const fees = new Map(
+    await Promise.all(
+      open.map(async (entry) => {
+        const key = FEE_KEY[entry.service];
+        if (!key) return [entry.service, entry.service === 'PERSONAL_DECLARATION' ? 'بدون پرداخت' : undefined] as const;
+        const money = await readMoney(db(), key);
+        return [entry.service, money.configured ? money.toman.toLocaleString('fa-IR') + ' تومان' : null] as const;
+      }),
+    ),
+  );
   const locked = SERVICE_CARDS.flatMap((entry) => {
     const eligibility = services[entry.service];
     return eligibility.allowed ? [] : [{ entry, lock: eligibility.lock }];
@@ -561,7 +580,7 @@ export default async function DashboardPage() {
           ) : null}
           <div className="grid gap-lg md:grid-cols-2 lg:grid-cols-3">
             {open.map((entry) => (
-              <ServiceCard key={entry.service} label={entry.label} description={entry.description} href={entry.href} icon={entry.icon} />
+              <ServiceCard key={entry.service} label={entry.label} description={entry.description} href={entry.href} icon={entry.icon} price={fees.get(entry.service)} />
             ))}
             {groupLocked(locked).map((group) => (
               <div key={group.lock.reason + group.lock.cta.href} className="space-y-sm">

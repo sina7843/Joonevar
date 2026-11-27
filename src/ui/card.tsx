@@ -220,6 +220,8 @@ export function ServiceCard({
           <span className={price === null ? 'hz-service__price hz-service__price--unset' : 'hz-service__price'}>
             {price ?? 'تعیین‌نشده'}
           </span>
+          {/* An unset tariff says what it means (CMPB-067). */}
+          {price === null ? <span className="hz-caption">تا ثبت تعرفه، پرداخت این خدمت باز نمی‌شود.</span> : null}
         </div>
       ) : null}
     </Link>
