@@ -222,7 +222,7 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
               <p className="hz-caption">این موارد از پرونده ثبت‌شده حیوان در همزیست خوانده می‌شوند.</p>
               <dl className="hz-kv hz-kv--2col mt-sm" data-testid="listing-facts">
                 <Row label="نژاد" empty={!listing.animal.breedFa}>
-                  {listing.animal.breedFa ?? 'تعیین‌نشده'}
+                  {listing.animal.breedFa ?? '—'}
                 </Row>
                 <Row label="جنسیت" empty={sexFa === null}>
                   {sexFa ?? 'ثبت نشده'}

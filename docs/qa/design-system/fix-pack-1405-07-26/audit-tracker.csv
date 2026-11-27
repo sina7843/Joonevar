@@ -339,7 +339,7 @@ CMPA1-006,T24,2,medium,code,CMPA1,,AccessDenied بیرون از شل رندر م
 CMPA1-007,T24,2,medium,code,CMPA1,,خط «آنچه کم است» کد خطای انگلیسی نشان می‌دهد و نقش لازم را نمی‌گوید,AccessDenied,FIXED,DEC-0253,آنچه کم است به فارسی؛ کد در data-code
 CMPA1-008,T24,2,medium,code,CMPA1,,متن و اکشن‌های AccessDenied با جدول طراحی فرق دارد؛ «تغییر نقش» و `returnTo` نیست,AccessDenied,,,
 CMPB-080,T24,2,medium,code,CMPB,,PageStates · NetworkErrorState فقط در گالری استفاده شده و صفحهٔ خطا با Alert ساخته شده است,خطای بارگذاری صفحه یا بخش,,,
-CMPB-085,T24,2,medium,code,CMPB,,UnsetValue · کامپوننت و formatter مشترک نیست؛ مقدار تهی در دو جا به «۰ تومان» یا عدد ناقص تبدیل می‌شود,حق عضویت کلاب، سبد خرید,,,
+CMPB-085,T24,2,medium,code,CMPB,,UnsetValue · کامپوننت و formatter مشترک نیست؛ مقدار تهی در دو جا به «۰ تومان» یا عدد ناقص تبدیل می‌شود,حق عضویت کلاب، سبد خرید,PARTIAL,DEC-0255,UnsetValue و formatToman ساخته شد (src/ui/unset.tsx)؛ هیچ مبلغ تهی در UI به ۰ نمی‌رود؛ همه فرمت‌گرهای محلی هنوز یکی نشده‌اند
 KOPS-040,T24,2,medium,code,KOPS,K3 K13 K14 K15 K16 K19,حالت‌های بارگذاری (Skeleton) و خطای شبکه (NetworkErrorState) برای صفحه‌های عملیاتی وجود ندارد,K3، K13، K14، K15، K16، K19 · Loading / Error states,,,
 RTO-013,T24,2,medium,code,RTO,,حالت‌های بارگذاری، خطا، نبود دسترسی و «پیدا نشد» در محیط عملیاتی ناقص یا ناهمسان‌اند,*PageStates*، *AccessDenied*، P09 و P10 › States,,,
 RTU-004,T24,2,medium,code,RTU,,حالت بارگذاری (اسکلت) و مرز خطا برای مسیرهای کاربر نیست,"
@@ -350,7 +350,7 @@ CMPA1-009,T24,2,low,code,CMPA1,,عنوان AccessDenied فوکوس نمی‌گی
 CMPA1-010,T24,2,low,code,CMPA1,,RecordNotFound با صفحه not-found عمومی یکسان نیست,AccessDenied (حالت record),,,
 CMPB-081,T24,2,low,code,CMPB,,PageStates · Skeleton چندشکلی و LoadingState در بیشتر مسیرها وجود ندارند,حالت بارگذاری,,,
 CMPB-082,T24,2,low,code,CMPB,K2,PageStates · markup دستی `.hz-state` و ناهماهنگی API کامپوننت‌های حالت,داشبورد (K2)، خریدها، و API `EmptyState`/`NeedsCorrectionState`,,,
-CMPB-086,T24,2,low,code,CMPB,,UnsetValue · متن و کلاس ناهمگون، و «تعیین‌نشده» برای فیلدهای خالی رکورد,نمایش مقدار تعیین‌نشده در صفحه‌های مختلف,,,
+CMPB-086,T24,2,low,code,CMPB,,UnsetValue · متن و کلاس ناهمگون، و «تعیین‌نشده» برای فیلدهای خالی رکورد,نمایش مقدار تعیین‌نشده در صفحه‌های مختلف,FIXED,DEC-0255,فیلدهای خالی رکورد «—» (نژاد، گونه، تخصص، شهر)؛ «تعیین‌نشده» فقط برای مبلغ/تنظیم
 FND-013,T24,2,low,code,FND,,مبلغ حق عضویت کلاب در نبود مقدار «۰ تومان» می‌شود,`/clubs/[slug]/join` (کارت «حق عضویت»),FIXED,DEC-0253,حق عضویت بی‌مقدار «تعیین‌نشده» و بدون پرداخت
 RTU-013,T24,2,low,code,RTU,,مقدار نامشخص با «—» به‌جای «تعیین‌نشده» نمایش داده می‌شود,"مسیرهایی که در جدول «—» دارند. بیشترین موارد:
   - `/vet/requests/[id]` (۱۵)
@@ -358,7 +358,7 @@ RTU-013,T24,2,low,code,RTU,,مقدار نامشخص با «—» به‌جای �
   - `/pedigree` (۴)
   - `/account/vet-profile` (۳)
   - `/pedigree/[animalId]`، `/account/seller`، `/account/listings/[id]`
-  - `/payments` (`app/payments/page.tsx:80`، کد پیگیری درگاه)",,,
+  - `/payments` (`app/payments/page.tsx:80`، کد پیگیری درگاه)",PARTIAL,DEC-0255,تعیین‌نشده برای مبلغ و تنظیم، «—» برای فیلد رکورد طبق CMPB-086
 CMPA2-031,T25,2,medium,code,CMPA2,K2 K6 K9 K11 K12 K18,Identifier: دکمه‌ی کپی هیچ‌جا پیاده نشده است (K2، K6، K9، K11، K12، K18),Identifier (with copy ★),FIXED,DEC-0254,CopyButton در Identifier؛ کد مراجعه، رهگیری، سند، شناسه حیوان
 FND-010,T25,2,medium,code,FND,,جداکنندهٔ «·» کنار ارقام فارسی در ۶۳ خط,خط‌های meta در کارت‌ها، صف‌ها و جزئیات (عمدتاً عملیات، finder، vet-profile),,,
 FND-011,T25,2,medium,code,FND,,ارقام لاتین و تاریخ ISO خام در متن فارسی,تاریخچهٔ تاریخ جفت‌گیری، پاسخ به تاریخ، بارداری، تولد، نتایج نسب، تبلیغات و مرجوعی بازار,,,

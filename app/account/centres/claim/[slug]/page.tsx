@@ -69,7 +69,7 @@ export default async function ClaimCentrePage({ params }: { params: Promise<{ sl
             <KeyValueList
               rows={[
                 { key: 'نام مرکز', value: centre.displayNameFa },
-                { key: 'شهر', value: centre.cityNameFa, empty: 'تعیین‌نشده' },
+                { key: 'شهر', value: centre.cityNameFa },
                 { key: 'وضعیت مدیریت', value: 'بدون مالک' },
               ]}
             />

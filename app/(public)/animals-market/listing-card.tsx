@@ -51,7 +51,7 @@ export function ListingCard({ card, testId }: { card: PublicListingCard; testId?
         ) : null}
         <h3 className="hz-listing__title line-clamp-2">{card.titleFa}</h3>
         <span className="hz-listing__meta">
-          {[card.breedFa, card.sex ? SEX_FA[card.sex] : null].filter(Boolean).join('، ') || 'تعیین‌نشده'}
+          {[card.breedFa, card.sex ? SEX_FA[card.sex] : null].filter(Boolean).join('، ') || '—'}
         </span>
         <ListingPrice mode={card.priceMode} amount={card.priceToman} />
         {card.placeFa ? (

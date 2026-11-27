@@ -166,7 +166,7 @@ export default async function VeterinarianPage({ params }: Params) {
                     {page.specialtiesFa.join('، ')}
                   </dd>
                 ) : (
-                  <dd className="hz-kv__value hz-kv__value--empty">تعیین‌نشده</dd>
+                  <dd className="hz-kv__value hz-kv__value--empty">—</dd>
                 )}
               </div>
               <div className="hz-kv__row">
@@ -176,7 +176,7 @@ export default async function VeterinarianPage({ params }: Params) {
                     {page.speciesFa.join('، ')}
                   </dd>
                 ) : (
-                  <dd className="hz-kv__value hz-kv__value--empty">تعیین‌نشده</dd>
+                  <dd className="hz-kv__value hz-kv__value--empty">—</dd>
                 )}
               </div>
             </dl>

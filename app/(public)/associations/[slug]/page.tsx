@@ -210,7 +210,7 @@ export default async function CommunityPage({ params }: Params) {
                       {page.speciesFa.join('، ')}
                     </dd>
                   ) : (
-                    <dd className="hz-kv__value hz-kv__value--empty">تعیین‌نشده</dd>
+                    <dd className="hz-kv__value hz-kv__value--empty">—</dd>
                   )}
                 </div>
                 {page.breedNamesFa.length > 0 ? (

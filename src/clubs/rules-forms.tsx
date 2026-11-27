@@ -1,5 +1,6 @@
 'use client';
 
+import { UnsetValue } from '../ui/unset.tsx';
 import { MoneyField } from '../ui/money-field.tsx';
 import { useActionState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -251,7 +252,7 @@ export function ClubFeeForm({ clubId, membershipId, amountToman }: { clubId: str
       <input type="hidden" name="membershipId" value={membershipId} />
       <p className="text-body-sm">
         {'حق عضویت این کلاب: '}
-        {amountToman === null ? <span className="hz-unset">تعیین‌نشده</span> : BigInt(amountToman).toLocaleString('fa-IR') + ' تومان'}
+        {amountToman === null ? <UnsetValue note="کلاب هنوز مبلغ را منتشر نکرده است." /> : BigInt(amountToman).toLocaleString('fa-IR') + ' تومان'}
       </p>
       <Result state={state} testId="club-fee-result" />
       {amountToman === null ? (

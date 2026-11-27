@@ -64,7 +64,7 @@ export default async function AccountCentresPage() {
                 <StatusBadge status={row.centre.publicStatus} />
               </div>
               <div className="hz-cardlist__row">
-                <span className="hz-cardlist__meta">{[row.typeNameFa, row.cityNameFa].filter(Boolean).join(' · ') || 'تعیین‌نشده'}</span>
+                <span className="hz-cardlist__meta">{[row.typeNameFa, row.cityNameFa].filter(Boolean).join(' · ') || '—'}</span>
                 <ButtonLink tone="secondary" size="sm" href={'/account/centres/' + row.centre.id}>
                   مدیریت مرکز
                   <span className="hz-visually-hidden"> {row.centre.displayNameFa}</span>
