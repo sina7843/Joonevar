@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react';
 import { Card } from '../../src/ui/card.tsx';
 import { Button } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
-import { SelectField, TextField } from '../../src/ui/field.tsx';
+import { MobileField, SelectField, TextField } from '../../src/ui/field.tsx';
 import {
   addNoteAction,
   cancelDeclarationAction,
@@ -54,14 +54,7 @@ export function StartDeclarationForm({ animals }: { animals: readonly { id: stri
           hint="حیوان باید از قبل در هم‌زیست ثبت شده باشد؛ حیوان دستی پذیرفته نمی‌شود."
           data-testid="declaration-identifier"
         />
-        <TextField
-          label="شماره موبایل طرف مقابل"
-          name="mobile"
-          ltr
-          required
-          hint="این شماره باید متعلق به مالک همان حیوان باشد."
-          data-testid="declaration-mobile"
-        />
+        <MobileField label="شماره موبایل طرف مقابل" name="mobile" required hint="این شماره باید متعلق به مالک همان حیوان باشد." testId="declaration-mobile" />
         <Button type="submit" block disabled={pending} data-testid="submit-declaration" loading={pending} loadingLabel="در حال ارسال دعوت…">
           ارسال دعوت به طرف مقابل
         </Button>

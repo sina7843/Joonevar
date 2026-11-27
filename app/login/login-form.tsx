@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import { Button } from '../../src/ui/button.tsx';
-import { TextField } from '../../src/ui/field.tsx';
+import { MobileField } from '../../src/ui/field.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { Logo } from '../../src/ui/logo.tsx';
 import { Icon } from '../../src/ui/icon.tsx';
@@ -89,14 +89,11 @@ export function LoginForm({ next }: { next: string | null }) {
 
             {!codeStep ? (
               <form action={submitMobile} className="space-y-lg" data-testid="mobile-form">
-                <TextField
-                  label="شماره موبایل"
+                <MobileField
                   name="mobile"
                   required
-                  ltr
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="09xxxxxxxxx"
+                  // DS MobileField «در حال ارسال»: the number is read-only while the code is requested (CMPB-002).
+                  readOnly={mobilePending}
                   hint="کد تأیید ۶ رقمی به این شماره پیامک می‌شود."
                   /*
                    * A refusal of this step is the field's own error, not only a
@@ -104,7 +101,7 @@ export function LoginForm({ next }: { next: string | null }) {
                    * message, which is what a screen reader follows (PROMPT-016).
                    */
                   error={active.tone === 'error' && active.step === 'MOBILE' ? active.message : undefined}
-                  data-testid="mobile-input"
+                  testId="mobile-input"
                   defaultValue={active.mobile ?? ''}
                 />
                 <Button type="submit" size="lg" block loading={mobilePending} loadingLabel="در حال ارسال…" data-testid="send-code">

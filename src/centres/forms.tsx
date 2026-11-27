@@ -5,7 +5,7 @@ import { useActionState } from 'react';
 import { Card } from '../ui/card.tsx';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
-import { SelectField, TextAreaField, TextField } from '../ui/field.tsx';
+import { MobileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { Check, PlacePicker, Result, submitWith, type CityOption, type Option } from '../vets/directory-forms.tsx';
 import { SectionHeader } from '../ui/section-header.tsx';
 import {
@@ -318,7 +318,7 @@ export function CentreOwnerForm({ centre }: { centre: EditableCentre }) {
         <div className="md:col-span-3">
           <Result state={state} testId="centre-owner-result" />
         </div>
-        <TextField label="شماره موبایل مدیر" name="mobile" ltr required inputMode="numeric" data-testid="owner-mobile" />
+        <MobileField label="شماره موبایل مدیر" name="mobile" required testId="owner-mobile" />
         <TextField label="دلیل" name="reason" required maxLength={500} data-testid="owner-reason" />
         <Button type="submit" tone="secondary" disabled={pending} data-testid="assign-centre-owner">
           واگذاری

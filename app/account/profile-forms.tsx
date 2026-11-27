@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { Alert } from '../../src/ui/alert.tsx';
 import { ActionRow, Button } from '../../src/ui/button.tsx';
-import { LocationField, NationalIdField, TextField } from '../../src/ui/field.tsx';
+import { LocationField, MobileField, NationalIdField, TextField } from '../../src/ui/field.tsx';
 import { useState } from 'react';
 import {
   completeProfileAction,
@@ -187,15 +187,7 @@ export function MobileChangeForm({ currentMobile }: { currentMobile: string }) {
 
       <form action={startSubmit} className="space-y-lg" data-testid="start-mobile-change">
         <Result state={startState} />
-        <TextField
-          label="شماره موبایل جدید"
-          name="mobile"
-          required
-          ltr
-          inputMode="tel"
-          hint="کد تأیید به شماره جدید ارسال می‌شود. تا تأیید موفق، شماره فعلی معتبر می‌ماند."
-          data-testid="new-mobile"
-        />
+        <MobileField label="شماره موبایل جدید" name="mobile" required hint="کد تأیید به شماره جدید ارسال می‌شود. تا تأیید موفق، شماره فعلی معتبر می‌ماند." testId="new-mobile" />
         <ActionRow
           primary={
             <Button type="submit" tone={challengeId && !done ? 'secondary' : 'primary'} loading={startPending} disabled={startPending} loadingLabel="در حال ارسال…" data-testid="send-change-code">

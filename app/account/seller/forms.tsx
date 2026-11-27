@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { Button } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
-import { FileField, SelectField, TextAreaField, TextField } from '../../../src/ui/field.tsx';
+import { FileField, MobileField, SelectField, TextAreaField, TextField } from '../../../src/ui/field.tsx';
 import {
   APPLICABLE_KINDS,
   IBAN_NOTE_FA,
@@ -236,7 +236,7 @@ export function InviteMemberForm({ sellerId }: { sellerId: string }) {
     <form action={submit} className="space-y-sm" data-testid="invite-member-form">
       <input type="hidden" name="sellerId" value={sellerId} />
       <Result state={state} testId="invite-member-result" />
-      <TextField label="شماره موبایل همکار" name="mobile" required ltr data-testid="member-mobile" />
+      <MobileField label="شماره موبایل همکار" name="mobile" required testId="member-mobile" />
       <SelectField
         label="نقش در این فروشگاه"
         name="role"

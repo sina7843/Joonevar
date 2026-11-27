@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { Card, CardHeader } from '../ui/card.tsx';
 import { ActionRow, Button } from '../ui/button.tsx';
-import { SelectField, TextAreaField, TextField } from '../ui/field.tsx';
+import { MobileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { ReasonField } from '../ui/decision.tsx';
 import { Result, submitWith } from '../vets/directory-forms.tsx';
 import { COMMUNITY_SCOPES, COMMUNITY_SCOPE_FA } from '../communities/model.ts';
@@ -105,7 +105,7 @@ export function ClubRoleForm({ clubId, roles }: { clubId: string; roles: readonl
   return (
     <form onSubmit={submitWith(submit)} className="space-y-md" data-testid="club-role-form">
       <Hidden surface="owner" clubId={clubId} />
-      <TextField label="شماره موبایل" name="mobile" ltr required maxLength={20} data-testid="club-role-mobile" />
+      <MobileField label="شماره موبایل" name="mobile" required testId="club-role-mobile" />
       <SelectField
         label="نقش در همین کلاب"
         name="role"
@@ -145,15 +145,7 @@ export function ClubOwnershipRequestForm({ clubId, kind }: { clubId: string; kin
       <Hidden surface="owner" clubId={clubId} />
       <input type="hidden" name="kind" value={kind} />
       {kind === 'TRANSFER' ? (
-        <TextField
-          label="شماره موبایل مالک تازه"
-          name="targetMobile"
-          ltr
-          required
-          maxLength={20}
-          hint="واگذاری پس از تصمیم انجمن اثر می‌گذارد."
-          data-testid="club-transfer-mobile"
-        />
+        <MobileField label="شماره موبایل مالک تازه" name="targetMobile" required hint="واگذاری پس از تصمیم انجمن اثر می‌گذارد." testId="club-transfer-mobile" />
       ) : null}
       <TextAreaField label="توضیح برای انجمن" name="reasonFa" rows={3} maxLength={500} data-testid={'club-ownership-reason-' + kind.toLowerCase()} />
       <Result state={state} testId={'club-ownership-result-' + kind.toLowerCase()} />

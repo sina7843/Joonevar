@@ -5,7 +5,7 @@ import { useActionState } from 'react';
 import { Card } from '../ui/card.tsx';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
-import { SelectField, TextAreaField, TextField } from '../ui/field.tsx';
+import { MobileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { Check, PlacePicker, Result, submitWith, type CityOption, type Option } from '../vets/directory-forms.tsx';
 import { LICENCE_STATUSES, LICENCE_STATUS_FA, type LicenceStatusName } from '../centres/model.ts';
 import { VET_PUBLIC_STATUS_FA, type VetPublicStatus } from '../vets/directory-model.ts';
@@ -293,7 +293,7 @@ export function CommunityOwnerForm({ community }: { community: EditableCommunity
         <div className="md:col-span-3">
           <Result state={state} testId="community-owner-result" />
         </div>
-        <TextField label="شماره موبایل مدیر" name="mobile" ltr required inputMode="numeric" data-testid="community-owner-mobile" />
+        <MobileField label="شماره موبایل مدیر" name="mobile" required testId="community-owner-mobile" />
         <TextField label="دلیل" name="reason" required maxLength={500} data-testid="community-owner-reason" />
         <Button type="submit" tone="secondary" disabled={pending} data-testid="assign-community-owner">
           واگذاری
@@ -368,7 +368,7 @@ export function ManagerInviteForm({ surface, communityId }: { surface: Community
       <Hidden surface={surface} communityId={communityId} />
       <Result state={state} testId="manager-invite-result" />
       <div className="grid gap-md md:grid-cols-2">
-        <TextField label="شماره موبایل مدیر" name="mobile" ltr required inputMode="numeric" data-testid="manager-mobile" />
+        <MobileField label="شماره موبایل مدیر" name="mobile" required testId="manager-mobile" />
         <TextField label="سمت" name="roleFa" maxLength={120} data-testid="manager-role" />
       </div>
       <ChangeNoteField surface={surface} testId="manager-invite-reason" />

@@ -4,7 +4,7 @@ import { useActionState } from 'react';
 import { Card } from '../../../src/ui/card.tsx';
 import { Button } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
-import { SelectField, TextField } from '../../../src/ui/field.tsx';
+import { MobileField, SelectField } from '../../../src/ui/field.tsx';
 import { ReasonField } from '../../../src/ui/decision.tsx';
 import { setContentRoleAction, setMarketplaceRoleAction, type RoleFormState } from './actions.ts';
 import { MARKETPLACE_ROLES, MARKETPLACE_ROLE_FA } from '../../../src/marketplace/roles.ts';
@@ -26,7 +26,7 @@ export function ContentRoleForm() {
             <Alert tone={state.ok ? 'success' : 'error'} title={state.message} />
           </div>
         ) : null}
-        <TextField label="شماره موبایل" name="mobile" ltr required inputMode="numeric" data-testid="role-mobile" />
+        <MobileField label="شماره موبایل" name="mobile" required testId="role-mobile" />
         <div className="grid gap-lg md:grid-cols-2">
           <SelectField
             label="نقش"
@@ -76,14 +76,7 @@ export function MarketplaceRoleForm() {
             <Alert tone={state.ok ? 'success' : 'error'} title={state.message} />
           </div>
         ) : null}
-        <TextField
-          label="شماره موبایل"
-          name="mobile"
-          ltr
-          required
-          inputMode="numeric"
-          data-testid="market-role-mobile"
-        />
+        <MobileField label="شماره موبایل" name="mobile" required testId="market-role-mobile" />
         <div className="grid gap-lg md:grid-cols-2">
           <SelectField
             label="نقش"

@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import { Icon } from './icon.tsx';
-import { isValidNationalId, toLatinDigits } from '../domain/identity.ts';
+import { isValidNationalId, MOBILE_PATTERN, normalizeMobile, toLatinDigits } from '../domain/identity.ts';
 import { formatJalaliInput, parseDateInput } from '../domain/jalali.ts';
 
 /**
@@ -439,6 +439,80 @@ export function NationalIdField({
             setState(value === '' ? 'idle' : value.length !== 10 ? 'short' : isValidNationalId(value) ? 'valid' : 'invalid');
           }}
           onChange={() => (state !== 'idle' ? setState('idle') : undefined)}
+          data-testid={testId}
+        />
+      )}
+    </Field>
+  );
+}
+
+/**
+ * DS *MobileField*: one LTR input for `09xxxxxxxxx`. Persian/Arabic digits,
+ * spaces, dashes and a +98/0098 prefix are folded as the person types or
+ * pastes, with the same `normalizeMobile` the server uses; the rule is checked
+ * on blur, not while typing. A server refusal arrives as `error` (CMPB-001).
+ * No `maxLength`: it would cut a pasted «۰۹۹۹ ۰۰۰ ۱۲۳۴» before it is folded.
+ */
+export function MobileField({
+  name,
+  label = 'شماره موبایل',
+  hint,
+  error,
+  required = false,
+  defaultValue = '',
+  readOnly = false,
+  disabled = false,
+  testId,
+}: {
+  name: string;
+  label?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  defaultValue?: string;
+  /** While the form is sending (DS state «در حال ارسال»). */
+  readOnly?: boolean;
+  disabled?: boolean;
+  testId?: string;
+}) {
+  const [bad, setBad] = useState(false);
+  return (
+    <Field
+      label={label}
+      required={required}
+      hint={hint}
+      error={error ?? (bad ? 'شماره موبایل باید ۱۱ رقم باشد و با ۰۹ شروع شود.' : undefined)}
+    >
+      {({ inputId, describedBy, invalid }) => (
+        <input
+          id={inputId}
+          name={name}
+          type="tel"
+          inputMode="numeric"
+          autoComplete="tel-national"
+          placeholder="09xxxxxxxxx"
+          defaultValue={defaultValue}
+          required={required}
+          readOnly={readOnly}
+          disabled={disabled}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          dir="ltr"
+          className="hz-input hz-input--ltr"
+          onChange={(event) => {
+            const raw = event.target.value;
+            // Fold only when there is something to fold, so the caret does not jump on every key.
+            if (/\D/.test(raw)) {
+              const digits = toLatinDigits(raw).replace(/[^\d+]/g, '');
+              event.target.value = /^(\+|00)98\d{10}$/.test(digits) ? normalizeMobile(digits) : digits.replace(/\+/g, '');
+            }
+            if (bad) setBad(false);
+          }}
+          onBlur={(event) => {
+            const value = event.target.value.trim();
+            if (value !== '' && MOBILE_PATTERN.test(normalizeMobile(value))) event.target.value = normalizeMobile(value);
+            setBad(value !== '' && !MOBILE_PATTERN.test(normalizeMobile(value)));
+          }}
           data-testid={testId}
         />
       )}

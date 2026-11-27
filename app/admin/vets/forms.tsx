@@ -4,7 +4,7 @@ import { useActionState } from 'react';
 import { Card } from '../../../src/ui/card.tsx';
 import { Button } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
-import { SelectField, TextField } from '../../../src/ui/field.tsx';
+import { MobileField, SelectField, TextField } from '../../../src/ui/field.tsx';
 import { SectionHeader } from '../../../src/ui/section-header.tsx';
 import {
   addLocationAction,
@@ -89,7 +89,7 @@ export function VetProfileForm() {
       </p>
       <form action={submit} className="mt-lg space-y-lg" data-testid="vet-profile-form">
         <Result state={state} />
-        <TextField label="شماره موبایل حساب" name="mobile" required ltr data-testid="vet-mobile" />
+        <MobileField label="شماره موبایل حساب" name="mobile" required testId="vet-mobile" />
         <TextField label="نام نمایشی" name="displayNameFa" required data-testid="vet-name" />
         <TextField
           label="کد نظام دامپزشکی"

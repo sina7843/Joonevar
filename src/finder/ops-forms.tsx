@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { Button } from '../ui/button.tsx';
-import { FileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
+import { FileField, MobileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { ReasonField } from '../ui/decision.tsx';
 import { Result, submitWith } from '../vets/directory-forms.tsx';
 import {
@@ -190,7 +190,7 @@ export function ImposeSanctionForm({ canRestrictAccount }: { canRestrictAccount:
   const [state, submit, pending] = useActionState(imposeSanctionAction, EMPTY);
   return (
     <form onSubmit={submitWith(submit)} className="grid gap-sm md:grid-cols-2" data-testid="finder-sanction-form">
-      <TextField label="شماره موبایل حساب" name="mobile" required ltr maxLength={11} data-testid="finder-sanction-mobile" />
+      <MobileField label="شماره موبایل حساب" name="mobile" required testId="finder-sanction-mobile" />
       <SelectField
         label="نوع"
         name="scope"
