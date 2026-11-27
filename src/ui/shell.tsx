@@ -165,6 +165,15 @@ const PUBLIC_SIDEBAR: readonly ShellNavSection[] = [
   },
 ];
 
+/** SHL-019: a breeder's own spaces — kennel and mating permits — as their own group. */
+const BREEDING_SECTION: ShellNavSection = {
+  label: 'پرورش',
+  items: [
+    { href: '/kennels', label: 'کنل', icon: 'house' },
+    { href: '/mating', label: 'مجوز جفت‌گیری', icon: 'certificate' },
+  ],
+};
+
 const VET_SIDEBAR: readonly ShellNavSection[] = [
   {
     items: [
@@ -217,7 +226,12 @@ export async function PublicShell({
               <Logo size="header" />
             </Link>
           </div>
-          <SidebarNav sections={vet ? VET_SIDEBAR : PUBLIC_SIDEBAR} pathname={pathname} dense={false} label="ناوبری حساب" />
+          <SidebarNav
+            sections={vet ? VET_SIDEBAR : actor.activeRoles.includes('BREEDER') ? [PUBLIC_SIDEBAR[0]!, BREEDING_SECTION, ...PUBLIC_SIDEBAR.slice(1)] : PUBLIC_SIDEBAR}
+            pathname={pathname}
+            dense={false}
+            label="ناوبری حساب"
+          />
           <AccountPopover variant="sidebar" name={person.name} role={person.roleCity} initial={person.initial}>
             <AccountItems />
           </AccountPopover>
