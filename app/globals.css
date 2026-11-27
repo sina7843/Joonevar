@@ -32,7 +32,6 @@
   --color-bg-brand-subtle: var(--bg-brand-subtle);
   --color-bg-disabled: var(--bg-disabled);
   --color-bg-media-empty: var(--bg-media-empty);
-  --color-bg-canvas: var(--bg-chrome); /* alias: the page itself is bg-page */
 
   /* Text */
   --color-text-primary: var(--text-primary);
@@ -40,7 +39,6 @@
   --color-text-brand: var(--text-brand);
   --color-text-disabled: var(--text-disabled);
   --color-text-on-action: var(--text-on-action);
-  --color-text-danger: var(--status-error-text); /* alias used by older screens */
 
   /* Lines */
   --color-border-default: var(--border-default);
@@ -59,10 +57,6 @@
   --color-action-destructive: var(--action-destructive);
   --color-action-primary-default: var(--action-primary);
   --color-action-primary-on: var(--text-on-action);
-  --color-action-primary-disabled: var(--bg-disabled);
-  --color-action-secondary-default: var(--action-secondary);
-  --color-action-secondary-on: var(--text-primary);
-  --color-action-secondary-disabled: var(--bg-subtle);
 
   /* Icons and logo */
   --color-icon-default: var(--icon-default);
@@ -121,13 +115,11 @@
   /* Elevation exists only for floating layers: `shadow-(--shadow-overlay-sm)`. */
 
   /* Sizes */
-  --size-content-sm: 24rem;
   --size-content-md: 28rem;
   --size-content-lg: 32rem;
   --size-container-site: 1280px;
   --size-container-app: 1200px;
   --size-container-reading: 720px;
-  --size-stroke-default: 1px;
   --size-icon-xs: 16px;
   --size-icon-sm: 20px;
   --size-icon-md: 24px;
