@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SortMenu } from '../../../../src/ui/sort-menu.tsx';
 import { VetCard } from '../../../../src/public/directory-cards.tsx';
 import Link from 'next/link';
 import { db } from '../../../../src/db/client.ts';
@@ -25,7 +26,12 @@ const CRUMBS = [
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KINDS = ['CLINIC', 'HOSPITAL', 'CENTRE'] as const;
 
-type Key = 'q' | 'specialty' | 'species' | 'province' | 'city' | 'kind' | 'status' | 'page';
+type Key = 'q' | 'specialty' | 'species' | 'province' | 'city' | 'kind' | 'status' | 'sort' | 'page';
+const SORTS = [
+  { key: 'newest', label: 'جدیدترین' },
+  { key: 'trusted', label: 'معتمدها اول' },
+  { key: 'name', label: 'نام' },
+] as const;
 type Search = Partial<Record<Key, string | string[]>>;
 
 const one = (value: string | string[] | undefined): string => ((Array.isArray(value) ? value[0] : value) ?? '').trim();
@@ -36,6 +42,7 @@ function parseQuery(search: Search) {
   const page = Number(one(search.page));
   const kind = one(search.kind);
   const status = one(search.status);
+  const sort = one(search.sort);
   return {
     term: one(search.q).slice(0, 80),
     specialty: matching(one(search.specialty), /^[A-Z_]{2,40}$/),
@@ -44,6 +51,7 @@ function parseQuery(search: Search) {
     cityId: matching(one(search.city), UUID),
     kind: (KINDS as readonly string[]).includes(kind) ? kind : null,
     status: status === 'VERIFIED' || status === 'TRUSTED' ? status : null,
+    sort: sort === 'newest' || sort === 'name' ? sort : null,
     page: Number.isInteger(page) && page >= 1 ? page : 1,
   } as const;
 }
@@ -61,6 +69,22 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
   const provinceName = new Map(reference.provinces.map((p) => [p.code, p.nameFa]));
   const filtered = query.term !== '' || [query.specialty, query.species, query.province, query.cityId, query.kind, query.status].some(Boolean);
 
+  const sortHref = (sort: string): string => {
+    const params = new URLSearchParams();
+    for (const [key, value] of [
+      ['q', query.term || null],
+      ['specialty', query.specialty],
+      ['species', query.species],
+      ['province', query.province],
+      ['city', query.cityId],
+      ['kind', query.kind],
+      ['status', query.status],
+    ] as const) if (value) params.set(key, value);
+    if (sort !== 'trusted') params.set('sort', sort);
+    const qs = params.toString();
+    return '/veterinarians' + (qs ? '?' + qs : '');
+  };
+
   const hrefFor = (page: number): string => {
     const params = new URLSearchParams();
     const pairs: [Key, string | null][] = [
@@ -71,6 +95,7 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
       ['city', query.cityId],
       ['kind', query.kind],
       ['status', query.status],
+      ['sort', query.sort],
     ];
     for (const [key, value] of pairs) if (value) params.set(key, value);
     if (page > 1) params.set('page', String(page));
@@ -145,9 +170,22 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
             />
           ) : (
             <section aria-labelledby="vet-results-title" className="space-y-lg">
-              <h2 id="vet-results-title" className="hz-body-sm text-text-secondary" aria-live="polite" data-testid="vet-count">
-                {fa(result.total) + ' دامپزشک' + (filtered ? ' با این فیلترها' : '')}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-md">
+                <h2 id="vet-results-title" className="hz-body-sm text-text-secondary" aria-live="polite" data-testid="vet-count">
+                  {/* K5: «۷ دامپزشک، ۴ معتمد» (KPUB-023). */}
+                  {fa(result.total) + ' دامپزشک' + (filtered ? ' با این فیلترها' : '') + (result.trustedTotal > 0 ? '، ' + fa(result.trustedTotal) + ' معتمد' : '')}
+                </h2>
+                <SortMenu
+                  label="مرتب‌سازی دامپزشکان"
+                  testId="vet-sort"
+                  options={SORTS.map((option) => ({
+                    key: option.key,
+                    label: option.label,
+                    href: sortHref(option.key),
+                    current: (query.sort ?? 'trusted') === option.key,
+                  }))}
+                />
+              </div>
               <ul className="grid gap-s20 md:grid-cols-2" data-testid="vet-results">
                 {result.items.map((vet) => (
                   <li key={vet.slug}>

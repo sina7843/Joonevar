@@ -638,6 +638,8 @@ export interface VetDirectoryQuery {
   readonly kind?: string | null;
   /** Filter by one status axis; the axes stay separate filters, never a combined score. */
   readonly status?: 'VERIFIED' | 'TRUSTED' | null;
+  /** K5 SortMenu. «معتمدها اول» is the §15 ranking; every order keeps a live package first (P2-D05). */
+  readonly sort?: 'trusted' | 'newest' | 'name' | null;
   readonly page: number;
   readonly pageSize?: number;
 }
@@ -661,12 +663,14 @@ export interface VetCard {
   readonly complete: boolean;
   /** A live advertising package, shown with its own label and nothing implied. */
   readonly promoted: boolean;
+  /** When the profile went public, for «جدیدترین». */
+  readonly publishedAt: Date | null;
 }
 
 export async function publishedVets(
   database: DbClient,
   query: VetDirectoryQuery,
-): Promise<Page<VetCard> & { publishedTotal: number }> {
+): Promise<Page<VetCard> & { publishedTotal: number; trustedTotal: number }> {
   const [facts, reference] = await Promise.all([
     publishedProfiles(database).then((rows) => loadFacts(database, rows)),
     database.select().from(vetSpecialties),
@@ -724,15 +728,21 @@ export async function publishedVets(
     complete: completeness(completenessInputOf(entry)).complete,
     // Only a record that already matched this search can be promoted (§15).
     promoted: promotedWhenRelevant(promoted.has(entry.profile.id), true),
+    publishedAt: entry.profile.publicPublishedAt,
   }));
-  const ranked = [...cards].sort((a, b) =>
-    compareRanked(
+  const ranked = [...cards].sort((a, b) => {
+    if (query.sort === 'name' || query.sort === 'newest') {
+      if (a.promoted !== b.promoted) return a.promoted ? -1 : 1;
+      if (query.sort === 'newest') return (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0) || a.nameFa.localeCompare(b.nameFa, 'fa');
+      return a.nameFa.localeCompare(b.nameFa, 'fa');
+    }
+    return compareRanked(
       { tier: rankTier({ promoted: a.promoted, trusted: a.trusted, verified: a.verified, complete: a.complete }), nameFa: a.nameFa },
       { tier: rankTier({ promoted: b.promoted, trusted: b.trusted, verified: b.verified, complete: b.complete }), nameFa: b.nameFa },
-    ),
-  );
+    );
+  });
   const items = ranked.slice(offsetOf(request), offsetOf(request) + request.pageSize);
-  return { ...pageOf(items, ranked.length, request), publishedTotal: facts.length };
+  return { ...pageOf(items, ranked.length, request), publishedTotal: facts.length, trustedTotal: cards.filter((card) => card.trusted).length };
 }
 
 export interface VetPublicPage {
