@@ -23,6 +23,21 @@ export function ProductCard({ item }: { item: ShopCard }) {
       <div className="hz-listing__body">
         <span className="hz-product__brand">{[item.brandFa, item.categoryNameFa].filter(Boolean).join('، ')}</span>
         <h3 className="hz-product__name">{item.nameFa}</h3>
+        {/* DS ProductCard compact rating: one star, the average and the count; nothing drawn as a score without reviews. */}
+        {item.rating.count > 0 ? (
+          <span
+            className="hz-rating"
+            role="img"
+            aria-label={'امتیاز ' + item.rating.overall.toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + ' از ۵، ' + fa(item.rating.count) + ' نظر'}
+            data-testid={'shop-rating-' + item.id}
+          >
+            <Icon name="star" size="xs" weight="fill" />
+            {item.rating.overall.toLocaleString('fa-IR', { maximumFractionDigits: 1 })}
+            <span className="hz-rating__count">{'(' + fa(item.rating.count) + ')'}</span>
+          </span>
+        ) : (
+          <span className="hz-rating hz-rating--none">هنوز نظری ثبت نشده</span>
+        )}
         <div className={item.fromPriceToman === null ? 'hz-price hz-price--unset' : 'hz-price'} data-testid={'shop-price-' + item.id}>
           {item.fromPriceToman === null ? (
             <span className="hz-price__amount">تعیین‌نشده</span>

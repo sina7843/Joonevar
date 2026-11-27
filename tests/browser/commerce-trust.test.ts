@@ -237,9 +237,9 @@ test('the shop delivers it, and only then may the buyer review it', async () => 
     // Delivered: now it appears, and a review can be left.
     await page.goto(BASE_URL + '/account/reviews', { waitUntil: 'load' });
     await page.getByTestId('reviewable-' + subOrderId).waitFor();
-    await page.getByTestId('review-one-' + subOrderId).selectOption('5');
-    await page.getByTestId('review-two-' + subOrderId).selectOption('4');
-    await page.getByTestId('review-three-' + subOrderId).selectOption('3');
+    await page.getByTestId('review-one-' + subOrderId + '-5').check();
+    await page.getByTestId('review-two-' + subOrderId + '-4').check();
+    await page.getByTestId('review-three-' + subOrderId + '-3').check();
     await page.getByTestId('review-body-' + subOrderId).fill('SYNTHETIC — کالا همان بود که نوشته بودند.');
     await page.getByTestId('review-submit-' + subOrderId).click();
     // The purchase leaves the reviewable list once it has been reviewed.

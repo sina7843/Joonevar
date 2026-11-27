@@ -17,6 +17,7 @@ import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
 import type { DbClient } from '../db/client.ts';
 import { commerceProducts, offerSkus, productCategories, productMedia, productSpecies, productVariants, sellerOffers } from '../db/schema/catalog.ts';
 import { commerceSellers } from '../db/schema/commerce.ts';
+import { productAggregates } from './reviews.ts';
 import { compareOffers, isProductSort, type OfferComparison, type ProductSort } from './catalog-model.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -117,6 +118,8 @@ export interface ShopCard {
   readonly available: number;
   readonly imageFileId: string | null;
   readonly imageAltFa: string | null;
+  /** Published reviews only (DS ProductCard compact rating, CMPB-056). */
+  readonly rating: { readonly overall: number; readonly count: number };
 }
 
 export const SHOP_PAGE_SIZE = 12;
@@ -216,9 +219,11 @@ export async function shopPage(
     .limit(SHOP_PAGE_SIZE)
     .offset((filter.page - 1) * SHOP_PAGE_SIZE);
 
+  const ratings = await productAggregates(database, rows.map((row) => row.id));
   return {
     total: counted?.total ?? 0,
     items: rows.map((row) => ({
+      rating: { overall: ratings.get(row.id)?.overall ?? 0, count: ratings.get(row.id)?.count ?? 0 },
       id: row.id,
       slug: row.slug,
       nameFa: row.nameFa,

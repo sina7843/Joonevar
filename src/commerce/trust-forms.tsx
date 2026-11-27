@@ -6,6 +6,7 @@ import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { ReasonField } from '../ui/decision.tsx';
+import { RatingInput } from '../ui/rating-input.tsx';
 import { DISCOUNT_KINDS, DISCOUNT_KIND_FA, type DiscountKind } from './trust-model.ts';
 
 interface FormState {
@@ -25,11 +26,6 @@ function Result({ state, testId }: { state: FormState; testId: string }) {
     </div>
   );
 }
-
-const SCORES = [1, 2, 3, 4, 5].map((score) => ({
-  value: String(score),
-  label: score.toLocaleString('fa-IR'),
-}));
 
 /**
  * Leave a review of one finished purchase.
@@ -57,27 +53,9 @@ export function ReviewForm({
       {subOrderId ? <input type="hidden" name="subOrderId" value={subOrderId} /> : null}
       {inquiryId ? <input type="hidden" name="inquiryId" value={inquiryId} /> : null}
       <Result state={state} testId={testPrefix + '-result-' + key} />
-      <SelectField
-        label={dimensionsFa[0]}
-        name="scoreOne"
-        required
-        options={SCORES}
-        data-testid={testPrefix + '-one-' + key}
-      />
-      <SelectField
-        label={dimensionsFa[1]}
-        name="scoreTwo"
-        required
-        options={SCORES}
-        data-testid={testPrefix + '-two-' + key}
-      />
-      <SelectField
-        label={dimensionsFa[2]}
-        name="scoreThree"
-        required
-        options={SCORES}
-        data-testid={testPrefix + '-three-' + key}
-      />
+      <RatingInput legend={dimensionsFa[0]} name="scoreOne" required testId={testPrefix + '-one-' + key} />
+      <RatingInput legend={dimensionsFa[1]} name="scoreTwo" required testId={testPrefix + '-two-' + key} />
+      <RatingInput legend={dimensionsFa[2]} name="scoreThree" required testId={testPrefix + '-three-' + key} />
       <TextAreaField label="توضیح" name="body" rows={3} data-testid={testPrefix + '-body-' + key} />
       <Button type="submit" disabled={pending} data-testid={testPrefix + '-submit-' + key}>
         ثبت نظر
