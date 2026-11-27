@@ -60,20 +60,6 @@ const AUDIT_TITLE_FA: Record<string, string> = {
   ANIMAL_MATING_DATE_CONFIRMED: 'تاریخ جفت‌گیری دوطرفه تأیید شد',
 };
 
-/** Sections that belong to features built in later prompts. */
-const PENDING_SECTIONS: ReadonlyArray<{
-  id: string;
-  title: string;
-  note: string;
-}> = [
-  { id: 'pedigree', title: 'شجره‌نامه', note: 'کد شجره‌نامه و وضعیت صدور.' },
-  {
-    id: 'litter',
-    title: 'بارداری، زایمان و Litter',
-    note: 'اعلام کاربر و نتیجه مستقل دامپزشک.',
-  },
-];
-
 export default async function AnimalProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const guard = await guardRoute('/animals/' + id);
@@ -522,20 +508,6 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
                 </ol>
               )}
             </div>
-          </Card>
-
-          <Card>
-            <SectionHeader size="sm" title="بخش‌هایی که در مراحل بعدی پر می‌شوند" />
-            <p className="mt-sm text-caption text-text-secondary">
-              ساختار پرونده کامل است؛ داده این بخش‌ها با ساخته‌شدن همان فرایندها ثبت می‌شود.
-            </p>
-            <KeyValueList
-              rows={PENDING_SECTIONS.map((section) => ({
-                key: section.title,
-                value: null,
-                empty: '— ' + section.note,
-              }))}
-            />
           </Card>
 
           <section id="edit" className="hz-card scroll-mt-s80" aria-labelledby="edit-heading">
