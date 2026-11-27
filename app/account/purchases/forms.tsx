@@ -1,5 +1,6 @@
 'use client';
 
+import { MB, PURPOSE_RULES } from '../../../src/files/signature.ts';
 import { useActionState, useEffect, useState } from 'react';
 import { MoneyField } from '../../../src/ui/money-field.tsx';
 import { ActionRow, Button, StickyActionBar } from '../../../src/ui/button.tsx';
@@ -289,7 +290,8 @@ export function MessageForm({ inquiryId }: { inquiryId: string }) {
         </button>
       </div>
       <div className="hz-composer__meta">
-        <span>فقط تصویر و PDF، حداکثر ۱۰ مگابایت</span>
+        {/* The limit is the file rule the server enforces, not a copy of it (CMPB-113). */}
+        <span>{'فقط تصویر و PDF، حداکثر ' + (PURPOSE_RULES.INQUIRY_ATTACHMENT.maxBytes / MB).toLocaleString('fa-IR') + ' مگابایت'}</span>
       </div>
     </form>
   );

@@ -354,13 +354,25 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
           {thread.writable ? (
             <MessageForm inquiryId={inquiry.id} />
           ) : (
-            <div className="hz-composer">
-              <p className="hz-composer__closed">
+            // DS MessageComposer «closed»: the reason first, then the same row with every control disabled (KUSR-040).
+            <div className="hz-composer" aria-label="نوشتن پیام">
+              <p className="hz-composer__closed" data-testid="composer-closed">
                 <Icon name="lockSimple" size="sm" />
                 <span>
-                  <b>این گفت‌وگو برای پیام تازه بسته است.</b> آنچه گفته شده در همین صفحه می‌ماند.
+                  <b>این گفتگو بسته شده است.</b> آنچه گفته شده در همین صفحه می‌ماند.
                 </span>
               </p>
+              <div className="hz-composer__row">
+                <button type="button" className="hz-icon-btn" disabled aria-label="پیوست تصویر یا سند">
+                  <Icon name="paperclip" size="md" />
+                </button>
+                <div className="hz-composer__field">
+                  <textarea className="hz-composer__input" rows={1} disabled placeholder="ارسال پیام ممکن نیست" aria-label="پیام" />
+                </div>
+                <button type="button" className="hz-composer__send" disabled aria-label="ارسال پیام">
+                  <Icon name="paperPlaneRight" size="md" mirror />
+                </button>
+              </div>
             </div>
           )}
         </section>
