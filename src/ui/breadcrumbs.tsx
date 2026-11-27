@@ -24,7 +24,16 @@ export function Breadcrumbs({ items, origin }: { items: readonly Crumb[]; origin
                 </li>
               ) : null,
               <li key={item.path}>
-                {last ? <span aria-current="page">{item.name}</span> : <Link href={item.path}>{item.name}</Link>}
+                {/* A long name is cut with «…»; the full text stays in the DOM and in title (CMPA1-030). */}
+                {last ? (
+                  <span aria-current="page" className="hz-breadcrumbs__text" title={item.name}>
+                    {item.name}
+                  </span>
+                ) : (
+                  <Link href={item.path} title={item.name}>
+                    <span className="hz-breadcrumbs__text">{item.name}</span>
+                  </Link>
+                )}
               </li>,
             ];
           })}
