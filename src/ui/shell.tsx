@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 import { cookies } from 'next/headers';
 import { Logo } from './logo.tsx';
+import { PageHeader } from './section-header.tsx';
 import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
 import { RoleSwitcher, CONTEXT_LABEL_FA } from './role-switcher.tsx';
@@ -241,7 +242,8 @@ export async function PublicShell({
 
           <main id="main" tabIndex={-1} className="hz-main__inner flex-1 outline-none">
             {contexts.length > 1 ? <RoleSwitcher contexts={contexts} active={actor.context} returnTo={pathname} /> : null}
-            {header ?? <h1 className="hz-h1">{title}</h1>}
+            {/* No page-specific header: the title still gets the DS PageHeader, not a bare h1 (CMPB-089). */}
+            {header ?? <PageHeader title={title} />}
             <div className="space-y-xl">{children}</div>
           </main>
 
