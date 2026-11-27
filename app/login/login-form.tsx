@@ -7,6 +7,7 @@ import { Alert } from '../../src/ui/alert.tsx';
 import { Logo } from '../../src/ui/logo.tsx';
 import { Icon } from '../../src/ui/icon.tsx';
 import { OtpField } from '../../src/ui/otp-field.tsx';
+import { InlineMessage } from '../../src/ui/inline-message.tsx';
 
 /** «۱:۵۹» — the resend countdown in minutes and seconds (K8). */
 const clockFa = (seconds: number) =>
@@ -156,10 +157,7 @@ export function LoginForm({ next }: { next: string | null }) {
             ) : null}
           </section>
 
-          <p className="flex items-start justify-center gap-xs text-center text-body-sm text-status-info-text">
-            <Icon name="info" size="sm" />
-            همزیست هرگز کد تأیید را تلفنی یا در پیام از شما نمی‌خواهد. کد را به کسی ندهید.
-          </p>
+          <InlineMessage tone="info">همزیست هرگز کد تأیید را تلفنی یا در پیام از شما نمی‌خواهد. کد را به کسی ندهید.</InlineMessage>
         </div>
       </main>
 

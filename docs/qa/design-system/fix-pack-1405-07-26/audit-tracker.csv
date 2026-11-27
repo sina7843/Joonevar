@@ -203,7 +203,7 @@ CMPB-059,T12,2,medium,code,CMPB,K7,StockBadge · کامپوننت دوحالته
 CMPB-060,T12,2,medium,code,CMPB,K7,SellerCard · کارت فروشندهٔ صفحهٔ محصول خطوط ارسال، نوع و شهر فروشنده و لوگوی thumb-lg را ندارد,صفحهٔ محصول (K7)، فهرست «فروشندگان این کالا»,PARTIAL,DEC-0244,SellerCard در جعبه خرید؛ خطوط ارسال و شهر نه
 KPUB-030,T12,2,medium,code,KPUB,K6 K7,گالری: شبکهٔ ایستا به‌جای تصویر اصلی + نوار بندانگشتی تعاملی (K6، K7),K6 و K7 — Gallery,,,
 KPUB-039,T12,2,medium,code,KPUB,K7,K7 «نظر خریداران»: خلاصهٔ امتیاز و کارت نظر به‌جای متن خام؛ پرسش و پاسخ جدا,K7 — RatingSummary / Review / Q&A,PARTIAL,DEC-0244,RatingSummary؛ کارت نظر هنوز متن ردیفی
-CMPB-061,T12,2,low,v1.0.4,CMPB,K6 K7,SellerCard · سطح سرفصل نام فروشنده طبق قاعدهٔ v1.0.4 (h2 در buy box، h3 در بخش),buy box آگهی (K6) و محصول (K7),,,
+CMPB-061,T12,2,low,v1.0.4,CMPB,K6 K7,SellerCard · سطح سرفصل نام فروشنده طبق قاعدهٔ v1.0.4 (h2 در buy box، h3 در بخش),buy box آگهی (K6) و محصول (K7),FIXED,DEC-0244,نام فروشنده h2 در جعبه خرید، h3 در فهرست فروشندگان
 KPUB-037,T12,2,low,code,KPUB,K7,K7 سرصفحه: مسیر راهنما، برند/دسته به‌صورت پیوند، اندازهٔ h1 و Rating,K7 — Breadcrumbs، عنوان، Rating,PARTIAL,DEC-0244,h1، برند و دسته، Rating؛ پیوند برند/دسته نه
 KPUB-038,T12,2,low,code,KPUB,K7,K7 «توضیحات و مشخصات»: Accordion جعبه‌ای و ردیف‌های مشخصات,K7 — Accordion / KeyValueList,FIXED,DEC-0255,Accordion جعبه‌ای توضیحات و مشخصات
 KPUB-040,T12,2,low,needs decision,KPUB,K7 K1,ProductCard: امتیاز، خط برند و نمایش موجودی,ProductCard (K7 «کالاهای مرتبط»، `/shop`، K1),PARTIAL,DEC-0244,نمایش موجودی؛ امتیاز روی کارت نه
@@ -292,7 +292,7 @@ CMPB-101,T17,2,low,code,CMPB,K10,"Stepper · ترتیب متن و محل `role="
 KUSR-027,T17,2,low,code,KUSR,K10,"Stepper فشرده موبایل: ترتیب برچسب، جای `role=""progressbar""` و متن «بعدی»",K10 موبایل · `Stepper` (compact),,,
 KUSR-034,T18,2,high,needs decision,KUSR,K12,میز پذیرش دامپزشک حالت «تراشه‌خوان» و انتخاب روش (segmented) ندارد,K12 پذیرش دامپزشک · ورودی اصلی,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
 KUSR-035,T18,2,high,needs decision,KUSR,K12,نتیجه پذیرش/خواندن کارت حیوان ندارد و حالت سخت «تراشهٔ ثبت‌نشده» پیاده نشده,K12 · «آخرین خواندن» و «خواندن قبلی»,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
-CMPB-098,T18,2,medium,code,CMPB,K12,Tabs · کامپوننت Tabs و Segmented وجود ندارد و MergeKindTabs محلی است,Tabs و Segmented (`/admin/merge`، `/vet/check-in` K12 و رکوردهای چندبخشی),,,
+CMPB-098,T18,2,medium,code,CMPB,K12,Tabs · کامپوننت Tabs و Segmented وجود ندارد و MergeKindTabs محلی است,Tabs و Segmented (`/admin/merge`، `/vet/check-in` K12 و رکوردهای چندبخشی),PARTIAL,DEC-0255,NavTabs (Tabs ناوبری) ساخته شد؛ Segmented و Tabs درون‌صفحه‌ای نه
 KUSR-036,T18,2,medium,code,KUSR,K12,ستون «در انتظار پذیرش» (صف امروز با Countdown) در صفحه پذیرش نیست,K12 · ستون span 5,,,
 KOPS-028,T19,2,high,code,KOPS,K16,پنل تصمیم: به‌جای سه RadioCard «نگه داشتن · پنهان کردن · برداشتن»، یک SelectField با پنج گزینه؛ ReasonField، برچسب پویا، یادداشت نسخه و نوار موبایل نیست,K16 · DecisionDesk (پنل تصمیم),PARTIAL,DEC-0250,DecisionForm کارت‌های رادیویی از T05؛ پنج تصمیم ماند (قواعد محتوا)
 KOPS-029,T19,2,high,code,KOPS,K16,تصمیم محتوا نسخه پرونده را نمی‌فرستد (بدون `expectedVersion`),K16 · DecisionDesk versioning,FIXED,DEC-0250,expectedVersion در فرم و سرویس؛ تست DB
@@ -305,7 +305,7 @@ CMPB-001,T20,2,medium,code,CMPB,K8,MobileField · ورودی موبایل کام
 CMPB-004,T20,2,medium,code,CMPB,K8,OtpField · ردیف شمارش معکوس، پیوند «ویرایش شماره» و حالت منقضی وجود ندارد,OtpField — مرحلهٔ ۲ ورود (K08),PARTIAL,DEC-0251,شمارش معکوس mm:ss و «ویرایش شماره»؛ حالت منقضی جدا نه
 KPUB-041,T20,2,medium,code,KPUB,K8,OtpField شش‌خانه‌ای و خطای درون‌فیلد پیاده نشده است,K8 مرحلهٔ ۲ — OtpField,FIXED,DEC-0251,OtpField و خطای درون‌فیلد
 CMPA1-055,T20,2,low,code,CMPA1,,Countdown ساخته نشده؛ تایمر OTP ثانیه‌شمار است و «n روز مانده»ها تاریخ و حالت ندارند,Countdown,,,
-CMPA2-033,T20,2,low,code,CMPA2,K8,InlineMessage: کامپوننت ندارد و صفحه‌ی ورود پیام را با Tailwind محلی شبیه‌سازی کرده است,InlineMessage (K8),,,
+CMPA2-033,T20,2,low,code,CMPA2,K8,InlineMessage: کامپوننت ندارد و صفحه‌ی ورود پیام را با Tailwind محلی شبیه‌سازی کرده است,InlineMessage (K8),FIXED,DEC-0255,کامپوننت InlineMessage (hz-inline-msg) و پیام ضدفیشینگ ورود با آن
 CMPA2-040,T20,2,low,code,CMPA2,K8,"Logo: نماد 64px در `/login` و `/account/complete` با `alt=""همزیست""` و اندازه‌ی خارج از چهار اندازه‌ی مصوب",Logo (K8),FIXED,DEC-0255,نماد ورود و تکمیل حساب در اندازه مصوب symbol و تزئینی (alt خالی)
 CMPB-002,T20,2,low,code,CMPB,K8,MobileField · حالت «در حال ارسال» و جای خطای سرور با طراحی فرق دارد,MobileField — مرحلهٔ ۱ ورود (K08),,,
 FND-019,T20,2,low,code,FND,K8,صفحه‌های ورود و تکمیل حساب skip link ندارند,`/login` (K8)، `/account/complete`,FIXED,DEC-0255,skip link در ورود و تکمیل حساب
