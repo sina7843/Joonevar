@@ -348,6 +348,7 @@ export default async function VetProfileAccountPage({ searchParams }: { searchPa
                     <a href={'/api/files/' + document.fileId} target="_blank" rel="noopener noreferrer" className="hz-link inline-flex items-center gap-xs hz-body-sm">
                       <Icon name="paperclip" size="xs" />
                       {PROFESSIONAL_DOCUMENT_FA[document.kind as ProfessionalDocumentKind] + ' — نسخه ' + document.submissionVersion.toLocaleString('fa-IR')}
+                      <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                     </a>
                   </li>
                 ))}
@@ -437,6 +438,7 @@ export default async function VetProfileAccountPage({ searchParams }: { searchPa
                     <a href={'/api/files/' + document.fileId} target="_blank" rel="noopener noreferrer" className="hz-link inline-flex items-center gap-xs hz-body-sm">
                       <Icon name="paperclip" size="xs" />
                       {PROFESSIONAL_DOCUMENT_FA[document.kind as ProfessionalDocumentKind] + (document.titleFa ? ' «' + document.titleFa + '»' : '') + ' — نسخه ' + document.submissionVersion.toLocaleString('fa-IR')}
+                      <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                     </a>
                   </li>
                 ))}
@@ -530,6 +532,7 @@ export default async function VetProfileAccountPage({ searchParams }: { searchPa
                     <a href={'/api/files/' + document.fileId} target="_blank" rel="noopener noreferrer" className="hz-link inline-flex items-center gap-xs hz-body-sm">
                       <Icon name="paperclip" size="xs" />
                       {DOCUMENT_KIND_FA[document.kind]}
+                      <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                     </a>
                   </li>
                 ))}

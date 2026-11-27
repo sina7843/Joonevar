@@ -158,6 +158,7 @@ export default async function CentrePage({ params }: Params) {
                   <dd className="hz-kv__value truncate" dir="ltr">
                     <a href={page.websiteUrl} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
                       {page.websiteUrl}
+                      <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                     </a>
                   </dd>
                 </div>

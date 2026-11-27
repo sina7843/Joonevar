@@ -166,6 +166,7 @@ export default async function CommunityPage({ params }: Params) {
                         <p className="hz-body-sm">
                           <a href={event.registrationUrl} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
                             ثبت‌نام رویداد
+                            <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                           </a>
                         </p>
                       ) : null}
@@ -197,6 +198,7 @@ export default async function CommunityPage({ params }: Params) {
                     <dd className="hz-kv__value truncate" dir="ltr">
                       <a href={page.websiteUrl} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
                         {page.websiteUrl}
+                        <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                       </a>
                     </dd>
                   </div>
@@ -235,6 +237,7 @@ export default async function CommunityPage({ params }: Params) {
                 >
                   <Icon name="arrowSquareOut" size="sm" />
                   صفحه عضویت {kindFa}
+                  <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                 </a>
               ) : null}
               {/* Membership is the community's own register; Hamzist neither takes the request nor confirms it (DEC-0170). */}

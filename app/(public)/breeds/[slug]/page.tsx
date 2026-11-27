@@ -73,6 +73,7 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
   return (
     <a href={href} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
       {children}
+      <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
     </a>
   );
 }

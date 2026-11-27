@@ -352,6 +352,7 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
                     {source.url ? (
                       <a href={source.url} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
                         {source.title}
+                        <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                       </a>
                     ) : (
                       source.title

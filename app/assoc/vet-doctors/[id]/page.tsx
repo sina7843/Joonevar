@@ -134,6 +134,7 @@ export default async function AssocVetDoctorCasePage({ params }: { params: Promi
             {detail.claimTarget.publicSlug ? (
               <a href={'/veterinarians/' + detail.claimTarget.publicSlug} target="_blank" rel="noreferrer" className="hz-link hz-link--standalone">
                 صفحه عمومی
+                <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
               </a>
             ) : null}
           </Panel>

@@ -101,6 +101,7 @@ export default async function AccountCentreClaimsPage() {
                       >
                         <Icon name="paperclip" size="sm" />
                         <span className="hz-attach-chip__name">{CLAIM_DOCUMENT_KIND_FA[document.kind as ClaimDocumentKind]}</span>
+                        <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                       </a>
                     </li>
                   ))}
