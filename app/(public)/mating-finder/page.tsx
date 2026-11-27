@@ -190,7 +190,9 @@ export default async function MatingFinderSearchPage({ searchParams }: { searchP
                       {item.evaluation ? (
                         <section className="hz-fit" aria-label="توضیح سازگاری" data-testid={'finder-evaluation-' + item.profileId}>
                           <p className="hz-fit__title" data-testid={'finder-score-' + item.profileId}>
-                            {'امتیاز سازگاری: ' + fa(item.evaluation.score) + ' از ۱۰۰'}
+                            {/* CMPB-035: a word first; the number stays beside it (Phase 4 discloses the score), never alone. */}
+                            {(item.evaluation.score >= 70 ? 'سازگاری بالا' : item.evaluation.score >= 40 ? 'سازگاری متوسط' : 'سازگاری پایین') +
+                              ' (امتیاز ' + fa(item.evaluation.score) + ' از ۱۰۰)'}
                           </p>
                           {(
                             [
