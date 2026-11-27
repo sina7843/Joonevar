@@ -95,8 +95,10 @@ export function SelectSheetAnimals({
           block
           disabled={pending || payable.length === 0 || feeLabel === null}
           data-testid="create-sheet-request"
+          loading={pending}
+          loadingLabel="در حال ساخت درخواست…"
         >
-          {pending ? 'در حال ساخت درخواست…' : 'ادامه و مرور هزینه'}
+          ادامه و مرور هزینه
         </Button>
       </form>
     </Card>

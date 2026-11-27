@@ -110,8 +110,8 @@ export function KennelForm({
           data-testid="kennel-lng"
         />
         <TextField label="توضیح (اختیاری)" name="note" defaultValue={kennel.noteFa ?? ''} data-testid="kennel-note" />
-        <Button tone="secondary" type="submit" block disabled={pending} data-testid="save-kennel">
-          {pending ? 'در حال ذخیره…' : 'ذخیره مشخصات'}
+        <Button tone="secondary" type="submit" block disabled={pending} data-testid="save-kennel" loading={pending} loadingLabel="در حال ذخیره…">
+          ذخیره مشخصات
         </Button>
       </form>
     </Card>
@@ -233,8 +233,8 @@ export function PayKennelForm({
         <input type="hidden" name="kennelId" value={kennelId} />
         <Result state={state} />
         <StickyActionBar label="پرداخت" context={context} total={total}>
-          <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-kennel">
-            {pending ? 'در حال انتقال به درگاه…' : 'پرداخت ثبت کنل'}
+          <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-kennel" loading={pending} loadingLabel="در حال انتقال به درگاه…">
+            پرداخت ثبت کنل
           </Button>
         </StickyActionBar>
       </form>
@@ -257,8 +257,8 @@ export function SubmitKennelForm({ kennelId }: { kennelId: string }) {
     <form action={submit} className="mt-lg space-y-lg" data-testid="submit-kennel-form">
       <input type="hidden" name="kennelId" value={kennelId} />
       <Result state={state} />
-      <Button type="submit" block disabled={pending} data-testid="submit-kennel">
-        {pending ? 'در حال ارسال…' : 'ارسال برای بررسی انجمن'}
+      <Button type="submit" block disabled={pending} data-testid="submit-kennel" loading={pending} loadingLabel="در حال ارسال…">
+        ارسال برای بررسی انجمن
       </Button>
     </form>
   );

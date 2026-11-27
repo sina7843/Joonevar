@@ -75,8 +75,8 @@ export function AskToBuyForm({ listingId }: { listingId: string }) {
           hint="اختیاری. بدون پیشنهاد، درخواست با همان مبلغ آگهی ثبت می‌شود."
           testId="inquiry-offer"
         />
-        <Button type="submit" disabled={pending} data-testid="ask-to-buy-submit">
-          {pending ? 'در حال ثبت…' : 'ثبت درخواست خرید'}
+        <Button type="submit" disabled={pending} data-testid="ask-to-buy-submit" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت درخواست خرید
         </Button>
       </form>
     </Card>
@@ -90,8 +90,8 @@ export function OfferForm({ inquiryId }: { inquiryId: string }) {
       <input type="hidden" name="inquiryId" value={inquiryId} />
       <Result state={state} />
       <MoneyField label="پیشنهاد قیمت" name="amountToman" required testId="offer-amount" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="offer-submit">
-        {pending ? 'در حال ثبت…' : 'ثبت پیشنهاد'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="offer-submit" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت پیشنهاد
       </Button>
     </form>
   );
@@ -114,8 +114,8 @@ export function OfferAnswerForm({ inquiryId, offerId }: { inquiryId: string; off
           <p className="text-body-sm">این پیشنهاد رد می‌شود و دیگر قابل پذیرش نیست. طرف مقابل می‌تواند پیشنهاد تازه بدهد.</p>
           <ActionRow
             primary={
-              <Button type="submit" name="answer" value="REJECT" tone="destructive" disabled={pending} data-testid="offer-reject-confirm">
-                {pending ? 'در حال ثبت…' : 'رد پیشنهاد'}
+              <Button type="submit" name="answer" value="REJECT" tone="destructive" disabled={pending} data-testid="offer-reject-confirm" loading={pending} loadingLabel="در حال ثبت…">
+                رد پیشنهاد
               </Button>
             }
             secondary={
@@ -128,8 +128,8 @@ export function OfferAnswerForm({ inquiryId, offerId }: { inquiryId: string; off
       ) : (
         <ActionRow
           primary={
-            <Button type="submit" name="answer" value="ACCEPT" disabled={pending} data-testid="offer-accept">
-              {pending ? 'در حال ثبت…' : 'پذیرش پیشنهاد'}
+            <Button type="submit" name="answer" value="ACCEPT" disabled={pending} data-testid="offer-accept" loading={pending} loadingLabel="در حال ثبت…">
+              پذیرش پیشنهاد
             </Button>
           }
           secondary={
@@ -159,8 +159,8 @@ export function AcceptInquiryForm({
       <input type="hidden" name="listingId" value={listingId} />
       <input type="hidden" name="version" value={version} />
       <Result state={state} />
-      <Button type="submit" disabled={pending} data-testid={'accept-inquiry-button-' + inquiryId}>
-        {pending ? 'در حال ثبت…' : 'پذیرش این خریدار'}
+      <Button type="submit" disabled={pending} data-testid={'accept-inquiry-button-' + inquiryId} loading={pending} loadingLabel="در حال ثبت…">
+        پذیرش این خریدار
       </Button>
     </form>
   );
@@ -309,8 +309,8 @@ export function HandoverForm({ inquiryId }: { inquiryId: string }) {
       />
       <TextField label="زمان پیشنهادی" name="proposedAt" type="datetime-local" required ltr data-testid="handover-at" />
       <TextField label="محل تحویل" name="place" data-testid="handover-place" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="handover-submit">
-        {pending ? 'در حال ثبت…' : 'پیشنهاد زمان و محل تحویل'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="handover-submit" loading={pending} loadingLabel="در حال ثبت…">
+        پیشنهاد زمان و محل تحویل
       </Button>
     </form>
   );
@@ -346,8 +346,8 @@ export function BlockThreadForm({ inquiryId }: { inquiryId: string }) {
       <input type="hidden" name="inquiryId" value={inquiryId} />
       <Result state={state} />
       <TextField label="دلیل بستن گفت‌وگو" name="reason" required data-testid="block-reason" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="block-submit">
-        {pending ? 'در حال ثبت…' : 'بستن گفت‌وگو'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="block-submit" loading={pending} loadingLabel="در حال ثبت…">
+        بستن گفت‌وگو
       </Button>
     </form>
   );
@@ -375,8 +375,8 @@ export function ReportMessageForm({ inquiryId, messages }: { inquiryId: string; 
         data-testid="report-message-reason"
       />
       <TextAreaField label="توضیح" name="details" rows={2} data-testid="report-message-details" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="report-message-submit">
-        {pending ? 'در حال ثبت…' : 'گزارش پیام به ناظر'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="report-message-submit" loading={pending} loadingLabel="در حال ثبت…">
+        گزارش پیام به ناظر
       </Button>
     </form>
   );
@@ -412,8 +412,8 @@ export function CancelDealForm({ inquiryId, party }: { inquiryId: string; party:
         hint="برای دلیل‌هایی که ادعا درباره حیوان، آگهی یا جلسه تحویل‌اند، این شرح لازم است و داور بر اساس آن تصمیم می‌گیرد."
         data-testid="cancel-statement"
       />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="cancel-deal-submit">
-        {pending ? 'در حال ثبت…' : 'لغو معامله'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="cancel-deal-submit" loading={pending} loadingLabel="در حال ثبت…">
+        لغو معامله
       </Button>
     </form>
   );
@@ -436,8 +436,8 @@ export function OpenDisputeForm({ inquiryId }: { inquiryId: string }) {
       <p className="text-caption text-text-secondary" data-testid="dispute-scope-note">
         {OUT_OF_SCOPE_FA}
       </p>
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="open-dispute-submit">
-        {pending ? 'در حال ثبت…' : 'باز کردن پرونده اختلاف'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="open-dispute-submit" loading={pending} loadingLabel="در حال ثبت…">
+        باز کردن پرونده اختلاف
       </Button>
     </form>
   );
@@ -458,8 +458,8 @@ export function DisputeEvidenceForm({ inquiryId, disputeId }: { inquiryId: strin
         maxBytes={10 * 1024 * 1024}
         testId="evidence-file"
       />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="evidence-submit">
-        {pending ? 'در حال افزودن…' : 'افزودن مدرک'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="evidence-submit" loading={pending} loadingLabel="در حال افزودن…">
+        افزودن مدرک
       </Button>
     </form>
   );
@@ -473,8 +473,8 @@ export function WithdrawDisputeForm({ inquiryId, disputeId }: { inquiryId: strin
       <input type="hidden" name="disputeId" value={disputeId} />
       <Result state={state} />
       <TextField label="دلیل پس‌گرفتن" name="reason" required data-testid="withdraw-reason" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="withdraw-dispute-submit">
-        {pending ? 'در حال ثبت…' : 'پس‌گرفتن پرونده'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="withdraw-dispute-submit" loading={pending} loadingLabel="در حال ثبت…">
+        پس‌گرفتن پرونده
       </Button>
     </form>
   );
@@ -532,8 +532,8 @@ export function ScheduleHandoverForm({
       ) : null}
       <TextField label="زمان تحویل" name="scheduledAt" type="datetime-local" required ltr data-testid="schedule-at" />
       <TextField label="نشانی یا توضیح محل" name="place" data-testid="schedule-place" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="schedule-handover-submit">
-        {pending ? 'در حال ثبت…' : 'ثبت زمان و محل تحویل'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="schedule-handover-submit" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت زمان و محل تحویل
       </Button>
     </form>
   );
@@ -550,8 +550,8 @@ export function IssueHandoverCodeForm({ inquiryId }: { inquiryId: string }) {
           <Alert tone={state.ok ? 'success' : 'error'} title={state.message} />
         </div>
       ) : null}
-      <Button type="submit" disabled={pending} data-testid="issue-code-submit">
-        {pending ? 'در حال صدور…' : 'گرفتن کد تحویل'}
+      <Button type="submit" disabled={pending} data-testid="issue-code-submit" loading={pending} loadingLabel="در حال صدور…">
+        گرفتن کد تحویل
       </Button>
       <p className="text-caption text-text-secondary">
         کد فقط همین یک بار نشان داده می‌شود و در اعلان یا تاریخچه ثبت نمی‌شود. آن را جز هنگام تحویل به
@@ -576,8 +576,8 @@ export function EnterHandoverCodeForm({ inquiryId }: { inquiryId: string }) {
         hint="کد شش‌رقمی را هنگام تحویل از خریدار بپرسید."
         data-testid="handover-code"
       />
-      <Button type="submit" disabled={pending} data-testid="enter-code-submit">
-        {pending ? 'در حال بررسی…' : 'ثبت کد تحویل'}
+      <Button type="submit" disabled={pending} data-testid="enter-code-submit" loading={pending} loadingLabel="در حال بررسی…">
+        ثبت کد تحویل
       </Button>
     </form>
   );
@@ -605,8 +605,8 @@ export function ConfirmHandoverForm({
       >
         {statementFa}
       </pre>
-      <Button type="submit" disabled={pending} data-testid="confirm-handover-submit">
-        {pending ? 'در حال ثبت…' : 'تأیید تحویل و انتقال مالکیت'}
+      <Button type="submit" disabled={pending} data-testid="confirm-handover-submit" loading={pending} loadingLabel="در حال ثبت…">
+        تأیید تحویل و انتقال مالکیت
       </Button>
     </form>
   );

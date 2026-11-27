@@ -22,8 +22,8 @@ export function AddIssuerForm() {
       <TextField label="نام صادرکننده" name="name" required data-testid="issuer-name" />
       <TextField label="کشور" name="country" data-testid="issuer-country" />
       <TextField label="یادداشت" name="noteFa" data-testid="issuer-note" />
-      <Button type="submit" block disabled={pending} data-testid="add-issuer">
-        {pending ? 'در حال ثبت…' : 'افزودن به فهرست موردتأیید'}
+      <Button type="submit" block disabled={pending} data-testid="add-issuer" loading={pending} loadingLabel="در حال ثبت…">
+        افزودن به فهرست موردتأیید
       </Button>
     </form>
   );

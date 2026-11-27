@@ -27,8 +27,8 @@ export function IssueNumberForm({ accountId, suffix }: { accountId: string; suff
       <input type="hidden" name="accountId" value={accountId} />
       <Result state={state} />
       <TextField label="شماره عضویت" name="membershipNo" ltr required data-testid={'membership-no-' + suffix} />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'issue-number-' + suffix}>
-        {pending ? 'در حال ثبت…' : 'ثبت شماره عضویت'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'issue-number-' + suffix} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت شماره عضویت
       </Button>
     </form>
   );

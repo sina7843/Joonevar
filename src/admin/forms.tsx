@@ -71,8 +71,8 @@ export function MergeForm({ kind, options }: { kind: MergeKind; options: readonl
             </span>
             <span>نشانی عمومی رکورد تکراری از این پس به رکورد اصلی می‌رود و این کار در تاریخچه با دلیل می‌ماند.</span>
             <div className="hz-alert__actions">
-              <Button type="submit" tone="destructive" size="sm" disabled={pending} data-testid="merge-confirm">
-                {pending ? 'در حال ثبت…' : 'تأیید ادغام'}
+              <Button type="submit" tone="destructive" size="sm" disabled={pending} data-testid="merge-confirm" loading={pending} loadingLabel="در حال ثبت…">
+                تأیید ادغام
               </Button>
               <Button type="button" tone="secondary" size="sm" disabled={pending} onClick={() => setConfirming(null)}>
                 انصراف

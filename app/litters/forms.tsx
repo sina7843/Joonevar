@@ -116,8 +116,8 @@ export function RespondAllocationForm({
       {decision === 'REJECT' ? (
         <TextField label="دلیل" name="reason" required data-testid="allocation-reject-reason" />
       ) : null}
-      <Button type="submit" block disabled={pending} data-testid="submit-allocation-response">
-        {pending ? 'در حال ثبت…' : 'ثبت پاسخ'}
+      <Button type="submit" block disabled={pending} data-testid="submit-allocation-response" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت پاسخ
       </Button>
     </form>
   );
@@ -153,8 +153,8 @@ export function CardCheckoutForm({
           ))}
         </fieldset>
         <StickyActionBar label="پرداخت" context="صدور کارت توله">
-          <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-cards">
-            {pending ? 'در حال انتقال به درگاه…' : 'پرداخت و ادامه'}
+          <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-cards" loading={pending} loadingLabel="در حال انتقال به درگاه…">
+            پرداخت و ادامه
           </Button>
         </StickyActionBar>
       </form>

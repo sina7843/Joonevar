@@ -402,7 +402,7 @@ RTU-010,T22,3,medium,code,RTU,,سرتیتر امضای سیستم (SectionHeader
 CMPA1-017,T22,3,low,code,CMPA1,,Alert: آیکن neutral، عنوان اجباری، نبود اکشن دوم و `inlineAction`,Alert (در ۱۹۴ فایل),,,
 CMPA1-032,T22,3,low,code,CMPA1,,کامپوننت مشترک BreedCard نیست؛ tile در دو صفحه با تفاوت ساخته شده,BreedCard (tile),,,
 CMPA1-036,T22,3,low,code,CMPA1,,لحن‌های destructive عملاً استفاده نشده‌اند؛ کنش‌های پرخطر ghost یا secondary هستند,Button `destructive` / `destructive-outline`,,,
-CMPA1-037,T22,3,low,code,CMPA1,,حالت loading دکمه‌ها بیشتر دستی است و `aria-busy`/spinner ندارد,Button (loading),,,
+CMPA1-037,T22,3,low,code,CMPA1,,حالت loading دکمه‌ها بیشتر دستی است و `aria-busy`/spinner ندارد,Button (loading),FIXED,DEC-0255,۱۲۹ دکمه از متن دستی «در حال…» به loading/loadingLabel (spinner و aria-busy)
 CMPA1-038,T22,3,low,code,CMPA1,,ButtonLink: پراپ `external` و حالت غیرفعال نیست؛ ۲۲ مورد markup خام `hz-btn`,ButtonLink,,,
 CMPA1-039,T22,3,low,code,CMPA1,,Card: گونه interactive، CardFooter/CardSection و سطح سرتیتر در API نیست؛ ۱۱۵ مورد markup خام,Card / CardHeader,,,
 CMPA1-057,T22,3,low,code,CMPA1,,CtaBand پراپ ندارد، در `app/` است و دو بار دستی تکرار شده,CtaBand,,,

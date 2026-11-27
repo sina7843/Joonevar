@@ -66,8 +66,8 @@ export function StartDeclarationForm({ animals }: { animals: readonly { id: stri
           hint="این شماره باید متعلق به مالک همان حیوان باشد."
           data-testid="declaration-mobile"
         />
-        <Button type="submit" block disabled={pending} data-testid="submit-declaration">
-          {pending ? 'در حال ارسال دعوت…' : 'ارسال دعوت به طرف مقابل'}
+        <Button type="submit" block disabled={pending} data-testid="submit-declaration" loading={pending} loadingLabel="در حال ارسال دعوت…">
+          ارسال دعوت به طرف مقابل
         </Button>
       </form>
     </Card>
@@ -108,8 +108,8 @@ export function RespondDeclarationForm({ declarationId }: { declarationId: strin
       {decision === 'REJECT' ? (
         <TextField label="دلیل" name="reason" required data-testid="declaration-reject-reason" />
       ) : null}
-      <Button type="submit" block disabled={pending} data-testid="submit-declaration-response">
-        {pending ? 'در حال ثبت…' : 'ثبت پاسخ'}
+      <Button type="submit" block disabled={pending} data-testid="submit-declaration-response" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت پاسخ
       </Button>
     </form>
   );
@@ -121,8 +121,8 @@ export function CancelDeclarationForm({ declarationId }: { declarationId: string
     <form action={submit} className="mt-lg space-y-md" data-testid="cancel-declaration-form">
       <input type="hidden" name="declarationId" value={declarationId} />
       <Result state={state} />
-      <Button type="submit" tone="secondary" block disabled={pending} data-testid="cancel-declaration">
-        {pending ? 'در حال لغو…' : 'لغو دعوت'}
+      <Button type="submit" tone="secondary" block disabled={pending} data-testid="cancel-declaration" loading={pending} loadingLabel="در حال لغو…">
+        لغو دعوت
       </Button>
     </form>
   );
@@ -166,8 +166,8 @@ export function PersonalNoteForm({ declarationId }: { declarationId: string }) {
           data-testid="note-date"
         />
         <TextField label="توضیح (اختیاری)" name="note" data-testid="note-text" />
-        <Button type="submit" block disabled={pending} data-testid="submit-note">
-          {pending ? 'در حال ثبت…' : 'ثبت یادداشت شخصی'}
+        <Button type="submit" block disabled={pending} data-testid="submit-note" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت یادداشت شخصی
         </Button>
       </form>
     </Card>

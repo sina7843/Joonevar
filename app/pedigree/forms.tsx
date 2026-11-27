@@ -86,8 +86,10 @@ export function SelectPedigreeAnimals({
           block
           disabled={pending || ready.length === 0 || !centreConfigured}
           data-testid="create-receipt"
+          loading={pending}
+          loadingLabel="در حال ثبت…"
         >
-          {pending ? 'در حال ثبت…' : 'ثبت فیش پرداخت به مرکز'}
+          ثبت فیش پرداخت به مرکز
         </Button>
       </form>
     </Card>
@@ -128,8 +130,8 @@ export function ReceiptForms({
             hint="تصویر یا PDF فیش پرداخت مستقیم به مرکز، تا ۱۰ مگابایت."
             testId="receipt-file"
           />
-          <Button tone="secondary" type="submit" block disabled={uploading} data-testid="upload-receipt">
-            {uploading ? 'در حال بارگذاری…' : 'بارگذاری فیش'}
+          <Button tone="secondary" type="submit" block disabled={uploading} data-testid="upload-receipt" loading={uploading} loadingLabel="در حال بارگذاری…">
+            بارگذاری فیش
           </Button>
         </form>
       </Card>
@@ -145,8 +147,8 @@ export function ReceiptForms({
           <input type="hidden" name="receiptId" value={receiptId} />
           <Result state={submitState} />
           <TextField label="توضیح (اختیاری)" name="note" data-testid="receipt-note" />
-          <Button type="submit" block disabled={submitting || !hasFile} data-testid="submit-receipt">
-            {submitting ? 'در حال ارسال…' : 'ارسال فیش به مرکز ژنتیک'}
+          <Button type="submit" block disabled={submitting || !hasFile} data-testid="submit-receipt" loading={submitting} loadingLabel="در حال ارسال…">
+            ارسال فیش به مرکز ژنتیک
           </Button>
         </form>
       </Card>
@@ -204,8 +206,10 @@ export function SelectIssuanceAnimals({
           block
           disabled={pending || ready.length === 0 || feeLabel === null}
           data-testid="create-issuance"
+          loading={pending}
+          loadingLabel="در حال ساخت درخواست…"
         >
-          {pending ? 'در حال ساخت درخواست…' : 'ادامه و مرور هزینه'}
+          ادامه و مرور هزینه
         </Button>
       </form>
     </Card>
@@ -224,8 +228,8 @@ export function PayIssuanceForm({ batchId, total }: { batchId: string; /** Froze
         total={total === undefined ? undefined : (total ?? 'تعیین‌نشده')}
         totalUnset={total === null}
       >
-        <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-issuance">
-          {pending ? 'در حال انتقال به درگاه…' : 'پرداخت صدور'}
+        <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-issuance" loading={pending} loadingLabel="در حال انتقال به درگاه…">
+          پرداخت صدور
         </Button>
       </StickyActionBar>
     </form>
@@ -238,8 +242,8 @@ export function RetryPedigreeIssuanceForm({ batchId }: { batchId: string }) {
     <form action={submit} className="mt-lg space-y-lg" data-testid="retry-pedigree-form">
       <input type="hidden" name="batchId" value={batchId} />
       <Result state={state} />
-      <Button tone="secondary" type="submit" block disabled={pending} data-testid="retry-pedigree-issuance">
-        {pending ? 'در حال بررسی…' : 'بررسی دوباره صدور'}
+      <Button tone="secondary" type="submit" block disabled={pending} data-testid="retry-pedigree-issuance" loading={pending} loadingLabel="در حال بررسی…">
+        بررسی دوباره صدور
       </Button>
     </form>
   );
@@ -270,8 +274,8 @@ export function AppealForm({ animalId, resultId }: { animalId: string; resultId:
         <input type="hidden" name="resultId" value={resultId} />
         <Result state={state} />
         <TextField label="متن اعتراض" name="message" required data-testid="appeal-message" />
-        <Button tone="secondary" type="submit" block disabled={pending} data-testid="submit-appeal">
-          {pending ? 'در حال ثبت…' : 'ثبت اعتراض'}
+        <Button tone="secondary" type="submit" block disabled={pending} data-testid="submit-appeal" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت اعتراض
         </Button>
       </form>
     </Card>
@@ -328,8 +332,8 @@ export function PostalRequestForm({
           data-testid="postal-address"
         />
         <TextField label="کد پستی" name="postalCode" ltr data-testid="postal-code" />
-        <Button type="submit" block disabled={pending} data-testid="submit-postal">
-          {pending ? 'در حال ثبت…' : 'ثبت درخواست ارسال'}
+        <Button type="submit" block disabled={pending} data-testid="submit-postal" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت درخواست ارسال
         </Button>
       </form>
     </Card>

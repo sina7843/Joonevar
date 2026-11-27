@@ -36,8 +36,8 @@ export function AnimalEditForm({
           <span className="hz-check__label">تاریخ تولد تقریبی است</span>
         </span>
       </label>
-      <Button tone="secondary" type="submit" block disabled={pending} data-testid="save-animal-edit">
-        {pending ? 'در حال ذخیره…' : 'ذخیره تغییرات'}
+      <Button tone="secondary" type="submit" block disabled={pending} data-testid="save-animal-edit" loading={pending} loadingLabel="در حال ذخیره…">
+        ذخیره تغییرات
       </Button>
     </form>
   );

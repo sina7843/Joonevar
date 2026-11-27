@@ -62,8 +62,8 @@ export function CorrectServiceForm({
           hint="این دلیل همراه درخواست قبلی در تاریخچه می‌ماند."
           data-testid="correct-reason"
         />
-        <Button tone="secondary" type="submit" block disabled={pending} data-testid="submit-correction">
-          {pending ? 'در حال ثبت…' : 'اصلاح نوع خدمت'}
+        <Button tone="secondary" type="submit" block disabled={pending} data-testid="submit-correction" loading={pending} loadingLabel="در حال ثبت…">
+          اصلاح نوع خدمت
         </Button>
       </form>
     </Card>

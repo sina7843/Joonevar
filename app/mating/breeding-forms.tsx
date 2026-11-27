@@ -117,8 +117,8 @@ export function RequestPregnancyCheckForm({
             data-testid="check-request"
             options={requests.map((row) => ({ value: row.id, label: row.label }))}
           />
-          <Button type="submit" block disabled={pending} data-testid="attach-check">
-            {pending ? 'در حال اتصال…' : 'اتصال به پرونده بارداری'}
+          <Button type="submit" block disabled={pending} data-testid="attach-check" loading={pending} loadingLabel="در حال اتصال…">
+            اتصال به پرونده بارداری
           </Button>
         </form>
       ) : null}
@@ -148,8 +148,8 @@ export function RecordBirthForm({ permitId }: { permitId: string }) {
         <TextField label="تعداد توله زنده" name="liveCount" ltr required data-testid="live-count" />
         <TextField label="تعداد توله مرده" name="deadCount" ltr required data-testid="dead-count" />
         <TextField label="توضیح (اختیاری)" name="note" data-testid="birth-note" />
-        <Button type="submit" block disabled={pending} data-testid="submit-birth">
-          {pending ? 'در حال ثبت…' : 'ثبت نتیجه زایمان'}
+        <Button type="submit" block disabled={pending} data-testid="submit-birth" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت نتیجه زایمان
         </Button>
       </form>
     </Card>
@@ -229,8 +229,8 @@ export function CorrectBirthForm({
             ))}
           </fieldset>
         ) : null}
-        <Button type="submit" block disabled={pending} data-testid="submit-correction">
-          {pending ? 'در حال ثبت…' : 'ثبت نسخه اصلاحی'}
+        <Button type="submit" block disabled={pending} data-testid="submit-correction" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت نسخه اصلاحی
         </Button>
       </form>
     </Card>
@@ -272,8 +272,8 @@ export function PuppyDeathForm({
         data-testid={'died-on-' + tempCode}
       />
       <TextField label="علت" name="reason" required data-testid={'death-reason-' + tempCode} />
-      <Button type="submit" block disabled={pending} data-testid={'submit-death-' + tempCode}>
-        {pending ? 'در حال ثبت…' : 'ثبت مرگ توله'}
+      <Button type="submit" block disabled={pending} data-testid={'submit-death-' + tempCode} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت مرگ توله
       </Button>
     </form>
   );
@@ -306,8 +306,8 @@ export function PuppyNameForm({
         defaultValue={nameFa ?? ''}
         data-testid={'puppy-name-' + tempCode}
       />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'save-name-' + tempCode}>
-        {pending ? 'در حال ذخیره…' : 'ذخیره نام'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'save-name-' + tempCode} loading={pending} loadingLabel="در حال ذخیره…">
+        ذخیره نام
       </Button>
     </form>
   );

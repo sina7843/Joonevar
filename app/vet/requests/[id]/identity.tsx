@@ -162,8 +162,8 @@ export function IdentityPanel({
           data-testid="identity-markings"
         />
 
-        <Button type="submit" block disabled={pending} data-testid="identity-submit">
-          {pending ? 'در حال ثبت…' : 'ثبت نهایی مشخصات رسمی'}
+        <Button type="submit" block disabled={pending} data-testid="identity-submit" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت نهایی مشخصات رسمی
         </Button>
       </form>
     </Card>

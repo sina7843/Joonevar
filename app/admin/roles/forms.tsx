@@ -50,8 +50,8 @@ export function ContentRoleForm() {
           />
         </div>
         <ReasonField name="reason" label="دلیل" required rows={2} audience={null} testId="role-reason" />
-        <Button type="submit" disabled={pending} data-testid="save-content-role">
-          {pending ? 'در حال ثبت…' : 'ثبت'}
+        <Button type="submit" disabled={pending} data-testid="save-content-role" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت
         </Button>
       </form>
     </Card>
@@ -103,8 +103,8 @@ export function MarketplaceRoleForm() {
           />
         </div>
         <ReasonField name="reason" label="دلیل" required rows={2} audience={null} testId="market-role-reason" />
-        <Button type="submit" tone="secondary" disabled={pending} data-testid="save-marketplace-role">
-          {pending ? 'در حال ثبت…' : 'ثبت'}
+        <Button type="submit" tone="secondary" disabled={pending} data-testid="save-marketplace-role" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت
         </Button>
       </form>
     </Card>

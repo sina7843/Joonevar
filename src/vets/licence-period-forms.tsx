@@ -28,8 +28,8 @@ export function PayLicencePeriodForm({ kind, pendingBatchId }: { kind: 'ACTIVATI
       {pendingBatchId ? (
         <form action={cancel}>
           <input type="hidden" name="batchId" value={pendingBatchId} />
-          <Button type="submit" tone="ghost" disabled={cancelling} data-testid="cancel-licence-period-payment">
-            {cancelling ? 'در حال لغو…' : 'لغو پرداخت شروع‌شده'}
+          <Button type="submit" tone="ghost" disabled={cancelling} data-testid="cancel-licence-period-payment" loading={cancelling} loadingLabel="در حال لغو…">
+            لغو پرداخت شروع‌شده
           </Button>
           <Result state={cancelState} testId="licence-period-cancel-result" />
         </form>

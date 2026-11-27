@@ -327,8 +327,8 @@ export function AnimalWizard({
                   testId="animal-photo"
                 />
                 {animal.hasPhoto ? <span className="hz-tag hz-tag--neutral">تصویر ذخیره شده است</span> : null}
-                <Button tone="secondary" type="submit" block disabled={photoPending} data-testid="upload-photo">
-                  {photoPending ? 'در حال بارگذاری…' : 'بارگذاری تصویر'}
+                <Button tone="secondary" type="submit" block disabled={photoPending} data-testid="upload-photo" loading={photoPending} loadingLabel="در حال بارگذاری…">
+                  بارگذاری تصویر
                 </Button>
               </form>
               <div className="mt-lg">
@@ -511,8 +511,10 @@ export function AnimalWizard({
                       block
                       disabled={lineagePending}
                       data-testid="resolve-lineage"
+                      loading={lineagePending}
+                      loadingLabel="در حال بررسی…"
                     >
-                      {lineagePending ? 'در حال بررسی…' : 'بررسی نسب'}
+                      بررسی نسب
                     </Button>
                   </form>
 
@@ -557,8 +559,8 @@ export function AnimalWizard({
                 <form action={register} className="mt-lg">
                   <input type="hidden" name="animalId" value={animal.id} />
                   <StickyActionBar label="کنش‌های مرحله" context={stepContext(6)}>
-                    <Button size="lg" type="submit" disabled={registerPending} aria-busy={registerPending || undefined} data-testid="register-animal">
-                      {registerPending ? 'در حال ثبت…' : 'ثبت حیوان هم‌زیست'}
+                    <Button size="lg" type="submit" disabled={registerPending} aria-busy={registerPending || undefined} data-testid="register-animal" loading={registerPending} loadingLabel="در حال ثبت…">
+                      ثبت حیوان هم‌زیست
                     </Button>
                     <Button size="lg" tone="secondary" type="button" onClick={back}>
                       مرحله قبل

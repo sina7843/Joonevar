@@ -234,8 +234,8 @@ export function BreedStatusForm({
           data-testid="breed-status-to"
         />
         <ReasonField name="reason" label="دلیل" required rows={2} audience={null} testId="breed-status-reason" />
-        <Button type="submit" tone="secondary" disabled={pending} data-testid="change-breed-status">
-          {pending ? 'در حال ثبت…' : 'ثبت وضعیت'}
+        <Button type="submit" tone="secondary" disabled={pending} data-testid="change-breed-status" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت وضعیت
         </Button>
       </form>
     </Card>
@@ -267,8 +267,8 @@ export function MedicalClaimForm({ breedId }: { breedId: string }) {
           <TextField label="پیوند منبع" name="sourceUrl" type="url" ltr data-testid="claim-source-url" />
           <TextField label="تاریخ بازبینی" name="reviewedOn" type="date" ltr required data-testid="claim-reviewed-on" />
         </div>
-        <Button type="submit" tone="secondary" disabled={pending} data-testid="add-claim">
-          {pending ? 'در حال ثبت…' : 'ثبت مطلب'}
+        <Button type="submit" tone="secondary" disabled={pending} data-testid="add-claim" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت مطلب
         </Button>
       </form>
     </Card>
@@ -283,8 +283,8 @@ export function ArchiveClaimForm({ breedId, claimId }: { breedId: string; claimI
       <input type="hidden" name="claimId" value={claimId} />
       <Result state={state} testId="archive-claim-result" />
       <ReasonField name="reason" label="دلیل برداشتن از صفحه" required rows={2} audience={null} testId="archive-claim-reason" />
-      <Button type="submit" tone="ghost" disabled={pending} data-testid="archive-claim">
-        {pending ? 'در حال ثبت…' : 'برداشتن از صفحه عمومی'}
+      <Button type="submit" tone="ghost" disabled={pending} data-testid="archive-claim" loading={pending} loadingLabel="در حال ثبت…">
+        برداشتن از صفحه عمومی
       </Button>
     </form>
   );
@@ -319,8 +319,8 @@ export function DuplicateForm({
           data-testid="duplicate-primary"
         />
         <ReasonField name="reason" label="دلیل" required rows={2} audience={null} testId="duplicate-reason" />
-        <Button type="submit" tone="secondary" disabled={pending} data-testid="mark-duplicate">
-          {pending ? 'در حال ثبت…' : 'ثبت تکراری'}
+        <Button type="submit" tone="secondary" disabled={pending} data-testid="mark-duplicate" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت تکراری
         </Button>
       </form>
     </Card>

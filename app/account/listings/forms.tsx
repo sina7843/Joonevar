@@ -363,8 +363,8 @@ export function PromotionForm({
             }))}
             data-testid="promotion-package"
           />
-          <Button type="submit" tone="secondary" disabled={pending} data-testid="buy-promotion">
-            {pending ? 'در حال ثبت…' : 'ثبت بسته تبلیغ'}
+          <Button type="submit" tone="secondary" disabled={pending} data-testid="buy-promotion" loading={pending} loadingLabel="در حال ثبت…">
+            ثبت بسته تبلیغ
           </Button>
         </>
       )}

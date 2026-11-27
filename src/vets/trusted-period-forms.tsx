@@ -28,8 +28,8 @@ export function PayTrustedPeriodForm({ kind, pendingBatchId }: { kind: 'ACTIVATI
       {pendingBatchId ? (
         <form action={cancel}>
           <input type="hidden" name="batchId" value={pendingBatchId} />
-          <Button type="submit" tone="ghost" disabled={cancelling} data-testid="cancel-trusted-period-payment">
-            {cancelling ? 'در حال لغو…' : 'لغو پرداخت شروع‌شده'}
+          <Button type="submit" tone="ghost" disabled={cancelling} data-testid="cancel-trusted-period-payment" loading={cancelling} loadingLabel="در حال لغو…">
+            لغو پرداخت شروع‌شده
           </Button>
           <Result state={cancelState} testId="trusted-period-cancel-result" />
         </form>
@@ -53,8 +53,8 @@ export function SuspendTrustedForm({ accountId }: { accountId: string }) {
     <form action={submit} className="space-y-md" data-testid="suspend-trusted-form">
       <input type="hidden" name="accountId" value={accountId} />
       <TextField label="دلیل تعلیق" name="reasonFa" required maxLength={1000} data-testid="suspend-trusted-reason" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="submit-suspend-trusted">
-        {pending ? 'در حال ثبت…' : 'ثبت تعلیق'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="submit-suspend-trusted" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت تعلیق
       </Button>
       <Result state={state} testId="suspend-trusted-result" />
     </form>

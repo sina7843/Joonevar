@@ -111,8 +111,8 @@ export function RespondToDateForm({
         <input type="hidden" name="declarationId" value={declarationId} />
         <input type="hidden" name="version" value={version} />
         <Result state={confirmState} />
-        <Button type="submit" block disabled={confirming} data-testid="confirm-date">
-          {confirming ? 'در حال ثبت…' : 'تأیید همین تاریخ'}
+        <Button type="submit" block disabled={confirming} data-testid="confirm-date" loading={confirming} loadingLabel="در حال ثبت…">
+          تأیید همین تاریخ
         </Button>
       </form>
 
@@ -143,8 +143,8 @@ export function RespondToDateForm({
             data-testid="different-mated-on"
           />
           <TextField label="توضیح (اختیاری)" name="note" data-testid="different-note" />
-          <Button type="submit" block disabled={conflicting} data-testid="submit-different-date">
-            {conflicting ? 'در حال ثبت…' : 'ثبت تاریخ متفاوت'}
+          <Button type="submit" block disabled={conflicting} data-testid="submit-different-date" loading={conflicting} loadingLabel="در حال ثبت…">
+            ثبت تاریخ متفاوت
           </Button>
         </form>
       ) : null}

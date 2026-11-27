@@ -52,8 +52,8 @@ export function ReviewPanel({ review, isSuperadmin }: { review: ReviewPanelState
       {review.canClaim ? (
         <form action={claim}>
           {hidden}
-          <Button type="submit" disabled={claiming} data-testid="review-claim">
-            {claiming ? 'در حال برداشتن…' : 'برداشتن پرونده برای بررسی'}
+          <Button type="submit" disabled={claiming} data-testid="review-claim" loading={claiming} loadingLabel="در حال برداشتن…">
+            برداشتن پرونده برای بررسی
           </Button>
           <Result state={claimState} testId="review-claim-result" />
         </form>
@@ -86,8 +86,8 @@ export function ReviewPanel({ review, isSuperadmin }: { review: ReviewPanelState
               <TextField label="توضیح" name={'note_' + check.code} defaultValue={check.noteFa ?? ''} maxLength={500} data-testid={'review-check-note-' + check.code} />
             </fieldset>
           ))}
-          <Button type="submit" tone="secondary" disabled={recording} data-testid="review-record-checks">
-            {recording ? 'در حال ثبت…' : 'ثبت بررسی‌ها'}
+          <Button type="submit" tone="secondary" disabled={recording} data-testid="review-record-checks" loading={recording} loadingLabel="در حال ثبت…">
+            ثبت بررسی‌ها
           </Button>
           <Result state={checkState} testId="review-checks-result" />
         </form>
@@ -103,8 +103,8 @@ export function ReviewPanel({ review, isSuperadmin }: { review: ReviewPanelState
         <form action={release} className="space-y-sm">
           {hidden}
           {review.claimedByMe ? null : <TextField label="دلیل رها کردن پرونده بررسی‌کننده دیگر" name="reasonFa" required={isSuperadmin} maxLength={500} />}
-          <Button type="submit" tone="secondary" disabled={releasing} data-testid="review-release">
-            {releasing ? 'در حال رها کردن…' : 'رها کردن و بازگرداندن به صف'}
+          <Button type="submit" tone="secondary" disabled={releasing} data-testid="review-release" loading={releasing} loadingLabel="در حال رها کردن…">
+            رها کردن و بازگرداندن به صف
           </Button>
           <Result state={releaseState} testId="review-release-result" />
         </form>

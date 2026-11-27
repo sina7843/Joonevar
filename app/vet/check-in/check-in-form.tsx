@@ -42,8 +42,8 @@ export function CheckInForm({ locations }: { locations: ReadonlyArray<{ id: stri
           hint="اسکن QR و ورود دستی هر دو همین کد را وارد می‌کنند."
           data-testid="check-in-code"
         />
-        <Button type="submit" block disabled={pending} data-testid="submit-check-in">
-          {pending ? 'در حال بررسی…' : 'پذیرش'}
+        <Button type="submit" block disabled={pending} data-testid="submit-check-in" loading={pending} loadingLabel="در حال بررسی…">
+          پذیرش
         </Button>
       </form>
     </Card>

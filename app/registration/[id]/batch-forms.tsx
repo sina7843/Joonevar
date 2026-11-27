@@ -19,8 +19,8 @@ export function PaySheetBatchForm({ batchId, total }: { batchId: string; /** Fro
         total={total === undefined ? undefined : (total ?? 'تعیین‌نشده')}
         totalUnset={total === null}
       >
-        <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-sheet-batch">
-          {pending ? 'در حال انتقال به درگاه…' : 'پرداخت گروهی'}
+        <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-sheet-batch" loading={pending} loadingLabel="در حال انتقال به درگاه…">
+          پرداخت گروهی
         </Button>
       </StickyActionBar>
     </form>
@@ -46,8 +46,8 @@ export function RetryIssuanceForm({ batchId }: { batchId: string }) {
     <form action={submit} className="mt-lg space-y-lg" data-testid="retry-issuance-form">
       <input type="hidden" name="batchId" value={batchId} />
       {state.message ? <Alert tone={state.ok ? 'info' : 'error'} title={state.message} /> : null}
-      <Button tone="secondary" type="submit" block disabled={pending} data-testid="retry-issuance">
-        {pending ? 'در حال بررسی…' : 'بررسی دوباره صدور'}
+      <Button tone="secondary" type="submit" block disabled={pending} data-testid="retry-issuance" loading={pending} loadingLabel="در حال بررسی…">
+        بررسی دوباره صدور
       </Button>
     </form>
   );

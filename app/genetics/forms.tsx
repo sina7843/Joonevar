@@ -111,8 +111,8 @@ export function RejectSampleForm({ sampleId }: { sampleId: string }) {
         data-testid="reject-status"
       />
       <TextField label="دلیل" name="reason" required data-testid="reject-reason" />
-      <Button tone="secondary" type="submit" block disabled={pending} data-testid="submit-reject-sample">
-        {pending ? 'در حال ثبت…' : 'ثبت نمونه غیرقابل‌استفاده'}
+      <Button tone="secondary" type="submit" block disabled={pending} data-testid="submit-reject-sample" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت نمونه غیرقابل‌استفاده
       </Button>
     </form>
   );
@@ -125,8 +125,8 @@ export function RecordResultForm({ sampleId }: { sampleId: string }) {
       <input type="hidden" name="sampleId" value={sampleId} />
       <Result state={state} />
       <TextField label="کد DNA (اختیاری)" name="note" data-testid="result-note" />
-      <Button type="submit" block disabled={pending} data-testid="submit-result">
-        {pending ? 'در حال ثبت…' : 'ثبت Parentage Result'}
+      <Button type="submit" block disabled={pending} data-testid="submit-result" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت Parentage Result
       </Button>
     </form>
   );
@@ -138,8 +138,8 @@ export function RefreshResultForm({ resultId }: { resultId: string }) {
     <form action={submit} className="mt-lg space-y-lg" data-testid="refresh-result-form">
       <input type="hidden" name="resultId" value={resultId} />
       <Result state={state} />
-      <Button tone="secondary" type="submit" block disabled={pending} data-testid="refresh-result">
-        {pending ? 'در حال بررسی…' : 'بررسی دوباره نتایج والدین'}
+      <Button tone="secondary" type="submit" block disabled={pending} data-testid="refresh-result" loading={pending} loadingLabel="در حال بررسی…">
+        بررسی دوباره نتایج والدین
       </Button>
     </form>
   );
@@ -151,8 +151,8 @@ export function TakeAppealForm({ appealId }: { appealId: string }) {
     <form action={submit} className="mt-lg space-y-lg" data-testid="take-appeal-form">
       <input type="hidden" name="appealId" value={appealId} />
       <Result state={state} />
-      <Button tone="secondary" type="submit" block disabled={pending} data-testid="take-appeal">
-        {pending ? 'در حال ثبت…' : 'شروع بررسی اعتراض'}
+      <Button tone="secondary" type="submit" block disabled={pending} data-testid="take-appeal" loading={pending} loadingLabel="در حال ثبت…">
+        شروع بررسی اعتراض
       </Button>
     </form>
   );
@@ -187,8 +187,8 @@ export function AnswerAppealForm({ appealId, version }: { appealId: string; vers
       {correct ? (
         <TextField label="کد DNA نتیجه اصلاحی" name="correctionNote" data-testid="appeal-correction-note" />
       ) : null}
-      <Button type="submit" block disabled={pending} data-testid="submit-appeal-answer">
-        {pending ? 'در حال ثبت…' : 'ثبت پاسخ'}
+      <Button type="submit" block disabled={pending} data-testid="submit-appeal-answer" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت پاسخ
       </Button>
     </form>
   );

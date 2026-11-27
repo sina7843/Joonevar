@@ -37,8 +37,8 @@ export function ApplyForMembershipForm() {
         data-testid="membership-statement"
       />
       <Result state={state} testId="membership-application-result" />
-      <Button type="submit" block disabled={pending} data-testid="submit-membership-application">
-        {pending ? 'در حال ثبت…' : 'ثبت درخواست عضویت'}
+      <Button type="submit" block disabled={pending} data-testid="submit-membership-application" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت درخواست عضویت
       </Button>
     </form>
   );
@@ -68,8 +68,8 @@ export function ReviseMembershipApplicationForm({
         data-testid="membership-revision-statement"
       />
       <Result state={state} testId="membership-revision-result" />
-      <Button type="submit" block disabled={pending} data-testid="submit-membership-revision">
-        {pending ? 'در حال ثبت…' : 'ارسال دوباره برای بررسی'}
+      <Button type="submit" block disabled={pending} data-testid="submit-membership-revision" loading={pending} loadingLabel="در حال ثبت…">
+        ارسال دوباره برای بررسی
       </Button>
     </form>
   );

@@ -16,8 +16,8 @@ export function ShipmentForm({ sampleId }: { sampleId: string }) {
       <input type="hidden" name="sampleId" value={sampleId} />
       {state.message ? <Alert tone={state.ok ? 'success' : 'error'} title={state.message} /> : null}
       <TextField label="شناسه یا توضیح ارسال" name="reference" required data-testid="shipment-reference" />
-      <Button type="submit" block disabled={pending} data-testid="submit-shipment">
-        {pending ? 'در حال ثبت…' : 'ثبت ارسال نمونه'}
+      <Button type="submit" block disabled={pending} data-testid="submit-shipment" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت ارسال نمونه
       </Button>
     </form>
   );

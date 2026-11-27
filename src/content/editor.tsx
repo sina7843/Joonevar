@@ -68,8 +68,8 @@ export function CreateContentForm({
             با وجود عنوان مشابه، نوشته تازه ساخته شود
           </label>
         ) : null}
-        <Button type="submit" disabled={pending} data-testid="create-content">
-          {pending ? 'در حال ساخت…' : 'ساخت پیش‌نویس'}
+        <Button type="submit" disabled={pending} data-testid="create-content" loading={pending} loadingLabel="در حال ساخت…">
+          ساخت پیش‌نویس
         </Button>
       </form>
     </Card>
@@ -181,8 +181,8 @@ export function ContentFieldsForm({
               data-testid="content-seo-description"
             />
           </div>
-          <Button type="submit" block disabled={pending || !canEdit} data-testid="save-content">
-            {pending ? 'در حال ذخیره…' : 'ذخیره نسخه تازه'}
+          <Button type="submit" block disabled={pending || !canEdit} data-testid="save-content" loading={pending} loadingLabel="در حال ذخیره…">
+            ذخیره نسخه تازه
           </Button>
         </fieldset>
       </form>
@@ -212,8 +212,8 @@ export function ContentImageForm({ panel, item }: { panel: ContentPanel; item: E
         <Result state={state} testId="content-image-result" />
         <FileField label="فایل تصویر" name="image" accept="image/jpeg,image/png" maxBytes={5 * 1024 * 1024} required testId="content-image-file" />
         <TextField label="متن جایگزین تصویر" name="altFa" required data-testid="content-image-alt-new" />
-        <Button type="submit" tone="secondary" disabled={pending} data-testid="upload-content-image">
-          {pending ? 'در حال بارگذاری…' : 'ذخیره تصویر'}
+        <Button type="submit" tone="secondary" disabled={pending} data-testid="upload-content-image" loading={pending} loadingLabel="در حال بارگذاری…">
+          ذخیره تصویر
         </Button>
       </form>
     </Card>
@@ -278,8 +278,8 @@ export function ContentStatusForm({
           hint={chosen?.needsReason ? 'برای این اقدام لازم است و در تاریخچه ثبت می‌شود.' : undefined}
           data-testid="content-status-reason"
         />
-        <Button type="submit" disabled={pending || to === ''} data-testid="change-content-status">
-          {pending ? 'در حال ثبت…' : 'ثبت'}
+        <Button type="submit" disabled={pending || to === ''} data-testid="change-content-status" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت
         </Button>
       </form>
     </Card>
@@ -303,8 +303,8 @@ export function RestoreRevisionButton({
       <input type="hidden" name="expectedVersion" value={item.version} />
       <input type="hidden" name="revisionNumber" value={revisionNumber} />
       <Result state={state} testId={'restore-revision-result-' + revisionNumber} />
-      <Button type="submit" tone="ghost" disabled={pending} data-testid={'restore-revision-' + revisionNumber}>
-        {pending ? 'در حال بازگردانی…' : 'بازگردانی این نسخه'}
+      <Button type="submit" tone="ghost" disabled={pending} data-testid={'restore-revision-' + revisionNumber} loading={pending} loadingLabel="در حال بازگردانی…">
+        بازگردانی این نسخه
       </Button>
     </form>
   );
@@ -322,8 +322,8 @@ export function CreateCategoryForm({ kinds }: { kinds: ReadonlyArray<{ value: st
           <TextField label="نام" name="nameFa" required data-testid="category-name" />
           <TextField label="نشانی" name="slug" hint="خالی یعنی از روی نام." data-testid="category-slug" />
         </div>
-        <Button type="submit" disabled={pending} data-testid="create-category">
-          {pending ? 'در حال ثبت…' : 'ساخت دسته'}
+        <Button type="submit" disabled={pending} data-testid="create-category" loading={pending} loadingLabel="در حال ثبت…">
+          ساخت دسته
         </Button>
       </form>
     </Card>

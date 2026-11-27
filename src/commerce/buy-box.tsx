@@ -122,8 +122,8 @@ export function BuyBox({
               label={'تعداد ' + productNameFa}
               testId={'add-quantity-' + offer.skuId}
             />
-            <Button type="submit" size="lg" className="flex-1" disabled={pending} aria-busy={pending || undefined} data-testid={'add-to-cart-' + offer.skuId}>
-              {pending ? 'در حال افزودن…' : 'افزودن به سبد'}
+            <Button type="submit" size="lg" className="flex-1" disabled={pending} aria-busy={pending || undefined} data-testid={'add-to-cart-' + offer.skuId} loading={pending} loadingLabel="در حال افزودن…">
+              افزودن به سبد
             </Button>
           </div>
           {state.message ? (

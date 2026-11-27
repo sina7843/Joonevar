@@ -66,8 +66,8 @@ export function ForeignDetailsForm({
         defaultValue={values.documentCode}
         data-testid="foreign-document-code"
       />
-      <Button tone="secondary" type="submit" block disabled={pending} data-testid="save-foreign-details">
-        {pending ? 'در حال ذخیره…' : 'ذخیره اطلاعات مدرک'}
+      <Button tone="secondary" type="submit" block disabled={pending} data-testid="save-foreign-details" loading={pending} loadingLabel="در حال ذخیره…">
+        ذخیره اطلاعات مدرک
       </Button>
     </form>
   );
@@ -122,8 +122,8 @@ export function ForeignSubmitForm({ animalId, disabled }: { animalId: string; di
     <form action={submit} className="space-y-lg" data-testid="foreign-submit-form">
       <Result state={state} />
       <input type="hidden" name="animalId" value={animalId} />
-      <Button type="submit" block disabled={disabled || pending} data-testid="submit-foreign">
-        {pending ? 'در حال ارسال…' : 'ارسال برای بررسی انجمن'}
+      <Button type="submit" block disabled={disabled || pending} data-testid="submit-foreign" loading={pending} loadingLabel="در حال ارسال…">
+        ارسال برای بررسی انجمن
       </Button>
     </form>
   );

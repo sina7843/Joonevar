@@ -65,8 +65,8 @@ export function ReportForm({ contentId, backHref }: { contentId: string; backHre
       <p className="text-caption text-text-secondary">
         نام شما به نویسنده یا در صف بررسی نشان داده نمی‌شود.
       </p>
-      <Button type="submit" disabled={pending} data-testid="submit-report">
-        {pending ? 'در حال ثبت…' : 'ثبت گزارش'}
+      <Button type="submit" disabled={pending} data-testid="submit-report" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت گزارش
       </Button>
     </form>
   );
@@ -142,8 +142,8 @@ export function LiftRestrictionForm({ restrictionId }: { restrictionId: string }
       <input type="hidden" name="restrictionId" value={restrictionId} />
       <Result state={state} testId={'lift-restriction-result-' + restrictionId} />
       <ReasonField name="reason" label="دلیل برداشتن محدودیت" required rows={2} audience={null} testId={'lift-reason-' + restrictionId} />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'lift-restriction-' + restrictionId}>
-        {pending ? 'در حال ثبت…' : 'برداشتن محدودیت'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'lift-restriction-' + restrictionId} loading={pending} loadingLabel="در حال ثبت…">
+        برداشتن محدودیت
       </Button>
     </form>
   );
