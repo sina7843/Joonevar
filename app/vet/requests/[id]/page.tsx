@@ -142,11 +142,12 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
                   data-testid="vet-animal-photo"
                 />
               ) : (
-                <div
-                  className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-bg-subtle text-caption text-text-secondary"
-                  data-testid="vet-animal-photo-missing"
-                >
-                  بدون تصویر
+                // DS RecordImage empty state, never a grey box (FND-026).
+                <div className="hz-media hz-media--thumb-lg shrink-0" data-testid="vet-animal-photo-missing">
+                  <div className="hz-media__empty">
+                    <img src="/brand/logo/symbol.svg" alt="" />
+                    <span className="hz-visually-hidden">{'تصویر ' + (animal?.name ?? 'حیوان') + ' ثبت نشده'}</span>
+                  </div>
                 </div>
               )}
               <dl className="grid flex-1 grid-cols-2 gap-sm text-body-sm">

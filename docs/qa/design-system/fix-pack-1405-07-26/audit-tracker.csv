@@ -369,7 +369,7 @@ FND-012,T25,2,low,code,FND,,قالب‌بندی تاریخ بدون منطقهٔ
 FND-014,T25,2,low,code,FND,,"شناسه و کد نژادنامه در `<span dir=""ltr"" class=""font-mono"">` به‌جای `<bdi dir=""ltr"">` با سبک `id`",`/mating/permits/[id]` (کد شجرهٔ نر و ماده)، تاریخچهٔ تاریخ جفت‌گیری، فرم پاسخ تاریخ,FIXED,DEC-0255,همه شناسه‌های font-mono به bdi dir=ltr با hz-id
 FND-024,T27,2,medium,needs decision,FND,,۱۰ عکس تأییدشدهٔ افراد (people/*) هیچ‌جا در برنامه نیستند,Avatar در منوی حساب، نوار بالا، ردیف دامپزشک/مالک، متقاضی میز تصمیم، گفت‌وگو,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. Related: GAPS #6 approved per proposal (DEC-0235)
 FND-025,T27,2,medium,code,FND,,seed نمایشی تصویرهای ساختگی گرادیان + emoji + متن تولید می‌کند,پروفایل‌های جفت‌یابی (FULL_BODY و FACE)، و تصاویر پرکنندهٔ آگهی‌های بازار,,,
-FND-026,T27,2,medium,code,FND,,جعبهٔ خاکستری «بدون تصویر» به‌جای حالت طراحی‌شدهٔ RecordImage,`/vet/requests/[id]` (کارت حیوان در درخواست دامپزشک),,,
+FND-026,T27,2,medium,code,FND,,جعبهٔ خاکستری «بدون تصویر» به‌جای حالت طراحی‌شدهٔ RecordImage,`/vet/requests/[id]` (کارت حیوان در درخواست دامپزشک),FIXED,DEC-0255,آخرین جعبه خاکستری «بدون تصویر» (میز دامپزشک) به حالت خالی RecordImage
 CMPA1-026,T27,2,low,code,CMPA1,,کامپوننت Avatar ساخته نشده؛ حروف اول فقط یک حرف است و `.hz-person` هیچ‌جا به کار نرفته,Avatar (منوی حساب در سایدبار و نوار بالا، بایلاین محتوا، سرصفحه پروفایل‌های دایرکتوری),,,
 CMPA1-027,T27,2,low,code,CMPA1,,`.hz-avatar` برای شماره مرحله و آیکن به کار رفته (کاربرد خارج از نقش),Avatar,,,
 CMPB-072,T27,2,low,code,CMPB,,RecordImage · در قاب‌های کوچک، متن جایگزین تصویرِ نبوده پنهان‌شده رندر نمی‌شود,`RecordImage` با variant‌های `thumb`، `thumb-lg` و `avatar`,FIXED,DEC-0255,متن جایگزین تصویرِ نبوده در قاب کوچک برای صفحه‌خوان
