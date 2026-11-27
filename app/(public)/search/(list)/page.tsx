@@ -13,6 +13,7 @@ import { EmptyState } from '../../../../src/ui/states.tsx';
 import { StatusBadge, TrustedMark } from '../../../../src/ui/status.tsx';
 import { Button, ButtonLink } from '../../../../src/ui/button.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
+import { Pagination } from '../../../../src/ui/pagination.tsx';
 
 const TITLE = 'جست‌وجو';
 const DESCRIPTION = 'جست‌وجوی دامپزشک، مرکز دامپزشکی، انجمن و کلاب، نژاد، آموزش و خبر در همزیست.';
@@ -288,25 +289,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             ))}
           </ul>
 
-          {answer.totalPages > 1 ? (
-            <nav aria-label="صفحه‌بندی نتیجه‌ها" className="mt-lg flex items-center justify-between gap-md">
-              {answer.page > 1 ? (
-                <ButtonLink tone="secondary" href={hrefFor(answer.page - 1)}>
-                  صفحه قبل
-                </ButtonLink>
-              ) : (
-                <span />
-              )}
-              <span className="text-body-sm text-text-secondary">{'صفحه ' + fa(answer.page) + ' از ' + fa(answer.totalPages)}</span>
-              {answer.page < answer.totalPages ? (
-                <ButtonLink tone="secondary" href={hrefFor(answer.page + 1)}>
-                  صفحه بعد
-                </ButtonLink>
-              ) : (
-                <span />
-              )}
-            </nav>
-          ) : null}
+          <Pagination
+            page={answer.page}
+            pageSize={answer.pageSize}
+            total={answer.total}
+            totalPages={answer.totalPages}
+            hrefFor={hrefFor}
+            label="صفحه‌بندی نتیجه‌ها"
+          />
         </section>
       )}
     </div>
