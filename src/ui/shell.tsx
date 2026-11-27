@@ -114,7 +114,8 @@ function Bell({ unread }: { unread: number }) {
       className="hz-icon-btn"
       aria-label={'اعلان‌ها' + (unread > 0 ? '، ' + unread.toLocaleString('fa-IR') + ' خوانده‌نشده' : '')}
     >
-      <Icon name="bell" size="md" weight={unread > 0 ? 'fill' : 'regular'} />
+      {/* The bell stays regular; the dot alone says there is something unread (CMPA2-029). */}
+      <Icon name="bell" size="md" />
       {unread > 0 ? <span className="hz-icon-btn__dot" aria-hidden="true" /> : null}
     </Link>
   );
@@ -127,7 +128,7 @@ const isCurrent = (pathname: string, href: string) => pathname === href || pathn
 /** Bottom tabs (<1024), unchanged from the approved dashboard. */
 const PUBLIC_TABS: readonly NavItem[] = [
   { href: '/dashboard', label: 'خانه', icon: 'house' },
-  { href: '/requests', label: 'درخواست‌ها', icon: 'clipboardText' },
+  { href: '/requests', label: 'درخواست‌ها', icon: 'fileText' },
   { href: '/notifications', label: 'اعلان‌ها', icon: 'bell' },
   { href: '/profile', label: 'پروفایل', icon: 'user' },
 ];
