@@ -347,7 +347,7 @@ function QuickSection() {
               className="hz-card hz-card--feature hz-card--interactive hz-service-card flex h-full min-h-14 items-center md:block"
             >
               <span className="hz-service flex-1">
-                <span className="hz-service__title max-md:text-[15px]">
+                <span className="hz-service__title max-md:text-label-lg">
                   {entry.label}
                   <Icon name="arrowRight" size="sm" mirror className="text-text-brand" />
                 </span>

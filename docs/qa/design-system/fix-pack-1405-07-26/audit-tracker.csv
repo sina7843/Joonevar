@@ -435,7 +435,7 @@ FND-015,T26,3,medium,code,FND,,اسکریپت `check:ds` بسیاری از سب�
 CMPA2-029,T26,3,low,code,CMPA2,,Icon: آینه‌کردن جهت‌دارها دستی است و چند جا غلط یا جاافتاده است؛ زنگ اعلان‌ها با شمارش خوانده‌نشده `fill` می‌شود,Icon,PARTIAL,DEC-0255,زنگ با خوانده‌نشده fill نمی‌شود؛ آینه‌سازی جهت‌دارها بررسی نشد
 FND-003,T26,3,low,code,FND,,وزن ۸۰۰ عنوان‌ها (عنوان مقاله، CtaBand، A4، ستون فوتر) به ۷۰۰ می‌افتد,`/articles/[slug]` و پست کلاب (ContentDetail)، CtaBand، A4DocumentTemplate، SiteFooter,FIXED,DEC-0255,قاعده وزن عنوان‌ها در @layer base؛ کلاس‌های ۸۰۰ برنده می‌شوند
 FND-006,T26,3,low,code,FND,,توکن‌ها و aliasهای اضافه و قدیمی در `@theme`,`@theme`؛ استفاده در `/services/[slug]` و `/dev/gateway`,,,
-FND-017,T26,3,low,code,FND,,مقدارهای دلخواه اندازه و فاصلهٔ حروف بیرون از توکن‌ها,ورود (OTP)، فرم قواعد کلاب، فرم دامپزشکان، جست‌وجو، خدمات,,,
+FND-017,T26,3,low,code,FND,,مقدارهای دلخواه اندازه و فاصلهٔ حروف بیرون از توکن‌ها,ورود (OTP)، فرم قواعد کلاب، فرم دامپزشکان، جست‌وجو، خدمات,PARTIAL,DEC-0255,tracking OTP و اندازه‌های چک‌باکس رفتند؛ text-[15px]→text-label-lg؛ عرض‌های قالب A4 (794) و آواتار ۸۸ آگاهانه ماند
 FND-020,T26,3,low,code,FND,,وزن fill برای آیکن‌های بیرون از فهرست ۱۳تایی و برای «خوانده‌نشده»,سایدبار PublicShell/OpsShell، tab bar موبایل، زنگ اعلان، امتیاز محصول,FIXED,DEC-0255,fill فقط برای ۱۳ آیکن مجاز (+user)
 FND-021,T26,3,low,code,FND,,آیکن‌های بیرون از مجموعهٔ ۱۲۸تایی,رویدادهای انجمن/کلاب، شرایط عضویت کلاب,FIXED,DEC-0255,calendarDots→calendarBlank، listChecks→clipboardText؛ dog/syringe/calendarDots/listChecks حذف
 FND-022,T26,3,low,code,FND,,آینه‌سازی آیکن‌های جهت‌دار ناقص و چند glyph دستی برعکس,منوی موبایل SiteShell، بازگشت به فروشگاه، لینک‌های بیرونی، آیتم‌های ناوبری «مرجوعی»,,,
