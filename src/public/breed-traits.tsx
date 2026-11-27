@@ -12,14 +12,13 @@ export function BreedTraits({ breed }: { breed: Readonly<Record<(typeof LEVEL_AT
           <div key={key} className={level ? 'hz-trait' : 'hz-trait hz-trait--unset'}>
             <dt className="hz-trait__name">{labelFa}</dt>
             <dd className="hz-trait__value">
-              {level ? (
-                <span className="hz-meter3" aria-hidden="true">
-                  {[1, 2, 3].map((step) => (
-                    <span key={step} className={step <= STEPS[level] ? 'hz-meter3__step hz-meter3__step--on' : 'hz-meter3__step'} />
-                  ))}
-                </span>
-              ) : null}
-              <span className="hz-trait__label">{level ? LEVEL_FA[level] : 'تعیین‌نشده'}</span>
+              {/* A missing trait keeps an empty three-step meter and «—» (DS BreedProfile › partial). */}
+              <span className="hz-meter3" aria-hidden="true">
+                {[1, 2, 3].map((step) => (
+                  <span key={step} className={level && step <= STEPS[level] ? 'hz-meter3__step hz-meter3__step--on' : 'hz-meter3__step'} />
+                ))}
+              </span>
+              <span className="hz-trait__label">{level ? LEVEL_FA[level] : '—'}</span>
             </dd>
           </div>
         );

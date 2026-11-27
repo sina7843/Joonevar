@@ -115,7 +115,15 @@ export default async function BreedPageView({ params }: Params) {
     relatedContent(db(), { limit: 3 }),
   ]);
 
-  const basics = facts.filter((fact) => !LEVEL_ATTRIBUTES.some((attribute) => attribute.labelFa === fact.label));
+  // DS BreedProfile: the record card always keeps its six rows, «—» where a fact is missing (CMPA1-033).
+  const basics = [
+    { label: 'نام انگلیسی', value: breed.nameEn || null },
+    { label: 'گروه FCI', value: group ? 'گروه ' + fa(group.fciGroup) + ' — ' + group.nameFa : null },
+    { label: 'اندازه', value: breed.size ? SIZE_FA[breed.size] : null },
+    { label: 'پوشش', value: breed.coat ? COAT_FA[breed.coat] : null },
+    { label: 'خاستگاه', value: country ?? null },
+    { label: 'نام‌های دیگر', value: breed.altNames.length > 0 ? breed.altNames.join('، ') : null },
+  ];
 
   return (
     <div className="space-y-xl">
@@ -165,22 +173,21 @@ export default async function BreedPageView({ params }: Params) {
             </p>
           ) : null}
 
-          {facts.length > 0 ? (
-            <section aria-labelledby="breed-facts-title" className="hz-card">
-              <SectionHeader size="sm" id="breed-facts-title" title="مشخصات" />
-              <div className="hz-breed-profile" data-testid="breed-facts">
-                <dl className="hz-kv">
-                  {basics.map((fact) => (
-                    <div key={fact.label} className="hz-kv__row">
-                      <dt className="hz-kv__key">{fact.label}</dt>
-                      <dd className="hz-kv__value">{fact.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <BreedTraits breed={breed} />
-              </div>
-            </section>
-          ) : null}
+          <section aria-labelledby="breed-facts-title" className="hz-card">
+            <SectionHeader size="sm" id="breed-facts-title" title="شناسنامه نژاد" />
+            <div className="hz-breed-profile" data-testid={facts.length > 0 ? 'breed-facts' : 'breed-facts-empty'}>
+              <dl className="hz-kv">
+                {basics.map((fact) => (
+                  <div key={fact.label} className="hz-kv__row">
+                    <dt className="hz-kv__key">{fact.label}</dt>
+                    <dd className={fact.value ? 'hz-kv__value' : 'hz-kv__value hz-kv__value--empty'}>{fact.value ?? '—'}</dd>
+                  </div>
+                ))}
+              </dl>
+              <h3 className="hz-h4 mt-md">ویژگی‌ها</h3>
+              <BreedTraits breed={breed} />
+            </div>
+          </section>
 
           {breed.historyFa ? (
             <section aria-labelledby="breed-history-title" className="hz-card">
