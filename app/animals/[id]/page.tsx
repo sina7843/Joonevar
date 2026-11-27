@@ -26,6 +26,8 @@ import { generationLabel } from '../../../src/domain/lineage.ts';
 import { animalChipView } from '../../../src/clinical/microchip.ts';
 import { SAMPLE_TAKEN_NOTE_FA, sheetOfAnimal } from '../../../src/documents/registration-sheet.ts';
 import { pedigreeOfAnimal } from '../../../src/documents/pedigree.ts';
+import { lifeStatusOf } from '../../../src/finder/profiles.ts';
+import { LIFE_STATUS_FA } from '../../../src/finder/profile-model.ts';
 import { readMoney } from '../../../src/settings/service.ts';
 import { eligibilitySummary } from '../../../src/domain/eligibility/service.ts';
 import type { ServiceName } from '../../../src/domain/eligibility/rules.ts';
@@ -98,6 +100,7 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
   const { chip, conflicts } = await animalChipView(db(), animal.id);
   const sheet = await sheetOfAnimal(db(), animal.id);
   const pedigree = await pedigreeOfAnimal(db(), animal.id);
+  const life = await lifeStatusOf(db(), animal.id);
   // K9 «خدمت بعدی» (KUSR-016): the next service this record is ready for, its
   // tariff from managed settings and, when it is not open, the shared lock.
   const next: { service: ServiceName; labelFa: string; href: string; feeKey: string } | null = !animal.status || animal.status !== 'REGISTERED'
@@ -158,7 +161,19 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
                 <span className="text-caption text-text-secondary" data-testid="pet-id">
                   {animal.petId ? <Identifier value={animal.petId} copy /> : 'شناسه رسمی: — تا صدور برگه ثبتی'}
                 </span>
-                <StatusBadge status={animal.status} />
+                {/* KUSR-019: a registered animal's header says whether it is alive, not that it is registered. */}
+                {registered ? (
+                  life === 'ACTIVE' ? (
+                    <StatusBadge status="ALIVE" />
+                  ) : life === 'DECEASED' ? (
+                    <StatusBadge status="DECEASED" />
+                  ) : (
+                    // GAPS #4: no dictionary key for a missing or archived animal
+                    <StatusBadge tone="warning">{LIFE_STATUS_FA[life]}</StatusBadge>
+                  )
+                ) : (
+                  <StatusBadge status={animal.status} />
+                )}
               </>
             }
             meta={[

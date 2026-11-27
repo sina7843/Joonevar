@@ -276,7 +276,7 @@ CMPA1-014,T16,2,medium,code,CMPA1,,«اقدام بعدی با» در فهرست 
 CMPB-103,T16,2,medium,code,CMPB,,Timeline · API کامپوننت state ندارد، CTA اجباری است و رویداد آینده یا بازیگر ندارد,Timeline و CaseHistory,,,
 CMPB-104,T16,2,medium,code,CMPB,,"Timeline · نبود `aria-label`، `aria-current=""step""` و `<time datetime>`؛ دو نسخهٔ دستی",Timeline، CaseHistory و markup دستی,FIXED,DEC-0248,aria-label، aria-current=step، time datetime
 KUSR-018,T16,2,medium,code,KUSR,K9,ستون اصلی پرونده حیوان بخش‌های اضافه و placeholder دارد و Tabs ندارد,K9 · ستون اصلی,,,
-KUSR-019,T16,2,medium,needs decision,KUSR,K9,سرصفحه پرونده حیوان: badge «پرونده اولیه» به‌جای وضعیت حیات، شناسه بدون کپی، متای متفاوت,K9 · PageHeader record variant,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
+KUSR-019,T16,2,medium,needs decision,KUSR,K9,سرصفحه پرونده حیوان: badge «پرونده اولیه» به‌جای وضعیت حیات، شناسه بدون کپی، متای متفاوت,K9 · PageHeader record variant,FIXED,DEC-0255,نشان وضعیت حیات (زنده/فوت/مفقود) به‌جای «ثبت‌شده»؛ شناسه با کپی
 KUSR-021,T16,2,medium,code,KUSR,K9,تاریخچه پرونده حیوان: متن عمومی، بدون بازیگر و بدون رویدادهای صدور سند,K9 · «تاریخچه پرونده» (`Timeline`),,,
 KUSR-031,T16,2,medium,code,KUSR,K11,کارت «وضعیت و اقدام» K11: بدون Countdown، ActionOwner فقط برای ACTIVE، و بدون اقدام اصلاح,K11 · aside «وضعیت و اقدام» · `ActionOwner`، `Countdown`,,,
 CMPA1-015,T16,2,low,code,CMPA1,,ActionOwner حالت «مهلت گذشته» و پراپ `isViewer` ندارد؛ markup محلی در سه جا تکرار شده,ActionOwner,,,
