@@ -14,6 +14,7 @@ import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
 import { RecordImage } from '../../../src/ui/record-image.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
 import { CtaBand } from '../public-ui.tsx';
+import { Accordion } from '../../../src/ui/accordion.tsx';
 
 const DATE_FA = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'long', timeZone: 'Asia/Tehran' });
 
@@ -134,14 +135,10 @@ export default async function GuidesPage() {
 
       <section aria-labelledby="guides-faq-title" className="max-w-[var(--container-reading)]">
         <SectionHeader id="guides-faq-title" title="پرسش‌های پرتکرار" />
-        <dl className="hz-card divide-y divide-border-subtle" data-testid="guides-faq">
-          {FAQ.map((entry) => (
-            <div key={entry.question} className="space-y-xs py-md first:pt-0 last:pb-0">
-              <dt className="text-label-lg">{entry.question}</dt>
-              <dd className="hz-body-sm text-text-secondary">{entry.answer}</dd>
-            </div>
-          ))}
-        </dl>
+        <Accordion
+          testId="guides-faq"
+          items={FAQ.map((entry, index) => ({ id: entry.question, title: entry.question, body: entry.answer, open: index === 0 }))}
+        />
       </section>
 
       <CtaBand id="guides-cta-title" />

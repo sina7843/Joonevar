@@ -417,8 +417,8 @@ CMPB-105,T22,3,low,code,CMPB,,TextLink · کامپوننت TextLink نیست و 
 CMPB-106,T22,3,low,code,CMPB,,TextLink · دکمهٔ کنش با ظاهر TextLink,TextLink در LocationField,,,
 CMPB-107,T22,3,low,code,CMPB,,TextStyles · چند heading دو بار سبک دارند: `text-h*` تیلویند کنار `.hz-h*`,TextStyles,FIXED,DEC-0255,text-h* → hz-h* در ۲۲ فایل؛ check:ds آن را منع می‌کند
 RTO-024,T22,3,low,code,RTO,,نشانه‌گذاری محلی پیش از سیستم طراحی هنوز مانده است (بدون رنگ پالت),SectionHeader، Card title، Radio/Checkbox، KeyValueList,,,
-CMPA1-011,T23,3,medium,code,CMPA1,,کامپوننت Accordion ساخته نشده و `<details>`های خام هنوز سر جایشان هستند,Accordion,,,
-CMPA1-012,T23,3,medium,code,CMPA1,,بخش‌های «پرسش‌های پرتکرار» به جای Accordion با `dl` و کارت محلی ساخته شده‌اند,Accordion (FAQ),,,
+CMPA1-011,T23,3,medium,code,CMPA1,,کامپوننت Accordion ساخته نشده و `<details>`های خام هنوز سر جایشان هستند,Accordion,PARTIAL,DEC-0255,کامپوننت Accordion ساخته شد (src/ui/accordion.tsx)؛ details خام صفحه‌های عملیاتی ماند
+CMPA1-012,T23,3,medium,code,CMPA1,,بخش‌های «پرسش‌های پرتکرار» به جای Accordion با `dl` و کارت محلی ساخته شده‌اند,Accordion (FAQ),FIXED,DEC-0255,چهار بخش پرسش‌های پرتکرار با Accordion جعبه‌ای
 CMPA1-028,T23,3,medium,code,CMPA1,,BottomSheet در هیچ صفحه‌ای استفاده نشده و Overlay واکنش‌گرا وجود ندارد,BottomSheet,,,
 CMPB-033,T23,3,medium,code,CMPB,,PopoverMenu · کامپوننت عمومی منو و منوی «بیشتر» وجود ندارد,PopoverMenu — منوهای «بیشتر» روی آگهی‌ها و رکوردها، منوی مرتب‌سازی,,,
 CMPB-034,T23,3,medium,code,CMPB,,PopoverMenu · منوی حساب ناوبری پیکانی، جابه‌جایی فوکوس، `aria-controls` و نام منو ندارد,PopoverMenu (منوی حساب) — نوار بالای OpsShell و پایین نوار کناری,,,

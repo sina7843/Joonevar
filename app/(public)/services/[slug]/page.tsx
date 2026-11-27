@@ -11,6 +11,7 @@ import { site } from '../../../../src/public/request.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { ButtonLink } from '../../../../src/ui/button.tsx';
+import { Accordion } from '../../../../src/ui/accordion.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -140,14 +141,10 @@ export default async function ServicePage({ params }: Params) {
           <h2 id="service-faq-title" className="hz-h3">
             پرسش‌های پرتکرار
           </h2>
-          <dl className="mt-md space-y-md" data-testid="service-faq">
-            {service.faq.map((entry) => (
-              <div key={entry.question} className="rounded-xl border border-border-default bg-bg-surface p-lg">
-                <dt className="text-label-lg">{entry.question}</dt>
-                <dd className="mt-xs text-body-md text-text-secondary">{entry.answer}</dd>
-              </div>
-            ))}
-          </dl>
+          <Accordion
+          testId="service-faq"
+          items={service.faq.map((entry, index) => ({ id: entry.question, title: entry.question, body: entry.answer, open: index === 0 }))}
+        />
         </section>
       ) : null}
 

@@ -8,6 +8,7 @@ import { Breadcrumbs } from '../../../src/ui/breadcrumbs.tsx';
 import { ButtonLink } from '../../../src/ui/button.tsx';
 import { JsonLdScript } from '../../../src/seo/json-ld.tsx';
 import { faqLd } from '../../../src/seo/structured-data.ts';
+import { Accordion } from '../../../src/ui/accordion.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -125,14 +126,10 @@ export default async function ParentageTestPage() {
         <h2 id="parentage-faq-title" className="hz-h4">
           پرسش‌های پرتکرار
         </h2>
-        <dl className="space-y-md" data-testid="parentage-faq">
-          {FAQ.map((entry) => (
-            <div key={entry.question} className="rounded-xl border border-border-default bg-bg-surface p-lg">
-              <dt className="text-label-lg">{entry.question}</dt>
-              <dd className="mt-xs text-body-sm text-text-secondary">{entry.answer}</dd>
-            </div>
-          ))}
-        </dl>
+        <Accordion
+          testId="parentage-faq"
+          items={FAQ.map((entry, index) => ({ id: entry.question, title: entry.question, body: entry.answer, open: index === 0 }))}
+        />
       </section>
 
       {related.items.length > 0 ? (
