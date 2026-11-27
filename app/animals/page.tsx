@@ -3,13 +3,12 @@ import { guardRoute } from '../../src/authz/guard.ts';
 import { AccessDenied } from '../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../src/ui/shell.tsx';
 import { EmptyState } from '../../src/ui/states.tsx';
-import { ButtonLink } from '../../src/ui/button.tsx';
+import { ButtonLink, StickyActionBar } from '../../src/ui/button.tsx';
 import { PageHeader } from '../../src/ui/section-header.tsx';
 import { Identifier, StatusBadge } from '../../src/ui/status.tsx';
 import { db } from '../../src/db/client.ts';
 import { listAnimals } from '../../src/animals/service.ts';
 import { referenceBreeds } from '../../src/db/schema/core.ts';
-import { generationLabel } from '../../src/domain/lineage.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +21,6 @@ export default async function AnimalsPage() {
 
   const animals = await listAnimals(db(), guard.actor);
   const breeds = await db().select().from(referenceBreeds);
-  const breedName = (id: string | null) => breeds.find((breed) => breed.id === id)?.nameFa ?? '—';
   const drafts = animals.filter((animal) => animal.status !== 'REGISTERED').length;
 
   return (
@@ -83,10 +81,11 @@ export default async function AnimalsPage() {
                   <div className="hz-animal-tile__body">
                     <div className="flex flex-wrap items-center justify-between gap-sm">
                       <span className="hz-animal__name">{name}</span>
-                      <StatusBadge status={animal.status} size="sm" />
+                      {/* A registered animal is the norm; only a draft says so (KUSR-049). */}
+                      {registered ? null : <StatusBadge status={animal.status} size="sm" />}
                     </div>
                     <span className="hz-animal__meta">
-                      {'سگ · ' + breedName(animal.breedId) + ' · ' + generationLabel(animal.generation)}
+                      {[breeds.find((breed) => breed.id === animal.breedId)?.nameFa, animal.sex === 'MALE' ? 'نر' : animal.sex === 'FEMALE' ? 'ماده' : null].filter(Boolean).join('، ') || 'نژاد و جنس هنوز ثبت نشده'}
                     </span>
                     <span className="hz-animal__meta">
                       {animal.petId ? <Identifier label="شناسه:" value={animal.petId} /> : 'شناسه: —'}
@@ -99,11 +98,12 @@ export default async function AnimalsPage() {
         </ul>
       )}
       {animals.length > 0 ? (
-        <div className="hz-hide-lg">
-          <ButtonLink href="/animals/new" block iconStart="plus">
+        // The main action stays reachable on phones (DS StickyActionBar, KUSR-049).
+        <StickyActionBar label="ثبت حیوان" className="hz-hide-lg" overTabs>
+          <ButtonLink href="/animals/new" block size="lg" iconStart="plus">
             ثبت حیوان هم‌زیست
           </ButtonLink>
-        </div>
+        </StickyActionBar>
       ) : null}
     </PublicShell>
   );
