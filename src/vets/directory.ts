@@ -651,6 +651,10 @@ export interface VetCard {
   readonly headlineFa: string | null;
   readonly specialtiesFa: readonly string[];
   readonly placesFa: readonly string[];
+  /** The first public place's name (DS VetCard «شهر، کلینیک»). */
+  readonly clinicFa: string | null;
+  /** Only with the vet's consent (§7 «کد نظام در حد مجاز»). */
+  readonly councilCode: string | null;
   readonly owned: boolean;
   readonly verified: boolean;
   readonly trusted: boolean;
@@ -712,6 +716,8 @@ export async function publishedVets(
     headlineFa: entry.profile.headlineFa,
     specialtiesFa: entry.specialtyCodes.map((code) => specialtyName.get(code) ?? code),
     placesFa: [...new Set(placesOf(entry).map((p) => p.cityNameFa).filter((c): c is string => c !== null))],
+    clinicFa: publicLocationsOf(entry)[0]?.nameFa ?? null,
+    councilCode: entry.profile.showCouncilCode ? entry.profile.councilCode : null,
     owned: entry.profile.accountId !== null,
     verified: entry.profile.councilVerifiedAt !== null,
     trusted: entry.trusted,

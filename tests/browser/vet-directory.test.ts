@@ -212,7 +212,9 @@ test('a visitor filters the directory on a phone and reads the profile', async (
     const card = page.getByTestId('vet-card-' + slug);
     await card.waitFor();
     const cardText = (await card.textContent()) ?? '';
-    assert.match(cardText, /کد نظام تأییدشده/);
+    // DS VetCard: «تخصص: …» always; the council code only with the vet's consent, which this fixture never gave.
+    assert.match(cardText, /تخصص:/);
+    assert.doesNotMatch(cardText, /SYN-BR-/);
     assert.match(cardText, /معتمد/);
     assert.match(cardText, /شیراز/);
     assert.match(cardText, /جراحی/);

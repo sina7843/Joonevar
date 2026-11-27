@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { VetCard } from '../../../../src/public/directory-cards.tsx';
 import Link from 'next/link';
 import { db } from '../../../../src/db/client.ts';
 import { directoryReferenceData, publishedVets } from '../../../../src/vets/directory.ts';
@@ -7,15 +8,12 @@ import { buildMetadata } from '../../../../src/seo/metadata.ts';
 import { site } from '../../../../src/public/request.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { EmptyState } from '../../../../src/ui/states.tsx';
-import { StatusBadge, TrustedMark } from '../../../../src/ui/status.tsx';
 import { Button, ButtonLink } from '../../../../src/ui/button.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { SearchField } from '../../../../src/ui/search-field.tsx';
 import { FilterChips } from '../../../../src/ui/filter-bar.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
 import { FilterPanel, FilterSelect } from '../../public-ui.tsx';
-import { Icon } from '../../../../src/ui/icon.tsx';
-import { RecordImage } from '../../../../src/ui/record-image.tsx';
 
 const TITLE = 'دامپزشکان';
 const DESCRIPTION =
@@ -153,35 +151,7 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
               <ul className="grid gap-s20 md:grid-cols-2" data-testid="vet-results">
                 {result.items.map((vet) => (
                   <li key={vet.slug}>
-                    <Link href={'/veterinarians/' + vet.slug} className="hz-card hz-card--interactive block h-full" data-testid={'vet-card-' + vet.slug}>
-                      <div className="hz-vet">
-                        <RecordImage variant="avatar" fileId={vet.imageFileId} altFa={vet.imageAltFa} />
-                        <div className="hz-vet__body">
-                          <h3 className="hz-vet__name">
-                            {vet.nameFa}
-                            {vet.trusted ? <TrustedMark /> : null}
-                          </h3>
-                          {vet.headlineFa ? <span className="hz-vet__meta">{vet.headlineFa}</span> : null}
-                          {vet.specialtiesFa.length > 0 ? <span className="hz-vet__meta">{'تخصص: ' + vet.specialtiesFa.join('، ')}</span> : null}
-                          {vet.placesFa.length > 0 ? (
-                            <span className="hz-vet__meta hz-meta__item">
-                              <Icon name="mapPin" size="xs" />
-                              {vet.placesFa.join('، ')}
-                            </span>
-                          ) : null}
-                          {vet.verified ? <span className="hz-vet__meta">کد نظام تأییدشده</span> : null}
-                          {vet.promoted ? (
-                            <span className="mt-xs flex flex-wrap gap-xs">
-                              <span data-testid={'promoted-' + vet.slug}>
-                                <StatusBadge tone="info" size="sm">
-                                  تبلیغ
-                                </StatusBadge>
-                              </span>
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-                    </Link>
+                    <VetCard vet={vet} testId={'vet-card-' + vet.slug} />
                   </li>
                 ))}
               </ul>

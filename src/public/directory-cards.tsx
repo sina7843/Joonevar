@@ -8,25 +8,43 @@ import type { CentreCard as CentreCardData } from '../centres/service.ts';
 const fa = (value: number): string => value.toLocaleString('fa-IR');
 
 /**
- * DS *VetCard* (`.hz-vet`): avatar, name with the «معتمد» mark, headline (or
- * specialties), city. One link, one accessible name.
+ * DS *VetCard* (`.hz-vet`), the one card for the directory and the home page
+ * (CMPB-071): avatar, name with the «معتمد» mark, headline, «تخصص: …» (or «—»),
+ * «شهر، کلینیک», and «کد نظام» only when the vet consented (CMPB-069, KPUB-024).
+ * A live package adds its own «تبلیغ» label and nothing else.
  */
 export function VetCard({ vet, testId }: { vet: VetCardData; testId?: string }) {
-  const headline = vet.headlineFa ?? (vet.specialtiesFa.length > 0 ? vet.specialtiesFa.join('، ') : null);
+  const place = [vet.placesFa.join('، '), vet.clinicFa].filter(Boolean).join('، ');
   return (
     <Link href={'/veterinarians/' + vet.slug} className="hz-card hz-card--interactive block h-full" data-testid={testId}>
       <div className="hz-vet">
         <RecordImage variant="avatar" fileId={vet.imageFileId} altFa={vet.imageAltFa} />
         <div className="hz-vet__body">
-          <span className="hz-vet__name">
+          <h3 className="hz-vet__name">
             {vet.nameFa}
             {vet.trusted ? <TrustedMark /> : null}
-          </span>
-          {headline ? <span className="hz-vet__meta">{headline}</span> : null}
-          {vet.placesFa.length > 0 ? (
+          </h3>
+          {vet.headlineFa ? <span className="hz-vet__meta">{vet.headlineFa}</span> : null}
+          <span className="hz-vet__meta">{'تخصص: ' + (vet.specialtiesFa.length > 0 ? vet.specialtiesFa.join('، ') : '—')}</span>
+          {place ? (
             <span className="hz-vet__meta hz-meta__item">
               <Icon name="mapPin" size="xs" />
-              {vet.placesFa.join('، ')}
+              {place}
+            </span>
+          ) : null}
+          {vet.councilCode ? (
+            <span className="hz-vet__meta">
+              {'کد نظام: '}
+              <bdi className="hz-id" dir="ltr">
+                {vet.councilCode}
+              </bdi>
+            </span>
+          ) : null}
+          {vet.promoted ? (
+            <span className="mt-xs flex flex-wrap gap-xs" data-testid={'promoted-' + vet.slug}>
+              <StatusBadge tone="info" size="sm">
+                تبلیغ
+              </StatusBadge>
             </span>
           ) : null}
         </div>
