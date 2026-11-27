@@ -165,6 +165,15 @@ const PUBLIC_SIDEBAR: readonly ShellNavSection[] = [
   },
 ];
 
+/** SHL-018: the «اعلان‌ها» item carries the unread count like any queue. */
+function withUnread(sections: readonly ShellNavSection[], unread: number): readonly ShellNavSection[] {
+  if (unread <= 0) return sections;
+  return sections.map((section) => ({
+    ...section,
+    items: section.items.map((item) => (item.href === '/notifications' ? { ...item, count: unread } : item)),
+  }));
+}
+
 /** SHL-019: a breeder's own spaces — kennel and mating permits — as their own group. */
 const BREEDING_SECTION: ShellNavSection = {
   label: 'پرورش',
@@ -227,7 +236,10 @@ export async function PublicShell({
             </Link>
           </div>
           <SidebarNav
-            sections={vet ? VET_SIDEBAR : actor.activeRoles.includes('BREEDER') ? [PUBLIC_SIDEBAR[0]!, BREEDING_SECTION, ...PUBLIC_SIDEBAR.slice(1)] : PUBLIC_SIDEBAR}
+            sections={withUnread(
+              vet ? VET_SIDEBAR : actor.activeRoles.includes('BREEDER') ? [PUBLIC_SIDEBAR[0]!, BREEDING_SECTION, ...PUBLIC_SIDEBAR.slice(1)] : PUBLIC_SIDEBAR,
+              unread,
+            )}
             pathname={pathname}
             dense={false}
             label="ناوبری حساب"

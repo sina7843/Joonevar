@@ -380,7 +380,7 @@ CMPB-115,T28,2,medium,code,CMPB,,NotificationItem · پنل اعلان زنگو�
 SHL-014,T28,2,medium,code,SHL,,محتوای پنل AccountMenu و الگوی دسترس‌پذیری آن با طراحی فرق دارد,AccountMenu — نوار بالای OpsShell و جعبه کاربر PublicShell,,,
 SHL-016,T28,2,medium,code,SHL,,RoleSwitcher به‌صورت کنترل segmented بالای هر صفحه PublicShell است و محیط‌های عملیاتی را ندارد,RoleSwitcher — PublicShell و OpsShell,,,
 SHL-017,T28,2,medium,needs decision,SHL,,زنگ اعلان‌ها پنل ندارد (از ۷۶۸) و همیشه لینک است,NotificationBell — نوار بالای PublicShell,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
-SHL-018,T28,2,medium,code,SHL,K2,شمارنده «اعلان‌ها» در سایدبار PublicShell نیست,PublicShell sidebar ≥1024 — K2,,,
+SHL-018,T28,2,medium,code,SHL,K2,شمارنده «اعلان‌ها» در سایدبار PublicShell نیست,PublicShell sidebar ≥1024 — K2,FIXED,DEC-0255,شمارنده خوانده‌نشده روی «اعلان‌ها» در سایدبار PublicShell
 SHL-019,T28,2,medium,needs decision,SHL,,گروه «پرورش» برای BREEDER و فضاهای مالکیتی «حساب من» در سایدبار نیست,PublicShell sidebar,PARTIAL,DEC-0255,گروه «پرورش» (کنل، مجوز جفت‌گیری) برای نقش BREEDER؛ فضاهای مالکیتی دیگر نه
 SHL-025,T28,2,medium,needs decision,SHL,K1 K5,فوتر سایت فهرست تماس و نماد اعتماد ندارد,SiteFooter — K1، K5 و همه صفحه‌های عمومی,,,"Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. Related: GAPS #1, #5 approved per proposal (DEC-0235)"
 CMPB-087,T28,2,low,code,CMPB,,SyntheticNotice · نوار «محیط آزمایشی» بالای هدر رندر نمی‌شود و کامپوننت کاربرد دیگری دارد,همهٔ صفحه‌ها در محیط غیرتولیدی,,,
