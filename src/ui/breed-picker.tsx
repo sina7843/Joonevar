@@ -22,6 +22,16 @@ export interface BreedOption {
  * database, and an unmatched search offers no free-text value — a breed the
  * association has not published is not a breed this form can create.
  */
+/** Arabic ي/ك/ة and Persian ی/ک/ه match each other; ZWNJ and spaces are ignored (CMPA1-050). */
+const fold = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/ة/g, 'ه')
+    .replace(/[\u200c\s]+/g, '')
+    .trim();
+
 export function BreedPicker({
   breeds,
   defaultValue,
@@ -39,11 +49,11 @@ export function BreedPicker({
   const [selected, setSelected] = useState<string | null>(defaultValue ?? null);
 
   const matches = useMemo(() => {
-    const needle = term.trim().toLowerCase();
+    const needle = fold(term);
     if (needle === '') return breeds;
     return breeds.filter(
       (breed) =>
-        breed.nameFa.toLowerCase().includes(needle) || breed.nameEn.toLowerCase().includes(needle),
+        fold(breed.nameFa).includes(needle) || fold(breed.nameEn).includes(needle),
     );
   }, [breeds, term]);
 
