@@ -200,7 +200,6 @@ export default async function RequestPage({
                   { key: 'حیوان', value: view.animalName ?? 'بدون نام' },
                   { key: 'دامپزشک معتمد', value: view.vetNameFa },
                   { key: 'مرکز', value: view.locationNameFa },
-                  { key: 'هزینه', value: CONTACT_FOR_PRICE_FA },
                 ]}
               />
             </div>
@@ -248,6 +247,22 @@ export default async function RequestPage({
                 </>
               ) : null}
             </div>
+          </Card>
+
+          {/* K11 aside: the animal this case is about, and what it costs (KUSR-032). */}
+          <Card>
+            <SectionHeader size="sm" title="حیوان" />
+            <p className="mt-md text-body-sm">
+              <Link href={'/animals/' + request.animalId} className="hz-link" data-testid="request-animal-link">
+                {view.animalName ?? 'بدون نام'}
+              </Link>
+            </p>
+          </Card>
+          <Card>
+            <SectionHeader size="sm" title="هزینه" />
+            <p className="mt-md text-body-sm text-text-secondary" data-testid="request-fee">
+              {CONTACT_FOR_PRICE_FA}
+            </p>
           </Card>
         </aside>
       </div>

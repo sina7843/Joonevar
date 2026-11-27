@@ -51,7 +51,7 @@ RTU-003,T04,1,high,code,RTU,,اقدام اصلی روی موبایل در `Actio
 CMPA1-016,T04,1,medium,code,CMPA1,,نوار عملیات چسبان (`--sticky`) هیچ‌جا استفاده نشده و بسیاری از فرم‌ها ActionRow ندارند,ActionRow,FIXED,,DEC-0234
 CMPB-090,T04,1,medium,code,CMPB,,PageHeader · کنش اصلی زیر ۷۶۸ به ActionRow چسبان منتقل نمی‌شود,PageHeader در همهٔ صفحه‌های رکورد که `actions` دارند,FIXED,,DEC-0234
 KUSR-025,T04,1,medium,code,KUSR,K10,موبایل K10: نوار اقدام چسبان مرحله نیست و نوار تب دیده می‌شود,K10 موبایل · StickyActionBar,FIXED,,DEC-0234
-KUSR-032,T04,1,medium,code,KUSR,K11,ستون کناری K11 «حیوان» و «پرداخت» ندارد؛ موبایل بدون نوار اقدام چسبان و با ترتیب متفاوت,K11 · aside و موبایل,,,partial (DEC-0234): mobile order fixed; animal/payment side cards + sticky bar in T16
+KUSR-032,T04,1,medium,code,KUSR,K11,ستون کناری K11 «حیوان» و «پرداخت» ندارد؛ موبایل بدون نوار اقدام چسبان و با ترتیب متفاوت,K11 · aside و موبایل,FIXED,,aside cards «حیوان» (link) and «هزینه»; renew action in StickyActionBar overTabs on phones
 RTU-007,T04,1,medium,code,RTU,,نوار زبانه پایین در فرم‌های چندمرحله‌ای و صفحه خلاصه پرداخت پنهان نمی‌شود,"همه صفحه‌های P07 و P08 در `PublicShell`، از جمله:
   - `/animals/[id]/edit`
   - `/animals/[id]/foreign-pedigree`
