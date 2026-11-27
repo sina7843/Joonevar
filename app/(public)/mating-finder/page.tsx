@@ -216,12 +216,28 @@ export default async function MatingFinderSearchPage({ searchParams }: { searchP
                           )}
                           <p className="hz-mating__note mt-xs">{item.evaluation.disclaimerFa}</p>
                         </section>
+                      ) : actor ? (
+                        // CMPB-037: without «حیوان من» there is no compatibility to show; say how to get it.
+                        <p className="hz-mating__note" data-testid={'finder-pick-animal-' + item.profileId}>
+                          برای دیدن سازگاری، حیوان خود را در فیلتر «حیوان من» انتخاب کنید.
+                        </p>
+                      ) : null}
+                      {item.evaluation && item.evaluation.blockers.length > 0 ? (
+                        <p className="hz-mating__note" data-testid={'finder-why-not-' + item.profileId}>
+                          {'درخواست ممکن نیست: ' + item.evaluation.blockers[0]}
+                        </p>
                       ) : null}
                       <div className="hz-card__footer">
+                        {/* DS MatingProfileCard footer: «ارسال درخواست» first (only when nothing blocks it), «مشاهده پروفایل» last (CMPB-036). */}
+                        {item.evaluation && item.evaluation.blockers.length === 0 ? (
+                          <ButtonLink tone="secondary" size="sm" href={'/mating-finder/' + item.profileId + '#request'} data-testid={'finder-request-' + item.profileId}>
+                            ارسال درخواست
+                          </ButtonLink>
+                        ) : null}
                         {actor ? <FavoriteForm profileId={item.profileId} favorite={item.favorite} /> : null}
                         {item.distanceKm !== null ? <span className="hz-caption">{'فاصله تقریبی: ' + fa(item.distanceKm) + ' کیلومتر'}</span> : null}
                         <Link href={'/mating-finder/' + item.profileId} className="hz-link hz-link--standalone">
-                          صفحه پروفایل
+                          مشاهده پروفایل
                           <Icon name="arrowRight" size="xs" mirror />
                         </Link>
                       </div>

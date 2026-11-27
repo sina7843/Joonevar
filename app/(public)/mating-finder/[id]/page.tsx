@@ -97,7 +97,7 @@ export default async function PublicMatingProfilePage({ params }: { params: Prom
         </div>
 
         <aside aria-labelledby="finder-request-title" className="min-w-0 lg:sticky lg:top-[calc(var(--header-site)+24px)]">
-          <section className="hz-card space-y-md">
+          <section id="request" className="hz-card scroll-mt-s80 space-y-md">
             <SectionHeader id="finder-request-title" title="درخواست و گفت‌وگو" size="sm" />
             <p className="hz-body-sm text-text-secondary">
               امتیاز یا اطلاعات این صفحه تضمین سلامت، باروری یا کیفیت توله نیست. ارسال درخواست پس از احراز هویت هر دو مالک ممکن
