@@ -61,12 +61,11 @@ export function TrustedApplicationForm({
         <div className="max-h-64 overflow-y-auto rounded-lg border border-border-default p-md text-body-sm whitespace-pre-line" data-testid="trusted-terms-text">
           {termsFa}
         </div>
-        <label className="hz-check flex items-start gap-sm text-body-sm">
+        <label className="hz-check">
           <input
             type="checkbox"
             checked={accepted}
             onChange={(event) => setAccepted(event.target.checked)}
-            className="mt-2xs size-[var(--size-selection-md)]"
             data-testid="trusted-accept-terms"
           />
           {'متن بالا را خواندم و نسخه ' + termsVersion + ' آن را می‌پذیرم.'}
@@ -75,12 +74,11 @@ export function TrustedApplicationForm({
 
       <section className="space-y-sm">
         <h3 className="text-label-lg">{'خوداظهاری تجهیزات (نسخه ' + declarationVersion + ')'}</h3>
-        <label className="hz-check flex items-start gap-sm text-body-sm">
+        <label className="hz-check">
           <input
             type="checkbox"
             checked={declared}
             onChange={(event) => setDeclared(event.target.checked)}
-            className="mt-2xs size-[var(--size-selection-md)]"
             data-testid="trusted-declare-reader"
           />
           اعلام می‌کنم دستگاه میکروچیپ‌ریدر در اختیار دارم. برای این مورد مدرکی لازم نیست و هرجا نمایش داده شود، «تجهیزات اعلام‌شده» نوشته می‌شود.

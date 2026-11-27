@@ -3,7 +3,7 @@
 import { useActionState, useState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
-import { TextAreaField, TextField } from '../ui/field.tsx';
+import { RadioGroup, TextAreaField, TextField } from '../ui/field.tsx';
 import { DecisionForm, ReasonField } from '../ui/decision.tsx';
 import {
   decideReportsAction,
@@ -40,20 +40,12 @@ export function ReportForm({ contentId, backHref }: { contentId: string; backHre
     <form action={submit} className="space-y-lg" data-testid="report-form">
       <input type="hidden" name="contentId" value={contentId} />
       <Result state={state} testId="report-result" />
-      <fieldset className="space-y-xs">
-        <legend className="mb-sm text-label-sm">
-          دلیل گزارش <span className="text-status-error-text" aria-hidden="true">*</span>
-        </legend>
-        {REPORT_REASONS.map((reason) => (
-          <label
-            key={reason}
-            className="hz-radio flex min-h-[var(--size-touch-min)] cursor-pointer items-center gap-sm rounded-lg border border-border-default bg-bg-surface px-md text-body-sm has-[:checked]:border-border-brand has-[:checked]:bg-bg-brand-subtle"
-          >
-            <input type="radio" name="reason" value={reason} required data-testid={'report-reason-' + reason} />
-            {REASON_FA[reason]}
-          </label>
-        ))}
-      </fieldset>
+      <RadioGroup
+        legend="دلیل گزارش"
+        name="reason"
+        required
+        options={REPORT_REASONS.map((reason) => ({ value: reason, label: REASON_FA[reason], testId: 'report-reason-' + reason }))}
+      />
       <TextAreaField
         label="توضیح"
         name="details"

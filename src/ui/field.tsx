@@ -593,3 +593,54 @@ export function JalaliDateField({
     </Field>
   );
 }
+
+/**
+ * DS *Radio* group: `<fieldset class="hz-fieldset">` with the legend styled as a
+ * field label and one `.hz-radio` row per option. Uncontrolled unless `value`
+ * and `onChange` are both given (CMPB-018, CMPA2-024).
+ */
+export function RadioGroup({
+  legend,
+  name,
+  options,
+  required = false,
+  defaultValue,
+  value,
+  onChange,
+}: {
+  legend: string;
+  name: string;
+  options: ReadonlyArray<{ value: string; label: ReactNode; testId?: string }>;
+  required?: boolean;
+  defaultValue?: string | null;
+  value?: string;
+  onChange?: (value: string) => void;
+}) {
+  return (
+    <fieldset className="hz-fieldset">
+      <legend className="hz-field__label">
+        {legend}
+        {required ? (
+          <span className="hz-field__req" aria-hidden="true">
+            {' *'}
+          </span>
+        ) : null}
+      </legend>
+      {options.map((option) => (
+        <label key={option.value} className="hz-radio">
+          <input
+            type="radio"
+            name={name}
+            value={option.value}
+            required={required}
+            {...(onChange ? { checked: value === option.value, onChange: () => onChange(option.value) } : { defaultChecked: defaultValue === option.value })}
+            data-testid={option.testId}
+          />
+          <span className="hz-radio__text">
+            <span>{option.label}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}

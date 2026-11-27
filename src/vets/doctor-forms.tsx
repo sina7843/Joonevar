@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { Card } from '../ui/card.tsx';
 import { Button } from '../ui/button.tsx';
-import { FileField, TextAreaField, TextField } from '../ui/field.tsx';
+import { FileField, RadioGroup, TextAreaField, TextField } from '../ui/field.tsx';
 import { PlacePicker, Result, type CityOption, type Option } from './directory-forms.tsx';
 import { DOCTOR_DECISIONS, DOCTOR_DECISION_DESC_FA, DOCTOR_DECISION_FA } from './professional-profile-model.ts';
 import { DecisionForm } from '../ui/decision.tsx';
@@ -73,28 +73,16 @@ export function DoctorApplicationForm({
             data-testid="app-council-code"
           />
         </div>
-        <fieldset className="space-y-sm">
-          <legend className="text-label-sm">عمومی یا متخصص</legend>
-          {(
-            [
-              ['GENERAL', 'دکتر دامپزشک عمومی'],
-              ['SPECIALIST', 'دکتر دامپزشک متخصص'],
-            ] as const
-          ).map(([value, label]) => (
-            <label key={value} className="hz-radio flex items-center gap-sm text-body-sm">
-              <input
-                type="radio"
-                name="practiceScope"
-                value={value}
-                required
-                defaultChecked={defaults.practiceScope === value}
-                className="size-[var(--size-selection-md)]"
-                data-testid={'app-scope-' + value}
-              />
-              {label}
-            </label>
-          ))}
-        </fieldset>
+        <RadioGroup
+          legend="عمومی یا متخصص"
+          name="practiceScope"
+          required
+          defaultValue={defaults.practiceScope}
+          options={[
+            { value: 'GENERAL', label: 'دکتر دامپزشک عمومی', testId: 'app-scope-GENERAL' },
+            { value: 'SPECIALIST', label: 'دکتر دامپزشک متخصص', testId: 'app-scope-SPECIALIST' },
+          ]}
+        />
         <TextField label="تلفن تماس حرفه‌ای" name="phone" ltr inputMode="tel" maxLength={20} defaultValue={defaults.phone ?? ''} data-testid="app-phone" />
         <PlacePicker provinces={provinces} cities={cities} defaultProvince={defaults.provinceCode} defaultCity={defaults.cityId} testIdPrefix="app-" />
         <TextAreaField label="توضیح برای بررسی" name="statementFa" rows={3} maxLength={2000} defaultValue={defaults.statementFa ?? ''} data-testid="app-statement" />

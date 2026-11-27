@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { Card } from '../ui/card.tsx';
 import { Button } from '../ui/button.tsx';
-import { FileField, TextField } from '../ui/field.tsx';
+import { FileField, RadioGroup, TextField } from '../ui/field.tsx';
 import { Check, PlacePicker, Result, type CityOption, type Option } from './directory-forms.tsx';
 import { LICENCE_DECISIONS, LICENCE_DECISION_DESC_FA, LICENCE_DECISION_FA, MAX_CERTIFICATES } from './professional-profile-model.ts';
 import { DecisionForm } from '../ui/decision.tsx';
@@ -82,28 +82,16 @@ export function LicenceApplicationForm({
           hint={newDoctor ? 'همان کدی که روی کارت نظام آمده است.' : 'کد نظام تأییدشده شما؛ از این فرم تغییر نمی‌کند.'}
           data-testid="lic-council-code"
         />
-        <fieldset className="space-y-sm">
-          <legend className="text-label-sm">عمومی یا متخصص</legend>
-          {(
-            [
-              ['GENERAL', 'دکتر دامپزشک عمومی'],
-              ['SPECIALIST', 'دکتر دامپزشک متخصص'],
-            ] as const
-          ).map(([value, label]) => (
-            <label key={value} className="hz-radio flex items-center gap-sm text-body-sm">
-              <input
-                type="radio"
-                name="practiceScope"
-                value={value}
-                required
-                defaultChecked={defaults.practiceScope === value}
-                className="size-[var(--size-selection-md)]"
-                data-testid={'lic-scope-' + value}
-              />
-              {label}
-            </label>
-          ))}
-        </fieldset>
+        <RadioGroup
+          legend="عمومی یا متخصص"
+          name="practiceScope"
+          required
+          defaultValue={defaults.practiceScope}
+          options={[
+            { value: 'GENERAL', label: 'دکتر دامپزشک عمومی', testId: 'lic-scope-GENERAL' },
+            { value: 'SPECIALIST', label: 'دکتر دامپزشک متخصص', testId: 'lic-scope-SPECIALIST' },
+          ]}
+        />
         <div className="grid gap-md md:grid-cols-2">
           <TextField
             label="کد پروانه فعالیت"

@@ -62,7 +62,7 @@ export function ReturnRequestForm({
           {returnable.map((item) => (
             <fieldset key={item.id} className="space-y-2xs rounded-lg border border-border-default p-md">
               <legend className="text-label-sm">{item.labelFa}</legend>
-              <label className="hz-check flex items-center gap-sm text-body-sm">
+              <label className="hz-check">
                 <input type="checkbox" name="items" value={item.id} data-testid={'return-line-' + item.id} />
                 این قلم را برمی‌گردانم
               </label>
