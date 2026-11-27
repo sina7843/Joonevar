@@ -39,11 +39,11 @@ export default async function DevGatewayPage({
         <dl className="grid grid-cols-2 gap-sm text-body-sm">
           <dt className="text-text-secondary">شناسه پرداخت</dt>
           <dd>
-            <bdi className="hz-ltr font-mono">{reference}</bdi>
+            <bdi className="hz-id" dir="ltr">{reference}</bdi>
           </dd>
           <dt className="text-text-secondary">مبلغ (ریال)</dt>
           <dd>
-            <bdi className="hz-ltr font-mono" data-testid="gateway-amount-rial">
+            <bdi className="hz-id" dir="ltr" data-testid="gateway-amount-rial">
               {amountRial}
             </bdi>
           </dd>

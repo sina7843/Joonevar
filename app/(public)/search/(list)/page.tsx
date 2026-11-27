@@ -235,7 +235,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             </h2>
             <p className="text-caption text-text-secondary" data-testid="ranking-version">
               {'نسخه رتبه‌بندی: '}
-              <bdi className="hz-ltr font-mono">{RANKING_VERSION}</bdi>
+              <bdi className="hz-id" dir="ltr">{RANKING_VERSION}</bdi>
             </p>
           </div>
 

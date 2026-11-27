@@ -145,9 +145,9 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
                   {view.sire.name ?? 'بدون نام'}
                 </Link>
                 {view.sire.pedigreeCode ? (
-                  <span dir="ltr" className="ms-sm font-mono text-caption">
+                  <bdi dir="ltr" className="ms-sm hz-id text-caption">
                     {view.sire.pedigreeCode}
-                  </span>
+                  </bdi>
                 ) : null}
                 <span className="ms-sm text-caption text-text-secondary">{view.sire.ownerName}</span>
               </dd>
@@ -159,9 +159,9 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
                   {view.dam.name ?? 'بدون نام'}
                 </Link>
                 {view.dam.pedigreeCode ? (
-                  <span dir="ltr" className="ms-sm font-mono text-caption">
+                  <bdi dir="ltr" className="ms-sm hz-id text-caption">
                     {view.dam.pedigreeCode}
-                  </span>
+                  </bdi>
                 ) : null}
                 <span className="ms-sm text-caption text-text-secondary">{view.dam.ownerName}</span>
               </dd>

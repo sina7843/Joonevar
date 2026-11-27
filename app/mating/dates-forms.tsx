@@ -96,9 +96,9 @@ export function RespondToDateForm({
       </div>
       <p className="mt-md text-body-sm" data-testid="pending-date-value">
         تاریخ اعلام‌شده:{' '}
-        <span dir="ltr" className="font-mono">
+        <bdi dir="ltr" className="hz-id">
           {matedOn}
-        </span>
+        </bdi>
       </p>
 
       <form action={confirm} className="mt-lg space-y-lg" data-testid="confirm-date-form">

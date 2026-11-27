@@ -42,9 +42,9 @@ export function DateHistory({
                 <div className="min-w-0">
                   <p className="text-label-sm">
                     نسخه {row.version} ·{' '}
-                    <span dir="ltr" className="font-mono">
+                    <bdi dir="ltr" className="hz-id">
                       {row.matedOn}
-                    </span>
+                    </bdi>
                   </p>
                   <p className="mt-2xs text-caption text-text-secondary">
                     اعلام‌کننده: {names[row.declaredByAccountId] ?? '—'} ·{' '}
