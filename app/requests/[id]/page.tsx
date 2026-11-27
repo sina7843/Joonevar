@@ -24,6 +24,7 @@ import {
 import { formatCivilDateFa } from '../../../src/domain/calendar.ts';
 import { RenewReferralForm } from './renew-form.tsx';
 import { CaseHistory } from '../../../src/ui/desk.tsx';
+import { Countdown } from '../../../src/ui/countdown.tsx';
 import { auditSteps, historyFromAudit } from '../../assoc/audit-history.ts';
 
 /** What each recorded step of a visit request is called on its timeline (K11 «تاریخچه پرونده»). */
@@ -224,6 +225,10 @@ export default async function RequestPage({
                       <ReferralStatusBadge status={referral.status} expired={expired} size="sm" />
                     ) : null,
                   },
+                  // DS Countdown beside the absolute date (KUSR-031); only while the code is still the live one.
+                  ...(referral && referral.status === 'ACTIVE' && request.status === 'ACTIVE'
+                    ? [{ key: 'مهلت مراجعه', testId: 'referral-countdown', value: <Countdown deadline={referral.expiresAt} /> }]
+                    : []),
                 ]}
               />
               {request.status === 'ACTIVE' ? (
