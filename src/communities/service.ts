@@ -18,6 +18,7 @@ import {
   communityEvents,
   communityManagers,
   communitySpecies,
+  clubMemberships,
 } from '../db/schema/communities.ts';
 import { contentItems } from '../db/schema/content.ts';
 import { recordAudit } from '../audit/service.ts';
@@ -906,6 +907,8 @@ export interface CommunityCard {
   readonly complete: boolean;
   /** A live advertising package, shown with its own label and nothing implied. */
   readonly promoted: boolean;
+  /** Active members of a club (DS ClubCard «n عضو», CMPA1-048); null for an association. */
+  readonly memberCount: number | null;
 }
 
 export async function publishedCommunities(
@@ -933,6 +936,16 @@ export async function publishedCommunities(
   // its recorded registration is the verified band (DEC-0172).
   const promoted = await promotedTargetIds(database, 'COMMUNITY');
   const request = { page: query.page, pageSize: query.pageSize ?? 24 };
+  const clubIds = filtered.filter((entry) => entry.community.kind === 'CLUB').map((entry) => entry.community.id);
+  const memberRows =
+    clubIds.length === 0
+      ? []
+      : await database
+          .select({ communityId: clubMemberships.communityId, value: count() })
+          .from(clubMemberships)
+          .where(and(inArray(clubMemberships.communityId, clubIds), eq(clubMemberships.status, 'ACTIVE')))
+          .groupBy(clubMemberships.communityId);
+  const membersOf = new Map(memberRows.map((row) => [row.communityId, Number(row.value)]));
   const cards = filtered.map((entry) => ({
     slug: entry.community.publicSlug!,
     imageFileId: entry.community.imageFileId,
@@ -952,6 +965,7 @@ export async function publishedCommunities(
         .map((event) => ({ titleFa: event.titleFa, startsOn: event.startsOn, placeFa: event.placeFa }))[0] ?? null,
     complete: communityCompleteness(completenessInputOf(entry)).complete,
     promoted: promotedWhenRelevant(promoted.has(entry.community.id), true),
+    memberCount: entry.community.kind === 'CLUB' ? (membersOf.get(entry.community.id) ?? 0) : null,
   }));
   const ranked = [...cards].sort((a, b) =>
     compareRanked(

@@ -16,6 +16,7 @@ import { FilterChips } from '../../../../src/ui/filter-bar.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
 import { FilterPanel, FilterSelect } from '../../public-ui.tsx';
 import { RecordImage } from '../../../../src/ui/record-image.tsx';
+import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 
 const TITLE = 'کلاب‌ها';
 const DESCRIPTION = 'کلاب‌های تأییدشده حیوانات خانگی با حوزه فعالیت، نژاد، استان، راه عضویت و رویدادهای اعلام‌شده.';
@@ -151,11 +152,19 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
                           ) : null}
                         </div>
                       </div>
-                      {club.upcomingEvents > 0 ? (
+                      {club.memberCount !== null && club.memberCount > 0 ? (
+                        <span className="hz-entity__meta">{fa(club.memberCount) + ' عضو'}</span>
+                      ) : null}
+                      {/* DS ClubCard: the next event itself, not only a count (CMPA1-048). */}
+                      {club.nextEvent ? (
                         <div className="hz-community__event">
                           <Icon name="calendarBlank" size="sm" />
                           <span className="hz-community__event-text">
-                            <span className="hz-community__event-title">{fa(club.upcomingEvents) + ' رویداد پیش‌رو'}</span>
+                            <span className="hz-community__event-title">{club.nextEvent.titleFa}</span>
+                            <span className="hz-community__event-when">
+                              {formatCivilDateFa(club.nextEvent.startsOn) + (club.nextEvent.placeFa ? '، ' + club.nextEvent.placeFa : '')}
+                              {club.upcomingEvents > 1 ? '، ' + fa(club.upcomingEvents - 1) + ' رویداد دیگر' : ''}
+                            </span>
                           </span>
                         </div>
                       ) : null}
