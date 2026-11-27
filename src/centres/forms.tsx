@@ -160,7 +160,7 @@ export function CentreProfileForm({
 
         <fieldset>
           <legend className="text-label-sm">خدمات</legend>
-          <div className="mt-sm grid gap-xs sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-sm grid gap-xs md:grid-cols-2 lg:grid-cols-3">
             {services.map((row) => (
               <Check
                 key={row.code}
@@ -190,7 +190,7 @@ export function CentreProfileForm({
         </fieldset>
         <fieldset>
           <legend className="text-label-sm">امکانات</legend>
-          <div className="mt-sm grid gap-xs sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-sm grid gap-xs md:grid-cols-2 lg:grid-cols-3">
             {facilities.map((row) => (
               <Check
                 key={row.code}
@@ -364,7 +364,7 @@ function HoursFields({ branch, suffix }: { branch?: EditableBranch; suffix: stri
         {WEEKDAYS_FA.map((day, weekday) => {
           const row = branch?.hours.find((hour) => hour.weekday === weekday);
           return (
-            <div key={day} className="grid items-end gap-sm sm:grid-cols-[6rem_1fr_1fr]">
+            <div key={day} className="grid items-end gap-sm md:grid-cols-[6rem_1fr_1fr]">
               <span className="text-body-sm">{day}</span>
               <TextField label="از" name={'opens_' + weekday} ltr maxLength={5} defaultValue={row?.opensAt ?? ''} data-testid={'opens-' + weekday + suffix} />
               <TextField label="تا" name={'closes_' + weekday} ltr maxLength={5} defaultValue={row?.closesAt ?? ''} data-testid={'closes-' + weekday + suffix} />

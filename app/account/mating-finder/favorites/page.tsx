@@ -52,7 +52,7 @@ export default async function FinderFavoritesPage() {
             }
           />
         ) : (
-          <ul className="grid gap-s20 md:grid-cols-2 xl:grid-cols-3" data-testid="finder-favorites">
+          <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="finder-favorites">
             {favorites.map((fav) => (
               <li key={fav.profileId} className="min-w-0" data-testid={'finder-fav-' + fav.profileId}>
                 {fav.card ? (

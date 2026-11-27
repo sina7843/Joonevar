@@ -137,10 +137,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         method="get"
         action="/search"
         role="search"
-        className="grid gap-md rounded-xl border border-border-default bg-bg-surface p-lg sm:grid-cols-2 lg:grid-cols-4 lg:items-end"
+        className="grid gap-md rounded-xl border border-border-default bg-bg-surface p-lg md:grid-cols-2 lg:grid-cols-4 lg:items-end"
         data-testid="search-form"
       >
-        <div className="space-y-xs sm:col-span-2">
+        <div className="space-y-xs md:col-span-2">
           <label htmlFor="search-q" className="block text-label-sm">
             عبارت جست‌وجو
           </label>

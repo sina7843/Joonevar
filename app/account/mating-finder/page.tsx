@@ -133,7 +133,7 @@ export default async function MatingFinderAccountPage() {
               <EmptyState title="طرحی برای فروش منتشر نشده است" description="طرح‌ها و قیمت‌ها را مدیریت همزیست منتشر می‌کند." />
             </div>
           ) : (
-            <ul className="mt-md grid gap-md sm:grid-cols-2 lg:grid-cols-4" data-testid="finder-plans">
+            <ul className="mt-md grid gap-md md:grid-cols-2 lg:grid-cols-4" data-testid="finder-plans">
               {sellable.map((slot) => {
                 const planRow = slot.current!;
                 const testId = slot.audience + '-' + slot.durationMonths;

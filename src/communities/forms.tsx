@@ -195,7 +195,7 @@ export function CommunityProfileForm({
         </fieldset>
         <fieldset>
           <legend className="text-label-sm">نژادهای مرتبط</legend>
-          <div className="mt-sm grid gap-xs sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-sm grid gap-xs md:grid-cols-2 lg:grid-cols-3">
             {breeds.map((row) => (
               <Check
                 key={row.code}

@@ -63,7 +63,7 @@ function TermsFields({ d }: { d: TermsDefaults }) {
       <TextField label="تا تاریخ" name="windowTo" type="date" required ltr defaultValue={d.windowTo} data-testid="req-to" />
       <TextField label="شهر" name="cityFa" required maxLength={60} defaultValue={d.cityFa} data-testid="req-city" />
       <SelectField label="محل" name="placeCategory" required options={PLACES} defaultValue={d.placeCategory} data-testid="req-place" />
-      <div className="sm:col-span-2">
+      <div className="md:col-span-2">
         <TextAreaField label="شرایط ویژه (اختیاری)" name="specialConditionsFa" rows={2} maxLength={1000} defaultValue={d.specialConditionsFa} />
       </div>
     </>
@@ -73,7 +73,7 @@ function TermsFields({ d }: { d: TermsDefaults }) {
 export function CreateRequestForm({ profileId, myAnimals, maxDays, defaults }: { profileId: string; myAnimals: Opt; maxDays: number; defaults: TermsDefaults }) {
   const [state, submit, pending] = useActionState(createRequestAction, EMPTY);
   return (
-    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-md sm:grid-cols-2" data-testid="finder-request-form">
+    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-md md:grid-cols-2" data-testid="finder-request-form">
       <input type="hidden" name="receiverProfileId" value={profileId} />
       <SelectField label="از طرف حیوان من" name="senderAnimalId" required options={myAnimals} data-testid="req-sender" />
       <SelectField
@@ -83,10 +83,10 @@ export function CreateRequestForm({ profileId, myAnimals, maxDays, defaults }: {
         placeholder={'پیش‌فرض (' + maxDays.toLocaleString('fa-IR') + ' روز)'}
       />
       <TermsFields d={defaults} />
-      <div className="sm:col-span-2">
+      <div className="md:col-span-2">
         <TextAreaField label="پیام (اختیاری)" name="messageFa" rows={3} maxLength={1000} data-testid="req-message" />
       </div>
-      <div className="flex flex-wrap items-center gap-md sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-md md:col-span-2">
         <Button type="submit" disabled={pending} data-testid="req-submit">
           ارسال درخواست
         </Button>
@@ -160,11 +160,11 @@ export function CommandForm({
 export function ProposeTermsForm({ requestId, version, defaults }: { requestId: string; version: number; defaults: TermsDefaults }) {
   const [state, submit, pending] = useActionState(proposeTermsAction, EMPTY);
   return (
-    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-md sm:grid-cols-2" data-testid="finder-propose-form">
+    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-md md:grid-cols-2" data-testid="finder-propose-form">
       <input type="hidden" name="requestId" value={requestId} />
       <input type="hidden" name="expectedVersion" value={version} />
       <TermsFields d={defaults} />
-      <div className="flex flex-wrap items-center gap-md sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-md md:col-span-2">
         <Button type="submit" tone="secondary" disabled={pending} data-testid="finder-propose-submit">
           پیشنهاد شرایط تازه
         </Button>
@@ -307,7 +307,7 @@ export function PublishTemplateForm({ expectedCurrentVersion, required }: { expe
         <TextAreaField key={clause.value} label={'بند اجباری: ' + clause.label} name={'body-' + clause.value} rows={2} required maxLength={3000} data-testid={'finder-template-body-' + clause.value} />
       ))}
       {[1, 2, 3].map((i) => (
-        <div key={i} className="grid gap-sm rounded-lg border border-border-default p-sm sm:grid-cols-3">
+        <div key={i} className="grid gap-sm rounded-lg border border-border-default p-sm md:grid-cols-3">
           <TextField label={'بند اختیاری ' + i.toLocaleString('fa-IR') + ' — کلید لاتین'} name={'optKey-' + i} ltr maxLength={40} />
           <TextField label="عنوان" name={'optTitle-' + i} maxLength={120} />
           <TextField label="متن" name={'optBody-' + i} maxLength={3000} />

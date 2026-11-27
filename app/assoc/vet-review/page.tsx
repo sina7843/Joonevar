@@ -68,7 +68,7 @@ export default async function AssocVetReviewPage({ searchParams }: { searchParam
     <OpsShell actor={guard.actor} title="میز بررسی دامپزشکان" pathname="/assoc/vet-review" nav={ASSOC_NAV}>
       <div className="space-y-lg">
         <Card variant="compact">
-          <form method="get" className="grid gap-md sm:grid-cols-2 lg:grid-cols-4" role="search" aria-label="فیلتر پرونده‌ها" data-testid="review-filters">
+          <form method="get" className="grid gap-md md:grid-cols-2 lg:grid-cols-4" role="search" aria-label="فیلتر پرونده‌ها" data-testid="review-filters">
             <SelectField
               label="نوع پرونده"
               name="type"
@@ -95,7 +95,7 @@ export default async function AssocVetReviewPage({ searchParams }: { searchParam
             />
             {keep.sort ? <input type="hidden" name="sort" value={keep.sort} /> : null}
             <TextField label="جستجو (نام یا کد)" name="q" defaultValue={filters.q} maxLength={60} data-testid="review-filter-q" />
-            <div className="sm:col-span-2 lg:col-span-4">
+            <div className="md:col-span-2 lg:col-span-4">
               <Button type="submit" tone="secondary" size="sm" iconStart="funnelSimple" data-testid="review-filter-submit">
                 اعمال فیلتر
               </Button>

@@ -159,7 +159,7 @@ export default async function FinderProfilePage({ params }: { params: Promise<{ 
             مکانی عکس) عمومی می‌شود. ویدئو فعلاً فقط برای خود شما نمایش داده می‌شود.
           </p>
           {media.length > 0 ? (
-            <ul className="mt-md grid gap-sm sm:grid-cols-2" data-testid="finder-media-list">
+            <ul className="mt-md grid gap-sm md:grid-cols-2" data-testid="finder-media-list">
               {media.map((item) => (
                 <li key={item.id} className="hz-cardlist__item" data-testid={'finder-media-' + item.id}>
                   <p className="hz-body-sm">

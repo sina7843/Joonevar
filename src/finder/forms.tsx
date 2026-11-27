@@ -79,7 +79,7 @@ export function PublishPlanForm({
 }) {
   const [state, submit, pending] = useActionState(publishFinderPlanAction, EMPTY);
   return (
-    <form onSubmit={submitWith(submit)} className="mt-md grid gap-md sm:grid-cols-2" data-testid={'finder-plan-form-' + testId}>
+    <form onSubmit={submitWith(submit)} className="mt-md grid gap-md md:grid-cols-2" data-testid={'finder-plan-form-' + testId}>
       <input type="hidden" name="audience" value={audience} />
       <input type="hidden" name="durationMonths" value={durationMonths} />
       <input type="hidden" name="expectedCurrentVersion" value={expectedCurrentVersion} />
@@ -105,13 +105,13 @@ export function PublishPlanForm({
       />
       <TextField label="شروع فروش (اختیاری)" name="purchasableFrom" type="date" ltr />
       <TextField label="پایان فروش (اختیاری)" name="purchasableUntil" type="date" ltr />
-      <div className="sm:col-span-2">
+      <div className="md:col-span-2">
         <TextAreaField label="توضیح برای خریدار (اختیاری)" name="noteFa" rows={2} maxLength={500} defaultValue={defaults.noteFa} />
       </div>
-      <div className="sm:col-span-2">
+      <div className="md:col-span-2">
         <TextField label="دلیل انتشار این نسخه" name="reasonFa" required maxLength={500} data-testid={'finder-plan-reason-' + testId} />
       </div>
-      <div className="flex flex-wrap items-center gap-md sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-md md:col-span-2">
         <Button type="submit" disabled={pending} data-testid={'finder-plan-publish-' + testId}>
           {expectedCurrentVersion === 0 ? 'انتشار طرح' : 'انتشار نسخه تازه'}
         </Button>
@@ -173,7 +173,7 @@ export function PublishRuleForm({
   const [state, submit, pending] = useActionState(publishFinderRuleAction, EMPTY);
   const num = (v: number | null) => (v === null ? '' : v);
   return (
-    <form onSubmit={submitWith(submit)} className="mt-md grid gap-md sm:grid-cols-2 lg:grid-cols-3" data-testid={'finder-rule-form-' + testId}>
+    <form onSubmit={submitWith(submit)} className="mt-md grid gap-md md:grid-cols-2 lg:grid-cols-3" data-testid={'finder-rule-form-' + testId}>
       <input type="hidden" name="speciesCode" value={defaults.speciesCode} />
       <input type="hidden" name="expectedCurrentVersion" value={expectedCurrentVersion} />
       {breeds ? (
@@ -221,13 +221,13 @@ export function PublishRuleForm({
         hint="۱ = والد/فرزند و خواهر/برادر تنی؛ خالی = هر خویشاوندی شناخته‌شده"
       />
       <SelectField label="رفتار خویشاوندی" name="kinshipMode" required options={MODE_OPTIONS} defaultValue={defaults.kinshipMode} />
-      <div className="sm:col-span-2 lg:col-span-3">
+      <div className="md:col-span-2 lg:col-span-3">
         <TextAreaField label="متن هشدار (اختیاری)" name="warningFa" rows={2} maxLength={500} defaultValue={defaults.warningFa} />
       </div>
-      <div className="sm:col-span-2 lg:col-span-3">
+      <div className="md:col-span-2 lg:col-span-3">
         <TextField label="دلیل انتشار" name="reasonFa" required maxLength={500} data-testid={'finder-rule-reason-' + testId} />
       </div>
-      <div className="flex flex-wrap items-center gap-md sm:col-span-2 lg:col-span-3">
+      <div className="flex flex-wrap items-center gap-md md:col-span-2 lg:col-span-3">
         <Button type="submit" disabled={pending} data-testid={'finder-rule-publish-' + testId}>
           {expectedCurrentVersion === 0 ? 'انتشار قاعده نژاد' : 'انتشار نسخه تازه'}
         </Button>

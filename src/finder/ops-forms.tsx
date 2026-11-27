@@ -39,18 +39,18 @@ export function FinderReportForm({
 }) {
   const [state, submit, pending] = useActionState(finderReportAction, EMPTY);
   return (
-    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm sm:grid-cols-2" data-testid={testId + '-form'}>
+    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm md:grid-cols-2" data-testid={testId + '-form'}>
       <input type="hidden" name="target" value={target} />
       <input type="hidden" name="id" value={id} />
       {images && images.length > 0 ? <SelectField label="موضوع" name="mediaId" placeholder="کل پروفایل" options={images} data-testid={testId + '-target'} /> : null}
       <SelectField label="نوع گزارش" name="category" required options={CATEGORIES} data-testid={testId + '-category'} />
-      <div className="sm:col-span-2">
+      <div className="md:col-span-2">
         <TextAreaField label="توضیح" name="details" rows={2} maxLength={1000} data-testid={testId + '-details'} />
       </div>
-      <div className="sm:col-span-2">
+      <div className="md:col-span-2">
         <FileField label="مدرک (تصویر یا PDF، اختیاری و خصوصی)" name="evidence" accept="image/jpeg,image/png,application/pdf" maxBytes={10 * 1024 * 1024} testId={testId + '-evidence'} />
       </div>
-      <div className="flex flex-wrap items-center gap-md sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-md md:col-span-2">
         <Button type="submit" tone="ghost" disabled={pending} data-testid={testId + '-submit'}>
           ثبت گزارش
         </Button>
@@ -90,7 +90,7 @@ export function UnblockForm({ blockId }: { blockId: string }) {
 export function FeedbackForm({ requestId }: { requestId: string }) {
   const [state, submit, pending] = useActionState(feedbackAction, EMPTY);
   return (
-    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm sm:grid-cols-2" data-testid="finder-feedback-form">
+    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm md:grid-cols-2" data-testid="finder-feedback-form">
       <input type="hidden" name="requestId" value={requestId} />
       <SelectField
         label="ارزیابی کلی"
@@ -99,10 +99,10 @@ export function FeedbackForm({ requestId }: { requestId: string }) {
         options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: n.toLocaleString('fa-IR') + ' از ۵' }))}
         data-testid="finder-feedback-score"
       />
-      <div className="sm:col-span-2">
+      <div className="md:col-span-2">
         <TextAreaField label="توضیح محرمانه (اختیاری)" name="bodyFa" rows={2} maxLength={1000} />
       </div>
-      <div className="flex flex-wrap items-center gap-md sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-md md:col-span-2">
         <Button type="submit" disabled={pending} data-testid="finder-feedback-submit">
           ثبت بازخورد محرمانه
         </Button>
@@ -147,11 +147,11 @@ export function TakeReportForm({ reportId, release }: { reportId: string; releas
 export function DecideReportForm({ reportId, actions }: { reportId: string; actions: readonly FinderAction[] }) {
   const [state, submit, pending] = useActionState(decideReportAction, EMPTY);
   return (
-    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm sm:grid-cols-2" data-testid={'finder-decide-form-' + reportId}>
+    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm md:grid-cols-2" data-testid={'finder-decide-form-' + reportId}>
       <input type="hidden" name="reportId" value={reportId} />
       <SelectField label="تصمیم" name="action" required options={actions.map((a) => ({ value: a, label: ACTION_FA[a] }))} data-testid={'finder-decide-action-' + reportId} />
       <ReasonField name="reasonFa" label="دلیل" required rows={2} testId={'finder-decide-reason-' + reportId} />
-      <div className="flex flex-wrap items-center gap-md sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-md md:col-span-2">
         <Button type="submit" disabled={pending} data-testid={'finder-decide-' + reportId}>
           ثبت تصمیم
         </Button>
@@ -164,7 +164,7 @@ export function DecideReportForm({ reportId, actions }: { reportId: string; acti
 export function DecideAppealForm({ appealId }: { appealId: string }) {
   const [state, submit, pending] = useActionState(decideAppealAction, EMPTY);
   return (
-    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm sm:grid-cols-2" data-testid={'finder-appeal-decide-form-' + appealId}>
+    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm md:grid-cols-2" data-testid={'finder-appeal-decide-form-' + appealId}>
       <input type="hidden" name="appealId" value={appealId} />
       <SelectField
         label="نتیجه"
@@ -176,7 +176,7 @@ export function DecideAppealForm({ appealId }: { appealId: string }) {
         ]}
       />
       <ReasonField name="reasonFa" label="دلیل" required rows={2} audience={null} />
-      <div className="flex flex-wrap items-center gap-md sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-md md:col-span-2">
         <Button type="submit" disabled={pending} data-testid={'finder-appeal-decide-' + appealId}>
           ثبت
         </Button>
@@ -189,7 +189,7 @@ export function DecideAppealForm({ appealId }: { appealId: string }) {
 export function ImposeSanctionForm({ canRestrictAccount }: { canRestrictAccount: boolean }) {
   const [state, submit, pending] = useActionState(imposeSanctionAction, EMPTY);
   return (
-    <form onSubmit={submitWith(submit)} className="grid gap-sm sm:grid-cols-2" data-testid="finder-sanction-form">
+    <form onSubmit={submitWith(submit)} className="grid gap-sm md:grid-cols-2" data-testid="finder-sanction-form">
       <TextField label="شماره موبایل حساب" name="mobile" required ltr maxLength={11} data-testid="finder-sanction-mobile" />
       <SelectField
         label="نوع"
@@ -203,10 +203,10 @@ export function ImposeSanctionForm({ canRestrictAccount }: { canRestrictAccount:
       />
       <TextField label="مدت (روز، خالی = تا رفع)" name="days" type="number" ltr data-testid="finder-sanction-days" />
       <TextField label="شناسه گزارش مرتبط (اختیاری)" name="reportId" ltr />
-      <div className="sm:col-span-2">
+      <div className="md:col-span-2">
         <ReasonField name="reasonFa" label="دلیل" required rows={2} audience={null} testId="finder-sanction-reason" />
       </div>
-      <div className="flex flex-wrap items-center gap-md sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-md md:col-span-2">
         <Button type="submit" disabled={pending} data-testid="finder-sanction-submit">
           ثبت محدودیت
         </Button>

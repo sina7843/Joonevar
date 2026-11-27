@@ -129,7 +129,7 @@ export default async function AccountPackagesPage() {
                       </Alert>
                     </div>
                   ) : (
-                    <ul className="mt-md grid gap-md sm:grid-cols-2 lg:grid-cols-3" data-testid={'plans-' + target.id}>
+                    <ul className="mt-md grid gap-md md:grid-cols-2 lg:grid-cols-3" data-testid={'plans-' + target.id}>
                       {sellable.map((entry) => {
                         const testId = entry.plan.id + '-' + target.id;
                         const blocked = !entry.price.configured

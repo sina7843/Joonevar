@@ -173,7 +173,7 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
               <h2 id="centre-results-title" className="hz-body-sm text-text-secondary" aria-live="polite" data-testid="centre-count">
                 {fa(result.total) + ' مرکز' + (filtered ? ' با این فیلترها' : '')}
               </h2>
-              <ul className="grid gap-s20 md:grid-cols-2 xl:grid-cols-3" data-testid="centre-results">
+              <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="centre-results">
                 {result.items.map((centre) => (
                   <li key={centre.slug}>
                     <Link href={'/centers/' + centre.slug} className="hz-card hz-card--flush hz-card--interactive hz-centre h-full" data-testid={'centre-card-' + centre.slug}>

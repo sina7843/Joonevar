@@ -122,7 +122,7 @@ export function MatingProfileCardView({
       ) : null}
 
       {detail && card.images.length > 1 ? (
-        <ul className="mt-md grid grid-cols-2 gap-sm sm:grid-cols-4" aria-label="تصویرهای دیگر">
+        <ul className="mt-md grid grid-cols-2 gap-sm md:grid-cols-4" aria-label="تصویرهای دیگر">
           {card.images
             .filter((image) => image.fileId !== card.primary?.fileId)
             .map((image) => (

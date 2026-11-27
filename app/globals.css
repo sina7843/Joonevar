@@ -18,6 +18,8 @@
  * the migration is complete (HANDOFF step 8).
  */
 @theme {
+  /* FND-005: the system has md 768, lg 1024 (Tailwind defaults) and wide 1440; sm/xl are not used. */
+  --breakpoint-wide: 1440px;
   --color-*: initial;
 
   /* Grounds */

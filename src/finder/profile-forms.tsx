@@ -22,7 +22,7 @@ const MB = 1024 * 1024;
 export function FertilityForm({ animalId, current }: { animalId: string; current: string | null }) {
   const [state, submit, pending] = useActionState(declareFertilityAction, EMPTY);
   return (
-    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm sm:grid-cols-2" data-testid="finder-fertility-form">
+    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm md:grid-cols-2" data-testid="finder-fertility-form">
       <input type="hidden" name="animalId" value={animalId} />
       <SelectField
         label="اظهار شما درباره باروری"
@@ -36,7 +36,7 @@ export function FertilityForm({ animalId, current }: { animalId: string; current
         data-testid="finder-fertility-status"
       />
       <TextField label="توضیح (اختیاری)" name="noteFa" maxLength={300} />
-      <div className="flex flex-wrap items-center gap-md sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-md md:col-span-2">
         <Button type="submit" tone="secondary" disabled={pending} data-testid="finder-fertility-submit">
           ثبت اظهار
         </Button>
@@ -50,10 +50,10 @@ export function AddMediaForm({ animalId, kind }: { animalId: string; kind: 'IMAG
   const [state, submit, pending] = useActionState(addMediaAction, EMPTY);
   const id = kind.toLowerCase();
   return (
-    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm sm:grid-cols-2" data-testid={'finder-media-form-' + id}>
+    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm md:grid-cols-2" data-testid={'finder-media-form-' + id}>
       <input type="hidden" name="animalId" value={animalId} />
       <input type="hidden" name="kind" value={kind} />
-      <div className="sm:col-span-2">
+      <div className="md:col-span-2">
         <FileField
           label={kind === 'IMAGE' ? 'تصویر (JPEG یا PNG)' : 'ویدئوی کوتاه (MP4)'}
           name="file"
@@ -77,7 +77,7 @@ export function AddMediaForm({ animalId, kind }: { animalId: string; kind: 'IMAG
         />
       ) : null}
       <TextField label="متن جایگزین" name="altFa" required maxLength={200} data-testid={'finder-media-alt-' + id} />
-      <div className="flex flex-wrap items-center gap-md sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-md md:col-span-2">
         <Button type="submit" tone="secondary" disabled={pending} data-testid={'finder-media-submit-' + id}>
           {kind === 'IMAGE' ? 'افزودن تصویر' : 'افزودن ویدئو'}
         </Button>
@@ -180,12 +180,12 @@ export function PreferencesForm({ animalId, current }: { animalId: string; curre
 export function LifeEventForm({ animalId, options }: { animalId: string; options: ReadonlyArray<{ value: string; label: string }> }) {
   const [state, submit, pending] = useActionState(lifeEventAction, EMPTY);
   return (
-    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm sm:grid-cols-3" data-testid="finder-life-form">
+    <form onSubmit={submitWith(submit)} className="mt-sm grid gap-sm md:grid-cols-3" data-testid="finder-life-form">
       <input type="hidden" name="animalId" value={animalId} />
       <SelectField label="رویداد" name="kind" required options={options} data-testid="finder-life-kind" />
       <TextField label="تاریخ" name="occurredOn" type="date" required ltr data-testid="finder-life-date" />
       <TextField label="توضیح" name="reasonFa" required maxLength={300} data-testid="finder-life-reason" />
-      <div className="flex flex-wrap items-center gap-md sm:col-span-3">
+      <div className="flex flex-wrap items-center gap-md md:col-span-3">
         <Button type="submit" tone="secondary" disabled={pending} data-testid="finder-life-submit">
           ثبت رویداد
         </Button>

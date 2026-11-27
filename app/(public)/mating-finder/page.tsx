@@ -183,7 +183,7 @@ export default async function MatingFinderSearchPage({ searchParams }: { searchP
                 }
               />
             ) : (
-              <ul className="grid gap-s20 md:grid-cols-2 xl:grid-cols-3" data-testid="finder-results">
+              <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="finder-results">
                 {result.items.map((item) => (
                   <li key={item.profileId} className="min-w-0" data-testid={'finder-result-' + item.profileId}>
                     <MatingProfileCardView card={item.card} href={'/mating-finder/' + item.profileId}>

@@ -48,7 +48,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
         />
       </div>
 
-      <form method="get" action="/verify" role="search" className="hz-card flex flex-col gap-sm sm:flex-row" data-testid="verify-form">
+      <form method="get" action="/verify" role="search" className="hz-card flex flex-col gap-sm md:flex-row" data-testid="verify-form">
         <div className="min-w-0 flex-1">
           <SearchField
             id="verify-code-input"

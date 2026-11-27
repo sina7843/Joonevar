@@ -95,7 +95,7 @@ export default async function ParentageTestPage() {
         <h2 id="parentage-facts-title" className="hz-h4">
           در یک نگاه
         </h2>
-        <dl className="grid gap-md sm:grid-cols-2" data-testid="parentage-facts">
+        <dl className="grid gap-md md:grid-cols-2" data-testid="parentage-facts">
           {FACTS.map((fact) => (
             <div key={fact.title} className="rounded-xl border border-border-default bg-bg-surface p-lg">
               <dt className="text-label-lg">{fact.title}</dt>

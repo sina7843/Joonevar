@@ -138,7 +138,7 @@ export default async function AssociationsPage({ searchParams }: { searchParams:
               <h2 id="community-results-title" className="hz-body-sm text-text-secondary" aria-live="polite" data-testid="community-count">
                 {fa(result.total) + ' انجمن و کلاب' + (filtered ? ' با این فیلترها' : '')}
               </h2>
-              <ul className="grid gap-s20 md:grid-cols-2 xl:grid-cols-3" data-testid="community-results">
+              <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="community-results">
                 {result.items.map((community) => (
                   <li key={community.slug}>
                     <Link href={'/associations/' + community.slug} className="hz-card hz-card--interactive hz-community h-full" data-testid={'community-card-' + community.slug}>

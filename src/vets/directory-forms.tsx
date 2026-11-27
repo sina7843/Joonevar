@@ -173,7 +173,7 @@ export function VetPublicProfileForm({
 
         <fieldset>
           <legend className="text-label-sm">تخصص‌ها</legend>
-          <div className="mt-sm grid gap-xs sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-sm grid gap-xs md:grid-cols-2 lg:grid-cols-3">
             {specialties.map((row) => (
               <Check
                 key={row.code}

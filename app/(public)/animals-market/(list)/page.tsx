@@ -192,7 +192,7 @@ export default async function AnimalMarketPage({ searchParams }: { searchParams:
               <h2 id="market-results-title" className="hz-visually-hidden">
                 آگهی‌ها
               </h2>
-              <ul className="grid grid-cols-2 gap-md md:gap-s20 xl:grid-cols-3" data-testid="market-results">
+              <ul className="grid grid-cols-2 gap-md md:gap-s20 wide:grid-cols-3" data-testid="market-results">
                 {page.items.map((card) => (
                   <li key={card.id} data-testid={'market-card-' + card.id}>
                     <ListingCard card={card} />

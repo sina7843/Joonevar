@@ -108,7 +108,7 @@ export function ClubRulesForm({
                 </label>
 
                 {kind === 'OWNS_DOG' ? (
-                  <div className="mt-sm grid gap-sm sm:grid-cols-2">
+                  <div className="mt-sm grid gap-sm md:grid-cols-2">
                     <TextField
                       label="حداقل تعداد"
                       name="ownsDogMin"
