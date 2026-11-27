@@ -194,7 +194,7 @@ CMPB-024,T12,2,high,code,CMPB,K7,QuantityStepper · تعداد با SelectField 
 CMPB-027,T12,2,high,code,CMPB,K7,VariantPicker · صفحهٔ محصول کاشی‌های انتخاب تنوع ندارد و تنوع فقط به‌صورت meta در کارت هر فروشنده آمده,VariantPicker — صفحهٔ محصول فروشگاه (K07),FIXED,DEC-0244,VariantPicker رادیو در fieldset
 KPUB-036,T12,2,high,needs decision,KPUB,K7,K7 جعبهٔ خرید: فهرست «فروشندگان این کالا» به‌جای VariantPicker + قیمت + QuantityStepper + «افزودن به سبد» + یک SellerCard,K7 — offer box / VariantPicker / QuantityStepper / SellerCard,FIXED,DEC-0244,BuyBox: VariantPicker+قیمت+Stepper+افزودن+SellerCard؛ فهرست مقایسه زیر آن ماند (§8)
 CMPA1-040,T12,2,medium,code,CMPA1,,CartRow: کنترل تعداد +/− نیست؛ انتخاب‌گر و دکمه «به‌روزرسانی» جایش را گرفته,CartRow,FIXED,DEC-0244,+/− در CartRow، بدون «به‌روزرسانی»
-CMPA1-041,T12,2,medium,code,CMPA1,,CartRow همیشه `--stacked` است و ردیف ناموجود جمع خط و فرم تعداد را نشان می‌دهد,CartRow (`--stacked`، `--unavailable`),,,
+CMPA1-041,T12,2,medium,code,CMPA1,,CartRow همیشه `--stacked` است و ردیف ناموجود جمع خط و فرم تعداد را نشان می‌دهد,CartRow (`--stacked`، `--unavailable`),FIXED,DEC-0255,CartRow از ۱۰۲۴ یک‌ردیفه؛ ردیف ناموجود فقط «حذف» دارد
 CMPB-022,T12,2,medium,code,CMPB,K7,Rating · نمایش امتیاز نوار پنج‌ستاره، «از ۵»، خلاصهٔ امتیاز و ستاره در ردیف نظرها را ندارد,Rating — صفحهٔ محصول (K07)، کارت محصول,FIXED,DEC-0244,Rating پنج‌ستاره و RatingSummary
 CMPB-023,T12,2,medium,code,CMPB,,Rating · امتیازدهی با سه SelectField «۱ تا ۵» است، نه ستاره‌های رادیویی `.hz-rating-input`,Rating (Input) — فرم ثبت نظر پس از تحویل,,,
 CMPB-056,T12,2,medium,code,CMPB,K7,ProductCard · امتیاز (`.hz-rating`) روی کارت محصول نیست,کاشی محصول در `/shop` و «محصولات مرتبط» صفحهٔ محصول (K7),,,

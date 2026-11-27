@@ -152,7 +152,8 @@ export default async function CartPage({
                     {group.lines.map((line) => (
                       <li
                         key={line.skuId}
-                        className={line.reasonFa ? 'hz-cart-row hz-cart-row--stacked hz-cart-row--unavailable' : 'hz-cart-row hz-cart-row--stacked'}
+                        // One row from 1024 (DS CartRow); stacked only below it, which the grid does on its own (CMPA1-041).
+                        className={line.reasonFa ? 'hz-cart-row hz-cart-row--unavailable' : 'hz-cart-row'}
                         data-testid={'cart-line-' + line.skuId}
                       >
                         <RecordImage fileId={line.imageFileId} altFa={line.productNameFa} variant="thumb-lg" />
@@ -171,18 +172,23 @@ export default async function CartPage({
                             </p>
                           ) : null}
                         </div>
+                        {/* An item that can no longer be bought offers only «حذف»: no quantity, no line total. */}
                         <div className="hz-cart-row__fix flex flex-wrap items-end gap-sm">
-                          <CartLineForm action={setCartLineAction} skuId={line.skuId} quantity={line.quantity} max={line.available} />
+                          {line.available > 0 ? (
+                            <CartLineForm action={setCartLineAction} skuId={line.skuId} quantity={line.quantity} max={line.available} />
+                          ) : null}
                           <RemoveLineForm action={setCartLineAction} skuId={line.skuId} />
                         </div>
-                        <div className="hz-cart-row__total" data-testid={'cart-price-' + line.skuId}>
-                          <span className="hz-cart-row__amount">
-                            {fa(line.lineTotalToman)} <small>تومان</small>
-                          </span>
-                          <span className="hz-cart-row__math">
-                            {fa(line.quantity)} × {fa(line.unitPriceToman)}
-                          </span>
-                        </div>
+                        {line.available > 0 ? (
+                          <div className="hz-cart-row__total" data-testid={'cart-price-' + line.skuId}>
+                            <span className="hz-cart-row__amount">
+                              {fa(line.lineTotalToman)} <small>تومان</small>
+                            </span>
+                            <span className="hz-cart-row__math">
+                              {fa(line.quantity)} × {fa(line.unitPriceToman)}
+                            </span>
+                          </div>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
