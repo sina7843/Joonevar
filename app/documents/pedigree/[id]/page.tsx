@@ -24,6 +24,7 @@ import { PostalRequestForm } from '../../../pedigree/forms.tsx';
 import { pedigreeSheetOf } from '../../../../src/documents/pedigree-tree.ts';
 import type { PedigreeNode } from '../../../../src/documents/render.ts';
 import { PrintButton } from '../../../../src/ui/print-button.tsx';
+import { StickyActionBar } from '../../../../src/ui/button.tsx';
 import { site } from '../../../../src/public/request.ts';
 
 export const dynamic = 'force-dynamic';
@@ -130,7 +131,8 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
             aside={<StatusBadge status="ISSUED" />}
             meta={[<Identifier key="code" value={document.pedigreeCode} />, 'صادرشده در ' + issuedFa]}
             actions={
-              <>
+              // Below 768 the same two actions live in the sticky bar at the foot of the page (KUSR-045).
+              <span className="contents max-md:hidden">
                 <PrintButton />
                 <a
                   href={'/api/documents/pedigree/' + id + '/pdf'}
@@ -144,7 +146,7 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
                   <Icon name="sealCheck" size="sm" />
                   استعلام اصالت
                 </Link>
-              </>
+              </span>
             }
           />
         </div>
@@ -325,6 +327,15 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
           prefill={address ? { provinceFa: address.province, cityFa: address.city, addressFa: address.address } : null}
         />
       </div>
+
+      {/* K18 phones: «دریافت PDF» and «چاپ» stay reachable (DS StickyActionBar, KUSR-045). */}
+      <StickyActionBar label="کنش‌های سند" context={document.pedigreeCode} className="md:hidden" overTabs>
+        <PrintButton />
+        <a href={'/api/documents/pedigree/' + id + '/pdf'} className="hz-btn hz-btn--primary">
+          <Icon name="downloadSimple" size="sm" />
+          دریافت PDF
+        </a>
+      </StickyActionBar>
     </PublicShell>
   );
 }

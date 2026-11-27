@@ -10,6 +10,8 @@ import { PublicShell } from '../../../src/ui/shell.tsx';
 import { Card } from '../../../src/ui/card.tsx';
 import { Identifier, StatusBadge } from '../../../src/ui/status.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
+import { PrintButton } from '../../../src/ui/print-button.tsx';
+import { StickyActionBar } from '../../../src/ui/button.tsx';
 import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
 import { PageCrumbs } from '../../../src/ui/page-crumbs.tsx';
 import { db } from '../../../src/db/client.ts';
@@ -86,14 +88,18 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
             aside={<StatusBadge status="ISSUED" />}
             meta={[<Identifier key="no" value={sheet.sheetNo} />, 'صادرشده در ' + issuedFa]}
             actions={
-              <a
-                href={'/api/documents/registration-sheet/' + id + '/pdf'}
-                className="hz-btn hz-btn--primary"
-                data-testid="download-pdf"
-              >
-                <Icon name="downloadSimple" size="sm" />
-                دریافت نسخه PDF این سند
-              </a>
+              // DS document toolbar; below 768 it moves to the sticky bar at the foot (CMPA1-005).
+              <span className="contents max-md:hidden">
+                <PrintButton />
+                <a
+                  href={'/api/documents/registration-sheet/' + id + '/pdf'}
+                  className="hz-btn hz-btn--primary"
+                  data-testid="download-pdf"
+                >
+                  <Icon name="downloadSimple" size="sm" />
+                  دریافت نسخه PDF این سند
+                </a>
+              </span>
             }
           />
         </div>
@@ -180,6 +186,13 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
           prefill={address ? { provinceFa: address.province, cityFa: address.city, addressFa: address.address } : null}
         />
       </div>
+      <StickyActionBar label="کنش‌های سند" context={sheet.sheetNo} className="md:hidden" overTabs>
+        <PrintButton />
+        <a href={'/api/documents/registration-sheet/' + id + '/pdf'} className="hz-btn hz-btn--primary">
+          <Icon name="downloadSimple" size="sm" />
+          دریافت PDF
+        </a>
+      </StickyActionBar>
     </PublicShell>
   );
 }

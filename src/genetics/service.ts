@@ -755,13 +755,23 @@ export async function centreSampleCount(
   statuses: readonly CentreSampleStatus[],
   search = '',
 ): Promise<number> {
+  return (await centreSampleStats(database, actor, statuses, search)).count;
+}
+
+/** How many samples match, and when the oldest of them was taken (K19 «قدیمی‌ترین», KOPS-039). */
+export async function centreSampleStats(
+  database: DbClient,
+  actor: Actor,
+  statuses: readonly CentreSampleStatus[],
+  search = '',
+): Promise<{ readonly count: number; readonly oldestAt: Date | null }> {
   assertCentre(actor);
   const [row] = await database
-    .select({ value: count() })
+    .select({ value: count(), oldest: sql<string | null>`min(${samples.collectedAt})` })
     .from(samples)
     .innerJoin(animals, eq(animals.id, samples.animalId))
     .where(centreSampleFilter(statuses, search));
-  return Number(row?.value ?? 0);
+  return { count: Number(row?.value ?? 0), oldestAt: row?.oldest ? new Date(row.oldest) : null };
 }
 
 export async function centreSamples(
@@ -799,11 +809,12 @@ export async function centreSamplePage(
 ): Promise<
   Page<Awaited<ReturnType<typeof centreSamples>>[number] & { readonly waitingOn: readonly { readonly roleFa: string; readonly code: string | null }[] }> & {
     readonly all: number;
+    readonly oldestAt: Date | null;
   }
 > {
-  const [total, all] = await Promise.all([
+  const [total, stats] = await Promise.all([
     centreSampleCount(database, actor, statuses, query.q),
-    query.q === '' ? null : centreSampleCount(database, actor, statuses),
+    centreSampleStats(database, actor, statuses),
   ]);
   const totalPages = total === 0 ? 0 : Math.ceil(total / pageSize);
   const page = Math.min(query.page, Math.max(1, totalPages));
@@ -825,7 +836,7 @@ export async function centreSamplePage(
   const withWait = await Promise.all(
     items.map(async (item) => ({ ...item, waitingOn: item.generation > 0 ? await parentSampleWaits(database, item.animalId) : [] })),
   );
-  return { items: withWait, page, pageSize, total, totalPages, all: all ?? total };
+  return { items: withWait, page, pageSize, total, totalPages, all: stats.count, oldestAt: stats.oldestAt };
 }
 
 /** The parents of an animal that still lack a final result, with each one's latest sample code (null when unsampled). */

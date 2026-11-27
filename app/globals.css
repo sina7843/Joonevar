@@ -365,3 +365,8 @@ body {
   /* A row's own step stays clickable above the stretched link. Only the row's controls lift, never the cell: a z-index on the cell would trap a Drawer rendered inside it under the sticky head. */
   .hz-table--stack td.hz-table__action :is(.hz-btn, a, input, select, textarea, label):not([role="dialog"] *) { position: relative; z-index: 1; }
 }
+
+/* «چاپ» on a document page prints the sheet only: the shell chrome and the sticky bar stay off paper (CMPA1-005). */
+@media print {
+  .hz-sidebar, .hz-topbar, .hz-tabbar, .hz-skip-link, .hz-sticky-bar, .hz-breadcrumbs, .hz-page-header { display: none !important; }
+}
