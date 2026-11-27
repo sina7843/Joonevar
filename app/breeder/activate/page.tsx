@@ -8,6 +8,7 @@ import { StatusBadge } from '../../../src/ui/status.tsx';
 import { db } from '../../../src/db/client.ts';
 import { kennelEntry } from '../../../src/kennels/service.ts';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,12 +35,7 @@ export default async function BreederActivatePage() {
     >
       <div className="space-y-lg">
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>نقش پرورش‌دهنده چگونه فعال می‌شود</span>
-            </h2>
-          </div>
+          <SectionHeader title="نقش پرورش‌دهنده چگونه فعال می‌شود" size="sm" />
           <p className="mt-md text-body-sm" data-testid="breeder-activation-rule">
             نقش پرورش‌دهنده با تأیید پرونده کنل فعال می‌شود. مدرک اضافه‌ای جز همان کارت ملی KYC خواسته نمی‌شود و پرداخت
             مستقلی با عنوان «فعال‌سازی نقش» وجود ندارد؛ تنها پرداخت این مسیر، هزینه ثبت کنل است.
@@ -48,12 +44,7 @@ export default async function BreederActivatePage() {
 
         <Card>
           <div className="flex items-start justify-between gap-md">
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>وضعیت فعلی شما</span>
-              </h3>
-            </div>
+            <SectionHeader title="وضعیت فعلی شما" size="sm" as="h3" />
             <span data-testid="breeder-status">
               <StatusBadge status={kennel ? kennel.status : 'NONE'} />
             </span>

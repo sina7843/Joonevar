@@ -14,6 +14,7 @@ import {
   SCOPE_NOTE_FA,
 } from '../../src/mating/declaration.ts';
 import { PageHeader } from '../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,12 +47,7 @@ export default async function DeclarationsPage() {
       <div className="space-y-lg">
         {eligibility.allowed ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>اعلام توافق شخصی جفت‌گیری</span>
-              </h2>
-            </div>
+            <SectionHeader title="اعلام توافق شخصی جفت‌گیری" size="sm" />
             <p className="mt-md text-caption text-text-secondary" data-testid="scope-note">
               {SCOPE_NOTE_FA}
             </p>

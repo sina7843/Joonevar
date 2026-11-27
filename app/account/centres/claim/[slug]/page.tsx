@@ -11,6 +11,7 @@ import { KeyValueList } from '../../../../../src/ui/key-value.tsx';
 import { db } from '../../../../../src/db/client.ts';
 import { claimableCentre, myCentreClaims } from '../../../../../src/centres/claims.ts';
 import { CentreClaimForm } from '../../../../../src/suggestions/forms.tsx';
+import { SectionHeader } from '../../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,12 +65,7 @@ export default async function ClaimCentrePage({ params }: { params: Promise<{ sl
         </div>
         <aside aria-label="خلاصه درخواست" className="space-y-lg lg:col-span-5">
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>مرکز</span>
-              </h2>
-            </div>
+            <SectionHeader title="مرکز" size="sm" />
             <KeyValueList
               rows={[
                 { key: 'نام مرکز', value: centre.displayNameFa },

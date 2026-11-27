@@ -12,6 +12,7 @@ import { vetCompleted, vetQueue } from '../../src/vets/visits.ts';
 import { vetEligibilityFor } from '../../src/domain/eligibility/service.ts';
 import { SERVICE_TYPE_FA } from '../../src/domain/referral.ts';
 import { formatCivilDateFa } from '../../src/domain/calendar.ts';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -88,12 +89,7 @@ export default async function VetPage() {
 
         {completed.length === 0 ? null : (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>پرونده‌های تکمیل‌شده اخیر</span>
-              </h2>
-            </div>
+            <SectionHeader title="پرونده‌های تکمیل‌شده اخیر" size="sm" />
             <ul className="mt-md space-y-sm text-body-sm" data-testid="vet-completed">
               {completed.map((row) => (
                 <li key={row.request.id}>

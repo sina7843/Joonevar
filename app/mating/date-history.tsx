@@ -3,6 +3,7 @@ import { EmptyState } from '../../src/ui/states.tsx';
 import { StatusBadge } from '../../src/ui/status.tsx';
 import { DATE_STATUS_FA, type DateRecord } from '../../src/mating/dates.ts';
 import { formatCivilDateFa } from '../../src/domain/calendar.ts';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 /**
  * Every version of the date protocol, newest first, with its declarer, time and
@@ -21,12 +22,7 @@ export function DateHistory({
 }) {
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>تاریخچه اعلام‌ها</span>
-        </h2>
-      </div>
+      <SectionHeader title="تاریخچه اعلام‌ها" size="sm" />
       {rows.length === 0 ? (
         <div className="mt-lg">
           <EmptyState

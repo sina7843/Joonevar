@@ -17,6 +17,7 @@ import {
 } from '../../../../../src/clubs/membership-model.ts';
 import { ClubApplyForm, ClubFeeForm, ClubLeaveForm } from '../../../../../src/clubs/rules-forms.tsx';
 import { formatInstantFa } from '../../../../../src/content/model.ts';
+import { SectionHeader } from '../../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -76,7 +77,7 @@ export default async function ClubJoinPage({ params }: { params: Promise<{ slug:
         ) : (
           <>
             <Card>
-              <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>این کلاب چه می‌خواهد</span></h2></div>
+              <SectionHeader title="این کلاب چه می‌خواهد" size="sm" />
               <ul className="mt-md flex flex-wrap gap-xs" data-testid="club-asked">
                 {view.askedFa.map((asked) => (
                   <li key={asked}>
@@ -92,7 +93,7 @@ export default async function ClubJoinPage({ params }: { params: Promise<{ slug:
             </Card>
 
             <Card>
-              <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>وضعیت شما</span></h2></div>
+              <SectionHeader title="وضعیت شما" size="sm" />
               <p className="mt-sm text-body-md" data-testid="club-join-status">
                 {status ? CLUB_MEMBERSHIP_STATUS_FA[status] : 'هنوز درخواستی نداده‌اید.'}
               </p>

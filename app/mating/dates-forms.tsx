@@ -6,6 +6,7 @@ import { Button } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { TextField } from '../../src/ui/field.tsx';
 import { confirmDateAction, declareDateAction, differentDateAction, type DateFormState } from './dates-actions.ts';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 const EMPTY: DateFormState = {};
 
@@ -36,12 +37,7 @@ export function DeclareDateForm({
   const suffix = replacesVersion === null ? '' : '-correction';
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>{replacesVersion === null ? 'اعلام تاریخ جفت‌گیری' : 'اصلاح تاریخ (نسخه جدید)'}</span>
-        </h2>
-      </div>
+      <SectionHeader title={replacesVersion === null ? 'اعلام تاریخ جفت‌گیری' : 'اصلاح تاریخ (نسخه جدید)'} size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         هر دو طرف می‌توانند یک یا چند تاریخ اعلام کنند. اصلاح، نسخه تازه‌ای می‌سازد و رکورد قبلی حذف نمی‌شود؛ نسخه
         اصلاح‌شده دوباره باید به تأیید طرف مقابل برسد.

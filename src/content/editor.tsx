@@ -18,6 +18,7 @@ import {
 import type { ContentPanel, ContentStatus } from './model.ts';
 import { BodyEditor } from './body-editor.tsx';
 import { StateChangeForm } from '../ui/state-change-form.tsx';
+import { SectionHeader } from '../ui/section-header.tsx';
 
 const EMPTY: ContentFormState = {};
 
@@ -53,7 +54,7 @@ export function CreateContentForm({
   const [state, submit, pending] = useActionState(createContentAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>نوشته تازه</span></h2></div>
+      <SectionHeader title="نوشته تازه" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         با عنوان شروع کنید؛ پیش‌نویس ساخته می‌شود و بقیه را در صفحه ویرایش می‌نویسید.
       </p>
@@ -114,7 +115,7 @@ export function ContentFieldsForm({
   const [state, submit, pending] = useActionState(updateContentAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>متن و مشخصات</span></h2></div>
+      <SectionHeader title="متن و مشخصات" size="sm" />
       <form onSubmit={submitWithoutReset(submit)} className="mt-lg space-y-lg" data-testid="content-fields-form">
         <input type="hidden" name="panel" value={panel} />
         <input type="hidden" name="contentId" value={item.id} />
@@ -194,7 +195,7 @@ export function ContentImageForm({ panel, item }: { panel: ContentPanel; item: E
   const [state, submit, pending] = useActionState(uploadContentImageAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>تصویر</span></h2></div>
+      <SectionHeader title="تصویر" size="sm" />
       {item.imageFileId ? (
         <img
           src={'/api/files/' + item.imageFileId}
@@ -237,7 +238,7 @@ export function ContentStatusForm({
   const to = chosen?.value ?? '';
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>وضعیت</span></h2></div>
+      <SectionHeader title="وضعیت" size="sm" />
       <form
         onSubmit={submitWithoutReset(submit, (data) => {
           // The picker gives a local time with no zone; the browser knows the zone, the server does not.
@@ -314,7 +315,7 @@ export function CreateCategoryForm({ kinds }: { kinds: ReadonlyArray<{ value: st
   const [state, submit, pending] = useActionState(createCategoryAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>دسته تازه</span></h2></div>
+      <SectionHeader title="دسته تازه" size="sm" />
       <form action={submit} className="mt-lg space-y-lg" data-testid="create-category-form">
         <Result state={state} testId="create-category-result" />
         <div className="grid gap-lg md:grid-cols-3">

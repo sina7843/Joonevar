@@ -204,7 +204,7 @@ export function CommunityEditor({
       ) : null}
 
       <Card>
-        <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>مدیران</span></h2></div>
+        <SectionHeader title="مدیران" size="sm" />
         <p className="mt-xs text-body-sm text-text-secondary">نام هر مدیر فقط پس از پذیرش دعوت در صفحه عمومی می‌آید.</p>
         {facts.managers.length === 0 ? (
           <div className="mt-lg">
@@ -232,7 +232,7 @@ export function CommunityEditor({
       </Card>
 
       <Card>
-        <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>رویدادها</span></h2></div>
+        <SectionHeader title="رویدادها" size="sm" />
         <p className="mt-xs text-body-sm text-text-secondary">
           تاریخ‌ها همان‌اند که ثبت می‌کنید؛ همزیست ثبت‌نام یا جای رویداد را تضمین نمی‌کند. رویداد لغوشده با دلیلش می‌ماند.
         </p>
@@ -289,7 +289,7 @@ export function CommunityEditor({
 
       {kind === 'CLUB' && canEditContent ? (
         <Card>
-          <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>نوشته‌های کلاب</span></h2></div>
+          <SectionHeader title="نوشته‌های کلاب" size="sm" />
           {posting ? (
             <div className="mt-md" data-testid="community-posting-blocked">
               <Alert tone="info" title="انتشار مستقیم فعال نیست">

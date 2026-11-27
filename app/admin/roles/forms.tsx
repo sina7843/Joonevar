@@ -8,6 +8,7 @@ import { SelectField, TextField } from '../../../src/ui/field.tsx';
 import { ReasonField } from '../../../src/ui/decision.tsx';
 import { setContentRoleAction, setMarketplaceRoleAction, type RoleFormState } from './actions.ts';
 import { MARKETPLACE_ROLES, MARKETPLACE_ROLE_FA } from '../../../src/marketplace/roles.ts';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 const EMPTY: RoleFormState = {};
 
@@ -15,7 +16,7 @@ export function ContentRoleForm() {
   const [state, submit, pending] = useActionState(setContentRoleAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>فعال‌سازی یا تعلیق نقش محتوا</span></h2></div>
+      <SectionHeader title="فعال‌سازی یا تعلیق نقش محتوا" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         نویسنده و ادمین محتوا نقش‌های مستقل‌اند و از هیچ نقش دیگری به ارث نمی‌رسند. صاحب شماره باید یک‌بار وارد همزیست شده باشد.
       </p>
@@ -63,7 +64,7 @@ export function MarketplaceRoleForm() {
   const [state, submit, pending] = useActionState(setMarketplaceRoleAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>فعال‌سازی یا تعلیق نقش بازار</span></h2></div>
+      <SectionHeader title="فعال‌سازی یا تعلیق نقش بازار" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         شش نقش عملیاتی بازار و فروشگاه مستقل‌اند و از هیچ نقش دیگری به ارث نمی‌رسند. هر نقش فقط محیط
         <bdi dir="ltr"> /market </bdi>

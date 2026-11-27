@@ -143,7 +143,7 @@ export function VetDirectoryEditor({
       <VetPublicProfileForm surface={surface} profile={editable} specialties={reference.specialties} species={reference.species} />
 
       <Card>
-        <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>محل‌های کار</span></h2></div>
+        <SectionHeader title="محل‌های کار" size="sm" />
         <p className="mt-xs text-body-sm text-text-secondary">
           {surface === 'admin'
             ? 'نشانی، تلفن، پروانه و امکانات در فهرست دامپزشکان ثبت می‌شوند. اینجا فقط شهر و نمایش عمومی هر محل تعیین می‌شود و Finder تغییری نمی‌کند.'

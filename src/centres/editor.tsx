@@ -172,7 +172,7 @@ export function CentreEditor({
       {surface === 'admin' && centre.ownerAccountId === null ? <CentreOwnerForm centre={editable} /> : null}
 
       <Card>
-        <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>شعبه‌ها</span></h2></div>
+        <SectionHeader title="شعبه‌ها" size="sm" />
         <p className="mt-xs text-body-sm text-text-secondary">
           هر شعبه یک محل کار در همان جدول فاز یک است. شعبه‌ای که اینجا ساخته می‌شود پروانه و امکانات خدمات همزیست ندارد و در Finder
           نمی‌آید.
@@ -248,7 +248,7 @@ export function CentreEditor({
       {surface === 'admin' && unlinkedLocations.length > 0 ? <AttachLocationForm centreId={centre.id} locations={unlinkedLocations} /> : null}
 
       <Card>
-        <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>تیم حرفه‌ای</span></h2></div>
+        <SectionHeader title="تیم حرفه‌ای" size="sm" />
         <p className="mt-xs text-body-sm text-text-secondary">
           نام هر دامپزشک فقط پس از پذیرش دعوت در صفحه عمومی مرکز می‌آید.
         </p>

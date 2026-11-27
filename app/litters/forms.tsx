@@ -5,6 +5,7 @@ import { Card } from '../../src/ui/card.tsx';
 import { Button, StickyActionBar } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { SelectField, TextField } from '../../src/ui/field.tsx';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 import {
   cancelCardPaymentAction,
   payCardsAction,
@@ -42,12 +43,7 @@ export function ProposeAllocationForm({
   const [state, submit, pending] = useActionState(proposeAllocationAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>{isRevision ? 'ثبت نسخه اصلاح‌شده تخصیص' : 'پیشنهاد تخصیص توله‌ها'}</span>
-        </h2>
-      </div>
+      <SectionHeader title={isRevision ? 'ثبت نسخه اصلاح‌شده تخصیص' : 'پیشنهاد تخصیص توله‌ها'} size="sm" />
       <form action={submit} className="mt-lg space-y-lg" data-testid="propose-allocation-form">
         <input type="hidden" name="litterId" value={litterId} />
         <input type="hidden" name="permitId" value={permitId} />

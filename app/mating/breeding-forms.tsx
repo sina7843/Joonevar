@@ -5,6 +5,7 @@ import { Card } from '../../src/ui/card.tsx';
 import { Button } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { SelectField, TextField } from '../../src/ui/field.tsx';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 import {
   attachCheckAction,
   correctBirthAction,
@@ -41,12 +42,7 @@ export function DeclarePregnancyForm({
   const [state, submit, pending] = useActionState(declarePregnancyAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>{isCorrection ? 'اصلاح اعلام بارداری' : 'اعلام بارداری'}</span>
-        </h2>
-      </div>
+      <SectionHeader title={isCorrection ? 'اصلاح اعلام بارداری' : 'اعلام بارداری'} size="sm" />
       <form action={submit} className="mt-lg space-y-lg" data-testid="pregnancy-form">
         <input type="hidden" name="permitId" value={permitId} />
         <Result state={state} />
@@ -89,12 +85,7 @@ export function RequestPregnancyCheckForm({
   const [state, submit, pending] = useActionState(attachCheckAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>درخواست تأیید اختیاری دامپزشک</span>
-        </h2>
-      </div>
+      <SectionHeader title="درخواست تأیید اختیاری دامپزشک" size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         این مرحله اختیاری است. دامپزشک و مرکز را در Finder انتخاب می‌کنید، درخواست فقط به همان دامپزشک تخصیص می‌یابد و
         صف عمومی برای برداشتن پرونده وجود ندارد.
@@ -131,12 +122,7 @@ export function RecordBirthForm({ permitId }: { permitId: string }) {
   const [state, submit, pending] = useActionState(recordBirthAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>ثبت نتیجه زایمان</span>
-        </h2>
-      </div>
+      <SectionHeader title="ثبت نتیجه زایمان" size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         تعداد توله زنده و مرده دو عدد مستقل و صفر یا بیشترند. برای هر توله زنده یک پرونده موقت ساخته می‌شود؛ برای
         توله‌ای که در همین اعلام مرده ثبت شود، پرونده، کد موقت یا کارت ساخته نمی‌شود.
@@ -180,12 +166,7 @@ export function CorrectBirthForm({
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>اصلاح تعداد</span>
-        </h2>
-      </div>
+      <SectionHeader title="اصلاح تعداد" size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         وجود پرونده توله مانع اصلاح نیست و بررسی انجمن دوباره لازم نمی‌شود. نسخه و مقدار قبلی حذف نمی‌شود.
       </p>

@@ -11,6 +11,7 @@ import { db } from '../../../../src/db/client.ts';
 import { ownerPostalRequest, POSTAL_DOCUMENT_FA } from '../../../../src/documents/postal.ts';
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,12 +58,7 @@ export default async function PostalRequestPage({ params }: { params: Promise<{ 
         </Alert>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>مشخصات درخواست</span>
-            </h2>
-          </div>
+          <SectionHeader title="مشخصات درخواست" size="sm" />
           <dl className="hz-kv mt-lg" data-testid="postal-detail">
             <div className="hz-kv__row">
               <dt className="hz-kv__key">سند</dt>

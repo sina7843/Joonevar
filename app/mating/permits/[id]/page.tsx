@@ -30,6 +30,7 @@ import {
 import { NO_BASIS_NOTE_FA } from '../../../../src/mating/cooldown.ts';
 import { AllocationRuleForm, ConfirmPartyForm, PayPermitForm, SubmitPermitForm } from '../../forms.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,12 +91,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>مجوز رسمی جفت‌گیری</span>
-                </h2>
-              </div>
+              <SectionHeader title="مجوز رسمی جفت‌گیری" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary" data-testid="permit-route-note">
                 مسیر رسمی هم‌زیست؛ این پرونده با «اعلام توافق شخصی» یکی نیست و شناسه و وضعیت جداگانه دارد.
               </p>
@@ -128,12 +124,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
 
         {/* §16 step 6: both parties, both animals and the agreed rule in one review. */}
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>مرور طرفین و حیوان‌ها</span>
-            </h2>
-          </div>
+          <SectionHeader title="مرور طرفین و حیوان‌ها" size="sm" />
           <dl className="hz-kv mt-lg" data-testid="permit-parties">
             <div className="hz-kv__row">
               <dt className="hz-kv__key">آغازکننده</dt>
@@ -214,12 +205,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
 
         {awaitingMyConfirmation ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>تأیید مشارکت شما</span>
-              </h2>
-            </div>
+            <SectionHeader title="تأیید مشارکت شما" size="sm" />
             <p className="mt-md text-caption text-text-secondary">
               این پرونده برای حیوان شما باز شده است. تأیید یا رد آن فقط از حساب خود شما ثبت می‌شود.
             </p>
@@ -245,12 +231,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
 
         {needsPayment ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>پرداخت هزینه مجوز</span>
-              </h2>
-            </div>
+            <SectionHeader title="پرداخت هزینه مجوز" size="sm" />
             <p className="mt-md text-body-sm">
               هزینه مجوز جفت‌گیری: <span data-testid="permit-fee">{feeLabel ?? 'تعیین‌نشده'}</span>
             </p>
@@ -275,12 +256,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
 
         {canSubmit ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>ارسال برای بررسی عملیاتی</span>
-              </h2>
-            </div>
+            <SectionHeader title="ارسال برای بررسی عملیاتی" size="sm" />
             <p className="mt-md text-caption text-text-secondary">
               پرداخت این پرونده روی سرور تأیید شده است. تصمیم نهایی و صدور مجوز با بررسی انجمن/هم‌زیست است.
             </p>
@@ -290,12 +266,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
 
         {permit.status === 'ISSUED' ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>پرونده رسمی جفت‌گیری</span>
-              </h2>
-            </div>
+            <SectionHeader title="پرونده رسمی جفت‌گیری" size="sm" />
             <p className="mt-md text-body-sm">
               <Link href={'/mating/permits/' + permit.id + '/dates'} className="hz-link" data-testid="open-dates">
                 ثبت و تأیید تاریخ‌های جفت‌گیری

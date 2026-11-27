@@ -9,6 +9,7 @@ import { StatusBadge } from '../../../src/ui/status.tsx';
 import { db } from '../../../src/db/client.ts';
 import { permitEntry } from '../../../src/mating/permits.ts';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,12 +35,7 @@ export default async function PermitsPage() {
       <div className="space-y-lg">
         {eligibility.allowed ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>مجوز رسمی جفت‌گیری</span>
-              </h2>
-            </div>
+            <SectionHeader title="مجوز رسمی جفت‌گیری" size="sm" />
             <p className="mt-md text-caption text-text-secondary">
               مسیر: انتخاب حیوان شجره‌دار خود → کد شجره‌نامه حیوان مقابل → شناسایی و تأیید طرف مقابل → ثبت توافق تقسیم →
               مرور → پرداخت → ارسال → بررسی و صدور مجوز.

@@ -18,6 +18,7 @@ import { itemsOfBatch, SAMPLE_TAKEN_NOTE_FA } from '../../../src/documents/regis
 import { configuredMoney, formatTomanFa, tomanFromColumn } from '../../../src/domain/money.ts';
 import { CancelSheetPaymentForm, PaySheetBatchForm, RetryIssuanceForm } from './batch-forms.tsx';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,12 +90,7 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>مرور هزینه</span>
-              </h2>
-            </div>
+            <SectionHeader title="مرور هزینه" size="sm" />
             <span data-testid="batch-status">
               <StatusBadge status={batch.status} />
             </span>
@@ -136,12 +132,7 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
         ) : null}
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>وضعیت صدور هر حیوان</span>
-            </h2>
-          </div>
+          <SectionHeader title="وضعیت صدور هر حیوان" size="sm" />
           <p className="mt-md text-caption text-text-secondary">
             وضعیت هر حیوان مستقل است؛ توقف یکی، صدور بقیه را متوقف نمی‌کند.
           </p>

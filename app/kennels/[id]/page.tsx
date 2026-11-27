@@ -21,6 +21,7 @@ import {
 import { formatCivilDateFa } from '../../../src/domain/calendar.ts';
 import { KennelBreeds, KennelForm, PayKennelForm, SubmitKennelForm } from '../forms.tsx';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,12 +73,7 @@ export default async function KennelPage({ params }: { params: Promise<{ id: str
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>{kennel.nameFa ?? 'کنل بدون نام'}</span>
-                </h2>
-              </div>
+              <SectionHeader title={kennel.nameFa ?? 'کنل بدون نام'} size="sm" />
               <p className="mt-2xs text-caption text-text-secondary" data-testid="kennel-location">
                 {[kennel.provinceFa, kennel.cityFa].filter(Boolean).join(' · ') || 'نشانی ثبت نشده'}
                 {kennel.addressFa ? ' — ' + kennel.addressFa : ''}
@@ -166,12 +162,7 @@ export default async function KennelPage({ params }: { params: Promise<{ id: str
 
         {canSubmit ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>ارسال برای بررسی انجمن</span>
-              </h2>
-            </div>
+            <SectionHeader title="ارسال برای بررسی انجمن" size="sm" />
             <p className="mt-md text-caption text-text-secondary">
               پرداخت این پرونده تأیید شده است. ارسال، پرونده را در صف بررسی انجمن قرار می‌دهد.
             </p>

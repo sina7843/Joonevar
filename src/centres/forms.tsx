@@ -7,6 +7,7 @@ import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { Check, PlacePicker, Result, submitWith, type CityOption, type Option } from '../vets/directory-forms.tsx';
+import { SectionHeader } from '../ui/section-header.tsx';
 import {
   CENTRE_STATUS_FA,
   LICENCE_STATUSES,
@@ -81,7 +82,7 @@ export function CentreCreateForm({
   const [state, submit, pending] = useActionState(createCentreAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>ثبت مرکز تازه</span></h2></div>
+      <SectionHeader title="ثبت مرکز تازه" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         مرکز تازه پیش‌نویس است و تا افزودن شعبه و انتشار در فهرست عمومی دیده نمی‌شود. فقط اطلاعات عمومی و قابل استناد را ثبت کنید.
       </p>
@@ -135,7 +136,7 @@ export function CentreProfileForm({
   const [state, submit, pending] = useActionState(updateCentreProfileAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>پرونده مرکز</span></h2></div>
+      <SectionHeader title="پرونده مرکز" size="sm" />
       <form onSubmit={submitWith(submit)} className="mt-lg space-y-lg" data-testid="centre-profile-form">
         <Hidden surface={surface} centreId={centre.id} />
         <input type="hidden" name="expectedVersion" value={centre.version} />
@@ -217,7 +218,7 @@ export function CentreLicenceForm({ surface, centre }: { surface: CentreSurface;
   const [state, submit, pending] = useActionState(setCentreLicenceAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>مجوز مرکز</span></h2></div>
+      <SectionHeader title="مجوز مرکز" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         فقط همان چیزی که در مدارک دیده شده است ثبت می‌شود. وضعیت «معتبر» یعنی مجوز بررسی و تأیید شده است.
       </p>
@@ -259,7 +260,7 @@ export function CentreStatusForm({
   const lockedForOwner = surface === 'owner' && centre.hiddenByReview && centre.publicStatus === 'HIDDEN';
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>انتشار</span></h2></div>
+      <SectionHeader title="انتشار" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">{'وضعیت فعلی: ' + CENTRE_STATUS_FA[centre.publicStatus]}</p>
       <Result state={state} testId="centre-status-result" />
       {lockedForOwner ? (
@@ -307,7 +308,7 @@ export function CentreOwnerForm({ centre }: { centre: EditableCentre }) {
   const [state, submit, pending] = useActionState(assignCentreOwnerAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>مدیر مرکز</span></h2></div>
+      <SectionHeader title="مدیر مرکز" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         مدیریت این مرکز به حسابی که شماره‌اش را می‌نویسید سپرده می‌شود. Claim با بررسی مدارک در مرحله بعدی ساخته می‌شود.
       </p>
@@ -440,7 +441,7 @@ export function AttachLocationForm({ centreId, locations }: { centreId: string; 
   const [state, submit, pending] = useActionState(attachLocationToCentreAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>پیوند محل کار موجود</span></h2></div>
+      <SectionHeader title="پیوند محل کار موجود" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         محل کاری که در فهرست دامپزشکان ثبت شده است به این مرکز پیوند می‌خورد؛ پروانه، امکانات و جایگاه آن در Finder دست نمی‌خورد.
       </p>

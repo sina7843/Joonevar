@@ -16,6 +16,7 @@ import { formatCivilDateFa } from '../../../../../src/domain/calendar.ts';
 import { DeclareDateForm, RespondToDateForm } from '../../../dates-forms.tsx';
 import { DateHistory } from '../../../date-history.tsx';
 import { PageHeader } from '../../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,12 +91,7 @@ export default async function PermitDatesPage({ params }: { params: Promise<{ id
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>تاریخ‌های رسمی این پرونده</span>
-                </h2>
-              </div>
+              <SectionHeader title="تاریخ‌های رسمی این پرونده" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 مجوز {permit.permitNo ?? '—'} ·{' '}
                 <Link href={'/mating/permits/' + id} className="hz-link">

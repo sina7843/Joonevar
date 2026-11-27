@@ -6,6 +6,7 @@ import { Button } from '../../../../src/ui/button.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { SelectField, TextField } from '../../../../src/ui/field.tsx';
 import { READ_METHOD_FA, type ChipReadMethod } from '../../../../src/domain/microchip.ts';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import {
   bindExistingChipAction,
   confirmImplantAction,
@@ -122,12 +123,7 @@ export function ChipPanel({
 }) {
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h3 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>میکروچیپ</span>
-        </h3>
-      </div>
+      <SectionHeader title="میکروچیپ" size="sm" as="h3" />
       {readerReady ? (
         <p className="mt-md text-caption text-text-secondary" data-testid="reader-keyboard-wedge">
           ریدر بلوتوث مانند صفحه‌کلید عمل می‌کند: کافی است روی فیلد شماره بایستید و با دستگاه بخوانید تا شماره همان‌جا
@@ -217,12 +213,7 @@ export function SamplePanel({
   if (unusableSampleId !== null) {
     return (
       <Card>
-        <div className="hz-section-header hz-section-header--sm">
-          <h3 className="hz-section-header__title">
-            <span className="hz-section-header__bar" aria-hidden="true" />
-            <span>نمونه‌گیری مجدد</span>
-          </h3>
-        </div>
+        <SectionHeader title="نمونه‌گیری مجدد" size="sm" as="h3" />
         <p className="mt-md text-caption text-text-secondary">
           نمونه و کد قبلی در سابقه می‌مانند. کد جدید فقط پس از انجام واقعی نمونه‌گیری صادر می‌شود و این مسیر کاشت دوباره
           میکروچیپ نیست.
@@ -243,12 +234,7 @@ export function SamplePanel({
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h3 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>نمونه‌گیری خون</span>
-        </h3>
-      </div>
+      <SectionHeader title="نمونه‌گیری خون" size="sm" as="h3" />
       <p className="mt-md text-caption text-text-secondary">
         در هر دو مسیر کاشت و تأیید، نمونه خون اجباری است. کد رهگیری فقط پس از انجام واقعی نمونه‌گیری صادر می‌شود.
       </p>
@@ -301,12 +287,7 @@ export function PregnancyPanel({ requestId, isCorrection }: { requestId: string;
   const [state, submit, pending] = useActionState(recordPregnancyResultAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>{isCorrection ? 'اصلاح نتیجه بررسی بارداری' : 'ثبت نتیجه بررسی بارداری'}</span>
-        </h2>
-      </div>
+      <SectionHeader title={isCorrection ? 'اصلاح نتیجه بررسی بارداری' : 'ثبت نتیجه بررسی بارداری'} size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         این نتیجه رکورد مستقل شماست و اعلام مالک را بازنویسی نمی‌کند؛ در صورت اختلاف، هر دو مقدار با برچسب خنثی نمایش
         داده می‌شود.

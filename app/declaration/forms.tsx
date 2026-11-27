@@ -13,6 +13,7 @@ import {
   type DeclarationFormState,
 } from './actions.ts';
 import { NOTE_KIND_FA, SCOPE_NOTE_FA, UNVERIFIED_NOTE_FA } from '../../src/domain/declaration-copy.ts';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 const EMPTY: DeclarationFormState = {};
 
@@ -32,12 +33,7 @@ export function StartDeclarationForm({ animals }: { animals: readonly { id: stri
   const [state, submit, pending] = useActionState(startDeclarationAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>اعلام وجود توافق شخصی</span>
-        </h2>
-      </div>
+      <SectionHeader title="اعلام وجود توافق شخصی" size="sm" />
       <p className="mt-md text-caption text-text-secondary" data-testid="declaration-scope-note">
         {SCOPE_NOTE_FA}
       </p>
@@ -134,12 +130,7 @@ export function PersonalNoteForm({ declarationId }: { declarationId: string }) {
   const [kind, setKind] = useState<'MATING_DATE' | 'PREGNANCY' | 'BIRTH'>('MATING_DATE');
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>یادداشت شخصی (اختیاری)</span>
-        </h2>
-      </div>
+      <SectionHeader title="یادداشت شخصی (اختیاری)" size="sm" />
       <p className="mt-md text-caption text-text-secondary" data-testid="note-unverified-note">
         {UNVERIFIED_NOTE_FA}
       </p>

@@ -15,6 +15,7 @@ import { APPEAL_STATUS_FA, ownerAppeal } from '../../../../src/genetics/appeals.
 import { RESULT_STATUS_FA } from '../../../../src/genetics/service.ts';
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,12 +55,7 @@ export default async function AppealPage({ params }: { params: Promise<{ id: str
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>وضعیت اعتراض</span>
-              </h2>
-            </div>
+            <SectionHeader title="وضعیت اعتراض" size="sm" />
             <span data-testid="appeal-status">
               {appeal.status === 'ANSWERED' ? (
                 // GAPS #4: no dictionary key for ANSWERED
@@ -78,12 +74,7 @@ export default async function AppealPage({ params }: { params: Promise<{ id: str
         </Card>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h3 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>نتیجه مورد اعتراض</span>
-            </h3>
-          </div>
+          <SectionHeader title="نتیجه مورد اعتراض" size="sm" as="h3" />
           <p className="mt-md text-body-sm" data-testid="disputed-result">
             نسخه {disputed?.resultVersion ?? '—'} · {disputed ? RESULT_STATUS_FA[disputed.status] : '—'}
           </p>
@@ -94,12 +85,7 @@ export default async function AppealPage({ params }: { params: Promise<{ id: str
 
         {appeal.responseFa ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>پاسخ مرکز ژنتیک</span>
-              </h3>
-            </div>
+            <SectionHeader title="پاسخ مرکز ژنتیک" size="sm" as="h3" />
             <p className="mt-md text-body-sm" data-testid="appeal-response">
               {appeal.responseFa}
             </p>

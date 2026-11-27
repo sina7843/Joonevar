@@ -12,6 +12,7 @@ import { cardForOwner, CARD_DISTINCTION_NOTE_FA } from '../../../../src/mating/a
 import { PUPPY_STATUS_FA } from '../../../../src/mating/birth.ts';
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,12 +46,7 @@ export default async function PuppyCardPage({ params }: { params: Promise<{ id: 
     >
       <div className="space-y-lg">
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>کارت توله</span>
-            </h2>
-          </div>
+          <SectionHeader title="کارت توله" size="sm" />
           <div className="mt-lg" data-testid="card-no">
             <Identifier label="شماره کارت" value={view.card.cardNo} />
           </div>

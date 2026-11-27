@@ -18,6 +18,7 @@ import {
 import { formatCivilDateFa } from '../../../src/domain/calendar.ts';
 import { CancelDeclarationForm, PersonalNoteForm, RespondDeclarationForm } from '../forms.tsx';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,12 +67,7 @@ export default async function DeclarationPage({ params }: { params: Promise<{ id
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>اعلام وجود توافق شخصی</span>
-                </h2>
-              </div>
+              <SectionHeader title="اعلام وجود توافق شخصی" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary" data-testid="declaration-route-note">
                 این مسیر شخصی است و با «مجوز رسمی جفت‌گیری» یکی نیست؛ شناسه، وضعیت و Route جداگانه دارد.
               </p>
@@ -126,12 +122,7 @@ export default async function DeclarationPage({ params }: { params: Promise<{ id
 
         {awaitingMe ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>پاسخ شما</span>
-              </h2>
-            </div>
+            <SectionHeader title="پاسخ شما" size="sm" />
             <p className="mt-md text-caption text-text-secondary">
               فقط «وجود» توافق را تأیید یا رد می‌کنید؛ متن یا مفاد توافق در هم‌زیست ثبت نمی‌شود و کد یک‌بارمصرف جدیدی
               برای امضا ساخته نمی‌شود.
@@ -155,12 +146,7 @@ export default async function DeclarationPage({ params }: { params: Promise<{ id
 
         {view.notes.length > 0 ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>یادداشت‌های شخصی (UNVERIFIED)</span>
-              </h2>
-            </div>
+            <SectionHeader title="یادداشت‌های شخصی (UNVERIFIED)" size="sm" />
             <ul className="mt-lg space-y-md" data-testid="personal-notes">
               {view.notes.map((note) => (
                 <li key={note.id} className="rounded-lg border border-border-default p-lg">

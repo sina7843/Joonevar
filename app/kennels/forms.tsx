@@ -5,6 +5,7 @@ import { Card } from '../../src/ui/card.tsx';
 import { Button, StickyActionBar } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { TextField } from '../../src/ui/field.tsx';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 import {
   addBreedAction,
   cancelKennelPaymentAction,
@@ -59,12 +60,7 @@ export function KennelForm({
   const [state, submit, pending] = useActionState(saveKennelAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>مشخصات کنل</span>
-        </h2>
-      </div>
+      <SectionHeader title="مشخصات کنل" size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         نشانی کنل برای ارسال پرونده لازم است. نشانی محل سکونت شما جدا و اختیاری است و خالی‌بودن آن مانع ثبت کنل نیست.
       </p>
@@ -151,12 +147,7 @@ export function KennelBreeds({
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>نژادهای پرورشی</span>
-        </h2>
-      </div>
+      <SectionHeader title="نژادهای پرورشی" size="sm" />
       <p className="mt-md text-caption text-text-secondary" data-testid="breed-count">
         {selected.length} نژاد انتخاب شده است. حداقل یک نژاد لازم است و کنل تک‌نژادی همین مسیر با یک انتخاب است.
       </p>

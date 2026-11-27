@@ -9,6 +9,7 @@ import { DOCTOR_DECISIONS, DOCTOR_DECISION_DESC_FA, DOCTOR_DECISION_FA } from '.
 import { DecisionForm } from '../ui/decision.tsx';
 import { DOCUMENT_KIND_FA } from './onboarding-model.ts';
 import { decideDoctorCaseAction, resubmitDoctorApplicationAction, submitDoctorApplicationAction, type DoctorState } from './doctor-actions.ts';
+import { SectionHeader } from '../ui/section-header.tsx';
 
 const EMPTY: DoctorState = {};
 const ACCEPT = 'image/jpeg,image/png,application/pdf';
@@ -45,7 +46,7 @@ export function DoctorApplicationForm({
   const [state, submit, pending] = useActionState(correction ? resubmitDoctorApplicationAction : submitDoctorApplicationAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>{correction ? 'اصلاح درخواست دامپزشک' : claimSlug ? 'درخواست Claim پروفایل' : 'درخواست دکتر دامپزشک (بدون پروانه فعالیت)'}</span></h2></div>
+      <SectionHeader title={correction ? 'اصلاح درخواست دامپزشک' : claimSlug ? 'درخواست Claim پروفایل' : 'درخواست دکتر دامپزشک (بدون پروانه فعالیت)'} size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         ادمین انجمن کد نظام را دستی بررسی می‌کند. پس از تأیید، Tag «دکتر دامپزشک - عمومی/متخصص - بدون پروانه فعالیت» و معرفی در دایرکتوری
         برای شما فعال می‌شود. پروانه فعالیت و دامپزشک معتمد مسیرهای جدا هستند و از این تأیید نتیجه نمی‌شوند.

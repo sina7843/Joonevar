@@ -18,6 +18,7 @@ import { itemsOfBatch } from '../../../../src/documents/pedigree.ts';
 import { configuredMoney, formatTomanFa, tomanFromColumn } from '../../../../src/domain/money.ts';
 import { PayIssuanceForm, RetryPedigreeIssuanceForm } from '../../forms.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -88,12 +89,7 @@ export default async function PedigreeBatchPage({ params }: { params: Promise<{ 
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>مرور هزینه صدور</span>
-              </h2>
-            </div>
+            <SectionHeader title="مرور هزینه صدور" size="sm" />
             <span data-testid="pedigree-batch-status">
               <StatusBadge status={batch.status} />
             </span>
@@ -122,12 +118,7 @@ export default async function PedigreeBatchPage({ params }: { params: Promise<{ 
         </Card>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>وضعیت صدور هر حیوان</span>
-            </h2>
-          </div>
+          <SectionHeader title="وضعیت صدور هر حیوان" size="sm" />
           <ul className="mt-lg space-y-lg" data-testid="pedigree-items">
             {items.map((item) => {
               const name = animalRows.find((a) => a.id === item.animalId)?.name ?? 'بدون نام';

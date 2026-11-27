@@ -8,6 +8,7 @@ import { Check, PlacePicker, Result, type CityOption, type Option } from './dire
 import { LICENCE_DECISIONS, LICENCE_DECISION_DESC_FA, LICENCE_DECISION_FA, MAX_CERTIFICATES } from './professional-profile-model.ts';
 import { DecisionForm } from '../ui/decision.tsx';
 import { decideLicenceCaseAction, reviseLicenceApplicationAction, submitLicenceApplicationAction, type LicenceState } from './licence-actions.ts';
+import { SectionHeader } from '../ui/section-header.tsx';
 
 const EMPTY: LicenceState = {};
 const ACCEPT = 'image/jpeg,image/png,application/pdf';
@@ -52,7 +53,7 @@ export function LicenceApplicationForm({
   const newDoctor = mode === 'NEW_DOCTOR';
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>{revision ? 'ویرایش پرونده پروانه فعالیت' : 'ثبت پروانه فعالیت دامپزشکی'}</span></h2></div>
+      <SectionHeader title={revision ? 'ویرایش پرونده پروانه فعالیت' : 'ثبت پروانه فعالیت دامپزشکی'} size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         {revision
           ? 'ویرایش، نسخه تازه‌ای می‌سازد و نسخه‌های قبلی و مدارکشان همان‌طور نگهداری می‌شوند. اگر فایل پروانه تازه‌ای پیوست نکنید، همان فایل قبلی در نسخه تازه می‌ماند.'

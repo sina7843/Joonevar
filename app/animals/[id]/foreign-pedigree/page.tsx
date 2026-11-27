@@ -16,6 +16,7 @@ import {
 import { generationLabel } from '../../../../src/domain/lineage.ts';
 import { ForeignDetailsForm, ForeignSideForm, ForeignSubmitForm } from './forms.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,12 +59,7 @@ export default async function ForeignPedigreePage({ params }: { params: Promise<
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div>
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>وضعیت پرونده</span>
-                </h2>
-              </div>
+              <SectionHeader title="وضعیت پرونده" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 بررسی با انجمن و بر اساس فهرست صادرکنندگان موردتأیید آن انجام می‌شود. زمان ثابتی برای پایان بررسی وعده
                 داده نمی‌شود.
@@ -106,12 +102,7 @@ export default async function ForeignPedigreePage({ params }: { params: Promise<
         {editable ? (
           <>
             <Card>
-              <div className="hz-section-header hz-section-header--sm">
-                <h3 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>اطلاعات مدرک</span>
-                </h3>
-              </div>
+              <SectionHeader title="اطلاعات مدرک" size="sm" as="h3" />
               <div className="mt-lg">
                 <ForeignDetailsForm
                   animalId={animal.id}
@@ -122,24 +113,14 @@ export default async function ForeignPedigreePage({ params }: { params: Promise<
             </Card>
 
             <Card>
-              <div className="hz-section-header hz-section-header--sm">
-                <h3 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>تصویر روی برگه</span>
-                </h3>
-              </div>
+              <SectionHeader title="تصویر روی برگه" size="sm" as="h3" />
               <div className="mt-lg">
                 <ForeignSideForm animalId={animal.id} side="FRONT" attached={hasFront} />
               </div>
             </Card>
 
             <Card>
-              <div className="hz-section-header hz-section-header--sm">
-                <h3 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>تصویر پشت برگه</span>
-                </h3>
-              </div>
+              <SectionHeader title="تصویر پشت برگه" size="sm" as="h3" />
               <div className="mt-lg">
                 <ForeignSideForm animalId={animal.id} side="BACK" attached={hasBack} />
               </div>

@@ -7,6 +7,7 @@ import { FileField, TextField } from '../ui/field.tsx';
 import { Result } from './directory-forms.tsx';
 import { STUDENT_DECISIONS, STUDENT_DECISION_DESC_FA, STUDENT_DECISION_FA } from './professional-profile-model.ts';
 import { DecisionForm } from '../ui/decision.tsx';
+import { SectionHeader } from '../ui/section-header.tsx';
 import {
   decideStudentCaseAction,
   resubmitStudentApplicationAction,
@@ -36,7 +37,7 @@ export function StudentApplicationForm({
   const [state, submit, pending] = useActionState(correction ? resubmitStudentApplicationAction : submitStudentApplicationAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>{correction ? 'اصلاح پرونده دانشجویی' : 'درخواست احراز دانشجوی دامپزشکی'}</span></h2></div>
+      <SectionHeader title={correction ? 'اصلاح پرونده دانشجویی' : 'درخواست احراز دانشجوی دامپزشکی'} size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         حساب کاربری شما همان حساب عادی می‌ماند. پس از بررسی دستی انجمن، فقط Tag «دانشجوی دامپزشکی» اضافه می‌شود؛ دسترسی دکتر، پروانه یا
         دامپزشک معتمد با این مسیر داده نمی‌شود.

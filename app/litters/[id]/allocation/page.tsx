@@ -20,6 +20,7 @@ import { PRE_BIRTH_RULE_NOTE_FA } from '../../../../src/domain/allocation.ts';
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import { ProposeAllocationForm, RespondAllocationForm } from '../../forms.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,12 +69,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>تخصیص مالکیت توله‌ها</span>
-                </h2>
-              </div>
+              <SectionHeader title="تخصیص مالکیت توله‌ها" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 مجوز {view.permit.permitNo ?? '—'} ·{' '}
                 <Link href={'/mating/permits/' + view.permit.id + '/birth'} className="hz-link">
@@ -99,12 +95,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
 
         {view.ruleContext ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>توافق پیش از تولد (فقط زمینه پیشنهاد)</span>
-              </h2>
-            </div>
+            <SectionHeader title="توافق پیش از تولد (فقط زمینه پیشنهاد)" size="sm" />
             <dl className="hz-kv mt-lg" data-testid="rule-context">
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">نوع توافق</dt>
@@ -129,12 +120,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
 
         {view.current ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>{'نسخه ' + view.current.version + ' — مالک پیشنهادی هر توله'}</span>
-              </h2>
-            </div>
+            <SectionHeader title={'نسخه ' + view.current.version + ' — مالک پیشنهادی هر توله'} size="sm" />
             <ul className="mt-lg space-y-md" data-testid="allocation-items">
               {view.puppies.map((puppy) => (
                 <li

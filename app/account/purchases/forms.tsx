@@ -9,6 +9,7 @@ import { Icon } from '../../../src/ui/icon.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../../../src/ui/field.tsx';
 import { REASON_FA, REPORT_REASONS } from '../../../src/moderation/model.ts';
 import { DELIVERY_METHODS, DELIVERY_METHOD_FA } from '../../../src/marketplace/listing-model.ts';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 import {
   canGiveReason,
   CANCELLATION_REASONS,
@@ -58,7 +59,7 @@ export function AskToBuyForm({ listingId }: { listingId: string }) {
   const [state, submit, pending] = useActionState(createInquiryAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>درخواست خرید</span></h2></div>
+      <SectionHeader title="درخواست خرید" size="sm" />
       <form action={submit} className="mt-lg space-y-md" data-testid="ask-to-buy">
         <input type="hidden" name="listingId" value={listingId} />
         <Result state={state} />

@@ -15,6 +15,7 @@ import { litterView, PUPPY_STATUS_FA } from '../../../../../src/mating/birth.ts'
 import { formatCivilDateFa } from '../../../../../src/domain/calendar.ts';
 import { CorrectBirthForm, PuppyDeathForm, PuppyNameForm, RecordBirthForm } from '../../../breeding-forms.tsx';
 import { PageHeader } from '../../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,12 +75,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>نتیجه زایمان</span>
-                </h2>
-              </div>
+              <SectionHeader title="نتیجه زایمان" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 مجوز {permit.permitNo ?? '—'} ·{' '}
                 <Link href={'/mating/permits/' + id + '/pregnancy'} className="hz-link">
@@ -159,12 +155,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
 
         {view.litter ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>توله‌ها</span>
-              </h2>
-            </div>
+            <SectionHeader title="توله‌ها" size="sm" />
             {view.puppies.length === 0 ? (
               <div className="mt-lg">
                 <EmptyState
@@ -249,12 +240,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
 
         {view.history.length > 0 ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>تاریخچه نسخه‌ها</span>
-              </h2>
-            </div>
+            <SectionHeader title="تاریخچه نسخه‌ها" size="sm" />
             <ul className="mt-lg space-y-md" data-testid="birth-history">
               {view.history.map((row) => (
                 <li

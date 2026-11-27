@@ -9,6 +9,7 @@ import { Check, PlacePicker, Result, submitWith, type CityOption, type Option } 
 import { changeVetPublicStatusAction, type DirectoryEditState } from './directory-actions.ts';
 import { DOCUMENT_KIND_FA, REVIEW_DECISIONS, VET_DOCUMENT_KINDS } from './onboarding-model.ts';
 import { VET_PUBLIC_STATUS_FA, type VetPublicStatus } from './directory-model.ts';
+import { SectionHeader } from '../ui/section-header.tsx';
 import {
   appealVetApplicationAction,
   createUnownedVetProfileAction,
@@ -193,7 +194,7 @@ export function UnownedVetForm({ provinces, cities }: { provinces: readonly Opti
   const [state, submit, pending] = useActionState(createUnownedVetProfileAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>انتشار پروفایل بدون مالک</span></h2></div>
+      <SectionHeader title="انتشار پروفایل بدون مالک" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         فقط اطلاعات عمومی و قابل استناد. پروفایل بدون مالک تأیید کد نظام ندارد و تا Claim و تأیید دامپزشک، ویرایش محتوایی نمی‌پذیرد.
       </p>

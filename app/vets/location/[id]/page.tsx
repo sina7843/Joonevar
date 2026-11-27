@@ -15,6 +15,7 @@ import { vetProfiles } from '../../../../src/db/schema/vets.ts';
 import { capabilitiesOf, eligibilityOf, findLocation } from '../../../../src/vets/registry.ts';
 import { CONTACT_FOR_PRICE_FA, CONTEXT_FA, type VisitContextName } from '../../../../src/domain/referral.ts';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,12 +74,7 @@ export default async function LocationPage({
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>{location.nameFa}</span>
-                </h2>
-              </div>
+              <SectionHeader title={location.nameFa} size="sm" />
               {vet ? (
                 <p className="mt-2xs text-caption text-text-secondary">
                   {vet.displayNameFa} · کد نظام دامپزشکی {vet.councilCode}
@@ -110,12 +106,7 @@ export default async function LocationPage({
         </Card>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h3 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>امکانات ثبت‌شده</span>
-            </h3>
-          </div>
+          <SectionHeader title="امکانات ثبت‌شده" size="sm" as="h3" />
           {capabilities.length === 0 ? (
             <p className="mt-md text-body-sm text-text-secondary">هنوز امکاناتی برای این مرکز ثبت نشده است.</p>
           ) : (

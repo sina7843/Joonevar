@@ -17,6 +17,7 @@ import { formatCivilDateFa } from '../../src/domain/calendar.ts';
 import { ButtonLink } from '../../src/ui/button.tsx';
 import { SelectPedigreeAnimals } from './forms.tsx';
 import { PageHeader } from '../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,12 +66,7 @@ export default async function PedigreePage() {
         </ButtonLink>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>مرکز ژنتیک مقصد</span>
-            </h2>
-          </div>
+          <SectionHeader title="مرکز ژنتیک مقصد" size="sm" />
           <p className="mt-md text-caption text-text-secondary">
             یک مرکز ثابت وجود دارد و انتخاب مرکز در محصول نیست؛ این اطلاعات فقط برای واریز مستقیم است.
           </p>
@@ -110,12 +106,7 @@ export default async function PedigreePage() {
 
         {receipts.length === 0 ? null : (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>فیش‌های من</span>
-              </h2>
-            </div>
+            <SectionHeader title="فیش‌های من" size="sm" />
             <ul className="mt-md space-y-sm text-body-sm" data-testid="receipt-list">
               {receipts.map((receipt) => (
                 <li key={receipt.id} className="flex items-center justify-between gap-md">

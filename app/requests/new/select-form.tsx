@@ -7,6 +7,7 @@ import { ActionRow, Button } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { SERVICE_TYPE_FA, type VisitServiceTypeName } from '../../../src/domain/referral.ts';
 import { encodeSelection } from '../selection.ts';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 /**
  * Animal selection with an independent service per animal — §11.2.
@@ -50,12 +51,7 @@ export function SelectAnimalsForm({
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>انتخاب حیوان و نوع خدمت</span>
-        </h2>
-      </div>
+      <SectionHeader title="انتخاب حیوان و نوع خدمت" size="sm" />
       {single ? null : (
         <p className="mt-md text-caption text-text-secondary">
           نوع خدمت هر حیوان جداگانه انتخاب می‌شود؛ انتخاب یک حیوان روی بقیه اثری ندارد.

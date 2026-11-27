@@ -16,6 +16,7 @@ import {
   type PermitFormState,
 } from './actions.ts';
 import { PRE_BIRTH_RULE_NOTE_FA, RULE_TYPE_FA, type AllocationRuleType } from '../../src/domain/allocation.ts';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 const EMPTY: PermitFormState = {};
 
@@ -38,12 +39,7 @@ export function StartPermitForm({ animals }: { animals: readonly { id: string; l
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>شروع مجوز رسمی جفت‌گیری</span>
-        </h2>
-      </div>
+      <SectionHeader title="شروع مجوز رسمی جفت‌گیری" size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         این مسیر رسمی است و پرونده، شناسه و وضعیت جدا از «اعلام توافق شخصی» دارد.
       </p>
@@ -174,12 +170,7 @@ export function AllocationRuleForm({
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>توافق تقسیم (Allocation Rule)</span>
-        </h2>
-      </div>
+      <SectionHeader title="توافق تقسیم (Allocation Rule)" size="sm" />
       <p className="mt-md text-caption text-text-secondary" data-testid="pre-birth-note">
         {PRE_BIRTH_RULE_NOTE_FA}
       </p>

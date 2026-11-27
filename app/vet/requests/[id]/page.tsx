@@ -32,6 +32,7 @@ import { checkOfRequest, resultsOfCheck } from '../../../../src/mating/pregnancy
 import { CorrectServiceForm } from './correct-form.tsx';
 import { ChipPanel, PregnancyPanel, SamplePanel, UnusableSampleForm } from './procedure.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -120,12 +121,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>{SERVICE_TYPE_FA[request.serviceType]}</span>
-                </h2>
-              </div>
+              <SectionHeader title={SERVICE_TYPE_FA[request.serviceType]} size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 {CONTEXT_FA[request.context]} · {view.locationNameFa}
               </p>
@@ -220,12 +216,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
 
         {chip ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>شماره رسمی میکروچیپ</span>
-              </h3>
-            </div>
+            <SectionHeader title="شماره رسمی میکروچیپ" size="sm" as="h3" />
             <p className="mt-md text-body-sm" data-testid="bound-chip-number">
               <Identifier value={chip.number} />
             </p>
@@ -245,12 +236,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
 
         {sampleRows.length > 0 ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>نمونه و Custody</span>
-              </h3>
-            </div>
+            <SectionHeader title="نمونه و Custody" size="sm" as="h3" />
             <ul className="mt-md space-y-lg" data-testid="sample-list">
               {sampleRows.map((sample) => (
                 <li key={sample.id} className="rounded-lg border border-border-default p-lg">
@@ -294,12 +280,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
 
         {done && chip ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>مرور نهایی خدمت</span>
-              </h3>
-            </div>
+            <SectionHeader title="مرور نهایی خدمت" size="sm" as="h3" />
             <dl className="hz-kv mt-md" data-testid="service-summary">
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">حیوان</dt>
@@ -357,12 +338,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
 
         {request.status === 'SUPERSEDED' && request.supersededByRequestId ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>این درخواست جایگزین شد</span>
-              </h3>
-            </div>
+            <SectionHeader title="این درخواست جایگزین شد" size="sm" as="h3" />
             <p className="mt-md text-body-sm">{request.supersedeReasonFa}</p>
             <p className="mt-md text-body-sm">
               <Link

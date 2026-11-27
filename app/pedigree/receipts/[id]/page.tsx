@@ -16,6 +16,7 @@ import { ownerReceipt, receiptItems } from '../../../../src/genetics/service.ts'
 import { SAMPLE_STATUS_FA, type SampleStatusName } from '../../../../src/domain/microchip.ts';
 import { ReceiptForms } from '../../forms.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -101,12 +102,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         </Card>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h3 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>نمونه‌های این فیش</span>
-            </h3>
-          </div>
+          <SectionHeader title="نمونه‌های این فیش" size="sm" as="h3" />
           <ul className="mt-md space-y-sm text-body-sm" data-testid="receipt-samples">
             {items.map((item) => {
               const sample = sampleRows.find((s) => s.id === item.sampleId);

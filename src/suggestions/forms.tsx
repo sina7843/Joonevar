@@ -8,6 +8,7 @@ import { DecisionForm } from '../ui/decision.tsx';
 import { Check, PlacePicker, Result, submitWith, type CityOption, type Option } from '../vets/directory-forms.tsx';
 import { REVIEW_DECISIONS, type ReviewDecision } from '../vets/onboarding-model.ts';
 import { CLAIM_DOCUMENT_KINDS, CLAIM_DOCUMENT_KIND_FA, SUGGESTION_KINDS, SUGGESTION_KIND_FA } from './model.ts';
+import { SectionHeader } from '../ui/section-header.tsx';
 import {
   appealCentreClaimAction,
   decideCentreClaimAction,
@@ -97,7 +98,7 @@ export function SuggestionForm({ provinces, cities }: { provinces: readonly Opti
   const [state, submit, pending] = useActionState(submitSuggestionAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>پیشنهاد ثبت دامپزشک یا مرکز</span></h2></div>
+      <SectionHeader title="پیشنهاد ثبت دامپزشک یا مرکز" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         آنچه می‌نویسید مستقیم منتشر نمی‌شود: اپراتور بررسی آن را می‌خواند و در صورت تأیید، رکورد با برچسب «بدون مالک» منتشر می‌شود.
         پیشنهاددادن مالکیت نمی‌آورد.
@@ -271,7 +272,7 @@ export function CentreClaimForm({ claimSlug, centreNameFa }: { claimSlug: string
   const [state, submit, pending] = useActionState(submitCentreClaimAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>{'درخواست مدیریت ' + centreNameFa}</span></h2></div>
+      <SectionHeader title={'درخواست مدیریت ' + centreNameFa} size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         با تأیید این درخواست، ویرایش و انتشار این مرکز به حساب شما سپرده می‌شود. تاریخچه ثبت‌شده مرکز همان‌طور می‌ماند.
       </p>

@@ -6,6 +6,7 @@ import { ActionRow, Button } from '../../../../src/ui/button.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { SelectField, TextAreaField, TextField } from '../../../../src/ui/field.tsx';
 import { ReasonField } from '../../../../src/ui/decision.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import {
   BREED_CLAIM_KINDS,
   BREED_COATS,
@@ -79,7 +80,7 @@ export function BreedProfileForm({
   const [state, submit, pending] = useActionState(updateBreedProfileAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>مشخصات و محتوای نژاد</span></h2></div>
+      <SectionHeader title="مشخصات و محتوای نژاد" size="sm" />
       {/*
         Submitted from onSubmit rather than the `action` prop. React resets a
         form after its action, and a reset <select> falls back to its first
@@ -218,7 +219,7 @@ export function BreedStatusForm({
   const targets = BREED_PROFILE_STATUSES.filter((to) => canTransition(status, to));
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>وضعیت صفحه عمومی</span></h2></div>
+      <SectionHeader title="وضعیت صفحه عمومی" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary" data-testid="breed-profile-status">
         {'وضعیت فعلی: ' + STATUS_FA[status]}
       </p>
@@ -246,7 +247,7 @@ export function MedicalClaimForm({ breedId }: { breedId: string }) {
   const [state, submit, pending] = useActionState(addMedicalClaimAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>افزودن مطلب سلامت و ژنتیک</span></h2></div>
+      <SectionHeader title="افزودن مطلب سلامت و ژنتیک" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         هر مطلب سلامت منبع و تاریخ بازبینی لازم دارد. آزمایش پیشنهادی فقط اطلاع‌رسانی است و درخواستی نمی‌سازد.
       </p>
@@ -302,7 +303,7 @@ export function DuplicateForm({
   const [state, submit, pending] = useActionState(markBreedDuplicateAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>ثبت به‌عنوان نژاد تکراری</span></h2></div>
+      <SectionHeader title="ثبت به‌عنوان نژاد تکراری" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         نژاد تکراری از انتخاب‌های جدید کنار می‌رود و صفحه‌اش به نژاد اصلی اشاره می‌کند. حیوان‌ها و کنل‌هایی که با این
         نژاد ثبت شده‌اند تغییر نمی‌کنند.

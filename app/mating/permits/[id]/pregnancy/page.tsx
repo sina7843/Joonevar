@@ -22,6 +22,7 @@ import {
 import { formatCivilDateFa } from '../../../../../src/domain/calendar.ts';
 import { DeclarePregnancyForm, RequestPregnancyCheckForm } from '../../../breeding-forms.tsx';
 import { PageHeader } from '../../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,12 +90,7 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>اعلام بارداری</span>
-                </h2>
-              </div>
+              <SectionHeader title="اعلام بارداری" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 مجوز {permit.permitNo ?? '—'} · حیوان ماده: {dam?.name ?? 'بدون نام'} ·{' '}
                 <Link href={'/mating/permits/' + id} className="hz-link">
@@ -133,12 +129,7 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
         />
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>تاریخچه اعلام‌های مالک</span>
-            </h2>
-          </div>
+          <SectionHeader title="تاریخچه اعلام‌های مالک" size="sm" />
           {records.declarations.length === 0 ? (
             <div className="mt-lg">
               <EmptyState
