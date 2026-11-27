@@ -531,8 +531,8 @@ CMPA2-014,T31,3,medium,code,CMPA2,,DeliveryCodeCard وجود ندارد؛ کد �
 CMPB-044,T31,3,medium,code,CMPB,,OrderSummary · کامپوننت مشترک وجود ندارد؛ جعبهٔ خلاصه با فرم نشانی ترکیب شده است,سبد خرید، جعبهٔ کناری `.hz-summary`,,,
 CMPB-045,T31,3,medium,code,CMPB,,OrderSummary · وقتی هزینهٔ ارسال یک فروشگاه نامعلوم است، جمع ارسال و مبلغ نهایی عدد نشان می‌دهند,سبد خرید، ردیف‌های ارسال و مبلغ قابل پرداخت,FIXED,DEC-0254,هزینه ارسال نامعلوم: جمع فروشگاه، جمع ارسال و مبلغ قابل پرداخت «اعلام نشده»
 CMPB-047,T31,3,medium,code,CMPB,,OrderSummary · حالت‌های به‌روزرسانی/انتقال به درگاه، live region و نوار چسبان موبایل وجود ندارند,سبد خرید، حالت‌ها و موبایل,,,
-CMPB-063,T31,3,medium,code,CMPB,,SubOrderCard · نوار مسیر ارسال (track) پنج‌مرحله‌ای وجود ندارد,جزئیات سفارش، کارت هر زیرسفارش,,,
-CMPB-065,T31,3,medium,code,CMPB,,SubOrderCard · سر سفارش، زیرعنوان «زیرسفارش ۱ از ۲، کرج»، تصویر کالا و ActionOwner طبق طراحی نیستند,جزئیات سفارش,,,
+CMPB-063,T31,3,medium,code,CMPB,,SubOrderCard · نوار مسیر ارسال (track) پنج‌مرحله‌ای وجود ندارد,جزئیات سفارش، کارت هر زیرسفارش,FIXED,DEC-0255,نوار پنج‌مرحله‌ای مسیر ارسال با aria-label و برچسب، پنهان بیرون از مسیر
+CMPB-065,T31,3,medium,code,CMPB,,SubOrderCard · سر سفارش، زیرعنوان «زیرسفارش ۱ از ۲، کرج»، تصویر کالا و ActionOwner طبق طراحی نیستند,جزئیات سفارش,PARTIAL,DEC-0255,زیرعنوان «زیرسفارش n از m»؛ تصویر کالا و ActionOwner نه
 CMPB-046,T31,3,low,code,CMPB,,OrderSummary · زیرردیف ارسال هر فروشگاه داخل خلاصه نیست,سبد چندفروشگاهی,,,
 CMPA1-053,T32,3,medium,code,CMPA1,,ContractCard ساخته نشده؛ قرارداد جفت‌یابی خط متنی است و کد یک‌بارمصرف OtpField نیست,ContractCard (P2),,,
 CMPB-035,T32,3,medium,code,CMPB,,MatingProfileCard · امتیاز عددی سازگاری به‌جای برچسب متنی,نتایج جفت‌یابی، جعبهٔ سازگاری (`.hz-fit`),,,

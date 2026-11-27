@@ -36,6 +36,17 @@ const fa = (value: number | bigint): string => value.toLocaleString('fa-IR');
  * own sub-order and is shown and acted on there, because that is where those
  * facts actually live.
  */
+/** SubOrderCard track positions (README table): 0–5 on the delivery path, absent off it. */
+const TRACK_STEP: Readonly<Record<string, number>> = {
+  PENDING_PAYMENT: 0,
+  PAID: 1,
+  ACCEPTED_BY_SELLER: 2,
+  PREPARING: 3,
+  SHIPPED: 4,
+  DELIVERED: 5,
+};
+const TRACK_LABEL = ['در انتظار پرداخت', 'پرداخت شد', 'فروشنده پذیرفت', 'در حال آماده‌سازی', 'ارسال شد', 'تحویل شد'];
+
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const guard = await guardRoute('/account/orders');
   if (!guard.ok) throw guard.denied;
@@ -146,7 +157,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
         <div className="min-w-0 space-y-lg lg:col-span-8 lg:col-start-1 lg:row-start-1" data-testid="order-parts">
           <SectionHeader title="زیرسفارش هر فروشگاه" count={fa(parts.length)} />
-          {parts.map((part) => (
+          {parts.map((part, index) => (
             <section key={part.subOrder.id} className="hz-card hz-suborder" data-testid={'order-part-' + part.subOrder.id}>
               <div className="hz-suborder__head">
                 <div className="hz-suborder__shop">
@@ -154,7 +165,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   <div className="hz-suborder__shop-text">
                     <h3 className="hz-suborder__name">{part.sellerNameFa}</h3>
                     <span className="hz-suborder__sub" data-testid={'suborder-ref-' + part.subOrder.id}>
-                      شماره زیرسفارش: <bdi dir="ltr">{part.subOrder.reference}</bdi>
+                      {'زیرسفارش ' + fa(index + 1) + ' از ' + fa(parts.length) + '، '}
+                      <bdi dir="ltr">{part.subOrder.reference}</bdi>
                     </span>
                   </div>
                 </div>
@@ -162,6 +174,17 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   <StatusBadge status={part.subOrder.status} />
                 </span>
               </div>
+              {/* DS SubOrderCard › track: five steps from payment to delivery; hidden once the order leaves that path (CMPB-063). */}
+              {TRACK_STEP[part.subOrder.status] !== undefined ? (
+                <div className="hz-suborder__track">
+                  <ol className="hz-suborder__steps" aria-label={'مسیر ارسال: مرحله ' + fa(TRACK_STEP[part.subOrder.status]!) + ' از ۵'}>
+                    {[1, 2, 3, 4, 5].map((step) => (
+                      <li key={step} className={step <= TRACK_STEP[part.subOrder.status]! ? 'hz-suborder__step hz-suborder__step--done' : 'hz-suborder__step'} />
+                    ))}
+                  </ol>
+                  <span className="hz-suborder__track-label">{TRACK_LABEL[TRACK_STEP[part.subOrder.status]!]}</span>
+                </div>
+              ) : null}
               {part.subOrder.statusReasonFa ? (
                 <p className="text-caption" data-testid={'suborder-reason-' + part.subOrder.id}>
                   توضیح: {part.subOrder.statusReasonFa}
