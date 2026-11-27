@@ -5,7 +5,7 @@ import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied, RecordNotFound } from '../../../src/ui/access-denied.tsx';
 import { AppError } from '../../../src/domain/errors.ts';
 import { PublicShell } from '../../../src/ui/shell.tsx';
-import { Card } from '../../../src/ui/card.tsx';
+import { Card, LockedServiceCard } from '../../../src/ui/card.tsx';
 import { SectionHeader, PageHeader } from '../../../src/ui/section-header.tsx';
 import { PageCrumbs } from '../../../src/ui/page-crumbs.tsx';
 import { KeyValueList } from '../../../src/ui/key-value.tsx';
@@ -26,6 +26,10 @@ import { generationLabel } from '../../../src/domain/lineage.ts';
 import { animalChipView } from '../../../src/clinical/microchip.ts';
 import { SAMPLE_TAKEN_NOTE_FA, sheetOfAnimal } from '../../../src/documents/registration-sheet.ts';
 import { pedigreeOfAnimal } from '../../../src/documents/pedigree.ts';
+import { readMoney } from '../../../src/settings/service.ts';
+import { eligibilitySummary } from '../../../src/domain/eligibility/service.ts';
+import type { ServiceName } from '../../../src/domain/eligibility/rules.ts';
+import { UnsetValue } from '../../../src/ui/unset.tsx';
 import { DocumentCard } from '../../../src/ui/document-card.tsx';
 import { resultOfAnimal, RESULT_STATUS_FA } from '../../../src/genetics/service.ts';
 import { READ_METHOD_FA, SAMPLE_STATUS_FA } from '../../../src/domain/microchip.ts';
@@ -94,6 +98,20 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
   const { chip, conflicts } = await animalChipView(db(), animal.id);
   const sheet = await sheetOfAnimal(db(), animal.id);
   const pedigree = await pedigreeOfAnimal(db(), animal.id);
+  // K9 «خدمت بعدی» (KUSR-016): the next service this record is ready for, its
+  // tariff from managed settings and, when it is not open, the shared lock.
+  const next: { service: ServiceName; labelFa: string; href: string; feeKey: string } | null = !animal.status || animal.status !== 'REGISTERED'
+    ? null
+    : !sheet
+      ? { service: 'REGISTRATION_SHEET', labelFa: 'برگه ثبتی', href: '/registration/new', feeKey: 'fee.registration_sheet_toman' }
+      : !pedigree
+        ? { service: 'PEDIGREE', labelFa: 'دریافت شجره‌نامه', href: '/pedigree', feeKey: 'fee.pedigree_toman' }
+        : null;
+  const [nextFee, eligibility] = next
+    ? await Promise.all([readMoney(db(), next.feeKey), eligibilitySummary(db(), guard.actor.accountId)])
+    : [null, null];
+  const nextEligibility = next && eligibility ? eligibility.services[next.service] : null;
+  const nextLock = nextEligibility && !nextEligibility.allowed ? nextEligibility.lock : null;
   const parentage = await resultOfAnimal(db(), animal.id);
   const permits = await permitsOfAnimal(db(), animal.id);
   const matingDates = await confirmedDatesOfAnimal(db(), animal.id);
@@ -523,6 +541,29 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
 
         <aside className="min-w-0 space-y-xl max-lg:order-first lg:col-span-4" aria-label="وضعیت و اقدام">
           <AnimalPhoto fileId={animal.photoFileId} name={name} />
+          {next ? (
+            nextLock ? (
+              <LockedServiceCard serviceLabel={next.labelFa} lock={nextLock} />
+            ) : (
+              <section className="hz-card" data-testid="animal-next-service">
+                <SectionHeader size="sm" title="خدمت بعدی" />
+                <p className="mt-sm text-body-sm">{next.labelFa + ' برای ' + name}</p>
+                <dl className="hz-kv mt-sm">
+                  <div className="hz-kv__row">
+                    <dt className="hz-kv__key">تعرفه</dt>
+                    <dd className="hz-kv__value">
+                      {nextFee && nextFee.configured ? nextFee.toman.toLocaleString('fa-IR') + ' تومان' : <UnsetValue note="تا ثبت تعرفه، پرداخت این خدمت باز نمی‌شود." />}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="mt-md">
+                  <ButtonLink href={next.href} block tone="secondary">
+                    {'شروع ' + next.labelFa}
+                  </ButtonLink>
+                </div>
+              </section>
+            )
+          ) : null}
           <Card>
             <SectionHeader size="sm" title="وضعیت پرونده" />
             <div className="mt-md space-y-md">
