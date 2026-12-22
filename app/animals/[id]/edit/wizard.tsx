@@ -45,6 +45,27 @@ export interface WizardAnimal {
   readonly lastLineageState: string | null;
 }
 
+/** What `/animals/new` shows before the first save creates the draft row. */
+const NEW_ANIMAL: WizardAnimal = {
+  id: '',
+  name: null,
+  breedId: null,
+  sex: null,
+  birthDate: null,
+  birthDateApproximate: false,
+  color: null,
+  markings: null,
+  hasPhoto: false,
+  declaredMicrochipNumber: null,
+  origin: 'G0',
+  generation: 0,
+  draftStep: 1,
+  ownPedigreeCode: null,
+  sirePedigreeCode: null,
+  damPedigreeCode: null,
+  lastLineageState: null,
+};
+
 function Result({ state }: { state: FormState }) {
   if (!state.message) return null;
   return (
@@ -68,15 +89,19 @@ function StepHead({ step }: { step: number }) {
 }
 
 export function AnimalWizard({
-  animal,
+  animal = NEW_ANIMAL,
   breeds,
   parentOf,
+  resumed = false,
 }: {
-  animal: WizardAnimal;
+  animal?: WizardAnimal;
   breeds: ReadonlyArray<{ id: string; nameFa: string; nameEn: string }>;
   parentOf: string | null;
+  /** The owner came back to an open draft: say once where it was left (P07). */
+  resumed?: boolean;
 }) {
   const [step, setStep] = useState(Math.min(Math.max(animal.draftStep, 1), 6));
+  const [firstStep] = useState(step);
   const originForm = useRef<HTMLFormElement>(null);
   const [saveState, save, savePending] = useActionState(saveAnimalStepAction, EMPTY);
   const [photoState, uploadPhoto, photoPending] = useActionState(uploadAnimalPhotoAction, EMPTY);
@@ -135,6 +160,12 @@ export function AnimalWizard({
           <Link href={'/animals/' + parentOf + '/edit?step=6'} className="hz-link">
             بازگشت به پرونده قبلی
           </Link>
+        </Alert>
+      ) : null}
+
+      {resumed && firstStep > 1 && step === firstStep ? (
+        <Alert tone="neutral" title={'پیش‌نویس ثبت حیوان در مرحله ' + firstStep.toLocaleString('fa-IR') + ' ذخیره شده است.'}>
+          <span data-testid="open-draft-notice">از همین‌جا ادامه دهید.</span>
         </Alert>
       ) : null}
 
@@ -198,6 +229,7 @@ export function AnimalWizard({
                 ) : null}
                 <TextField
                   label="نام حیوان"
+                  hint="همان نامی که در برگه ثبتی چاپ می‌شود."
                   name="name"
                   required
                   maxLength={60}
@@ -234,7 +266,7 @@ export function AnimalWizard({
               <form action={save} className="space-y-lg" data-testid="step-2">
                 <input type="hidden" name="animalId" value={animal.id} />
                 <input type="hidden" name="step" value="3" />
-                <fieldset className="hz-fieldset">
+                <fieldset className="hz-fieldset" aria-describedby="animal-sex-hint">
                   <legend className="hz-field__label">
                     جنسیت
                     <span className="hz-field__req" aria-hidden="true">
@@ -261,6 +293,9 @@ export function AnimalWizard({
                         </span>
                       </label>
                     ))}
+                  </div>
+                  <div className="hz-field__hint" id="animal-sex-hint">
+                    جنس در برگه ثبتی چاپ می‌شود.
                   </div>
                 </fieldset>
                 <TextField

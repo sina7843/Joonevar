@@ -21,7 +21,7 @@ export default async function EditAnimalPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ parentOf?: string }>;
+  searchParams: Promise<{ parentOf?: string; resumed?: string }>;
 }) {
   const { id } = await params;
   const guard = await guardRoute('/animals/' + id + '/edit');
@@ -37,12 +37,15 @@ export default async function EditAnimalPage({
   }
   const breeds = await breedOptions(db());
   const draft = draftOf(animal);
-  const { parentOf } = await searchParams;
+  const { parentOf, resumed } = await searchParams;
+  const isDraft = animal.status === 'DRAFT';
+  const savedDate = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(animal.updatedAt);
+  const savedTime = new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(animal.updatedAt);
 
   return (
     <PublicShell
       actor={guard.actor}
-      title="ثبت حیوان هم‌زیست"
+      title="ثبت حیوان تازه"
       pathname={'/animals/' + id + '/edit'}
       header={
         <div>
@@ -50,18 +53,27 @@ export default async function EditAnimalPage({
             crumbs={[
               { name: 'خانه', href: '/dashboard' },
               { name: 'حیوان‌های من', href: '/animals' },
-              { name: 'ثبت حیوان هم‌زیست' },
+              { name: 'ثبت حیوان تازه' },
             ]}
-            title={'ثبت حیوان هم‌زیست' + (animal.name ? ' · ' + animal.name : '')}
+            title={'ثبت حیوان تازه · ' + (animal.name ?? 'بدون نام')}
             back={{ href: '/animals' }}
             aside={<StatusBadge status={animal.status} />}
-            meta={['هر مرحله جدا ذخیره می‌شود؛ هر وقت برگردید از همان مرحله ادامه می‌دهید.']}
+            meta={[
+              ...(isDraft
+                ? [
+                    'ادامه از مرحله ' + Math.min(Math.max(animal.draftStep, 1), 6).toLocaleString('fa-IR') + ' از ۶',
+                    'پیش‌نویس ذخیره شد، ' + savedDate + '، ' + savedTime,
+                  ]
+                : []),
+              'هر مرحله جدا ذخیره می‌شود؛ هر وقت برگردید از همان مرحله ادامه می‌دهید.',
+            ]}
           />
         </div>
       }
     >
       <AnimalWizard
         parentOf={parentOf ?? null}
+        resumed={isDraft && resumed === '1'}
         breeds={breeds.map((breed) => ({
           id: breed.id,
           nameFa: breed.nameFa,

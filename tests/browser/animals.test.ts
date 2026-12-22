@@ -168,14 +168,12 @@ async function registerAnimalThroughForm(
   input: { name: string; sex?: 'MALE' | 'FEMALE'; microchip?: string | null },
 ): Promise<string> {
   await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-  await page.getByTestId('start-animal-draft').click();
-  await page.waitForURL('**/animals/**/edit**');
-  const animalId = new URL(page.url()).pathname.split('/')[2]!;
-
   await page.getByTestId('animal-name').fill(input.name);
   // The breed picker is a search plus a list, not a native select.
   await page.getByTestId('animal-breed-list').locator('button').first().click();
   await page.getByTestId('step-1-continue').click();
+  await page.waitForURL('**/animals/**/edit**');
+  const animalId = new URL(page.url()).pathname.split('/')[2]!;
 
   await page.getByTestId('sex-' + (input.sex ?? 'MALE')).waitFor();
   await page.getByTestId('sex-' + (input.sex ?? 'MALE')).check();
@@ -258,7 +256,7 @@ test('an account without approved KYC is refused the registration route', async 
     await Promise.all([page.waitForURL('**/dashboard'), page.getByTestId('save-identity').click()]);
 
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-    assert.equal(await page.getByTestId('start-animal-draft').count(), 0);
+    assert.equal(await page.getByTestId('animal-wizard').count(), 0);
     await expectText(page, 'برای ثبت حیوان هم‌زیست، احراز هویت لازم است');
     await page.screenshot({ path: path.join(SHOTS, 'animal-new-locked.png'), fullPage: true });
   } finally {
@@ -278,19 +276,22 @@ test('G1+ computes the generation from resolved parents and never offers to set 
     await seedPedigreeCode(damId, code('DAM'), 0);
 
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-    await page.getByTestId('start-animal-draft').click();
-    await page.waitForURL('**/animals/**/edit**');
-    const childId = new URL(page.url()).pathname.split('/')[2]!;
-
     await page.getByTestId('animal-name').fill('فرزند نمونه');
     // The breed picker is a search plus a list, not a native select.
     await page.getByTestId('animal-breed-list').locator('button').first().click();
     await page.getByTestId('step-1-continue').click();
+    await page.waitForURL('**/animals/**/edit**');
+    const childId = new URL(page.url()).pathname.split('/')[2]!;
     await page.getByTestId('sex-MALE').waitFor();
     await page.getByTestId('sex-MALE').check();
     await page.getByTestId('animal-birth-date').fill('2023-04-04');
     await page.getByTestId('step-2-continue').click();
     await page.getByTestId('step-3-continue').waitFor();
+
+    // Coming back through the entry route opens the same draft where it was left.
+    await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
+    assert.equal(new URL(page.url()).pathname, '/animals/' + childId + '/edit');
+    await expectText(page, 'پیش‌نویس ثبت حیوان در مرحله ۳ ذخیره شده است.');
     await page.getByTestId('animal-color').fill('قهوه‌ای');
     await page.getByTestId('animal-markings').fill('بدون نشانه خاص');
     await page.getByTestId('step-3-continue').click();
@@ -338,14 +339,12 @@ test('a missing parent gives G0 with a CTA, and the return rematches the same an
     await seedPedigreeCode(sireId, code('P2'), 1);
 
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-    await page.getByTestId('start-animal-draft').click();
-    await page.waitForURL('**/animals/**/edit**');
-    const childId = new URL(page.url()).pathname.split('/')[2]!;
-
     await page.getByTestId('animal-name').fill('فرزند بی‌مادر');
     // The breed picker is a search plus a list, not a native select.
     await page.getByTestId('animal-breed-list').locator('button').first().click();
     await page.getByTestId('step-1-continue').click();
+    await page.waitForURL('**/animals/**/edit**');
+    const childId = new URL(page.url()).pathname.split('/')[2]!;
     await page.getByTestId('sex-MALE').waitFor();
     await page.getByTestId('sex-MALE').check();
     await page.getByTestId('animal-birth-date').fill('2023-08-08');

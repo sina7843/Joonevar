@@ -251,14 +251,12 @@ async function newOwner() {
 /** One animal taken to an issued registration sheet, the kennel prerequisite. */
 async function animalWithSheet(owner: Page, vet: Page, name: string) {
   await owner.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-  await owner.getByTestId('start-animal-draft').click();
-  await owner.waitForURL('**/animals/**/edit**');
-  const animalId = new URL(owner.url()).pathname.split('/')[2]!;
-
   await owner.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
   await owner.getByTestId('animal-breed-list').locator('button').first().click();
   await owner.getByTestId('step-1-continue').click();
+  await owner.waitForURL('**/animals/**/edit**');
+  const animalId = new URL(owner.url()).pathname.split('/')[2]!;
   await owner.getByTestId('sex-MALE').waitFor();
   await owner.getByTestId('sex-MALE').check();
   await owner.getByTestId('animal-birth-date').fill('2022-05-05');

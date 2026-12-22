@@ -248,13 +248,12 @@ before(async () => {
     await payMembership(page);
 
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-    await page.getByTestId('start-animal-draft').click();
-    await page.waitForURL('**/animals/**/edit**');
-    ownerAnimalId = new URL(page.url()).pathname.split('/')[2]!;
     await page.getByTestId('animal-name').fill('سگ عملیات ' + RUN);
     // The breed picker is a search plus a list, not a native select.
     await page.getByTestId('animal-breed-list').locator('button').first().click();
     await page.getByTestId('step-1-continue').click();
+    await page.waitForURL('**/animals/**/edit**');
+    ownerAnimalId = new URL(page.url()).pathname.split('/')[2]!;
     await page.getByTestId('sex-MALE').waitFor();
     await page.getByTestId('sex-MALE').check();
     await page.getByTestId('animal-birth-date').fill('2022-05-05');
@@ -537,8 +536,9 @@ test('an operational environment is never reachable from a public session', asyn
     // The public role switcher never offers an operational context either.
     await page.goto(BASE_URL + '/dashboard', { waitUntil: 'load' });
     const options = await page
-      .locator('[data-testid="role-switcher"] option')
-      .evaluateAll((nodes) => nodes.map((n) => (n as HTMLOptionElement).value));
+      .locator('[data-testid="role-switcher"] button')
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-context')));
+    assert.equal(await page.getByTestId('ops-environments').count(), 0);
     for (const forbidden of ['ASSOCIATION_OPERATOR', 'GENETICS_OPERATOR', 'SUPERADMIN']) {
       assert.ok(!options.includes(forbidden), 'the switcher must not offer ' + forbidden);
     }

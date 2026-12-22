@@ -201,14 +201,12 @@ async function pedigreedAnimal(
   sex: 'MALE' | 'FEMALE',
 ): Promise<{ animalId: string; pedigreeCode: string }> {
   await owner.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-  await owner.getByTestId('start-animal-draft').click();
-  await owner.waitForURL('**/animals/**/edit**');
-  const animalId = new URL(owner.url()).pathname.split('/')[2]!;
-
   await owner.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
   await owner.getByTestId('animal-breed-list').locator('button').first().click();
   await owner.getByTestId('step-1-continue').click();
+  await owner.waitForURL('**/animals/**/edit**');
+  const animalId = new URL(owner.url()).pathname.split('/')[2]!;
   await owner.getByTestId('sex-' + sex).waitFor();
   await owner.getByTestId('sex-' + sex).check();
   await owner.getByTestId('animal-birth-date').fill('2022-05-05');
