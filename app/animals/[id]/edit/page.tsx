@@ -6,6 +6,7 @@ import { db } from '../../../../src/db/client.ts';
 import { breedOptions, draftOf, requireOwnedAnimal } from '../../../../src/animals/service.ts';
 import { formatTomanFa } from '../../../../src/domain/money.ts';
 import { readMoney } from '../../../../src/settings/service.ts';
+import { focusOf } from '../../../../src/media/focus-reader.ts';
 import { AnimalWizard } from './wizard.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { StatusBadge } from '../../../../src/ui/status.tsx';
@@ -93,6 +94,7 @@ export default async function EditAnimalPage({
           color: animal.color,
           markings: animal.markings,
           photoFileId: animal.photoFileId,
+          photoFocus: await focusOf(animal.photoFileId),
           declaredMicrochipNumber: animal.declaredMicrochipNumber,
           origin: animal.origin,
           generation: animal.generation,

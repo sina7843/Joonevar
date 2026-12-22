@@ -6,6 +6,7 @@ import { db } from '../db/client.ts';
 import { env } from '../config/env.ts';
 import { guardRoute } from '../authz/guard.ts';
 import { AppError } from '../domain/errors.ts';
+import { focusFrom } from '../media/focus.ts';
 import {
   attachContentImage,
   changeContentStatus,
@@ -106,6 +107,7 @@ export async function uploadContentImageAction(_previous: ContentFormState, form
       bytes: new Uint8Array(await file.arrayBuffer()),
       originalName: file.name,
       altFa: text(form, 'altFa'),
+      focus: focusFrom(form, 'image'),
     });
     revalidatePath(path);
     return { ok: true, message: 'تصویر ذخیره شد.' };

@@ -9,6 +9,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -223,12 +224,19 @@ export const storedFiles = pgTable(
     sha256: text('sha256').notNull(),
     storageKey: text('storage_key').notNull(),
     originalName: text('original_name'),
+    /** Focal point of a picture, in percent from its left and top edge; null = the design's default crop (CMPA2-032). */
+    focusX: smallint('focus_x'),
+    focusY: smallint('focus_y'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().default(now),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
   },
   (t) => [
     uniqueIndex('stored_file_storage_key').on(t.storageKey),
     index('stored_file_owner_idx').on(t.ownerAccountId),
+    check(
+      'stored_file_focus_range',
+      sql`(${t.focusX} is null and ${t.focusY} is null) or (${t.focusX} between 0 and 100 and ${t.focusY} between 0 and 100)`,
+    ),
   ],
 );
 

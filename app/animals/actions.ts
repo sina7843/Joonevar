@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { db } from '../../src/db/client.ts';
 import { env } from '../../src/config/env.ts';
+import { focusFrom } from '../../src/media/focus.ts';
 import { guardRoute } from '../../src/authz/guard.ts';
 import {
   applyLineage,
@@ -106,6 +107,7 @@ export async function uploadAnimalPhotoAction(_previous: FormState, form: FormDa
     await attachAnimalPhoto(db(), env().PRIVATE_STORAGE_DIR, actor, animalId, {
       bytes: new Uint8Array(await file.arrayBuffer()),
       originalName: file.name,
+      focus: focusFrom(form, 'photo'),
     });
     revalidatePath('/animals/' + animalId + '/edit');
     return { ok: true, message: 'تصویر حیوان ذخیره شد.', tone: 'success' };

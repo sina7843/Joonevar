@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { objectPosition, type ImageFocus } from '../media/focus.ts';
 
 /**
  * The photo inside a RecordImage frame. If it fails to load it is replaced by
@@ -12,6 +13,7 @@ export function RecordImageImg({
   alt,
   small,
   priority,
+  focus,
   width,
   height,
 }: {
@@ -19,6 +21,7 @@ export function RecordImageImg({
   alt: string;
   small: boolean;
   priority: boolean;
+  focus: ImageFocus | null;
   width: number;
   height: number;
 }) {
@@ -40,6 +43,7 @@ export function RecordImageImg({
       fetchPriority={priority ? 'high' : 'auto'}
       width={width}
       height={height}
+      style={focus ? { objectPosition: objectPosition(focus) } : undefined}
       onError={() => setFailed(true)}
       data-testid="record-image"
     />

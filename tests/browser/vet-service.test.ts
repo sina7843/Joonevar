@@ -268,6 +268,9 @@ async function ownerWithAnimal(name: string, withPhoto = true) {
   await page.getByTestId('step-4-continue').waitFor();
   if (withPhoto) {
     await page.getByTestId('animal-photo').setInputFiles({ name: 'dog.jpg', mimeType: 'image/jpeg', buffer: JPEG });
+    // The focal point is a keyboard control too: one arrow press moves it by 2%.
+    await page.getByTestId('animal-photo-preview-focus').press('ArrowRight');
+    assert.equal(await page.locator('input[name="photoFocusX"]').inputValue(), '52');
     await page.getByTestId('upload-photo').click();
     await expectText(page, 'تصویر حیوان ذخیره شد');
   }

@@ -9,8 +9,9 @@ import { Field, ImageField, SelectField, TextField } from '../../../../src/ui/fi
 import { Stepper } from '../../../../src/ui/stepper.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
+import type { ImageFocus } from '../../../../src/media/focus.ts';
 import { Icon } from '../../../../src/ui/icon.tsx';
-import { RecordImage } from '../../../../src/ui/record-image.tsx';
+import { RecordImageFrame } from '../../../../src/ui/record-image-frame.tsx';
 import { UnsetValue } from '../../../../src/ui/unset.tsx';
 import { BreedPicker } from '../../../../src/ui/breed-picker.tsx';
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
@@ -38,6 +39,7 @@ export interface WizardAnimal {
   readonly color: string | null;
   readonly markings: string | null;
   readonly photoFileId: string | null;
+  readonly photoFocus: ImageFocus | null;
   readonly declaredMicrochipNumber: string | null;
   readonly origin: 'G0' | 'INTERNAL_G1PLUS' | 'FOREIGN_PEDIGREE';
   readonly generation: number;
@@ -59,6 +61,7 @@ const NEW_ANIMAL: WizardAnimal = {
   color: null,
   markings: null,
   photoFileId: null,
+  photoFocus: null,
   declaredMicrochipNumber: null,
   origin: 'G0',
   generation: 0,
@@ -160,7 +163,7 @@ export function AnimalWizard({
     );
 
   const breedFa = breeds.find((breed) => breed.id === animal.breedId)?.nameFa;
-  const photo = { isPrivate: true, fileId: animal.photoFileId, altFa: 'سگ ' + (animal.name ?? 'بدون نام') };
+  const photo = { isPrivate: true, fileId: animal.photoFileId, focus: animal.photoFocus, altFa: 'سگ ' + (animal.name ?? 'بدون نام') };
 
   return (
     <div className="space-y-lg" data-testid="animal-wizard">
@@ -197,7 +200,7 @@ export function AnimalWizard({
           {step > 1 && step < 6 && breedFa ? (
             <Card variant="compact" className="hz-hide-lg">
               <div className="hz-entity items-center" data-testid="summary-compact">
-                <RecordImage {...photo} variant="thumb" />
+                <RecordImageFrame {...photo} variant="thumb" />
                 <div className="hz-entity__body">
                   <span className="hz-entity__meta">گونه و نژاد</span>
                   <span className="hz-entity__name">{'سگ، ' + breedFa}</span>
@@ -652,7 +655,7 @@ export function AnimalWizard({
           {/* The last step is the review, so the full summary is there on a phone too. */}
           <Card className={step === 6 ? '' : 'hz-show-lg'}>
             <SectionHeader size="sm" title="خلاصه پیش‌نویس" />
-            {animal.photoFileId ? <RecordImage {...photo} className="mt-md" /> : null}
+            {animal.photoFileId ? <RecordImageFrame {...photo} className="mt-md" /> : null}
             <div className="mt-md">
               {/* The summary is the review: a done step's row offers «ویرایش», which opens that step (KUSR-028); later steps never do. */}
               <KeyValueList

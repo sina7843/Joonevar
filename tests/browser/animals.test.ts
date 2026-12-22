@@ -416,8 +416,7 @@ test('a missing parent gives G0 with a CTA, and the return rematches the same an
 
     // No duplicate child was created.
     await page.goto(BASE_URL + '/animals', { waitUntil: 'load' });
-    const names = await page.locator('body').innerText();
-    assert.equal(names.split('فرزند بی‌مادر').length - 1, 1);
+    assert.equal(await page.locator('.hz-animal__name', { hasText: 'فرزند بی‌مادر' }).count(), 1);
   } finally {
     await owner.context.close();
   }

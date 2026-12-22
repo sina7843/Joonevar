@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import type { ImageFocus } from '../media/focus.ts';
 import { Icon } from './icon.tsx';
 import { IconButton } from './icon-button.tsx';
-import { RecordImage } from './record-image.tsx';
+import { RecordImageFrame } from './record-image-frame.tsx';
 
 export interface Story {
   readonly href: string;
@@ -14,6 +15,7 @@ export interface Story {
   readonly readMinutes: number;
   readonly imageFileId: string | null;
   readonly imageAltFa: string | null;
+  readonly imageFocus?: ImageFocus | null;
   readonly testId?: string;
 }
 
@@ -31,7 +33,7 @@ export function StoryHero({ stories, label }: { stories: readonly Story[]; label
     <section className="hz-story" aria-roledescription="carousel" aria-label={label} data-testid="story-hero">
       {stories.map((story, index) => (
         <div key={story.href} className="contents" hidden={index !== at} style={index === at ? undefined : { display: 'none' }}>
-          <RecordImage variant="banner" fileId={story.imageFileId} altFa={story.imageAltFa} priority={index === 0} />
+          <RecordImageFrame variant="banner" fileId={story.imageFileId} altFa={story.imageAltFa} focus={story.imageFocus} priority={index === 0} />
           <div className="hz-story__body" role="group" aria-roledescription="slide" aria-label={fa(index + 1) + ' از ' + fa(stories.length)}>
             <span className="hz-tag">{story.kindFa}</span>
             <h2 className="hz-story__title">

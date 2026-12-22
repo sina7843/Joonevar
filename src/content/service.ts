@@ -17,6 +17,7 @@ import { referenceBreeds, species, storedFiles } from '../db/schema/core.ts';
 import { profiles } from '../db/schema/identity.ts';
 import { recordAudit } from '../audit/service.ts';
 import { findFile, putPrivateFile, resolveWithinRoot } from '../files/storage.ts';
+import type { ImageFocus } from '../media/focus.ts';
 import { conflict, forbidden, notFound, validation } from '../domain/errors.ts';
 import { offsetOf, pageOf, type Page } from '../domain/pagination.ts';
 import { isReviewDate, normalizeForSearch, unifyPersianLetters } from '../breeds/model.ts';
@@ -389,7 +390,7 @@ export async function attachContentImage(
   database: Database,
   storageRoot: string,
   actor: Actor,
-  input: { contentId: string; expectedVersion: number; bytes: Uint8Array; originalName: string | null; altFa: string },
+  input: { contentId: string; expectedVersion: number; bytes: Uint8Array; originalName: string | null; altFa: string; focus?: ImageFocus | null },
 ): Promise<ContentRow> {
   const altFa = input.altFa.trim();
   if (altFa === '') throw validation('متن جایگزین تصویر را بنویسید؛ برای کسی که تصویر را نمی‌بیند لازم است.');
@@ -406,6 +407,7 @@ export async function attachContentImage(
       purpose: 'CONTENT_IMAGE',
       bytes: input.bytes,
       originalName: input.originalName,
+      focus: input.focus,
     });
     const [row] = await tx
       .update(contentItems)

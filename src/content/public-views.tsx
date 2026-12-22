@@ -20,6 +20,8 @@ import { Breadcrumbs } from '../ui/breadcrumbs.tsx';
 import { EmptyState } from '../ui/states.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { Button, ButtonLink } from '../ui/button.tsx';
+import { objectPosition } from '../media/focus.ts';
+import { focusOf } from '../media/focus-reader.ts';
 import { Avatar, initialsOf } from '../ui/avatar.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { PageHeader, SectionHeader } from '../ui/section-header.tsx';
@@ -165,7 +167,7 @@ export async function ContentList({ kind, searchParams }: { kind: PublicKind; se
               <div className="hz-story-row">
                 <StoryHero
                   label={'تازه‌ترین ' + KIND_PLURAL_FA[kind]}
-                  stories={stories.map((item) => ({
+                  stories={await Promise.all(stories.map(async (item) => ({
                     href: base + '/' + item.slug,
                     titleFa: item.titleFa,
                     summaryFa: item.summaryFa,
@@ -173,8 +175,9 @@ export async function ContentList({ kind, searchParams }: { kind: PublicKind; se
                     readMinutes: item.readMinutes,
                     imageFileId: item.imageFileId,
                     imageAltFa: item.imageAltFa,
+                    imageFocus: await focusOf(item.imageFileId),
                     testId: 'content-card-' + item.slug,
-                  }))}
+                  })))}
                 />
                 {featured.length > 1 ? (
                   <section className="hz-card hz-featured" aria-labelledby="featured-title" data-testid="featured-list">
@@ -297,6 +300,7 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
   ];
   const tagLabel = KIND_FA[kind] + (categoryNameFa ? ' · ' + categoryNameFa : '');
 
+  const imageFocus = await focusOf(item.imageFileId);
   return (
     <div className="hz-reading">
       <article className="hz-reading__main hz-content-detail space-y-xl" aria-labelledby="content-title" data-testid="content-page">
@@ -376,6 +380,7 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
                 fetchPriority="high"
                 width={1200}
                 height={675}
+                style={imageFocus ? { objectPosition: objectPosition(imageFocus) } : undefined}
                 data-testid="content-image"
               />
             </div>

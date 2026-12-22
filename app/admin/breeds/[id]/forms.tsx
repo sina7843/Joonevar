@@ -5,7 +5,7 @@ import { Card } from '../../../../src/ui/card.tsx';
 import { ActionRow, Button } from '../../../../src/ui/button.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { ImageField, SelectField, TextAreaField, TextField } from '../../../../src/ui/field.tsx';
-import { RecordImage } from '../../../../src/ui/record-image.tsx';
+import { RecordImageFrame } from '../../../../src/ui/record-image-frame.tsx';
 import { ReasonField } from '../../../../src/ui/decision.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import {
@@ -252,7 +252,7 @@ export function BreedImageForm({ breedId, version, current }: { breedId: string;
     <Card>
       <SectionHeader title="تصویر نژاد" size="sm" />
       <div className="mt-lg space-y-lg">
-        {current ? <RecordImage variant="4x3" fileId={current.fileId} altFa={current.altFa} className="max-w-[320px]" /> : null}
+        {current ? <RecordImageFrame variant="4x3" fileId={current.fileId} altFa={current.altFa} className="max-w-[320px]" /> : null}
         <form action={submit} className="space-y-lg" data-testid="breed-image-form">
           <input type="hidden" name="breedId" value={breedId} />
           <input type="hidden" name="expectedVersion" value={version} />

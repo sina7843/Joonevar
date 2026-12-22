@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { DEFAULT_FOCUS } from '../media/focus.ts';
 import { Icon } from './icon.tsx';
+import { ImageCrop } from './image-crop.tsx';
 import type { IconName } from './icon-paths.ts';
 import { isValidNationalId, MOBILE_PATTERN, normalizeMobile, toLatinDigits } from '../domain/identity.ts';
 import { formatJalaliInput, parseDateInput } from '../domain/jalali.ts';
@@ -692,7 +694,8 @@ export function RadioGroup({
  * its frame before it is sent, «افزودن / تغییر تصویر» as the label of the
  * hidden file input, «حذف تصویر» to clear the choice, and the size checked on
  * pick. The preview is local (an object URL); nothing is uploaded until the
- * form is submitted. Crop and focal point are not offered: no column stores them.
+ * form is submitted. The focal point is set on the chosen picture (`ImageCrop`)
+ * and sent with it as `<name>FocusX` / `<name>FocusY`.
  */
 export function ImageField({
   label,
@@ -715,6 +718,7 @@ export function ImageField({
 }) {
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [focus, setFocus] = useState(DEFAULT_FOCUS);
   const megabytes = Math.floor(maxBytes / (1024 * 1024));
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => () => (preview ? URL.revokeObjectURL(preview) : undefined), [preview]);
@@ -722,18 +726,21 @@ export function ImageField({
     <Field label={label} hint={hint ?? 'JPG یا PNG، حداکثر ' + megabytes.toLocaleString('fa-IR') + ' مگابایت.'} required={required} error={error ?? undefined}>
       {({ inputId, describedBy, invalid }) => (
         <div className="hz-image-up">
-          <div className={'hz-media hz-image-up__preview hz-image-up__preview--' + shape + (invalid ? ' hz-image-up__preview--invalid' : '')} data-testid={testId ? testId + '-preview' : undefined}>
-            {preview ? (
-              // eslint-disable-next-line @next/next/no-img-element -- a local object URL, never optimised
-              <img src={preview} alt="پیش‌نمایش تصویر انتخاب‌شده" className="h-full w-full object-cover" />
-            ) : (
+          {preview ? (
+            <>
+              <ImageCrop src={preview} focus={focus} onChange={setFocus} hintId={inputId + '-focus-hint'} testId={testId ? testId + '-preview' : undefined} />
+              <input type="hidden" name={name + 'FocusX'} value={focus.x} />
+              <input type="hidden" name={name + 'FocusY'} value={focus.y} />
+            </>
+          ) : (
+            <div className={'hz-media hz-image-up__preview hz-image-up__preview--' + shape + (invalid ? ' hz-image-up__preview--invalid' : '')} data-testid={testId ? testId + '-preview' : undefined}>
               <div className="hz-media__empty">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/brand/logo/symbol.svg" alt="" />
                 <span className="hz-caption">تصویر انتخاب نشده</span>
               </div>
-            )}
-          </div>
+            </div>
+          )}
           <div className="hz-image-up__actions">
             <input
               ref={inputRef}
@@ -755,6 +762,7 @@ export function ImageField({
                   return;
                 }
                 setError(null);
+                setFocus(DEFAULT_FOCUS);
                 setPreview(file ? URL.createObjectURL(file) : null);
               }}
             />

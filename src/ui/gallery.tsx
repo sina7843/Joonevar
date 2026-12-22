@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { RecordImage, type RecordImageVariant } from './record-image.tsx';
+import { RecordImageFrame, type RecordImageVariant } from './record-image-frame.tsx';
 
 const fa = (n: number) => n.toLocaleString('fa-IR');
 
@@ -26,7 +26,7 @@ export function Gallery({
   if (!current) return null;
   return (
     <div className="space-y-sm" data-testid={testId}>
-      <RecordImage fileId={current.fileId} altFa={current.altFa} variant={variant} priority className={frameClassName} />
+      <RecordImageFrame fileId={current.fileId} altFa={current.altFa} variant={variant} priority className={frameClassName} />
       {images.length > 1 ? (
         <ul className="flex gap-sm overflow-x-auto" aria-label="تصویرهای دیگر">
           {images.map((image, index) => (
@@ -38,7 +38,7 @@ export function Gallery({
                 aria-label={'تصویر ' + fa(index + 1) + ' از ' + fa(images.length)}
                 onClick={() => setAt(index)}
               >
-                <RecordImage fileId={image.fileId} altFa={image.altFa} variant="thumb-lg" />
+                <RecordImageFrame fileId={image.fileId} altFa={image.altFa} variant="thumb-lg" />
               </button>
             </li>
           ))}

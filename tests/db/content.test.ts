@@ -17,7 +17,7 @@ import { and, eq } from 'drizzle-orm';
 import { createTestAccount, createTestDb, type TestDb } from '../helpers/db.ts';
 import { JPEG, actorFor } from '../helpers/mating.ts';
 import { seedBaseline } from '../../src/db/seed/index.ts';
-import { accountRoles, auditEvents, referenceBreeds } from '../../src/db/schema/core.ts';
+import { storedFiles, accountRoles, auditEvents, referenceBreeds } from '../../src/db/schema/core.ts';
 import { contentItems } from '../../src/db/schema/content.ts';
 import { contentRoleHolders, setContentRole } from '../../src/content/roles.ts';
 import {
@@ -225,7 +225,10 @@ test('publishing needs content; scheduled content stays out of sight until its t
     bytes: JPEG,
     originalName: 'a.jpg',
     altFa: 'توله در برف',
+    focus: { x: 58, y: 30 },
   });
+  const [picture] = await testDb.db.select().from(storedFiles).where(eq(storedFiles.id, withImage.imageFileId!));
+  assert.deepEqual([picture!.focusX, picture!.focusY], [58, 30], 'the focal point is kept with the picture');
   assert.equal(await publicContentImage(testDb.db, storage, withImage.imageFileId!), null, 'a draft image is not public');
 
   const live = await publish(author, withImage);

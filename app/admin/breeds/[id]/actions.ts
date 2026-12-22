@@ -10,6 +10,7 @@ import {
   markBreedDuplicate,
   updateBreedProfile,
 } from '../../../../src/breeds/service.ts';
+import { focusFrom } from '../../../../src/media/focus.ts';
 import { attachPublicImage } from '../../../../src/media/public-image.ts';
 import { env } from '../../../../src/config/env.ts';
 import { parseAltNames } from '../../../../src/breeds/model.ts';
@@ -56,6 +57,7 @@ export async function attachBreedImageAction(_previous: BreedEditState, form: Fo
       bytes: new Uint8Array(await file.arrayBuffer()),
       originalName: file.name,
       altFa: text(form, 'altFa'),
+      focus: focusFrom(form, 'image'),
     });
     refresh(breedId);
     return { ok: true, message: 'تصویر نژاد ذخیره شد.' };
