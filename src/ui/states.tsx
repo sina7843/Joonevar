@@ -145,6 +145,24 @@ export function WaitingState({ title, owner, detail }: { title: string; owner: A
 }
 
 /**
+ * DS *SyntheticNotice* bar: a thin neutral strip above every shell in a
+ * non-production build, so no screen of the test environment is mistaken for
+ * real records. The root layout renders it only when `APP_ENV` is not
+ * production; in production it is never sent (CMPB-087).
+ */
+export function SyntheticEnvironmentBar() {
+  return (
+    <div className="hz-synthetic" role="note" aria-label="محیط آزمایشی" data-testid="synthetic-environment">
+      <Icon name="flask" size="md" />
+      <span>
+        <b>محیط آزمایشی</b> — همه داده‌ها ساختگی است. شماره‌های موبایل با <bdi className="hz-id" dir="ltr">0999</bdi> و کدهای ملی
+        از <bdi className="hz-id" dir="ltr">9000000000</bdi> شروع می‌شوند.
+      </span>
+    </div>
+  );
+}
+
+/**
  * Marks a region whose contents are synthetic — DS *SyntheticNotice*. Placeholder
  * data must always be visibly labelled so a demo screen is never mistaken for
  * real records.
