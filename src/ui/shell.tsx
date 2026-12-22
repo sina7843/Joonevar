@@ -14,7 +14,8 @@ import { hasFinderCapability } from '../finder/model.ts';
 import { db } from '../db/client.ts';
 import { findProfile, findResidence } from '../identity/account.ts';
 import { signOutAction } from '../identity/sign-out-action.ts';
-import { unreadCount as countUnread } from '../notifications/service.ts';
+import { listForActor, unreadCount as countUnread } from '../notifications/service.ts';
+import { BellPanel, type BellItem } from './bell-panel.tsx';
 import { ageState, associationQueues, countsByHref, geneticsQueues, reviewClock } from '../operations/service.ts';
 import { ageInDays } from './queue.tsx';
 
@@ -112,20 +113,6 @@ const SkipLink = () => (
     رفتن به محتوای اصلی
   </a>
 );
-
-function Bell({ unread }: { unread: number }) {
-  return (
-    <Link
-      href="/notifications"
-      className="hz-icon-btn"
-      aria-label={'اعلان‌ها' + (unread > 0 ? '، ' + unread.toLocaleString('fa-IR') + ' خوانده‌نشده' : '')}
-    >
-      {/* The bell stays regular; the dot alone says there is something unread (CMPA2-029). */}
-      <Icon name="bell" size="md" />
-      {unread > 0 ? <span className="hz-icon-btn__dot" aria-hidden="true" /> : null}
-    </Link>
-  );
-}
 
 const isCurrent = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + '/');
 
@@ -227,10 +214,19 @@ export async function PublicShell({
   const contexts = switchableContexts(actor.activeRoles);
   const vet = actor.context === 'TRUSTED_VET';
   const tabs = vet ? VET_TABS : PUBLIC_TABS;
-  const [person, unread] = await Promise.all([
+  const [person, unread, latest] = await Promise.all([
     who(actor),
     unreadCount === undefined ? countUnread(db(), actor) : Promise.resolve(unreadCount),
+    listForActor(db(), actor, { page: 1, pageSize: 5 }),
   ]);
+  const bellItems: BellItem[] = latest.items.map((n) => ({
+    id: n.id,
+    titleFa: n.titleFa,
+    bodyFa: n.bodyFa,
+    unread: n.readAt === null,
+    atIso: n.createdAt.toISOString(),
+    whenFa: new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tehran' }).format(n.createdAt),
+  }));
 
   return (
     <>
@@ -262,7 +258,7 @@ export async function PublicShell({
               <Logo size="mobile" />
             </Link>
             <span className="hz-topbar__spacer" />
-            <Bell unread={unread} />
+            <BellPanel unread={unread} items={bellItems} />
             {primaryAction ? (
               <span className="hz-show-lg">
                 <Link className="hz-btn hz-btn--primary" href={primaryAction.href}>
