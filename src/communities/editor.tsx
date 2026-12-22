@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Divider } from '../ui/divider.tsx';
 import { Card } from '../ui/card.tsx';
 import { SectionHeader } from '../ui/section-header.tsx';
 import { Alert } from '../ui/alert.tsx';
@@ -280,7 +281,8 @@ export function CommunityEditor({
           </ul>
         )}
         {canEditContent ? (
-          <div className="mt-lg border-t border-border-subtle pt-lg">
+          <div className="mt-lg space-y-lg">
+            <Divider subtle />
             <h3 className="text-label-sm">افزودن رویداد</h3>
             <EventForm surface={surface} communityId={community.id} provinces={reference.provinces} cities={reference.cities} />
           </div>
@@ -334,7 +336,8 @@ export function CommunityEditor({
                   ))}
                 </ul>
               )}
-              <div className="mt-lg border-t border-border-subtle pt-lg">
+              <div className="mt-lg space-y-lg">
+                <Divider subtle />
                 <h3 className="text-label-sm">نوشته تازه</h3>
                 <PostCreateForm surface={surface} communityId={community.id} />
               </div>

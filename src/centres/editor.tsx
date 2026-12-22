@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Divider } from '../ui/divider.tsx';
 import { Card } from '../ui/card.tsx';
 import { SectionHeader } from '../ui/section-header.tsx';
 import { EmptyState } from '../ui/states.tsx';
@@ -238,7 +239,8 @@ export function CentreEditor({
           </ul>
         )}
         {canEditContent ? (
-          <div className="mt-lg border-t border-border-subtle pt-lg">
+          <div className="mt-lg space-y-lg">
+            <Divider subtle />
             <h3 className="text-label-sm">افزودن شعبه</h3>
             <BranchForm surface={surface} centreId={centre.id} provinces={reference.provinces} cities={reference.cities} />
           </div>
