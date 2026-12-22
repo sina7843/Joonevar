@@ -430,6 +430,9 @@ test('a receipt is corrected in place, then approved, and the custodian ships', 
     // The payer sees the reason on the same receipt and fixes it there.
     await owner.page.goto(BASE_URL + '/pedigree/receipts/' + receiptId, { waitUntil: 'load' });
     assert.equal((await owner.page.getByTestId('receipt-status').textContent())?.trim(), 'نیازمند اصلاح');
+    // K11: the reason, then one action that lands on the form of the same page.
+    assert.equal(await owner.page.getByTestId('correct-and-resend').getAttribute('href'), '#correction');
+    assert.equal(await owner.page.locator('#correction').count(), 1);
     await expectText(owner.page, 'تصویر فیش خوانا نیست');
     await expectText(owner.page, 'فایل قبلی شما حفظ شده است');
     await owner.page.screenshot({ path: path.join(SHOTS, 'receipt-needs-correction.png'), fullPage: true });

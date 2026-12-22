@@ -59,7 +59,7 @@ export function KennelForm({
 }) {
   const [state, submit, pending] = useActionState(saveKennelAction, EMPTY);
   return (
-    <Card>
+    <Card id="correction" className="scroll-mt-s80">
       <SectionHeader title="مشخصات کنل" size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         نشانی کنل برای ارسال پرونده لازم است. نشانی محل سکونت شما جدا و اختیاری است و خالی‌بودن آن مانع ثبت کنل نیست.

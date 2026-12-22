@@ -18,14 +18,17 @@ export function Card({
   className = '',
   variant = 'default',
   as: Tag = 'section',
+  id,
 }: {
   children: ReactNode;
   className?: string;
   variant?: CardVariant;
   as?: 'section' | 'article' | 'div';
+  /** Target of an in-page link. */
+  id?: string;
 }) {
   return (
-    <Tag className={['hz-card', variant === 'default' ? '' : 'hz-card--' + variant, className].join(' ').trim()}>
+    <Tag id={id} className={['hz-card', variant === 'default' ? '' : 'hz-card--' + variant, className].join(' ').trim()}>
       {children}
     </Tag>
   );

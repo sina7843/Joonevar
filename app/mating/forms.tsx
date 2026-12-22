@@ -169,7 +169,7 @@ export function AllocationRuleForm({
   const [type, setType] = useState<AllocationRuleType>(ruleType ?? 'PERCENTAGE');
 
   return (
-    <Card>
+    <Card id="correction" className="scroll-mt-s80">
       <SectionHeader title="توافق تقسیم (Allocation Rule)" size="sm" />
       <p className="mt-md text-caption text-text-secondary" data-testid="pre-birth-note">
         {PRE_BIRTH_RULE_NOTE_FA}

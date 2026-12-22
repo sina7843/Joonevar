@@ -73,7 +73,9 @@ export default async function KycPage() {
       <div className="grid items-start gap-xl lg:grid-cols-12">
         <div className="space-y-xl lg:col-span-7">
           {status === 'NEEDS_CORRECTION' && kyc?.reasonFa ? (
-            <NeedsCorrectionState reason={kyc.reasonFa} correctionHref="/account/kyc" />
+            <Card>
+              <NeedsCorrectionState reason={kyc.reasonFa} reviewer="انجمن" reviewedAt={kyc.reviewedAt} correctionHref="#correction" />
+            </Card>
           ) : null}
 
           {status === 'UNDER_REVIEW' ? (
@@ -112,7 +114,7 @@ export default async function KycPage() {
             * before the case can be submitted at all.
             */}
           {editable ? (
-            <Card>
+            <Card id="correction" className="scroll-mt-s80">
               <p className="hz-overline">مرحله ۱ از ۴</p>
               <h2 className="hz-h3">اطلاعات هویتی</h2>
               <p className="mt-2xs text-caption text-text-secondary">

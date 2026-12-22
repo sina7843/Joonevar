@@ -447,6 +447,8 @@ test('the whole kennel path runs: form, breeds, payment, submission and approval
 
     await owner.page.goto(BASE_URL + '/kennels/' + kennelId, { waitUntil: 'load' });
     assert.equal((await owner.page.getByTestId('kennel-status').textContent())?.trim(), 'نیازمند اصلاح');
+    assert.equal(await owner.page.getByTestId('correct-and-resend').getAttribute('href'), '#correction');
+    assert.equal(await owner.page.locator('#correction').count(), 1);
     await expectText(owner.page, 'نشانی کنل دقیق‌تر شود');
     await expectText(owner.page, 'پرداخت انجام‌شده حفظ شده است');
     // No second payment is offered for the correction.

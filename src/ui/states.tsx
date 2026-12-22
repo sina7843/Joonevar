@@ -1,3 +1,4 @@
+import { Alert } from './alert.tsx';
 import type { ReactNode } from 'react';
 import { ButtonLink } from './button.tsx';
 import { Icon } from './icon.tsx';
@@ -117,19 +118,54 @@ export function PageErrorState({ action, title = 'این صفحه باز نشد'
   );
 }
 
-/** Needs correction: the previous valid data and files are kept (§26). */
-export function NeedsCorrectionState({ reason, correctionHref }: { reason: string; correctionHref: string }) {
+/**
+ * Needs correction (K11): the reviewer's full reason, who asked and when, and
+ * one primary action that jumps to the form on the same page. The previous
+ * valid data and files are kept (§26). The reviewer is named by office, never
+ * by person. Without `correctionHref` (the other party of a case) it only informs.
+ */
+export function NeedsCorrectionState({
+  reason,
+  correctionHref,
+  reviewer,
+  reviewedAt,
+  note = 'اطلاعات و فایل‌های قبلی شما حفظ شده است؛ همین پرونده را اصلاح و دوباره ارسال کنید.',
+  reasonTestId,
+}: {
+  reason: string;
+  correctionHref?: string;
+  reviewer: string;
+  reviewedAt?: Date | null;
+  note?: string;
+  reasonTestId?: string;
+}) {
+  const when = reviewedAt
+    ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tehran' }).format(reviewedAt)
+    : null;
   return (
-    <StateBox
-      role="alert"
-      tone="warning"
-      icon="notePencil"
-      title="نیازمند اصلاح"
-      owner="USER"
-      action={<ButtonLink href={correctionHref}>اصلاح و ارسال دوباره</ButtonLink>}
-    >
-      {reason}
-    </StateBox>
+    <div className="space-y-md" data-testid="needs-correction">
+      <Alert tone="warning" title="دلیل اصلاح">
+        <span className="block" data-testid={reasonTestId}>
+          {reason}
+        </span>
+        <span className="block text-caption text-text-secondary">
+          {reviewer}
+          {reviewedAt && when ? (
+            <>
+              ، <time dateTime={reviewedAt.toISOString()}>{when}</time>
+            </>
+          ) : null}
+        </span>
+      </Alert>
+      {correctionHref ? (
+        <>
+          <p className="text-body-sm">{note}</p>
+          <ButtonLink href={correctionHref} size="lg" block data-testid="correct-and-resend">
+            اصلاح و ارسال دوباره
+          </ButtonLink>
+        </>
+      ) : null}
+    </div>
   );
 }
 

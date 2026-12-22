@@ -107,7 +107,7 @@ export function ReceiptForms({
 
   return (
     <>
-      <Card>
+      <Card id="correction" className="scroll-mt-s80">
         <SectionHeader title="تصویر فیش" size="sm" as="h3" />
         <form action={upload} className="mt-lg space-y-lg" data-testid="receipt-upload-form">
           <input type="hidden" name="receiptId" value={receiptId} />

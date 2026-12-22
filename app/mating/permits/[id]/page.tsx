@@ -8,6 +8,7 @@ import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { ActionOwner, Identifier, StatusBadge, type ActionOwnerKind } from '../../../../src/ui/status.tsx';
+import { NeedsCorrectionState } from '../../../../src/ui/states.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { readMoney } from '../../../../src/settings/service.ts';
 import { formatTomanFa } from '../../../../src/domain/money.ts';
@@ -124,7 +125,18 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
               <Identifier label="شماره مجوز" value={permit.permitNo} />
             </div>
           ) : null}
-          {permit.reasonFa ? (
+          {permit.status === 'NEEDS_CORRECTION' ? (
+            <div className="mt-lg">
+              <NeedsCorrectionState
+                reason={permit.reasonFa ?? 'دلیل ثبت نشده است.'}
+                reasonTestId="permit-reason"
+                reviewer="انجمن"
+                reviewedAt={permit.reviewedAt}
+                note="توافق و پرداخت این پرونده حفظ شده است؛ همین پرونده را اصلاح و دوباره ارسال کنید."
+                correctionHref={isInitiator ? '#correction' : undefined}
+              />
+            </div>
+          ) : permit.reasonFa ? (
             <p className="mt-lg text-body-sm" data-testid="permit-reason">
               {permit.reasonFa}
             </p>

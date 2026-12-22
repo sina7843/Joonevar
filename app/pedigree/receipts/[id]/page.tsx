@@ -8,7 +8,8 @@ import { AppError } from '../../../../src/domain/errors.ts';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
+import { ActionOwner, Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
+import { NeedsCorrectionState } from '../../../../src/ui/states.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { animals } from '../../../../src/db/schema/animals.ts';
 import { samples } from '../../../../src/db/schema/clinical.ts';
@@ -82,15 +83,23 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
               <StatusBadge status={receipt.status} />
             </span>
           </div>
-          {receipt.reasonFa ? (
+          {receipt.reasonFa && receipt.status !== 'NEEDS_CORRECTION' ? (
             <p className="mt-md text-body-sm" data-testid="receipt-reason">
               {receipt.reasonFa}
             </p>
           ) : null}
           {receipt.status === 'NEEDS_CORRECTION' ? (
-            <p className="mt-sm text-caption text-text-secondary">
-              فایل قبلی شما حفظ شده است؛ همین فیش را اصلاح و دوباره ارسال کنید.
-            </p>
+            <div className="mt-lg space-y-md">
+              <ActionOwner owner="USER" />
+              <NeedsCorrectionState
+                reason={receipt.reasonFa ?? 'دلیل ثبت نشده است.'}
+                reasonTestId="receipt-reason"
+                reviewer="مرکز ژنتیک"
+                reviewedAt={receipt.reviewedAt}
+                note="فایل قبلی شما حفظ شده است؛ همین فیش را اصلاح و دوباره ارسال کنید."
+                correctionHref="#correction"
+              />
+            </div>
           ) : null}
           {receipt.status === 'APPROVED' ? (
             <Alert tone="info" title="پرداخت صدور سند جداست">
@@ -128,7 +137,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
 
         {receipt.fileId ? (
           <Card>
-            <p className="text-body-sm">
+            <SectionHeader title="مدارک" size="sm" as="h3" />
+            <p className="mt-md text-body-sm">
               <Link href={'/api/files/' + receipt.fileId} className="hz-link" data-testid="receipt-file-link">
                 مشاهده فیش بارگذاری‌شده
               </Link>

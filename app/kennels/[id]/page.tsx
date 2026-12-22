@@ -7,6 +7,7 @@ import { PublicShell } from '../../../src/ui/shell.tsx';
 import { Card } from '../../../src/ui/card.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { ActionOwner, StatusBadge } from '../../../src/ui/status.tsx';
+import { NeedsCorrectionState } from '../../../src/ui/states.tsx';
 import { db } from '../../../src/db/client.ts';
 import { readMoney } from '../../../src/settings/service.ts';
 import { formatTomanFa } from '../../../src/domain/money.ts';
@@ -94,15 +95,22 @@ export default async function KennelPage({ params }: { params: Promise<{ id: str
               <ActionOwner owner={kennel.status === 'UNDER_REVIEW' ? 'ASSOCIATION' : 'USER'} />
             </div>
           ) : null}
-          {kennel.reasonFa ? (
+          {kennel.reasonFa && kennel.status !== 'NEEDS_CORRECTION' ? (
             <p className="mt-lg text-body-sm" data-testid="kennel-reason">
               {kennel.reasonFa}
             </p>
           ) : null}
           {kennel.status === 'NEEDS_CORRECTION' ? (
-            <p className="mt-sm text-caption text-text-secondary">
-              اطلاعات واردشده و پرداخت انجام‌شده حفظ شده است؛ همین پرونده را اصلاح و دوباره ارسال کنید.
-            </p>
+            <div className="mt-lg">
+              <NeedsCorrectionState
+                reason={kennel.reasonFa ?? 'دلیل ثبت نشده است.'}
+                reasonTestId="kennel-reason"
+                reviewer="انجمن"
+                reviewedAt={kennel.reviewedAt}
+                note="اطلاعات واردشده و پرداخت انجام‌شده حفظ شده است؛ همین پرونده را اصلاح و دوباره ارسال کنید."
+                correctionHref="#correction"
+              />
+            </div>
           ) : null}
           {kennel.status === 'APPROVED' ? (
             <Alert tone="success" title="نقش پرورش‌دهنده فعال است">

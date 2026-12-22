@@ -113,7 +113,7 @@ export function PatternGallery() {
           owner="ASSOCIATION"
           detail="زمان ثابتی برای پایان بررسی وعده داده نمی‌شود."
         />
-        <NeedsCorrectionState reason="تصویر ارسالی خوانا نیست؛ داده و فایل معتبر قبلی حفظ شده است." correctionHref="/dev/patterns" />
+        <NeedsCorrectionState reason="تصویر ارسالی خوانا نیست؛ داده و فایل معتبر قبلی حفظ شده است." reviewer="انجمن" correctionHref="/dev/patterns" />
         <NetworkErrorState retryHref="/dev/patterns" />
         <Alert tone="warning" title="هشدار فاصله جفت‌گیری">
           آخرین تاریخ تأییدشده دوطرفه ۱۰ شهریور ۱۴۰۵ است و بازه هشدار تا ۱۰ اسفند ۱۴۰۵ ادامه دارد. ادامه مسیر

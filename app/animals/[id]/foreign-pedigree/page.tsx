@@ -78,7 +78,9 @@ export default async function ForeignPedigreePage({ params }: { params: Promise<
         ) : null}
 
         {status === 'NEEDS_CORRECTION' && record?.reasonFa ? (
-          <NeedsCorrectionState reason={record.reasonFa} correctionHref={'/animals/' + id + '/foreign-pedigree'} />
+          <Card>
+            <NeedsCorrectionState reason={record.reasonFa} reviewer="انجمن" reviewedAt={record.reviewedAt} correctionHref="#correction" />
+          </Card>
         ) : null}
 
         {status === 'REJECTED' && record?.reasonFa ? (
@@ -101,7 +103,7 @@ export default async function ForeignPedigreePage({ params }: { params: Promise<
 
         {editable ? (
           <>
-            <Card>
+            <Card id="correction" className="scroll-mt-s80">
               <SectionHeader title="اطلاعات مدرک" size="sm" as="h3" />
               <div className="mt-lg">
                 <ForeignDetailsForm
