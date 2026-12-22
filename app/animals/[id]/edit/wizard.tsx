@@ -10,6 +10,7 @@ import { Stepper } from '../../../../src/ui/stepper.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { BreedPicker } from '../../../../src/ui/breed-picker.tsx';
+import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import {
   registerAnimalAction,
   registerMissingParentAction,
@@ -591,7 +592,7 @@ export function AnimalWizard({
                   {
                     key: 'تاریخ تولد',
                     value: animal.birthDate ? (
-                      <bdi dir="ltr">{animal.birthDate + (animal.birthDateApproximate ? ' ~' : '')}</bdi>
+                      <>{formatCivilDateFa(animal.birthDate) + (animal.birthDateApproximate ? ' (تقریبی)' : '')}</>
                     ) : null,
                   },
                   { key: 'رنگ', value: animal.color },
