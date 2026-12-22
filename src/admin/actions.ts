@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { db } from '../db/client.ts';
 import { guardRoute } from '../authz/guard.ts';
 import { AppError, staleOf } from '../domain/errors.ts';
@@ -21,6 +22,8 @@ const field = (form: FormData, name: string): string => String(form.get(name) ??
  * sections are revalidated too.
  */
 export async function mergeRecordAction(_previous: MergeFormState, form: FormData): Promise<MergeFormState> {
+  let done: string | null = null;
+  const kind = field(form, 'kind');
   try {
     const guard = await guardRoute('/admin/merge');
     if (!guard.ok) throw guard.denied;
@@ -34,13 +37,17 @@ export async function mergeRecordAction(_previous: MergeFormState, form: FormDat
       primaryId: field(form, 'primaryId'),
       expectedVersion: Number(version ?? ''),
       reason: field(form, 'reason'),
+      choices: Object.fromEntries([...form.entries()].flatMap(([key, value]) => (key.startsWith('choice:') ? [[key.slice(7), String(value)]] : []))),
+      expectedPrimaryVersion: Number(field(form, 'primaryVersion')),
     });
+    done = row.id;
 
     revalidatePath('/admin/merge', 'layout');
     for (const path of ['/veterinarians', '/centers', '/associations']) revalidatePath(path, 'layout');
-    return { ok: true, message: '«' + row.nameFa + '» به‌عنوان تکراری ثبت شد و نشانی‌اش به رکورد اصلی اشاره می‌کند.' };
   } catch (error) {
     if (error instanceof AppError) return { ok: false, message: error.message, ...staleOf(error) };
     throw error;
   }
+  // The compared pair no longer exists; the page says what was done and links the primary.
+  redirect('/admin/merge?kind=' + kind + '&done=' + done);
 }

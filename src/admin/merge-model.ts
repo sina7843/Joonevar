@@ -63,6 +63,36 @@ export function mergeProblem(input: MergeCheck): string | null {
   return null;
 }
 
+export type MergeChoice = 'KEPT' | 'DUPLICATE';
+
+/**
+ * One row of the field-by-field comparison (DS *MergeTool*, DEC-0267).
+ *
+ *  - CHOOSE: the two records disagree; `preset` is set only when one side is empty;
+ *  - SAME: nothing to decide (`kept` is null when neither record has a value);
+ *  - LOCKED: a fact a reviewer verified or the account owns, always the primary's.
+ */
+export interface MergeFieldRow {
+  readonly key: string;
+  readonly labelFa: string;
+  readonly state: 'CHOOSE' | 'SAME' | 'LOCKED';
+  readonly kept: string | null;
+  readonly duplicate: string | null;
+  readonly preset: MergeChoice | null;
+  readonly ltr: boolean;
+}
+
+/** Why these choices cannot be applied, or null. The browser and the service ask the same question. */
+export function choiceProblem(rows: readonly MergeFieldRow[], choices: Readonly<Record<string, string>>): string | null {
+  for (const row of rows) {
+    if (row.state !== 'CHOOSE') continue;
+    const choice = choices[row.key];
+    if (choice !== 'KEPT' && choice !== 'DUPLICATE') return 'برای «' + row.labelFa + '» یکی از دو مقدار را انتخاب کنید.';
+    if (choice === 'DUPLICATE' && row.duplicate === null) return 'مقدار «' + row.labelFa + '» در رکورد تکراری خالی است و جای مقدار اصلی را نمی‌گیرد.';
+  }
+  return null;
+}
+
 /** The address a merged record sends a visitor to. */
 export const primaryPathOf = (kind: MergeKind, primarySlug: string): string => MERGE_KIND_PATH[kind] + primarySlug;
 
