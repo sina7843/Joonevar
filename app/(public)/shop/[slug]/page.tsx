@@ -199,7 +199,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
                   <p className="hz-body-sm" data-testid="product-order-note">
                     برای افزودن به سبد خرید وارد حساب خود شوید.
                   </p>
-                  <ButtonLink href={'/login?returnTo=' + encodeURIComponent(product.path)} tone="secondary" size="sm" iconStart="signIn">
+                  <ButtonLink href={'/login?returnTo=' + encodeURIComponent(product.path)} tone="secondary" size="sm" iconStart="signIn" mirrorIcon>
                     ورود / ثبت‌نام
                   </ButtonLink>
                 </div>
@@ -315,7 +315,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
 
       <p className="hz-body-sm">
         <Link href="/shop" className="hz-link hz-link--standalone" data-testid="back-to-shop">
-          <Icon name="arrowRight" size="xs" />
+          <Icon name="arrowLeft" size="xs" mirror />
           بازگشت به فروشگاه
         </Link>
       </p>

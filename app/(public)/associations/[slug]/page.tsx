@@ -236,7 +236,7 @@ export default async function CommunityPage({ params }: Params) {
                   className="hz-btn hz-btn--secondary hz-btn--block"
                   data-testid="community-membership-link"
                 >
-                  <Icon name="arrowSquareOut" size="sm" />
+                  <Icon name="arrowSquareOut" size="sm" mirror />
                   صفحه عضویت {kindFa}
                   <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                 </a>

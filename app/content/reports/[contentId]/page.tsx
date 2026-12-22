@@ -83,7 +83,7 @@ export default async function ContentReportDetailPage({ params }: { params: Prom
           {publicPath && (data.publicState === 'VISIBLE' || data.publicState === 'ARCHIVED') ? (
             <Link href={publicPath + '/' + item.slug} className="hz-link hz-link--standalone">
               مشاهده در سایت
-              <Icon name="arrowSquareOut" size="xs" />
+              <Icon name="arrowSquareOut" size="xs" mirror />
             </Link>
           ) : null}
         </p>

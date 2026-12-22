@@ -104,7 +104,7 @@ export default async function PublicMatingProfilePage({ params }: { params: Prom
               می‌شود.
             </p>
             {!actor ? (
-              <ButtonLink href={loginHref} block iconStart="signIn">
+              <ButtonLink href={loginHref} block iconStart="signIn" mirrorIcon>
                 ورود برای ارسال درخواست
               </ButtonLink>
             ) : ownProfile ? (

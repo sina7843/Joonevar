@@ -216,7 +216,7 @@ export function MobileMenu({
             <nav className="hz-mobile-menu__body" aria-label="منوی سایت">
               <Link className="hz-accordion-row" href="/" aria-current={pathname === '/' ? 'page' : undefined}>
                 خانه
-                <Icon name="caretLeft" size="sm" />
+                <Icon name="caretRight" size="sm" mirror />
               </Link>
               {groups.map((group) => {
                 const isOpen = expanded === group.id;
@@ -259,7 +259,7 @@ export function MobileMenu({
                   aria-current={isCurrent(pathname, verify.href) ? 'page' : undefined}
                 >
                   {verify.label}
-                  <Icon name="caretLeft" size="sm" />
+                  <Icon name="caretRight" size="sm" mirror />
                 </Link>
               ) : null}
             </nav>
