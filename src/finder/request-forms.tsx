@@ -1,5 +1,6 @@
 'use client';
 
+import { OtpField } from '../ui/otp-field.tsx';
 import { useActionState, useState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
@@ -262,8 +263,10 @@ export function ConfirmContractForm({ requestId, contractId, number, contentHash
           <input type="hidden" name="number" value={number} />
           <input type="hidden" name="contentHash" value={contentHash} />
           <input type="hidden" name="otpId" value={current} />
-          <div className="min-w-[10rem]">
-            <TextField label="کد شش‌رقمی" name="code" required inputMode="numeric" ltr maxLength={6} autoComplete="one-time-code" data-testid="finder-contract-otp" />
+          {/* DS OtpField for the one-time contract code (CMPA1-053): six boxes, paste spreads, digits folded. */}
+          <div className="hz-otp-field">
+            <p className="hz-field__label">کد تأیید ۶ رقمی همین نسخه</p>
+            <OtpField name="code" label="کد تأیید ۶ رقمی همین نسخه" testId="finder-contract-otp" />
           </div>
           <Button type="submit" disabled={pending} data-testid="finder-contract-approve">
             تأیید همین نسخه

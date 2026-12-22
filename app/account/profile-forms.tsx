@@ -1,5 +1,6 @@
 'use client';
 
+import { OtpField } from '../../src/ui/otp-field.tsx';
 import { useActionState } from 'react';
 import { Alert } from '../../src/ui/alert.tsx';
 import { ActionRow, Button } from '../../src/ui/button.tsx';
@@ -201,7 +202,10 @@ export function MobileChangeForm({ currentMobile }: { currentMobile: string }) {
         <form action={confirmSubmit} className="space-y-lg border-t border-border-subtle pt-xl" data-testid="confirm-mobile-change">
           <Result state={confirmState} />
           <input type="hidden" name="challengeId" value={challengeId} />
-          <TextField label="کد تأیید شماره جدید" name="code" required ltr inputMode="numeric" data-testid="change-code" />
+          <div className="hz-otp-field">
+            <p className="hz-field__label">کد تأیید شماره جدید</p>
+            <OtpField name="code" label="کد تأیید شماره جدید" testId="change-code" />
+          </div>
           <ActionRow
             primary={
               <Button type="submit" loading={confirmPending} disabled={confirmPending} loadingLabel="در حال بررسی…" data-testid="confirm-change">
