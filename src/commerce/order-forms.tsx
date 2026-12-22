@@ -2,11 +2,11 @@
 
 import { MoneyField } from '../ui/money-field.tsx';
 import { useActionState } from 'react';
-import { Button } from '../ui/button.tsx';
+import { Button, StickyActionBar } from '../ui/button.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { QuantityStepper } from '../ui/quantity-stepper.tsx';
 import { Alert } from '../ui/alert.tsx';
-import { SelectField, TextAreaField, TextField } from '../ui/field.tsx';
+import { MobileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { SUB_ORDER_STATUS_FA, type SubOrderStatus } from './order-model.ts';
 import { SHIPPING_METHOD_KINDS, SHIPPING_METHOD_KIND_FA } from './fulfilment-model.ts';
 
@@ -167,14 +167,7 @@ export function CheckoutForm({
       ))}
       <Result state={state} testId="checkout-result" />
       <TextField label="نام گیرنده" name="recipientName" required data-testid="checkout-name" />
-      <TextField
-        label="شماره تماس گیرنده"
-        name="recipientPhone"
-        required
-        ltr
-        inputMode="numeric"
-        data-testid="checkout-phone"
-      />
+      <MobileField label="شماره تماس گیرنده" name="recipientPhone" required testId="checkout-phone" />
       <TextField label="استان" name="province" defaultValue={defaults.provinceFa ?? ''} data-testid="checkout-province" />
       <TextField label="شهر" name="city" defaultValue={defaults.cityFa ?? ''} data-testid="checkout-city" />
       <TextAreaField
@@ -194,12 +187,21 @@ export function CheckoutForm({
         data-testid="checkout-postal"
       />
       <TextAreaField label="توضیح برای فروشنده" name="note" rows={2} data-testid="checkout-note" />
-      <p className="text-label-lg" data-testid="checkout-total">
+      {/* DS OrderSummary foot (CMPB-047): the total is announced when it changes, and on phones it stays with the pay button. */}
+      <p className="text-label-lg" aria-live="polite" data-testid="checkout-total">
         {totalKnown ? 'مبلغ قابل پرداخت: ' + totalToman.toLocaleString('fa-IR') + ' تومان' : 'مبلغ قابل پرداخت پس از اعلام هزینه ارسال همه فروشگاه‌ها معلوم می‌شود.'}
       </p>
-      <Button type="submit" disabled={pending || blocked || !totalKnown} data-testid="checkout-submit">
-        تأیید و پرداخت
-      </Button>
+      <StickyActionBar
+        label="پرداخت سفارش"
+        context="جمع سفارش"
+        total={totalKnown ? totalToman.toLocaleString('fa-IR') + ' تومان' : 'تعیین‌نشده'}
+        totalUnset={!totalKnown}
+        note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید."
+      >
+        <Button type="submit" size="lg" block disabled={pending || blocked || !totalKnown} loading={pending} loadingLabel="در حال انتقال به درگاه…" data-testid="checkout-submit">
+          {totalKnown ? 'پرداخت ' + totalToman.toLocaleString('fa-IR') + ' تومان' : 'تأیید و پرداخت'}
+        </Button>
+      </StickyActionBar>
     </form>
   );
 }
