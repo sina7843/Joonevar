@@ -10,7 +10,6 @@ import { Alert } from '../../../src/ui/alert.tsx';
 import { ActionOwner, Identifier } from '../../../src/ui/status.tsx';
 import { ReferralStatusBadge, RequestStatusBadge } from '../status-badges.tsx';
 import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../src/ui/page-crumbs.tsx';
 import { KeyValueList } from '../../../src/ui/key-value.tsx';
 import { db } from '../../../src/db/client.ts';
 import { ownerRequest } from '../../../src/vets/visits.ts';
@@ -83,16 +82,13 @@ export default async function RequestPage({
       pathname={'/requests/' + id}
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            title={title}
+            crumbs={[
               { name: 'خانه', href: '/dashboard' },
               { name: 'درخواست‌ها', href: '/requests' },
               { name: referral?.code ?? SERVICE_TYPE_FA[request.serviceType] },
             ]}
-          />
-          <PageHeader
-            title={title}
-            back={{ href: '/requests' }}
             aside={
               <span data-testid="request-status">
                 <RequestStatusBadge status={request.status} />

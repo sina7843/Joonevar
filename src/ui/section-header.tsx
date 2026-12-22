@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PageCrumbs } from './page-crumbs.tsx';
 import type { ReactNode } from 'react';
 import { Icon } from './icon.tsx';
 import { ActionRow } from './button.tsx';
@@ -64,8 +65,14 @@ export function PageHeader({
   aside,
   level = 'h1',
   size = 'h1',
+  crumbs,
 }: {
   title: ReactNode;
+  /**
+   * The trail inside the header (CMPB-091): shown from 768; below it the
+   * mobile «بازگشت» is built from the last linked crumb unless `back` is given.
+   */
+  crumbs?: ReadonlyArray<{ name: string; href?: string }>;
   meta?: readonly ReactNode[];
   actions?: ReactNode;
   /** The page's one main action: in the header ≥768, a sticky bottom row <768. */
@@ -77,9 +84,16 @@ export function PageHeader({
   size?: 'h1' | 'h2' | 'h3';
 }) {
   const Tag = level;
+  const parent = crumbs ? [...crumbs].reverse().find((crumb) => crumb.href) : undefined;
+  if (!back && parent?.href) back = { href: parent.href, label: parent.name };
   return (
     <header className="hz-page-header">
       <div className="hz-page-header__text">
+        {crumbs ? (
+          <span className="hz-show-md">
+            <PageCrumbs items={crumbs} />
+          </span>
+        ) : null}
         {back ? (
           <Link className="hz-page-header__back hz-page-header__back--mobile" href={back.href}>
             <Icon name="arrowLeft" size="sm" mirror />
