@@ -278,33 +278,44 @@ test('the role switcher shows only active public contexts and switching is check
     }
   }
 
-  // Breeder: exactly two chips, and no operational context among them.
+  // Breeder on a phone: the «پروفایل» tab carries exactly two modes, and no operational context.
   {
     const context = await signIn('breeder', VIEWPORTS.mobileReference);
     const page = await context.newPage();
     try {
-      await page.goto(BASE_URL + '/dashboard', { waitUntil: 'load' });
-      const chips = page.locator('[data-testid="role-switcher"] button');
+      await page.goto(BASE_URL + '/account/profile', { waitUntil: 'load' });
+      const chips = page.locator('[data-testid="role-switcher"] button:visible');
       assert.equal(await chips.count(), 2);
       const contexts = await chips.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-context')));
       assert.deepEqual(contexts, ['USER', 'BREEDER']);
       await page.screenshot({ path: path.join(SHOTS, 'role-switcher.png'), fullPage: true });
 
-      await page.locator('[data-context="BREEDER"]').click();
-      await page.waitForLoadState('load');
-      assert.equal(await page.locator('[data-context="BREEDER"]').getAttribute('aria-current'), 'true');
+      await Promise.all([page.waitForURL('**/dashboard'), page.locator('[data-context="BREEDER"]:visible').click()]);
+      await page.goto(BASE_URL + '/account/profile', { waitUntil: 'load' });
+      assert.equal(await page.locator('[data-context="BREEDER"]:visible').getAttribute('aria-current'), 'true');
     } finally {
       await context.close();
     }
   }
 
-  // The superadmin fixture has no public extra role, so its switcher is absent.
+  // The superadmin has one public mode; its environments are plain links to
+  // separate shells in their own group, never entries of the role switch (D10, D11).
   {
-    const context = await signIn('superadmin', VIEWPORTS.mobileReference);
+    const context = await signIn('superadmin', { width: 1440, height: 900 });
     const page = await context.newPage();
     try {
       await page.goto(BASE_URL + '/dashboard', { waitUntil: 'load' });
-      assert.equal(await page.getByTestId('role-switcher').count(), 0);
+      await page.getByTestId('account-name').click();
+      const modes = page.locator('[data-testid="role-switcher"] button');
+      assert.deepEqual(await modes.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-context'))), ['USER']);
+      const environments = page.locator('[data-testid="ops-environments"] a');
+      assert.deepEqual(await environments.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href'))), ['/admin', '/market']);
+      await page.screenshot({ path: path.join(SHOTS, 'account-menu.png') });
+
+      // A disclosure: Escape closes it and gives focus back to its button.
+      await page.keyboard.press('Escape');
+      assert.equal(await page.getByTestId('account-menu').isVisible(), false);
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-testid')), 'account-name');
     } finally {
       await context.close();
     }

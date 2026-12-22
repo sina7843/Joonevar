@@ -15,6 +15,7 @@ import { mapApiKey } from '../../../src/adapters/integration-settings.ts';
 import { IdentityForm, ResidenceForm } from '../profile-forms.tsx';
 import { signOutAction } from '../../../src/identity/sign-out-action.ts';
 import { Button, ButtonLink } from '../../../src/ui/button.tsx';
+import { RoleSwitcher, hasRoleChoice } from '../../../src/ui/role-switcher.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,6 +90,16 @@ export default async function ProfilePage() {
           </div>
         </div>
       </Card>
+
+      {/* Below 1024 there is no account menu: the «پروفایل» tab carries its role rows (AccountMenu › Mobile). */}
+      {hasRoleChoice(actor.activeRoles) ? (
+        <Card className="lg:hidden">
+          <SectionHeader size="sm" title="نقش‌ها و محیط‌ها" />
+          <div className="mt-sm">
+            <RoleSwitcher activeRoles={actor.activeRoles} active={actor.context} idBase="profile" />
+          </div>
+        </Card>
+      ) : null}
 
       <Card>
         <SectionHeader size="sm" title="اطلاعات هویتی" />

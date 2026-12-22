@@ -8,14 +8,16 @@ import { Logo } from './logo.tsx';
 import { PageHeader } from './section-header.tsx';
 import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
-import { RoleSwitcher, CONTEXT_LABEL_FA } from './role-switcher.tsx';
+import { RoleSwitcher, CONTEXT_LABEL_FA, environmentName, hasRoleChoice } from './role-switcher.tsx';
 import { Avatar } from './avatar.tsx';
-import { AccountPopover, NavDrawer, SidebarCollapse, SidebarNav, type ShellNavSection } from './shell-client.tsx';
-import { switchableContexts, type Actor, type ActorContextName } from '../authz/actor.ts';
+import { AccountPopover, NavDrawer, SidebarCollapse, SidebarNav, SignOutRow, type ShellNavSection } from './shell-client.tsx';
+import type { Actor, ActorContextName } from '../authz/actor.ts';
 import { canReadSettingGroup } from '../authz/policy.ts';
 import { hasMarketplaceCapability } from '../marketplace/model.ts';
 import { hasFinderCapability } from '../finder/model.ts';
+import { eq } from 'drizzle-orm';
 import { db } from '../db/client.ts';
+import { accounts } from '../db/schema/core.ts';
 import { findProfile, findResidence } from '../identity/account.ts';
 import { signOutAction } from '../identity/sign-out-action.ts';
 import { listForActor, unreadCount as countUnread } from '../notifications/service.ts';
@@ -74,44 +76,86 @@ function initialsOf(name: string): string {
   return words.length === 0 ? 'ح' : words.slice(0, 2).map((word) => word.charAt(0)).join('\u200c');
 }
 
-async function who(actor: Actor): Promise<{ name: string; initial: string; avatarFileId: string | null; role: string; roleCity: string }> {
-  const [profile, residence] = await Promise.all([findProfile(db(), actor.accountId), findResidence(db(), actor.accountId)]);
+interface Person {
+  readonly name: string;
+  readonly initial: string;
+  readonly avatarFileId: string | null;
+  readonly role: string;
+  readonly roleCity: string;
+  readonly mobile: string | null;
+}
+
+async function who(actor: Actor): Promise<Person> {
+  const [profile, residence, [account]] = await Promise.all([
+    findProfile(db(), actor.accountId),
+    findResidence(db(), actor.accountId),
+    db().select({ mobile: accounts.mobile }).from(accounts).where(eq(accounts.id, actor.accountId)),
+  ]);
   const name = profile === null ? 'حساب من' : profile.firstName + ' ' + profile.lastName;
   const roleFa = CONTEXT_LABEL_FA[actor.context as ActorContextName];
   // PublicShell user box: «نقش · شهر», the role alone when no city is on file (SHL-024).
-  return { name, initial: initialsOf(name), avatarFileId: profile?.avatarFileId ?? null, role: roleFa, roleCity: residence?.city ? roleFa + '، ' + residence.city : roleFa };
+  return {
+    name,
+    initial: initialsOf(name),
+    avatarFileId: profile?.avatarFileId ?? null,
+    role: roleFa,
+    roleCity: residence?.city ? roleFa + '، ' + residence.city : roleFa,
+    mobile: account?.mobile ?? null,
+  };
 }
 
-/** The account popover's items: the panel, the profile and the way out. */
-function AccountItems({ flat = false }: { flat?: boolean }) {
-  // `flat`: plain rows in the navigation drawer's foot, not menu items of a popover.
-  const role = flat ? undefined : 'menuitem';
-  // In the popover each row is presentation only; the link/button is the item (CMPB-034).
-  const li = flat ? undefined : ('none' as const);
+/**
+ * DS *AccountMenu* panel: who is signed in, the account links, the roles and
+ * environments when there is a choice, and «خروج» last. The same rows are the
+ * popover's content and the foot of the operational navigation drawer.
+ */
+function AccountItems({ actor, person, environment, idBase }: { actor: Actor; person: Person; environment?: string; idBase: string }) {
+  const links: readonly { href: string; label: string; icon: IconName }[] = [
+    { href: '/account/profile', label: 'پروفایل', icon: 'user' },
+    // The operational top bar leaves out the citizen's own KYC (AccountMenu preview).
+    ...(environment ? [] : [{ href: '/account/kyc', label: 'احراز هویت', icon: 'identificationCard' as const }]),
+    { href: '/notifications', label: 'اعلان‌ها', icon: 'bell' },
+  ];
   return (
-    <ul className="hz-menu__list">
-      <li role={li}>
-        <Link className="hz-menu__action" href="/dashboard" role={role}>
-          <Icon name="house" size="sm" />
-          <span className="hz-menu__action-label">پنل من</span>
-        </Link>
-      </li>
-      <li role={li}>
-        <Link className="hz-menu__action" href="/account/profile" role={role}>
-          <Icon name="user" size="sm" />
-          <span className="hz-menu__action-label">پروفایل</span>
-        </Link>
-      </li>
-      <li className="hz-menu__sep" role={flat ? undefined : 'separator'} />
-      <li role={li}>
-        <form action={signOutAction}>
-          <button type="submit" className="hz-menu__action" role={role} data-testid="header-sign-out">
-            <Icon name="signOut" size="sm" mirror />
-            <span className="hz-menu__action-label">خروج از حساب</span>
-          </button>
-        </form>
-      </li>
-    </ul>
+    <>
+      <div className="hz-menu__head">
+        <Avatar initial={person.initial} fileId={person.avatarFileId} />
+        <span className="hz-menu__head-text">
+          <span className="hz-menu__head-name">{person.name}</span>
+          <span className="hz-menu__head-sub">
+            {person.role}
+            {person.mobile ? (
+              <>
+                {'، '}
+                <bdi className="hz-id" dir="ltr">
+                  {person.mobile}
+                </bdi>
+              </>
+            ) : null}
+          </span>
+        </span>
+      </div>
+      <ul className="hz-menu__list">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link className="hz-menu__action" href={link.href}>
+              <Icon name={link.icon} size="sm" />
+              <span className="hz-menu__action-label">{link.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {hasRoleChoice(actor.activeRoles) ? (
+        <>
+          <div className="hz-menu__sep" role="separator" />
+          <RoleSwitcher activeRoles={actor.activeRoles} active={actor.context} environment={environment} idBase={idBase} />
+        </>
+      ) : null}
+      <div className="hz-menu__sep" role="separator" />
+      <form action={signOutAction}>
+        <SignOutRow />
+      </form>
+    </>
   );
 }
 
@@ -229,7 +273,6 @@ export async function PublicShell({
   header?: ReactNode;
   children: ReactNode;
 }) {
-  const contexts = switchableContexts(actor.activeRoles);
   const vet = actor.context === 'TRUSTED_VET';
   const tabs = vet ? VET_TABS : PUBLIC_TABS;
   const [person, unread, latest, vetWaiting, spaces] = await Promise.all([
@@ -269,7 +312,7 @@ export async function PublicShell({
             label="ناوبری حساب"
           />
           <AccountPopover variant="sidebar" name={person.name} role={person.roleCity} initial={person.initial} avatarFileId={person.avatarFileId}>
-            <AccountItems />
+            <AccountItems actor={actor} person={person} idBase="acct" />
           </AccountPopover>
         </aside>
 
@@ -304,7 +347,6 @@ export async function PublicShell({
           </header>
 
           <main id="main" tabIndex={-1} className="hz-main__inner flex-1 outline-none">
-            {contexts.length > 1 ? <RoleSwitcher contexts={contexts} active={actor.context} returnTo={pathname} /> : null}
             {/* No page-specific header: the title still gets the DS PageHeader, not a bare h1 (CMPB-089). */}
             {header ?? <PageHeader title={title} />}
             <div className="space-y-xl">{children}</div>
@@ -339,23 +381,9 @@ export async function PublicShell({
 
 /* ──────────────────────────────── OpsShell ───────────────────────────────── */
 
-/** Environment label per context, shown under the logo (`hz-sidebar__env`). */
-/**
- * The environment is named by where it lives, not by the role (SHL-004): every
- * marketplace role and the superadmin share «بازار» under /market.
- */
-const ENV_BY_HOME: Readonly<Record<string, string>> = {
-  '/assoc': 'انجمن',
-  '/genetics': 'مرکز ژنتیک',
-  '/admin': 'مدیریت سامانه',
-  '/market': 'بازار',
-  '/content': 'محتوا',
-  '/author': 'نویسندگی',
-  '/review/vets': 'بررسی',
-};
-
+/** The environment is named by where it lives, not by the role (SHL-004). */
 function environmentShort(nav: readonly NavItem[], context: ActorContextName): string {
-  return ENV_BY_HOME[nav[0]?.href ?? ''] ?? CONTEXT_LABEL_FA[context];
+  return environmentName(nav[0]?.href) ?? CONTEXT_LABEL_FA[context];
 }
 
 const SIDEBAR_COOKIE = 'hz-ops-side';
@@ -498,7 +526,7 @@ export async function OpsShell({
             </nav>
             <span className="hz-show-md">
               <AccountPopover variant="topbar" name={person.name} role={person.role} initial={person.initial} avatarFileId={person.avatarFileId}>
-                <AccountItems />
+                <AccountItems actor={actor} person={person} environment={home?.href} idBase="acct" />
               </AccountPopover>
             </span>
             <span className="hz-hide-lg">
@@ -512,18 +540,7 @@ export async function OpsShell({
                     <p className="hz-sidebar__env">{env}</p>
                   </>
                 }
-                foot={
-                  <>
-                    <div className="hz-sidebar__user">
-                      <Avatar initial={person.initial} fileId={person.avatarFileId} size="sm" />
-                      <span className="hz-sidebar__user-text">
-                        <span className="hz-sidebar__user-name">{person.name}</span>
-                        <span className="hz-sidebar__user-role">{person.role}</span>
-                      </span>
-                    </div>
-                    <AccountItems flat />
-                  </>
-                }
+                foot={<AccountItems actor={actor} person={person} environment={home?.href} idBase="acct-drawer" />}
               >
                 <SidebarNav sections={sections} pathname={pathname} dense={false} label={env} />
               </NavDrawer>

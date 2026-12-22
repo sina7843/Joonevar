@@ -63,15 +63,27 @@ export function DesktopNav({ groups, verify }: { groups: readonly ResolvedNavGro
   }, [open]);
 
   return (
-    <nav ref={root} className="hz-nav" aria-label="ناوبری سایت" data-testid="site-nav">
+    <nav ref={root} className="hz-nav" aria-label="ناوبری اصلی" data-testid="site-nav">
       {groups.map((group) => {
         const current = groupIsCurrent(pathname, group);
         const expanded = open === group.id;
         return (
-          <div key={group.id} className="hz-nav-group">
+          <div
+            key={group.id}
+            className="hz-nav-group"
+            // Tabbing out of the open panel closes it; a click elsewhere is handled above.
+            onBlur={(event) => {
+              if (expanded && event.relatedTarget !== null && !event.currentTarget.contains(event.relatedTarget)) setOpen(null);
+            }}
+          >
             <button
               type="button"
               className={['hz-nav__item', current ? 'hz-nav__item--current' : ''].join(' ').trim()}
+              onKeyDown={(event) => {
+                if (event.key !== 'ArrowDown' || !expanded) return;
+                event.preventDefault();
+                document.getElementById('nav-' + group.id)?.querySelector<HTMLElement>('a')?.focus();
+              }}
               aria-expanded={expanded}
               aria-controls={'nav-' + group.id}
               aria-current={current ? 'true' : undefined}
@@ -148,7 +160,7 @@ export function MobileMenu({
 
   useEffect(() => {
     if (!open) return;
-    panel.current?.querySelector<HTMLElement>('button, a')?.focus();
+    panel.current?.querySelector<HTMLElement>('button')?.focus();
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (event: KeyboardEvent) => {
@@ -189,7 +201,7 @@ export function MobileMenu({
         className="hz-icon-btn"
         aria-expanded={open}
         aria-controls="site-menu"
-        aria-label={open ? 'بستن منو' : 'باز کردن منو'}
+        aria-label="منوی همزیست"
         onClick={() => setOpen((value) => !value)}
         data-testid="site-menu-toggle"
       >
@@ -213,7 +225,7 @@ export function MobileMenu({
               </Link>
               <IconButton icon="x" size="md" label="بستن منو" onClick={close} />
             </div>
-            <nav className="hz-mobile-menu__body" aria-label="منوی سایت">
+            <nav className="hz-mobile-menu__body" aria-label="ناوبری اصلی">
               <Link className="hz-accordion-row" href="/" aria-current={pathname === '/' ? 'page' : undefined}>
                 خانه
                 <Icon name="caretRight" size="sm" mirror />

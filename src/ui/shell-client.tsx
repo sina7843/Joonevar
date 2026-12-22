@@ -3,8 +3,9 @@
 import { Avatar } from './avatar.tsx';
 import { IconButton } from './icon-button.tsx';
 import Link from 'next/link';
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { useMenuKeys } from './menu-keys.ts';
+import { usePathname } from 'next/navigation';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useFormStatus } from 'react-dom';
 import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
 
@@ -284,10 +285,22 @@ export function NavDrawer({
   );
 }
 
+/** «خروج»: the last row of the account panel, busy while the server ends the session. */
+export function SignOutRow() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className="hz-menu__action" aria-busy={pending || undefined} disabled={pending} data-testid="header-sign-out">
+      {pending ? <span className="hz-spinner" aria-hidden="true" /> : <Icon name="signOut" size="sm" mirror />}
+      <span className="hz-menu__action-label">{pending ? 'در حال خروج…' : 'خروج'}</span>
+    </button>
+  );
+}
+
 /**
- * Account button with its popover — DS *AccountMenu*: the person's name and
- * role, «پنل من», «پروفایل» and «خروج». Sign-out stays a server form; it is
- * passed in as a node.
+ * Account button with its panel — DS *AccountMenu*. A disclosure, not a menu:
+ * the panel holds links and forms. Escape closes it and returns focus; tabbing
+ * out or an outside click closes it; opening with the keyboard moves focus to
+ * the first item. The rows are server content, passed in as children.
  */
 export function AccountPopover({
   name,
@@ -307,10 +320,32 @@ export function AccountPopover({
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const menuId = useId();
-  const close = useCallback(() => setOpen(false), []);
-  useMenuKeys(open, close, menu, trigger, root);
+  const panel = useRef<HTMLDivElement>(null);
+  const byKeyboard = useRef(false);
+  const panelId = useId();
+  const pathname = usePathname();
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (byKeyboard.current) panel.current?.querySelector<HTMLElement>('a, button')?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    const outside = (target: EventTarget | null) => target instanceof Node && !root.current?.contains(target);
+    const onDown = (event: MouseEvent) => outside(event.target) && setOpen(false);
+    const onFocus = (event: FocusEvent) => outside(event.target) && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('focusin', onFocus);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('focusin', onFocus);
+    };
+  }, [open]);
 
   const avatar = (
     <Avatar initial={initial} fileId={avatarFileId} size={variant === 'topbar' ? 'sm' : 'md'} />
@@ -321,11 +356,14 @@ export function AccountPopover({
         ref={trigger}
         type="button"
         className={variant === 'topbar' ? 'hz-topbar__account' : 'hz-sidebar__user hz-sidebar__user--button'}
-        aria-haspopup="menu"
         aria-expanded={open}
-        aria-controls={menuId}
+        aria-controls={panelId}
         aria-label={'حساب ' + name + '، ' + role}
-        onClick={() => setOpen((value) => !value)}
+        onClick={(event) => {
+          // A click made by Enter or Space reports no pointer presses.
+          byKeyboard.current = event.detail === 0;
+          setOpen((value) => !value);
+        }}
         data-testid="account-name"
         title={name}
       >
@@ -337,13 +375,11 @@ export function AccountPopover({
         <Icon name="caretDown" size="xs" className="hz-account-caret" />
       </button>
       <div
-        ref={menu}
-        id={menuId}
-        className="hz-menu hz-menu--popover hz-account-menu"
-        role="menu"
-        aria-label={'حساب ' + name}
+        ref={panel}
+        id={panelId}
+        className={'hz-menu hz-menu--popover hz-account-menu' + (variant === 'sidebar' ? ' hz-menu--up' : '')}
         hidden={!open}
-        style={variant === 'sidebar' ? { insetBlockStart: 'auto', insetBlockEnd: 'calc(100% + 6px)' } : undefined}
+        data-testid="account-menu"
       >
         {children}
       </div>

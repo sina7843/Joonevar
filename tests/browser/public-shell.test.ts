@@ -125,7 +125,7 @@ test('the header links only built sections, marks the current one and offers sig
     await page.goto(BASE_URL + '/about', { waitUntil: 'load' });
     // DS GroupedNav (v1.0.3): five groups with panels, then «استعلام اصالت»;
     // «خانه» is the logo. Panel links are in the DOM even while closed.
-    const nav = page.locator('nav[aria-label="ناوبری سایت"] a');
+    const nav = page.locator('[data-testid="site-nav"] a');
     assert.deepEqual(await nav.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href'))), [
       '/articles',
       '/news',
@@ -147,13 +147,19 @@ test('the header links only built sections, marks the current one and offers sig
     // «درباره همزیست» is the page being read: it marks itself, and its group does too.
     assert.equal(await nav.nth(12).getAttribute('aria-current'), 'page');
     assert.equal(await nav.nth(0).getAttribute('aria-current'), null);
-    const groups = page.locator('nav[aria-label="ناوبری سایت"] .hz-nav-group > button');
+    const groups = page.locator('[data-testid="site-nav"] .hz-nav-group > button');
     assert.equal(await groups.count(), 5);
     assert.equal(await groups.nth(4).getAttribute('aria-current'), 'true');
 
     // The panel opens on click and closes on Escape.
     await groups.nth(0).click();
     assert.equal(await groups.nth(0).getAttribute('aria-expanded'), 'true');
+    // ↓ enters the open panel; moving focus out of the group closes it (SHL-026).
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('href')), '/articles');
+    await groups.nth(1).focus();
+    assert.equal(await groups.nth(0).getAttribute('aria-expanded'), 'false');
+    await groups.nth(0).click();
     await page.keyboard.press('Escape');
     assert.equal(await groups.nth(0).getAttribute('aria-expanded'), 'false');
 
