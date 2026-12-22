@@ -367,9 +367,12 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
         <footer className="hz-content-detail__foot">
           {item.tags.length > 0 ? (
             <ul aria-label="برچسب‌ها" className="hz-tag-list">
+              {/* KPUB-020: each tag leads to the site search for it (there is no per-tag listing). */}
               {item.tags.map((tag) => (
-                <li key={tag} className="hz-tag hz-tag--neutral">
-                  {tag}
+                <li key={tag}>
+                  <Link href={'/search?q=' + encodeURIComponent(tag)} className="hz-tag hz-tag--neutral">
+                    {tag}
+                  </Link>
                 </li>
               ))}
             </ul>
