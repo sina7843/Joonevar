@@ -117,7 +117,8 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
         <Breadcrumbs items={CRUMBS} origin={origin} />
         <PageHeader
           title={TITLE}
-          meta={['دامپزشک را با تخصص، گونه و شهر محل کار پیدا کنید. این فهرست معرفی است؛ نوبت‌دهی و درخواست خدمت از اینجا انجام نمی‌شود.']}
+          // K5 meta line (KPUB-025): what a trusted vet does here, in one sentence.
+          meta={['دامپزشک معتمد هویت حیوان را تأیید می‌کند، نمونه می‌گیرد و میکروچیپ را ثبت می‌کند.']}
         />
         <p className="hz-body-sm text-text-secondary">
           دامپزشکی را اینجا پیدا نکردید؟{' '}

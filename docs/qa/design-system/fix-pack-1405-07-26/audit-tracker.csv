@@ -47,7 +47,7 @@ KOPS-020,T03,1,low,code,KOPS,K14,برچسب و رنگ وضعیت آگهی از �
 CMPB-079,T04,1,high,code,CMPB,K6 K7 K9 K10 K11 K12 K15 K18,StickyActionBar · نوار کنش چسبان موبایل در هیچ صفحه‌ای پیاده نشده است,نمای موبایل K6، K7، K9، K10، K11، K12، K15 (ویرایش) و K18,FIXED,,DEC-0234
 KPUB-026,T04,1,high,code,KPUB,K6 K7,نوار اقدام چسبان پایین صفحه (StickyActionBar) در موبایل وجود ندارد,K6 و K7 موبایل — `hz-sticky-bar`,FIXED,,DEC-0234
 KUSR-015,T04,1,high,code,KUSR,K9,پرونده حیوان در موبایل: ستون وضعیت به ته صفحه می‌رود و نوار اقدام چسبان نیست,K9 پرونده حیوان · موبایل (<1024),FIXED,,DEC-0234
-RTU-003,T04,1,high,code,RTU,,اقدام اصلی روی موبایل در `ActionRow` چسبان نیست,همه صفحه‌های `PublicShell` با الگوی P05، P07 و P08 که دکمه اصلی دارند. تنها استثنا `/requests/new` است.,,,"partial (DEC-0234): wizard, pay forms, K6/K7/K9 sticky; remaining pages with T16/T30"
+RTU-003,T04,1,high,code,RTU,,اقدام اصلی روی موبایل در `ActionRow` چسبان نیست,همه صفحه‌های `PublicShell` با الگوی P05، P07 و P08 که دکمه اصلی دارند. تنها استثنا `/requests/new` است.,PARTIAL,DEC-0234,"primary action reachable on phones (StickyActionBar / sticky ActionRow) in the wizard, pay forms, K6, K7, K9, K11 renew, K18 documents; other P05/P07 pages keep the inline ActionRow"
 CMPA1-016,T04,1,medium,code,CMPA1,,نوار عملیات چسبان (`--sticky`) هیچ‌جا استفاده نشده و بسیاری از فرم‌ها ActionRow ندارند,ActionRow,FIXED,,DEC-0234
 CMPB-090,T04,1,medium,code,CMPB,,PageHeader · کنش اصلی زیر ۷۶۸ به ActionRow چسبان منتقل نمی‌شود,PageHeader در همهٔ صفحه‌های رکورد که `actions` دارند,FIXED,,DEC-0234
 KUSR-025,T04,1,medium,code,KUSR,K10,موبایل K10: نوار اقدام چسبان مرحله نیست و نوار تب دیده می‌شود,K10 موبایل · StickyActionBar,FIXED,,DEC-0234
@@ -232,7 +232,7 @@ KPUB-024,T14,2,medium,needs decision,KPUB,K5,VetCard: متن نشان «معتم
 RTU-005,T14,2,medium,code,RTU,,فیلترهای فهرست عمومی روی موبایل در Drawer باز نمی‌شوند,`/animals-market`، `/veterinarians`، `/centers`، `/associations`، `/clubs`، `/breeds`، `/mating-finder`، `/search`، `/vets` (هر فهرست P02 که فیلتر دارد),FIXED,DEC-0246,Drawer فیلتر در پنج فهرست
 CMPA2-028,T14,2,low,code,CMPA2,,FilterBar: chipها لینک‌های `aria-current` داخل `nav` هستند، نه دکمه‌های `aria-pressed` در `fieldset`,FilterBar (chip),,,
 CMPB-071,T14,2,low,code,CMPB,,VetCard · کامپوننت مشترک وجود ندارد و markup در دو صفحه تکرار شده است,فهرست و پروفایل دامپزشک,FIXED,,one VetCard (src/public/directory-cards.tsx) for /veterinarians and home
-KPUB-025,T14,2,low,code,KPUB,K5,سرصفحهٔ فهرست: مسیر «راهنمای دامپزشکی»، متن meta و پاراگراف اضافه,K5 — PageHeader landing,,,
+KPUB-025,T14,2,low,code,KPUB,K5,سرصفحهٔ فهرست: مسیر «راهنمای دامپزشکی»، متن meta و پاراگراف اضافه,K5 — PageHeader landing,PARTIAL,,"meta line is the K5 sentence; «راهنمای دامپزشکی» crumb needs a group landing page (none exists); the «معرفی دامپزشک» line is kept (suggestions flow, §10)"
 KUSR-001,T15,2,high,code,KUSR,K2,جدول «پرداخت‌ها» در داشبورد با PaymentRow طراحی نمی‌خواند (بدون شناسه HZP، تاریخ، StatusBadge و «پرداخت دوباره»),K2 داشبورد · بلوک «پرداخت‌ها» (PaymentRow),,,
 KUSR-005,T15,2,high,code,KUSR,K2,ردیف حیوان: بدون عکس، «G0» به‌جای نژاد و جنس، و badge برای حیوان ثبت‌شده,K2 · «حیوان‌های من» · `AnimalCard` (همان کامپوننت در `/animals`),FIXED,DEC-0247,عکس، نژاد و جنس؛ نشان فقط برای پیش‌نویس
 KUSR-007,T15,2,high,needs decision,KUSR,K2,«درخواست‌های فعال» داشبورد فقط مراجعه‌های دامپزشک را دارد؛ RequestCard بدون «به‌روزرسانی»، overdue و aria-label,K2 · «درخواست‌های فعال» · `RequestCard`,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
