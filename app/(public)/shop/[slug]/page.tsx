@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Gallery } from '../../../../src/ui/gallery.tsx';
 import { Price } from '../../../../src/ui/price.tsx';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -124,13 +125,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
           {/* Gallery: 1:1, the first photo large, the rest below it. */}
           <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-site)+24px)]">
             {product.media.length > 0 ? (
-              <ul className="grid grid-cols-4 gap-sm" data-testid="product-images">
-                {product.media.map((image, index) => (
-                  <li key={index + image.fileId} className={index === 0 ? 'col-span-4' : undefined}>
-                    <RecordImage fileId={image.fileId} altFa={image.altFa} variant="1x1" priority={index === 0} className="rounded-xl border border-border-default" />
-                  </li>
-                ))}
-              </ul>
+              <Gallery images={product.media} variant="1x1" frameClassName="rounded-xl border border-border-default" testId="product-images" />
             ) : (
               <RecordImage fileId={null} altFa={product.nameFa} variant="1x1" className="rounded-xl border border-border-default" />
             )}

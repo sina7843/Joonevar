@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Gallery } from '../../../../src/ui/gallery.tsx';
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -144,13 +145,7 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
           {/* Gallery: 4:3, the first photo large, the rest beside it. */}
           <div className="min-w-0 space-y-md lg:col-start-1">
             {images.length > 0 ? (
-              <ul className="grid grid-cols-4 gap-sm" data-testid="listing-images">
-                {images.map((item, index) => (
-                  <li key={index + item.fileId} className={index === 0 ? 'col-span-4' : undefined}>
-                    <RecordImage fileId={item.fileId} altFa={item.altFa} variant="4x3" priority={index === 0} className="rounded-xl" />
-                  </li>
-                ))}
-              </ul>
+              <Gallery images={images} variant="4x3" frameClassName="rounded-xl" testId="listing-images" />
             ) : (
               <RecordImage fileId={null} altFa={listing.titleFa} variant="4x3" className="rounded-xl" />
             )}
