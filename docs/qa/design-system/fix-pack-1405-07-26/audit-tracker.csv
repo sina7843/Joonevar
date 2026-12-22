@@ -273,7 +273,7 @@ RTU-011,T16,2,high,code,RTU,,پرونده‌های P06 «اقدام بعدی ب�
   - `/account/mating-finder/profiles/[animalId]`
   - `/vet/requests/[id]`",FIXED,,"ActionOwner in the case header of mating permits (initiator/counterparty/association by state), kennels (owner/association) and registration batches (owner until paid); closed cases name nobody"
 CMPA1-014,T16,2,medium,code,CMPA1,,«اقدام بعدی با» در فهرست درخواست‌ها برای پرونده‌های بسته هم نشان داده می‌شود و مالک ساختگی دارد,ActionOwner,,,
-CMPB-103,T16,2,medium,code,CMPB,,Timeline · API کامپوننت state ندارد، CTA اجباری است و رویداد آینده یا بازیگر ندارد,Timeline و CaseHistory,,,
+CMPB-103,T16,2,medium,code,CMPB,,Timeline · API کامپوننت state ندارد، CTA اجباری است و رویداد آینده یا بازیگر ندارد,Timeline و CaseHistory,FIXED,,"Timeline: owner and CTA optional, explicit state (done/current/upcoming/attention, current = aria-current step) for future events, actorFa before the time"
 CMPB-104,T16,2,medium,code,CMPB,,"Timeline · نبود `aria-label`، `aria-current=""step""` و `<time datetime>`؛ دو نسخهٔ دستی",Timeline، CaseHistory و markup دستی,FIXED,DEC-0248,aria-label، aria-current=step، time datetime
 KUSR-018,T16,2,medium,code,KUSR,K9,ستون اصلی پرونده حیوان بخش‌های اضافه و placeholder دارد و Tabs ندارد,K9 · ستون اصلی,PARTIAL,DEC-0255,کارت جای‌نگهدار حذف شد؛ Tabs پرونده نه
 KUSR-019,T16,2,medium,needs decision,KUSR,K9,سرصفحه پرونده حیوان: badge «پرونده اولیه» به‌جای وضعیت حیات، شناسه بدون کپی، متای متفاوت,K9 · PageHeader record variant,FIXED,DEC-0255,نشان وضعیت حیات (زنده/فوت/مفقود) به‌جای «ثبت‌شده»؛ شناسه با کپی

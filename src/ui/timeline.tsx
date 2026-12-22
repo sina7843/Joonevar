@@ -15,10 +15,16 @@ export interface TimelineItem {
   readonly whenFa: string;
   /** A status-dictionary key; an explicit tone + label only for a value with no key (GAPS #4). */
   readonly status: string | { tone: StatusTone; label: string };
-  readonly owner: ActionOwnerKind;
+  /** Omitted for a past or finished event: nobody acts on it. */
+  readonly owner?: ActionOwnerKind;
   readonly summary: string;
-  readonly href: string;
-  readonly ctaLabel: string;
+  /** The link back to the exact record; optional (CMPB-103): not every event has one. */
+  readonly href?: string;
+  readonly ctaLabel?: string;
+  /** Overrides the marker the status tone implies; `upcoming` for a future event. */
+  readonly state?: 'done' | 'current' | 'upcoming' | 'attention';
+  /** Who did it, in role words («دامپزشک معتمد»), before the time. */
+  readonly actorFa?: string;
 }
 
 const MARKER: Record<StatusTone, string> = {
@@ -36,7 +42,11 @@ export function Timeline({ items }: { items: readonly TimelineItem[] }) {
   return (
     <ol className="hz-timeline">
       {items.map((item) => (
-        <li key={item.id} className={'hz-timeline__item ' + MARKER[toneOf(item.status)]}>
+        <li
+          key={item.id}
+          className={'hz-timeline__item ' + (item.state ? 'hz-timeline__item--' + item.state : MARKER[toneOf(item.status)])}
+          aria-current={item.state === 'current' ? 'step' : undefined}
+        >
           <span className="hz-timeline__marker" aria-hidden="true" />
           <div className="hz-timeline__content">
             <div className="hz-timeline__head">
@@ -49,14 +59,18 @@ export function Timeline({ items }: { items: readonly TimelineItem[] }) {
                 </StatusBadge>
               )}
             </div>
-            <div className="hz-timeline__meta">{item.whenFa}</div>
+            <div className="hz-timeline__meta">{(item.actorFa ? item.actorFa + '، ' : '') + item.whenFa}</div>
             <p className="hz-timeline__body">{item.summary}</p>
-            <div className="hz-timeline__actions">
-              <ActionOwner owner={item.owner} />
-              <Link href={item.href} className="hz-link hz-link--standalone">
-                {item.ctaLabel}
-              </Link>
-            </div>
+            {item.owner || (item.href && item.ctaLabel) ? (
+              <div className="hz-timeline__actions">
+                {item.owner ? <ActionOwner owner={item.owner} /> : null}
+                {item.href && item.ctaLabel ? (
+                  <Link href={item.href} className="hz-link hz-link--standalone">
+                    {item.ctaLabel}
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </li>
       ))}
