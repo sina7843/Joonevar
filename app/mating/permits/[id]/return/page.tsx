@@ -3,7 +3,6 @@ import { currentPaymentGateway } from '../../../../../src/adapters/current.ts';
 import { AccessDenied } from '../../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../../src/ui/shell.tsx';
 import { PaymentResult } from '../../../../../src/ui/payment-result.tsx';
-import { Identifier } from '../../../../../src/ui/status.tsx';
 import { ButtonLink } from '../../../../../src/ui/button.tsx';
 import { db } from '../../../../../src/db/client.ts';
 import { env } from '../../../../../src/config/env.ts';
@@ -59,7 +58,8 @@ export default async function PermitReturnPage({
                   ? 'پرداخت لغو شد'
                   : 'این بازگشت پرداخت شناسایی نشد'
           }
-          facts={reference ? [{ key: 'شناسه پرداخت', value: <Identifier value={reference} /> }] : []}
+          facts={[{ key: 'خدمت', value: 'مجوز جفت‌گیری' }]}
+          retryHref={'/mating/permits/' + id}
           actions={
             <>
               <ButtonLink tone="secondary" href={'/mating/permits/' + id} data-testid="back-to-permit">

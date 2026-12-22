@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { currentPaymentGateway } from '../../../../src/adapters/current.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
@@ -34,7 +35,7 @@ export default async function VetLicencePeriodReturnPage({ searchParams }: { sea
   );
 
   return (
-    <PublicShell actor={guard.actor} title="نتیجه پرداخت دوره فعالیت" pathname="/account/vet-profile/return">
+    <PublicShell actor={guard.actor} title="نتیجه پرداخت دوره فعالیت" pathname="/account/vet-profile/return" header={<PageHeader title="نتیجه پرداخت دوره فعالیت" back={{ href: '/account/vet-profile' }} />}>
       {outcome.state === 'PAID' ? (
         <PaymentResult paymentId={reference ?? null}
           state="PAID"
@@ -45,11 +46,11 @@ export default async function VetLicencePeriodReturnPage({ searchParams }: { sea
           actions={back}
         />
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult paymentId={reference ?? null} state="FAILED" testId="licence-period-failed" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref="/account/vet-profile" testId="licence-period-failed" title="پرداخت تأیید نشد" facts={facts} actions={back}>
           {outcome.reasonFa + ' مدارک و تأیید پروانه شما حفظ شده است و می‌توانید دوباره تلاش کنید.'}
         </PaymentResult>
       ) : outcome.state === 'CANCELLED' ? (
-        <PaymentResult paymentId={reference ?? null} state="CANCELLED" title="پرداخت لغو شد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="CANCELLED" retryHref="/account/vet-profile" title="پرداخت لغو شد" facts={facts} actions={back}>
           مبلغ ثبت‌شده همان است و می‌توانید دوباره از پروفایل دامپزشکی اقدام کنید.
         </PaymentResult>
       ) : (

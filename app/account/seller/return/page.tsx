@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { currentPaymentGateway } from '../../../../src/adapters/current.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
@@ -43,7 +44,7 @@ export default async function SellerPlanReturnPage({
   );
 
   return (
-    <PublicShell actor={guard.actor} title="نتیجه پرداخت پلن فروشندگی" pathname="/account/seller">
+    <PublicShell actor={guard.actor} title="نتیجه پرداخت پلن فروشندگی" pathname="/account/seller" header={<PageHeader title="نتیجه پرداخت پلن فروشندگی" back={{ href: '/account/seller' }} />}>
       {outcome.state === 'PAID' ? (
         <PaymentResult paymentId={reference ?? null}
           state="PAID"
@@ -54,11 +55,11 @@ export default async function SellerPlanReturnPage({
           actions={back}
         />
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult paymentId={reference ?? null} state="FAILED" testId="plan-payment-result" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref="/account/seller" testId="plan-payment-result" title="پرداخت تأیید نشد" facts={facts} actions={back}>
           {outcome.reasonFa} پرونده فروشگاه و مبلغ منجمدشده حفظ شده است و می‌توانید دوباره تلاش کنید.
         </PaymentResult>
       ) : outcome.state === 'CANCELLED' ? (
-        <PaymentResult paymentId={reference ?? null} state="CANCELLED" testId="plan-payment-result" title="پرداخت لغو شد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="CANCELLED" retryHref="/account/seller" testId="plan-payment-result" title="پرداخت لغو شد" facts={facts} actions={back}>
           پرونده فروشگاه حفظ شده است و خرید پلن دوباره قابل انجام است.
         </PaymentResult>
       ) : (

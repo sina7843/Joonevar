@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../../../src/ui/section-header.tsx';
 import { guardRoute } from '../../../../../src/authz/guard.ts';
 import { currentPaymentGateway } from '../../../../../src/adapters/current.ts';
 import { AccessDenied } from '../../../../../src/ui/access-denied.tsx';
@@ -47,7 +48,7 @@ export default async function DepositReturnPage({
   );
 
   return (
-    <PublicShell actor={guard.actor} title="نتیجه پرداخت بیعانه" pathname="/account/purchases">
+    <PublicShell actor={guard.actor} title="نتیجه پرداخت بیعانه" pathname="/account/purchases" header={<PageHeader title="نتیجه پرداخت بیعانه" back={{ href: '/account/purchases/' + id }} />}>
       {outcome.state === 'PAID' ? (
         <PaymentResult paymentId={reference ?? null}
           state="PAID"
@@ -58,11 +59,11 @@ export default async function DepositReturnPage({
           actions={back}
         />
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult paymentId={reference ?? null} state="FAILED" testId="deposit-result" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref={'/account/purchases/' + id} testId="deposit-result" title="پرداخت تأیید نشد" facts={facts} actions={back}>
           {outcome.reasonFa} درخواست و مبلغ منجمدشده آن حفظ شده است و تا پایان مهلت می‌توانید دوباره تلاش کنید.
         </PaymentResult>
       ) : outcome.state === 'CANCELLED' ? (
-        <PaymentResult paymentId={reference ?? null} state="CANCELLED" testId="deposit-result" title="پرداخت لغو شد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="CANCELLED" retryHref={'/account/purchases/' + id} testId="deposit-result" title="پرداخت لغو شد" facts={facts} actions={back}>
           درخواست شما حفظ شده است و تا پایان مهلت قابل پرداخت است.
         </PaymentResult>
       ) : (

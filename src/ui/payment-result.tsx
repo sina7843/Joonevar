@@ -1,6 +1,11 @@
 import { FocusHeading } from './focus-on-mount.tsx';
 import { RefreshWhilePending } from './refresh-while-pending.tsx';
 import type { ReactNode } from 'react';
+import { currentActor } from '../authz/request-actor.ts';
+import { attemptFacts } from '../billing/receipts.ts';
+import { db } from '../db/client.ts';
+import { formatTomanFa } from '../domain/money.ts';
+import { ButtonLink } from './button.tsx';
 import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
 import { ActionOwner, Identifier, StatusBadge } from './status.tsx';
@@ -12,6 +17,8 @@ import { KeyValueList, type KeyValueRow } from './key-value.tsx';
  * is never a receipt; `UNKNOWN` is a return the server could not match to any
  * payment (no badge — there is no payment status to show).
  */
+const WHEN = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Tehran' });
+
 export type PaymentResultState = 'PAID' | 'FAILED' | 'CANCELLED' | 'PENDING' | 'UNKNOWN';
 
 const HEAD: Record<PaymentResultState, { icon: IconName; tone: string }> = {
@@ -22,7 +29,7 @@ const HEAD: Record<PaymentResultState, { icon: IconName; tone: string }> = {
   UNKNOWN: { icon: 'warningCircle', tone: 'hz-state--warning' },
 };
 
-export function PaymentResult({
+export async function PaymentResult({
   state,
   title,
   children,
@@ -30,11 +37,14 @@ export function PaymentResult({
   next,
   actions,
   paymentId,
+  retryHref,
   testId,
 }: {
   state: PaymentResultState;
   /** The HZP- reference of the verified attempt, shown with copy (CMPB-049); ignored for UNKNOWN. */
   paymentId?: string | null;
+  /** The page that carries the pay form; offered as «پرداخت دوباره <مبلغ>» when nothing was paid (RTU-006). */
+  retryHref?: string;
   title: string;
   /** One sentence from the server outcome. */
   children?: ReactNode;
@@ -45,6 +55,10 @@ export function PaymentResult({
   testId?: string;
 }) {
   const head = HEAD[state];
+  // Amount and time come from the stored attempt, and only to the account that made it.
+  const actor = paymentId && state !== 'UNKNOWN' ? await currentActor(db()) : null;
+  const paid = actor && paymentId ? await attemptFacts(db(), actor.accountId, paymentId) : null;
+  const amount = paid ? formatTomanFa({ configured: true, toman: paid.toman }) : null;
   if (state === 'PENDING') {
     title = 'پرداخت در حال تأیید است';
     children = 'پاسخ درگاه هنوز روشن نیست. دوباره پرداخت نکنید؛ این صفحه خودش وضعیت را دوباره می‌پرسد.';
@@ -68,6 +82,12 @@ export function PaymentResult({
               ? [{ key: 'شناسه پرداخت', testId: 'payment-id', value: <Identifier value={paymentId} copy /> }]
               : []),
             ...facts,
+            ...(paid && amount
+              ? [
+                  { key: 'مبلغ', testId: 'payment-amount', value: amount },
+                  { key: 'زمان', testId: 'payment-time', value: <time dateTime={paid.at.toISOString()}>{WHEN.format(paid.at)}</time> },
+                ]
+              : []),
           ]}
         />
       ) : null}
@@ -91,7 +111,16 @@ export function PaymentResult({
           </ul>
         </div>
       ) : null}
-      {actions ? <div className="hz-pay-result__actions">{actions}</div> : null}
+      {actions || retryHref ? (
+        <div className="hz-pay-result__actions">
+          {retryHref && (state === 'FAILED' || state === 'CANCELLED') ? (
+            <ButtonLink href={retryHref} block data-testid="pay-again">
+              {amount ? 'پرداخت دوباره ' + amount : 'پرداخت دوباره'}
+            </ButtonLink>
+          ) : null}
+          {actions}
+        </div>
+      ) : null}
     </section>
   );
 }

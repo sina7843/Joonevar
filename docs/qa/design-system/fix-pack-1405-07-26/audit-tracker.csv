@@ -499,7 +499,7 @@ RTU-006,T30,3,medium,needs decision,RTU,,صفحه‌های بازگشت از د�
     - `/account/packages/return`
     - `/account/seller/return`
     - `/account/vet-profile/return`
-    - `/account/mating-finder/return`",,,partial work: every return page now shows the HZP- id with copy (CMPB-049) and a PENDING state (CMPB-048); «پرداخت دوباره» on the card not added
+    - `/account/mating-finder/return`",FIXED,DEC-0266,کامپوننت مشترک با شناسه، خدمت، مبلغ، زمان و «پرداخت دوباره» در ۱۲ صفحه
 CMPA1-019,T30,3,low,code,CMPA1,,چیدمان tile در AnimalCard نیست و `/animals` نسخه محلی ساخته است,AnimalCard `layout: 'tile'`,,,open: /animals keeps its own tile; no shared AnimalCard tile component
 CMPA1-020,T30,3,low,code,CMPA1,,خط meta کارت حیوان ناقص است: نژاد/جنس/پیشرفت پیش‌نویس، «بدون نام» کم‌رنگ و `title`,AnimalCard,PARTIAL,DEC-0255,خط meta نژاد/جنس؛ پیشرفت پیش‌نویس نه
 CMPA2-027,T30,3,low,needs decision,CMPA2,,FilterBar: فهرست‌های پنل کاربر و پرداخت‌ها هیچ FilterBar ندارند,FilterBar,,,open: user-panel lists have no FilterBar (payments list is the owner's uncommitted work)
