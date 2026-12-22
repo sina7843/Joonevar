@@ -108,7 +108,7 @@ test('opening a notification marks it read and returns to the case', async () =>
   await as('user', MOBILE, async (page) => {
     await page.goto(BASE_URL + '/notifications', { waitUntil: 'load' });
     await expectText(page, seededTitle);
-    const row = page.locator('li').filter({ hasText: seededTitle }).first();
+    const row = page.locator('main li').filter({ hasText: seededTitle }).first();
     assert.ok((await row.innerText()).includes('خوانده‌نشده'), 'it starts unread');
     const link = row.locator('a[href^="/notifications/"]').first();
     const href = (await link.getAttribute('href')) ?? '';
@@ -121,7 +121,7 @@ test('opening a notification marks it read and returns to the case', async () =>
     // renders now rather than anything the first page had already fetched.
     const fresh = await page.context().newPage();
     await fresh.goto(BASE_URL + '/notifications', { waitUntil: 'load' });
-    const after = fresh.locator('li').filter({ hasText: seededTitle }).first();
+    const after = fresh.locator('main li').filter({ hasText: seededTitle }).first();
     assert.ok((await after.innerText()).includes('خوانده‌شده'), 'the notification is now marked read');
     await fresh.screenshot({ path: path.join(SHOTS, 'notifications-mobile.png'), fullPage: true });
   });
