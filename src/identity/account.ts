@@ -111,6 +111,7 @@ export interface ProfileRecord {
   readonly birthDate: string;
   readonly displayName: string | null;
   readonly displayNameVisible: boolean;
+  readonly avatarFileId: string | null;
   readonly version: number;
 }
 

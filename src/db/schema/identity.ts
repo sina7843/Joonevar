@@ -50,6 +50,8 @@ export const profiles = pgTable(
     birthDate: date('birth_date').notNull(),
     displayName: text('display_name'),
     displayNameVisible: boolean('display_name_visible').notNull().default(false),
+    /** Optional photo of the holder; null shows the initials (DEC-0265). */
+    avatarFileId: uuid('avatar_file_id').references(() => storedFiles.id, { onDelete: 'set null' }),
     version: integer('version').notNull().default(1),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().default(now),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().default(now),

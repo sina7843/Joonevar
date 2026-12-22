@@ -1,5 +1,6 @@
 'use client';
 
+import { Avatar } from './avatar.tsx';
 import { IconButton } from './icon-button.tsx';
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -292,12 +293,14 @@ export function AccountPopover({
   name,
   role,
   initial,
+  avatarFileId = null,
   children,
   variant,
 }: {
   name: string;
   role: string;
   initial: string;
+  avatarFileId?: string | null;
   children: ReactNode;
   variant: 'topbar' | 'sidebar';
 }) {
@@ -310,9 +313,7 @@ export function AccountPopover({
   useMenuKeys(open, close, menu, trigger, root);
 
   const avatar = (
-    <span className={variant === 'topbar' ? 'hz-avatar hz-avatar--sm' : 'hz-avatar'} aria-hidden="true">
-      {initial}
-    </span>
+    <Avatar initial={initial} fileId={avatarFileId} size={variant === 'topbar' ? 'sm' : 'md'} />
   );
   return (
     <div ref={root} className={variant === 'sidebar' ? 'hz-popover hz-popover--block' : 'hz-popover'}>

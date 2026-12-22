@@ -35,6 +35,7 @@ import { localTestSmsSender } from '../../adapters/registry.ts';
 import { attachListingMedia, createListing, publishListing, removeListingMedia, saveListing } from '../../marketplace/listings.ts';
 // Photos
 import { attachPublicImage, type PublicImageKind } from '../../media/public-image.ts';
+import { putPrivateFile } from '../../files/storage.ts';
 import { attachAnimalPhoto } from '../../animals/service.ts';
 import { referenceBreeds } from '../schema/core.ts';
 import { changeBreedStatus, updateBreedProfile } from '../../breeds/service.ts';
@@ -153,6 +154,22 @@ async function placeContentImage(editor: Actor, id: string, slot: string) {
   placed.add(slot);
 }
 
+/** The approved people/* photo of an account, replaced only when it holds a different file (FND-024). */
+async function placeAvatar(mobile: string, slot: string) {
+  const photo = approved(slot);
+  const row = await one<{ id: string; sha: string | null } | undefined>(
+    sql`select p.account_id as id, f.sha256 as sha from profile p join account a on a.id = p.account_id left join stored_file f on f.id = p.avatar_file_id where a.mobile = ${mobile}`,
+  );
+  if (!row) throw new Error('پروفایل ' + mobile + ' نیست؛ اول npm run db:seed -- --dev');
+  if (row.sha !== photo.sha256) {
+    await db.transaction(async (tx) => {
+      const file = await putPrivateFile(tx, ROOT, as(row.id), { ownerAccountId: row.id, purpose: 'ACCOUNT_AVATAR', bytes: photo.bytes, originalName: photo.originalName });
+      await tx.execute(sql`update profile set avatar_file_id = ${file.id}::uuid, updated_at = now() where account_id = ${row.id}::uuid`);
+    });
+  }
+  placed.add(slot);
+}
+
 // ── settings, as the superadmin would set them ───────────────────────────────
 
 async function setting(admin: Actor, key: string, value: unknown) {
@@ -244,6 +261,24 @@ try {
   const people: Person[] = [];
   for (let i = 0; i < PEOPLE.length; i += 1) people.push(await person(i, cities));
   report.push('✓ کاربران نمایشی: ' + people.map((p) => p.mobile + ' ' + p.name).join('، '));
+
+  // The ten approved people photos: the seven fixture roles, then three demo people.
+  await section('عکس حساب‌ها', async () => {
+    const list = [
+      ['09990000001', 'people/acc-owner-1'],
+      ['09990000002', 'people/acc-breeder-1'],
+      ['09990000003', 'people/acc-vet-1'],
+      ['09990000004', 'people/acc-assoc-1'],
+      ['09990000005', 'people/acc-genetics-1'],
+      ['09990000006', 'people/acc-admin-1'],
+      ['09990000007', 'people/acc-author-1'],
+      [people[2]!.mobile, 'people/acc-owner-2'],
+      [people[1]!.mobile, 'people/acc-owner-3'],
+      [people[4]!.mobile, 'people/acc-breeder-2'],
+    ] as const;
+    const failed = await eachRecord(list, ([, slot]) => slot, ([mobile, slot]) => placeAvatar(mobile, slot));
+    return list.length + ' عکس' + failed;
+  });
 
   // Two dogs per owner (the first six people).
   const dogs: Array<{ id: string; owner: Person; name: string; sex: 'MALE' | 'FEMALE'; breed: string }> = [];
@@ -822,7 +857,7 @@ try {
   }
   report.push(
     (left.length === 0 ? '✓' : '•') + ' تصاویر تأییدشده روی رکورد: ' + placed.size + '/' + MANIFEST.length + ' (' + [...byKind].map(([k, [d, a]]) => k + ' ' + d + '/' + a).join('، ') + ')' +
-      // people/*: the profile has no avatar column; home/*: the hero images belong to the page, not to a record.
+      // home/*: the hero images belong to the page, not to a record.
       (left.length ? ' — بدون رکورد: ' + left.join('، ') : ''),
   );
 } finally {

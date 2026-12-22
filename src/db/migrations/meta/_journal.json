@@ -428,6 +428,13 @@
       "when": 1795727303722,
       "tag": "0060_listing-price-negotiable",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797964865112,
+      "tag": "0061_account-avatar",
+      "breakpoints": true
     }
   ]
 }

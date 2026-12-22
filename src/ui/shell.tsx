@@ -9,6 +9,7 @@ import { PageHeader } from './section-header.tsx';
 import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
 import { RoleSwitcher, CONTEXT_LABEL_FA } from './role-switcher.tsx';
+import { Avatar } from './avatar.tsx';
 import { AccountPopover, NavDrawer, SidebarCollapse, SidebarNav, type ShellNavSection } from './shell-client.tsx';
 import { switchableContexts, type Actor, type ActorContextName } from '../authz/actor.ts';
 import { canReadSettingGroup } from '../authz/policy.ts';
@@ -73,12 +74,12 @@ function initialsOf(name: string): string {
   return words.length === 0 ? 'ح' : words.slice(0, 2).map((word) => word.charAt(0)).join('\u200c');
 }
 
-async function who(actor: Actor): Promise<{ name: string; initial: string; role: string; roleCity: string }> {
+async function who(actor: Actor): Promise<{ name: string; initial: string; avatarFileId: string | null; role: string; roleCity: string }> {
   const [profile, residence] = await Promise.all([findProfile(db(), actor.accountId), findResidence(db(), actor.accountId)]);
   const name = profile === null ? 'حساب من' : profile.firstName + ' ' + profile.lastName;
   const roleFa = CONTEXT_LABEL_FA[actor.context as ActorContextName];
   // PublicShell user box: «نقش · شهر», the role alone when no city is on file (SHL-024).
-  return { name, initial: initialsOf(name), role: roleFa, roleCity: residence?.city ? roleFa + '، ' + residence.city : roleFa };
+  return { name, initial: initialsOf(name), avatarFileId: profile?.avatarFileId ?? null, role: roleFa, roleCity: residence?.city ? roleFa + '، ' + residence.city : roleFa };
 }
 
 /** The account popover's items: the panel, the profile and the way out. */
@@ -267,7 +268,7 @@ export async function PublicShell({
             dense={false}
             label="ناوبری حساب"
           />
-          <AccountPopover variant="sidebar" name={person.name} role={person.roleCity} initial={person.initial}>
+          <AccountPopover variant="sidebar" name={person.name} role={person.roleCity} initial={person.initial} avatarFileId={person.avatarFileId}>
             <AccountItems />
           </AccountPopover>
         </aside>
@@ -496,7 +497,7 @@ export async function OpsShell({
               </ol>
             </nav>
             <span className="hz-show-md">
-              <AccountPopover variant="topbar" name={person.name} role={person.role} initial={person.initial}>
+              <AccountPopover variant="topbar" name={person.name} role={person.role} initial={person.initial} avatarFileId={person.avatarFileId}>
                 <AccountItems />
               </AccountPopover>
             </span>
@@ -514,9 +515,7 @@ export async function OpsShell({
                 foot={
                   <>
                     <div className="hz-sidebar__user">
-                      <span className="hz-avatar hz-avatar--sm" aria-hidden="true">
-                        {person.initial}
-                      </span>
+                      <Avatar initial={person.initial} fileId={person.avatarFileId} size="sm" />
                       <span className="hz-sidebar__user-text">
                         <span className="hz-sidebar__user-name">{person.name}</span>
                         <span className="hz-sidebar__user-role">{person.role}</span>
