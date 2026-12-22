@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ShippingChoice } from './shipping-choice.tsx';
 import Link from 'next/link';
 import { db } from '../../../../src/db/client.ts';
 import { guardRoute } from '../../../../src/authz/guard.ts';
@@ -207,22 +208,14 @@ export default async function CartPage({
                           return (
                             <li key={offer.methodId} className="min-w-0">
                               {offer.problem === null ? (
-                                <Link
+                                <ShippingChoice
+                                  name={'method-' + group.sellerId}
                                   href={withMethod(group.sellerId, offer.methodId)}
-                                  aria-current={chosen ? 'true' : undefined}
-                                  className={
-                                    'hz-option h-full w-full min-w-0 text-text-primary no-underline' + (chosen ? ' border-border-brand bg-bg-brand-subtle' : '')
-                                  }
-                                  data-testid={'cart-method-' + offer.methodId}
-                                >
-                                  <Icon name={chosen ? 'checkCircle' : 'truck'} size="sm" className={chosen ? 'text-text-brand' : 'text-text-secondary'} />
-                                  <span className="min-w-0">
-                                    <span className="block text-label-sm">{offer.labelFa}</span>
-                                    <span className="hz-caption block">
-                                      {(offer.waived ? 'رایگان' : fa(offer.toman!) + ' تومان') + ' · آماده‌سازی ' + fa(offer.preparationDays) + ' روز'}
-                                    </span>
-                                  </span>
-                                </Link>
+                                  checked={chosen}
+                                  labelFa={offer.labelFa}
+                                  detailFa={(offer.waived ? 'رایگان' : fa(offer.toman!) + ' تومان') + '، آماده‌سازی ' + fa(offer.preparationDays) + ' روز'}
+                                  testId={'cart-method-' + offer.methodId}
+                                />
                               ) : (
                                 <span className="hz-option h-full cursor-default bg-bg-subtle" data-testid={'cart-method-blocked-' + offer.methodId}>
                                   <Icon name="prohibit" size="sm" className="text-text-secondary" />
