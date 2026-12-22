@@ -161,7 +161,8 @@ export async function ContentList({ kind, searchParams }: { kind: PublicKind; se
                       href={base + '/' + item.slug}
                       title={item.titleFa}
                       summary={item.summaryFa}
-                      tag={item.categoryNameFa ?? KIND_FA[kind]}
+                      tag={KIND_FA[kind]}
+                      category={item.categoryNameFa}
                       image={{ fileId: item.imageFileId, altFa: item.imageAltFa }}
                       date={item.publishAt}
                       feature={lead}

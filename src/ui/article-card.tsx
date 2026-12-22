@@ -14,6 +14,7 @@ export function ArticleCard({
   title,
   summary,
   tag,
+  category,
   image,
   date,
   feature = false,
@@ -23,7 +24,10 @@ export function ArticleCard({
   href: string;
   title: string;
   summary?: string | null;
+  /** The brand tag: the content kind («مقاله», «خبر», «آموزش»), never the category (CMPA1-044). */
   tag: string;
+  /** The category, as a neutral tag after the kind. */
+  category?: string | null;
   /** `undefined` draws a text card; `{ fileId: null }` draws the empty photo frame. */
   image?: { fileId: string | null; altFa: string | null };
   date?: Date | null;
@@ -38,7 +42,10 @@ export function ArticleCard({
     <Link href={href} className={className} data-testid={testId}>
       {image ? <RecordImage variant={feature ? 'banner' : '3x2'} fileId={image.fileId} altFa={image.altFa} priority={priority} /> : null}
       <div className="hz-article__body">
-        <span className="hz-tag">{tag}</span>
+        <span className="flex flex-wrap gap-xs">
+          <span className="hz-tag">{tag}</span>
+          {category ? <span className="hz-tag hz-tag--neutral">{category}</span> : null}
+        </span>
         <h3 className="hz-article__title">{title}</h3>
         {summary ? <p className="hz-article__summary">{summary}</p> : null}
         {date ? (

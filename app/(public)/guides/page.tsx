@@ -111,7 +111,8 @@ export default async function GuidesPage() {
                   href={'/articles/' + item.slug}
                   title={item.titleFa}
                   summary={item.summaryFa}
-                  tag={item.categoryNameFa ?? 'آموزش'}
+                  tag="آموزش"
+                  category={item.categoryNameFa}
                   image={{ fileId: item.imageFileId, altFa: item.imageAltFa }}
                   date={item.publishAt}
                 />
