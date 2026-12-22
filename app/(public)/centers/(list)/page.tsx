@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CentreCard } from '../../../../src/public/directory-cards.tsx';
 import Link from 'next/link';
 import { db } from '../../../../src/db/client.ts';
 import { centreReferenceData, publishedCentres } from '../../../../src/centres/service.ts';
@@ -176,51 +177,7 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
               <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="centre-results">
                 {result.items.map((centre) => (
                   <li key={centre.slug}>
-                    <Link href={'/centers/' + centre.slug} className="hz-card hz-card--flush hz-card--interactive hz-centre h-full" data-testid={'centre-card-' + centre.slug}>
-                      <RecordImage variant="3x2" fileId={centre.imageFileId} altFa={centre.imageAltFa} />
-                      <div className="hz-card__section hz-centre__body">
-                        <span className="hz-centre__type">{centre.typeFa}</span>
-                        <h3 className="hz-centre__name">{centre.nameFa}</h3>
-                        {centre.placesFa.length > 0 ? (
-                          <span className="hz-entity__line">
-                            <Icon name="mapPin" size="xs" />
-                            {centre.placesFa.join('، ')}
-                          </span>
-                        ) : null}
-                        {centre.servicesFa.length > 0 ? (
-                          <ul className="hz-tag-list" aria-label="خدمات">
-                            {centre.servicesFa.slice(0, 4).map((service) => (
-                              <li key={service} className="hz-tag hz-tag--neutral">
-                                {service}
-                              </li>
-                            ))}
-                          </ul>
-                        ) : null}
-                        {centre.promoted || !centre.owned || centre.open24h || centre.serves ? (
-                          <span className="flex flex-wrap gap-xs">
-                            {centre.promoted ? (
-                              <span data-testid={'promoted-' + centre.slug}>
-                                <StatusBadge tone="info" size="sm">
-                                  تبلیغ
-                                </StatusBadge>
-                              </span>
-                            ) : null}
-                            {centre.owned ? null : (
-                              // GAPS #4: no dictionary key for UNOWNED (ownership axis)
-                              <StatusBadge tone="warning" size="sm">
-                                بدون مالک
-                              </StatusBadge>
-                            )}
-                            {centre.open24h ? <span className="hz-tag hz-tag--neutral">شبانه‌روزی</span> : null}
-                            {centre.serves ? <span className="hz-tag hz-tag--neutral">همکار خدمات همزیست</span> : null}
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="hz-card__section hz-centre__foot">
-                        پروانه فعالیت
-                        <StatusBadge status={centre.verified ? 'VALID' : 'NONE'} size="sm" />
-                      </div>
-                    </Link>
+                    <CentreCard centre={centre} testId={'centre-card-' + centre.slug} />
                   </li>
                 ))}
               </ul>

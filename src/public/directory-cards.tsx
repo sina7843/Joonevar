@@ -54,8 +54,9 @@ export function VetCard({ vet, testId }: { vet: VetCardData; testId?: string }) 
 }
 
 /**
- * DS *CenterCard* (`.hz-centre`): 16:9 photo, type, name, city, up to three
- * service tags (+ «N خدمت دیگر»), and the licence foot.
+ * DS *CenterCard* (`.hz-centre`, CMPA1-045): 16:9 photo, type, name, city, up
+ * to three service tags (+ «N خدمت دیگر»), «شبانه‌روزی» with the clock, and the
+ * licence foot. One card for /centers and the home page.
  */
 export function CentreCard({ centre, testId }: { centre: CentreCardData; testId?: string }) {
   const shown = centre.servicesFa.slice(0, 3);
@@ -81,6 +82,31 @@ export function CentreCard({ centre, testId }: { centre: CentreCardData; testId?
             ))}
             {more > 0 ? <li className="hz-tag hz-tag--neutral">{fa(more) + ' خدمت دیگر'}</li> : null}
           </ul>
+        ) : null}
+        {/* Hours as the one fact the data has («شبانه‌روزی»); ownership and a live package have their own labels. */}
+        {centre.promoted || !centre.owned || centre.open24h || centre.serves ? (
+          <span className="flex flex-wrap gap-xs">
+            {centre.promoted ? (
+              <span data-testid={'promoted-' + centre.slug}>
+                <StatusBadge tone="info" size="sm">
+                  تبلیغ
+                </StatusBadge>
+              </span>
+            ) : null}
+            {centre.owned ? null : (
+              // GAPS #4: no dictionary key for UNOWNED (ownership axis)
+              <StatusBadge tone="warning" size="sm">
+                بدون مالک
+              </StatusBadge>
+            )}
+            {centre.open24h ? (
+              <span className="hz-entity__line">
+                <Icon name="clock" size="xs" />
+                شبانه‌روزی
+              </span>
+            ) : null}
+            {centre.serves ? <span className="hz-tag hz-tag--neutral">همکار خدمات همزیست</span> : null}
+          </span>
         ) : null}
       </div>
       <div className="hz-card__section hz-centre__foot">
