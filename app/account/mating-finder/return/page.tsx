@@ -38,7 +38,7 @@ export default async function FinderReturnPage({
   return (
     <PublicShell actor={guard.actor} title="نتیجه پرداخت اشتراک" pathname="/account/mating-finder">
       {outcome.state === 'PAID' ? (
-        <PaymentResult
+        <PaymentResult paymentId={reference ?? null}
           state="PAID"
           testId="finder-paid"
           title="پرداخت تأیید شد و اشتراک ثبت است"
@@ -49,15 +49,15 @@ export default async function FinderReturnPage({
           تأیید روی سرور انجام شد.
         </PaymentResult>
       ) : outcome.state === 'CANCELLED' ? (
-        <PaymentResult state="CANCELLED" testId="finder-cancelled" title="پرداخت لغو شد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="CANCELLED" testId="finder-cancelled" title="پرداخت لغو شد" facts={facts} actions={back}>
           مبلغ این خرید ثابت مانده است و می‌توانید همان خرید را دوباره ادامه دهید.
         </PaymentResult>
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult state="FAILED" testId="finder-failed" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" testId="finder-failed" title="پرداخت تأیید نشد" facts={facts} actions={back}>
           {outcome.reasonFa}
         </PaymentResult>
       ) : (
-        <PaymentResult state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} testId="finder-unknown" title="این نشانی بازگشت شناخته نشد" actions={back}>
+        <PaymentResult paymentId={reference ?? null} state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} testId="finder-unknown" title="این نشانی بازگشت شناخته نشد" actions={back}>
           اگر پرداختی انجام داده‌اید، از صفحه اشتراک جفت‌یابی وضعیت آن را ببینید.
         </PaymentResult>
       )}

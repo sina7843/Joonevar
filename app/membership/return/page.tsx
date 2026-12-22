@@ -47,7 +47,7 @@ export default async function MembershipReturnPage({
       header={<PageHeader title={'نتیجه پرداخت'} back={{ href: '/membership' }} />}
     >
       <div className="mx-auto w-full max-w-[560px]">
-        <PaymentResult
+        <PaymentResult paymentId={reference ?? null}
           state={outcome.state === 'UNKNOWN_REFERENCE' ? 'UNKNOWN' : outcome.state}
           title={
             outcome.state === 'PAID'

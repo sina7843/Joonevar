@@ -51,7 +51,7 @@ export default async function OrderReturnPage({
   return (
     <PublicShell actor={guard.actor} title="نتیجه پرداخت سفارش" pathname="/account/orders">
       {outcome.state === 'PAID' ? (
-        <PaymentResult
+        <PaymentResult paymentId={reference ?? null}
           state="PAID"
           testId="order-payment-result"
           title="پرداخت سفارش تأیید شد"
@@ -60,15 +60,15 @@ export default async function OrderReturnPage({
           actions={back}
         />
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult state="FAILED" testId="order-payment-result" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" testId="order-payment-result" title="پرداخت تأیید نشد" facts={facts} actions={back}>
           {outcome.reasonFa} سفارش و کالاهای نگه‌داشته‌شده تا پایان مهلت باقی است و می‌توانید دوباره تلاش کنید.
         </PaymentResult>
       ) : outcome.state === 'CANCELLED' ? (
-        <PaymentResult state="CANCELLED" testId="order-payment-result" title="پرداخت لغو شد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="CANCELLED" testId="order-payment-result" title="پرداخت لغو شد" facts={facts} actions={back}>
           سفارش شما حفظ شده است و تا پایان مهلت نگه‌داشتن کالاها قابل پرداخت است.
         </PaymentResult>
       ) : (
-        <PaymentResult state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} testId="order-payment-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
+        <PaymentResult paymentId={reference ?? null} state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} testId="order-payment-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
           اگر مبلغی از حساب شما کم شده است، وضعیت سفارش را از صفحه خود سفارش دوباره بررسی کنید.
         </PaymentResult>
       )}

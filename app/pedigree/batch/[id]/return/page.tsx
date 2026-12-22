@@ -48,7 +48,7 @@ export default async function PedigreeReturnPage({
       header={<PageHeader title={'نتیجه پرداخت صدور'} back={{ href: '/pedigree/batch/' + id }} />}
     >
       <div className="mx-auto w-full max-w-[560px]">
-        <PaymentResult
+        <PaymentResult paymentId={reference ?? null}
           state={outcome.state === 'UNKNOWN_REFERENCE' ? 'UNKNOWN' : outcome.state}
           title={
             outcome.state === 'PAID'

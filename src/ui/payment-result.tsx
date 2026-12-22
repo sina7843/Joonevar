@@ -3,7 +3,7 @@ import { RefreshWhilePending } from './refresh-while-pending.tsx';
 import type { ReactNode } from 'react';
 import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
-import { ActionOwner, StatusBadge } from './status.tsx';
+import { ActionOwner, Identifier, StatusBadge } from './status.tsx';
 import { KeyValueList, type KeyValueRow } from './key-value.tsx';
 
 /**
@@ -29,9 +29,12 @@ export function PaymentResult({
   facts = [],
   next,
   actions,
+  paymentId,
   testId,
 }: {
   state: PaymentResultState;
+  /** The HZP- reference of the verified attempt, shown with copy (CMPB-049); ignored for UNKNOWN. */
+  paymentId?: string | null;
   title: string;
   /** One sentence from the server outcome. */
   children?: ReactNode;
@@ -58,7 +61,16 @@ export function PaymentResult({
         </FocusHeading>
         {children ? <div className="hz-state__body">{children}</div> : null}
       </div>
-      {facts.length > 0 ? <KeyValueList rows={facts} /> : null}
+      {facts.length > 0 || (paymentId && state !== 'UNKNOWN') ? (
+        <KeyValueList
+          rows={[
+            ...(paymentId && state !== 'UNKNOWN'
+              ? [{ key: 'شناسه پرداخت', testId: 'payment-id', value: <Identifier value={paymentId} copy /> }]
+              : []),
+            ...facts,
+          ]}
+        />
+      ) : null}
       {state === 'PAID' ? null : state === 'PENDING' ? <ActionOwner owner="SYSTEM" /> : <ActionOwner owner="USER" />}
       {state === 'PENDING' ? <RefreshWhilePending /> : null}
       <p className="hz-pay-result__notice">
