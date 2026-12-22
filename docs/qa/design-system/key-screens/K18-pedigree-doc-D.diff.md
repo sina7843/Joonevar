@@ -1,8 +1,8 @@
-# K18-pedigree-doc-D — K18 `/documents/pedigree/9b8474a5-533f-442e-9ccc-a1aab8a349fc` @1440
+# K18-pedigree-doc-D — K18 `/documents/pedigree/cfcb68a2-977d-4575-987b-e0ac4b81eeba` @1440
 
 Reference: `key-screens/html/K18-pedigree-doc-D.html` → `K18-pedigree-doc-D.ref.png` · App → `K18-pedigree-doc-D.app.png`
 
-- [ ] design-system classes visible in the design but not on the page (16): hz-a4__qr-box hz-action-row hz-badge--sm hz-btn--sm hz-caption hz-h4 hz-icon--lg hz-icon--mirror hz-link--standalone hz-media--4x3 hz-muted hz-ped--g2 hz-ped--g3 hz-ped__id hz-tag hz-tag--neutral
+- [ ] design-system classes visible in the design but not on the page (15): hz-a4__qr-box hz-action-row hz-badge--sm hz-btn--sm hz-caption hz-h4 hz-icon--lg hz-icon--mirror hz-link--standalone hz-media--4x3 hz-muted hz-ped--g2 hz-ped--g3 hz-tag hz-tag--neutral
 - [ ] 2 primary buttons visible (one per view): دریافت نسخه PDF این سند · ثبت درخواست ارسال
 - [ ] landmarks differ — design: header×2 nav×0 main×1 aside×0 footer×1 · page: header×3 nav×3 main×1 aside×1 footer×1
 

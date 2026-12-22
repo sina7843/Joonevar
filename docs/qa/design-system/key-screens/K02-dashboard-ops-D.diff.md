@@ -3,7 +3,7 @@
 Reference: `key-screens/html/K02-dashboard-ops-D.html` → `K02-dashboard-ops-D.ref.png` · App → `K02-dashboard-ops-D.app.png`
 
 - [ ] headings in the design but not on the page (static titles must match; record names may differ): h1 سلام، حمید · h2 محیط‌های عملیاتی شما · h2 پرداخت‌ها · h2 حیوان‌های من · h3 ثبت حیوان تازه · h3 درخواست شجره‌نامه · h3 ثبت کنل · h3 آگهی ویژه در بازار
-- [ ] design-system classes visible in the design but not on the page (21): hz-alert--warning hz-avatar--lg hz-badge--neutral hz-body-sm hz-btn--ghost hz-count--alert hz-icon-btn__dot hz-input hz-input--sm hz-input-wrap hz-input-wrap--icon hz-input-wrap__icon hz-role-link hz-role-link__end hz-role-link__icon hz-role-link__name hz-role-link__role hz-role-link__text hz-role-list hz-state__actions hz-topbar__search
+- [ ] design-system classes visible in the design but not on the page (15): hz-alert--warning hz-avatar--lg hz-badge--neutral hz-body-sm hz-btn--ghost hz-count--alert hz-icon-btn__dot hz-role-link hz-role-link__end hz-role-link__icon hz-role-link__name hz-role-link__role hz-role-link__text hz-role-list hz-state__actions
 
 ## Headings
 
