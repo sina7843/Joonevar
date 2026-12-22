@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { BreedCard } from '../../src/ui/breed-card.tsx';
 import Link from 'next/link';
 import { Suspense, type CSSProperties, type ReactNode } from 'react';
 import { and, asc, count, eq, isNotNull, isNull } from 'drizzle-orm';
@@ -420,20 +421,7 @@ async function BreedsSection() {
         <ul className="hz-row" style={row(5, 3, '44%')} data-testid="home-breeds">
           {tiles.map((breed) => (
             <li key={breed.slug}>
-              <Link href={'/breeds/' + breed.slug} className="hz-animal-tile hz-card--interactive">
-                <RecordImage variant="4x3" fileId={breed.imageFileId} altFa={breed.imageAltFa} />
-                <div className="hz-animal-tile__body">
-                  <span className="hz-breed__name">{breed.nameFa}</span>
-                  <bdi className="hz-breed__en" dir="ltr">
-                    {breed.nameEn}
-                  </bdi>
-                  <span className="hz-breed__meta">
-                    {[breed.fciGroup ? 'گروه ' + fa(breed.fciGroup) : null, breed.size ? SIZE_FA[breed.size] : null]
-                      .filter(Boolean)
-                      .join('، ') || breed.groupNameFa}
-                  </span>
-                </div>
-              </Link>
+              <BreedCard breed={breed} heading="span" />
             </li>
           ))}
         </ul>

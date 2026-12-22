@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { BreedCard } from '../../../../src/ui/breed-card.tsx';
 import Link from 'next/link';
 import { db } from '../../../../src/db/client.ts';
 import { breedGroupOptions, publishedBreeds } from '../../../../src/breeds/service.ts';
@@ -125,22 +126,7 @@ export default async function BreedsPage({ searchParams }: { searchParams: Promi
           <ul className="grid grid-cols-2 gap-md md:grid-cols-3 md:gap-s20 lg:grid-cols-4" data-testid="breed-results">
             {result.items.map((breed) => (
               <li key={breed.slug}>
-                <Link href={'/breeds/' + breed.slug} className="hz-animal-tile hz-card--interactive h-full" data-testid={'breed-card-' + breed.slug}>
-                  <RecordImage variant="3x2" fileId={breed.imageFileId} altFa={breed.imageAltFa} />
-                  <div className="hz-animal-tile__body">
-                    <h3 className="hz-breed__name">{breed.nameFa}</h3>
-                    <bdi className="hz-breed__en" dir="ltr">
-                      {breed.nameEn}
-                    </bdi>
-                    {breed.fciGroup !== null || breed.size !== null ? (
-                      <span className="hz-breed__meta">
-                        {[breed.fciGroup !== null ? 'گروه FCI ' + fa(breed.fciGroup) : null, breed.size !== null ? SIZE_FA[breed.size] : null]
-                          .filter(Boolean)
-                          .join('، ')}
-                      </span>
-                    ) : null}
-                  </div>
-                </Link>
+                <BreedCard breed={breed} testId={'breed-card-' + breed.slug} />
               </li>
             ))}
           </ul>
