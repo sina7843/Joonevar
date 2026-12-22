@@ -1,7 +1,9 @@
 'use client';
 
+import { Icon } from '../ui/icon.tsx';
+import { MB, PURPOSE_RULES } from '../files/signature.ts';
 import { OtpField } from '../ui/otp-field.tsx';
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { Check, Result, submitWith } from '../vets/directory-forms.tsx';
@@ -175,18 +177,84 @@ export function ProposeTermsForm({ requestId, version, defaults }: { requestId: 
   );
 }
 
+/**
+ * The finder conversation's composer — DS *MessageComposer* (CMPB-114), the
+ * same bar as the market thread: attach, a growing field, the send button,
+ * disabled while there is nothing to send. The server checks the file.
+ */
 export function MessageForm({ requestId }: { requestId: string }) {
   const [state, submit, pending] = useActionState(postMessageAction, EMPTY);
+  const [text, setText] = useState('');
+  const [fileName, setFileName] = useState<string | null>(null);
+  const empty = text.trim() === '' && fileName === null;
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    // Cleared only once the server took the message; a refusal keeps what was typed.
+    if (state.ok) {
+      setText('');
+      setFileName(null);
+      formRef.current?.reset();
+    }
+  }, [state]);
   return (
-    <form onSubmit={submitWith(submit)} className="mt-md space-y-sm" data-testid="finder-message-form">
+    <form
+      ref={formRef}
+      onSubmit={submitWith(submit)}
+      className="hz-composer mt-md"
+      aria-label="نوشتن پیام"
+      data-testid="finder-message-form"
+    >
       <input type="hidden" name="requestId" value={requestId} />
-      <TextAreaField label="پیام" name="bodyFa" rows={2} maxLength={2000} data-testid="finder-message-body" />
-      <FileField label="پیوست (تصویر یا PDF، اختیاری)" name="file" accept="image/jpeg,image/png,application/pdf" maxBytes={10 * 1024 * 1024} testId="finder-message-file" />
-      <div className="flex flex-wrap items-center gap-md">
-        <Button type="submit" disabled={pending} data-testid="finder-message-send">
-          ارسال
-        </Button>
-        <Result state={state} testId="finder-message-result" />
+      <Result state={state} testId="finder-message-result" />
+      {fileName ? (
+        <div className="hz-composer__attachments">
+          <span className="hz-attach-chip pe-sm">
+            <Icon name="paperclip" size="sm" />
+            <span className="hz-attach-chip__name">{fileName}</span>
+          </span>
+        </div>
+      ) : null}
+      <div className="hz-composer__row">
+        <label className="hz-icon-btn cursor-pointer" aria-label="پیوست تصویر یا سند">
+          <Icon name="paperclip" size="md" />
+          <input
+            type="file"
+            name="file"
+            accept={PURPOSE_RULES.FINDER_MESSAGE_ATTACHMENT.accept.join(',')}
+            className="hz-visually-hidden"
+            onChange={(event) => setFileName(event.target.files?.[0]?.name ?? null)}
+            data-testid="finder-message-file"
+          />
+        </label>
+        <div className="hz-composer__field">
+          <label htmlFor={'finder-message-' + requestId} className="hz-visually-hidden">
+            پیام
+          </label>
+          <textarea
+            id={'finder-message-' + requestId}
+            name="bodyFa"
+            rows={1}
+            maxLength={2000}
+            className="hz-composer__input"
+            placeholder="پیام خود را بنویسید"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            data-testid="finder-message-body"
+          />
+        </div>
+        <button
+          type="submit"
+          className="hz-composer__send"
+          disabled={pending || empty}
+          aria-busy={pending || undefined}
+          aria-label="ارسال پیام"
+          data-testid="finder-message-send"
+        >
+          {pending ? <span className="hz-spinner" aria-hidden="true" /> : <Icon name="paperPlaneRight" size="md" mirror />}
+        </button>
+      </div>
+      <div className="hz-composer__meta">
+        <span>{'فقط تصویر و PDF، حداکثر ' + (PURPOSE_RULES.FINDER_MESSAGE_ATTACHMENT.maxBytes / MB).toLocaleString('fa-IR') + ' مگابایت'}</span>
       </div>
     </form>
   );
