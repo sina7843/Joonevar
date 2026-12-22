@@ -262,6 +262,7 @@ export function MessageForm({ inquiryId }: { inquiryId: string }) {
             name="attachment"
             accept="image/jpeg,image/png,application/pdf"
             className="hz-visually-hidden"
+            aria-label="پیوست تصویر یا سند"
             onChange={(event) => setFileName(event.target.files?.[0]?.name ?? null)}
             data-testid="message-attachment"
           />

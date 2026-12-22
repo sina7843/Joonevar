@@ -222,6 +222,7 @@ export function MessageForm({ requestId }: { requestId: string }) {
             name="file"
             accept={PURPOSE_RULES.FINDER_MESSAGE_ATTACHMENT.accept.join(',')}
             className="hz-visually-hidden"
+            aria-label="پیوست تصویر یا سند"
             onChange={(event) => setFileName(event.target.files?.[0]?.name ?? null)}
             data-testid="finder-message-file"
           />
