@@ -568,8 +568,9 @@ test('the rule, the payment, the submission and the issuance happen in the order
     const page = await assoc.newPage();
     await page.goto(BASE_URL + '/assoc/permits', { waitUntil: 'load' });
     // The submitted case really is in the queue; the review then opens exactly
-    // that one rather than whichever row happens to be first.
-    assert.equal(await page.locator('a[href="/assoc/permits/' + permitId + '"]').count(), 1);
+    // that one rather than whichever row happens to be first. The header's
+    // «oldest case» button may lead to it as well, so only the row is counted.
+    assert.equal(await page.locator('a[href="/assoc/permits/' + permitId + '"]:not([data-testid="open-oldest-case"])').count(), 1);
     await page.goto(BASE_URL + '/assoc/permits/' + permitId, { waitUntil: 'load' });
     assert.equal(await page.getByTestId('assoc-permit-payment').innerText(), 'تأییدشده روی سرور');
     assert.equal(await page.getByTestId('assoc-party-confirmed').innerText(), 'ثبت شده');
