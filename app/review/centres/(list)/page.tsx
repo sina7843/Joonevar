@@ -30,11 +30,18 @@ export default async function ReviewCentresPage({ searchParams }: { searchParams
   });
 
   return (
-    <OpsShell actor={guard.actor} title="مراکز دامپزشکی" pathname="/review/centres" nav={REVIEW_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{centres.length.toLocaleString('fa-IR') + ' مرکز'}</span>
-        <span className="hz-page-header__meta-item">مرکز بدون مالک با برچسب خودش منتشر می‌شود و تا Claim، مدیری ندارد.</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="مراکز دامپزشکی"
+      pathname="/review/centres"
+      nav={REVIEW_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{centres.length.toLocaleString('fa-IR') + ' مرکز'}</span>
+          <span className="hz-page-header__meta-item">مرکز بدون مالک با برچسب خودش منتشر می‌شود و تا Claim، مدیری ندارد.</span>
+        </p>
+      }
+    >
       <div className="grid items-start gap-lg lg:grid-cols-2">
         <Panel title="مراکز" count={centres.length.toLocaleString('fa-IR')}>
           {centres.length === 0 ? (

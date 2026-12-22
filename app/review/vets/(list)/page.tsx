@@ -40,14 +40,20 @@ export default async function ReviewVetsPage({ searchParams }: { searchParams: S
   const params = { view: view === 'OPEN' ? undefined : view, q: query.q, sort: query.sort === defaultSort ? undefined : query.sort };
 
   return (
-    <OpsShell actor={guard.actor} title="درخواست‌های دامپزشک" pathname="/review/vets" nav={REVIEW_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{fa(all) + ' درخواست'}</span>
-        <span className="hz-page-header__meta-item">
-          ساخت پروفایل و Claim با کد نظام و مدارک. تأیید، نقش دامپزشک معتمد خدمات همزیست را نمی‌دهد.
-        </span>
-      </p>
-
+    <OpsShell
+      actor={guard.actor}
+      title="درخواست‌های دامپزشک"
+      pathname="/review/vets"
+      nav={REVIEW_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{fa(all) + ' درخواست'}</span>
+          <span className="hz-page-header__meta-item">
+            ساخت پروفایل و Claim با کد نظام و مدارک. تأیید، نقش دامپزشک معتمد خدمات همزیست را نمی‌دهد.
+          </span>
+        </p>
+      }
+    >
       <QueueFrame
         path="/review/vets"
         params={params}

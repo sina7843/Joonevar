@@ -39,11 +39,18 @@ export default async function SellerPlansPage() {
   const live = await publishedPlans(db());
 
   return (
-    <OpsShell actor={guard.actor} title="پلن‌های فروشندگی" nav={marketNav(guard.actor)} pathname="/market/plans">
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{live.length.toLocaleString('fa-IR') + ' پلن قابل خرید'}</span>
-        <span className="hz-page-header__meta-item">هر انتشار نسخه تازه می‌سازد</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="پلن‌های فروشندگی"
+      nav={marketNav(guard.actor)}
+      pathname="/market/plans"
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{live.length.toLocaleString('fa-IR') + ' پلن قابل خرید'}</span>
+          <span className="hz-page-header__meta-item">هر انتشار نسخه تازه می‌سازد</span>
+        </p>
+      }
+    >
       <Alert tone="info" title="انتشار پلن، تعرفه نمی‌سازد">
         <span data-testid="plan-page-note">
           تعرفه هر پلن در کلید تنظیمات خودش ثبت می‌شود و خالی بودن آن یعنی «تعیین‌نشده»، نه رایگان. دوره

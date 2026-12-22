@@ -41,6 +41,17 @@ test('the A4 page follows the template: brand strip, IRANSansX, definition lists
   assert.match(html, /<h1>/);
 });
 
+test('the third generation prints only when an ancestor in it is recorded, with its own id', () => {
+  assert.doesNotMatch(documentHtml(SPEC), /نسل ۳/);
+  const unknown = { roleFa: 'مادر', nameFa: null };
+  const html = documentHtml({
+    ...SPEC,
+    pedigree: { ...SPEC.pedigree!, greatGrandparents: [{ roleFa: 'پدر', nameFa: 'SYNTHETIC Elder', idFa: 'PET-SYNTH01' }, ...Array(7).fill(unknown)] },
+  });
+  assert.match(html, /نسل ۳/);
+  assert.match(html, /SYNTHETIC Elder[\s\S]*PET-SYNTH01/);
+});
+
 test('an unknown ancestor reads «نامشخص» with its reason, never a bare dash', () => {
   const html = documentHtml(SPEC);
   assert.equal((html.match(/نامشخص<\/b>/g) ?? []).length, 5);

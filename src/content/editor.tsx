@@ -92,6 +92,8 @@ export interface EditorItem {
   readonly breedId: string | null;
   readonly imageFileId: string | null;
   readonly imageAltFa: string | null;
+  readonly imageCaptionFa: string | null;
+  readonly imageCreditFa: string | null;
   readonly seoTitle: string | null;
   readonly seoDescription: string | null;
   readonly reviewedOn: string | null;
@@ -170,7 +172,13 @@ export function ContentFieldsForm({
           </div>
           <TextField label="برچسب‌ها" name="tags" defaultValue={item.tagsText} hint="با ویرگول جدا کنید؛ حداکثر ده برچسب." data-testid="content-tags" />
           {item.imageFileId ? (
-            <TextField label="متن جایگزین تصویر" name="imageAltFa" required defaultValue={item.imageAltFa ?? ''} data-testid="content-image-alt" />
+            <>
+              <TextField label="متن جایگزین تصویر" name="imageAltFa" required defaultValue={item.imageAltFa ?? ''} data-testid="content-image-alt" />
+              <div className="grid gap-lg md:grid-cols-2">
+                <TextField label="زیرنویس تصویر" name="imageCaptionFa" maxLength={300} defaultValue={item.imageCaptionFa ?? ''} data-testid="content-image-caption" />
+                <TextField label="منبع عکس" name="imageCreditFa" maxLength={120} defaultValue={item.imageCreditFa ?? ''} hint="نام عکاس یا آرشیو" data-testid="content-image-credit" />
+              </div>
+            </>
           ) : null}
           <div className="grid gap-lg md:grid-cols-2">
             <TextField label="عنوان SEO" name="seoTitle" maxLength={70} defaultValue={item.seoTitle ?? ''} data-testid="content-seo-title" />

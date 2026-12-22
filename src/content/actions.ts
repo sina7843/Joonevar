@@ -82,6 +82,9 @@ export async function updateContentAction(_previous: ContentFormState, form: For
       speciesCode: optional(form, 'speciesCode'),
       breedId: optional(form, 'breedId'),
       imageAltFa: optional(form, 'imageAltFa'),
+      // The two fields are on the form only when the item has a picture.
+      imageCaptionFa: form.has('imageCaptionFa') ? optional(form, 'imageCaptionFa') : undefined,
+      imageCreditFa: form.has('imageCreditFa') ? optional(form, 'imageCreditFa') : undefined,
       seoTitle: optional(form, 'seoTitle'),
       seoDescription: optional(form, 'seoDescription'),
       reviewedOn: optional(form, 'reviewedOn'),

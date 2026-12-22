@@ -28,10 +28,17 @@ export default async function ReviewUnownedVetsPage({ searchParams }: { searchPa
   });
 
   return (
-    <OpsShell actor={guard.actor} title="پروفایل‌های بدون مالک" pathname="/review/vets/unowned" nav={REVIEW_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{profiles.length.toLocaleString('fa-IR') + ' پروفایل بدون مالک'}</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="پروفایل‌های بدون مالک"
+      pathname="/review/vets/unowned"
+      nav={REVIEW_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{profiles.length.toLocaleString('fa-IR') + ' پروفایل بدون مالک'}</span>
+        </p>
+      }
+    >
       <div className="grid items-start gap-lg lg:grid-cols-2">
         <Panel title="پروفایل‌های بدون مالک" count={profiles.length.toLocaleString('fa-IR')}>
           {profiles.length === 0 ? (

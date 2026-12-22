@@ -33,17 +33,23 @@ export default async function AdminPackagesPage() {
   const [plans, subscriptions] = await Promise.all([listPlans(db(), now), allPackages(db(), guard.actor)]);
 
   return (
-    <OpsShell actor={guard.actor} title="بسته‌های تبلیغاتی" pathname="/admin/packages" nav={ADMIN_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">
-          پروفایل پایه رایگان است. قیمت هر بسته از{' '}
-          <Link href="/admin/settings" className="hz-link" data-testid="packages-settings-link">
-            تنظیمات محصول
-          </Link>{' '}
-          خوانده می‌شود و تا ثبت‌نشدن مبلغ، آن بسته فروخته نمی‌شود. بسته تبلیغاتی هیچ تأیید حرفه‌ای یا معتمدبودنی نمی‌سازد.
-        </span>
-      </p>
-
+    <OpsShell
+      actor={guard.actor}
+      title="بسته‌های تبلیغاتی"
+      pathname="/admin/packages"
+      nav={ADMIN_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">
+            پروفایل پایه رایگان است. قیمت هر بسته از{' '}
+            <Link href="/admin/settings" className="hz-link" data-testid="packages-settings-link">
+              تنظیمات محصول
+            </Link>{' '}
+            خوانده می‌شود و تا ثبت‌نشدن مبلغ، آن بسته فروخته نمی‌شود. بسته تبلیغاتی هیچ تأیید حرفه‌ای یا معتمدبودنی نمی‌سازد.
+          </span>
+        </p>
+      }
+    >
       <div className="grid items-start gap-lg lg:grid-cols-2">
         {plans.map((entry) => (
           <section key={entry.plan.id} className="hz-card space-y-md" aria-labelledby={'plan-title-' + entry.plan.id}>

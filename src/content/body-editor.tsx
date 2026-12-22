@@ -81,7 +81,10 @@ export function BodyEditor({ name, defaultValue }: { name: string; defaultValue:
 
       {preview ? (
         <div className="rounded-lg border border-border-default bg-bg-surface p-lg text-body-md" data-testid="body-preview">
-          <RichText source={value} />
+          {/* DS ContentDetail --compact: the text as the reader sees it (CMPA1-052). */}
+          <div className="hz-content-detail hz-content-detail--compact">
+            <RichText source={value} />
+          </div>
         </div>
       ) : (
         <>

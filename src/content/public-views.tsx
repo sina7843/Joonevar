@@ -384,6 +384,12 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
                 data-testid="content-image"
               />
             </div>
+            {item.imageCaptionFa || item.imageCreditFa ? (
+              <figcaption className="hz-figure__caption" data-testid="content-image-caption">
+                {item.imageCaptionFa ? <span>{item.imageCaptionFa}</span> : null}
+                {item.imageCreditFa ? <span className="hz-figure__credit">{'عکس: ' + item.imageCreditFa}</span> : null}
+              </figcaption>
+            ) : null}
           </figure>
         ) : null}
 

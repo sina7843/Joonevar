@@ -427,6 +427,10 @@ test('a buyer asks, the two sides agree a price, and the seller accepts one of t
     await page.goto(BASE_URL + '/account/listings/' + listingId + '/requests', { waitUntil: 'load' });
     const href = await page.locator('[data-testid="listing-requests"] a').first().getAttribute('href');
     const inquiryId = href!.split('/').pop()!;
+    // From 1024 the first thread is open beside the list, with the way to the whole deal (KUSR-037).
+    await page.setViewportSize({ width: 1440, height: 900 });
+    assert.equal(await page.getByTestId('listing-thread').getByTestId('thread-messages').isVisible(), true);
+    assert.equal(await page.getByTestId('open-deal').getAttribute('href'), '/account/purchases/' + inquiryId);
     await page.goto(BASE_URL + '/account/purchases/' + inquiryId, { waitUntil: 'load' });
 
     await page.getByTestId('offer-amount').fill(PRICE);

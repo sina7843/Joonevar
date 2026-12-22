@@ -33,14 +33,20 @@ export default async function MarketPromotionsPage() {
   ]);
 
   return (
-    <OpsShell actor={guard.actor} title="کمپین و تخفیف" nav={marketNav(guard.actor)} pathname="/market/promotions">
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{fa(rules.length) + ' کمپین و کد'}</span>
-        <span className="hz-page-header__meta-item">
-          {stacking.row === null ? 'سیاست هم‌زمانی: منتشر نشده' : 'سیاست هم‌زمانی: نسخه ' + stacking.row.version}
-        </span>
-      </p>
-
+    <OpsShell
+      actor={guard.actor}
+      title="کمپین و تخفیف"
+      nav={marketNav(guard.actor)}
+      pathname="/market/promotions"
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{fa(rules.length) + ' کمپین و کد'}</span>
+          <span className="hz-page-header__meta-item">
+            {stacking.row === null ? 'سیاست هم‌زمانی: منتشر نشده' : 'سیاست هم‌زمانی: نسخه ' + stacking.row.version}
+          </span>
+        </p>
+      }
+    >
       <Panel title="کمپین‌ها و کدهای همزیست" count={fa(rules.length)}>
         {rules.length === 0 ? (
           <p className="text-caption text-text-secondary" data-testid="platform-rules-empty">

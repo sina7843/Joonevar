@@ -63,11 +63,18 @@ export default async function AnalyticsPage({
   const view = await analyticsFor(db(), guard.actor, { sinceDays: days });
 
   return (
-    <OpsShell actor={guard.actor} title="گزارش‌ها" nav={marketNav(guard.actor)} pathname="/market/analytics">
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{'بازه: ' + fa(days) + ' روز گذشته'}</span>
-        <span className="hz-page-header__meta-item">فقط جمع و شمار</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="گزارش‌ها"
+      nav={marketNav(guard.actor)}
+      pathname="/market/analytics"
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{'بازه: ' + fa(days) + ' روز گذشته'}</span>
+          <span className="hz-page-header__meta-item">فقط جمع و شمار</span>
+        </p>
+      }
+    >
       <Alert tone="info" title="این صفحه فقط جمع و شمار نشان می‌دهد">
         <span data-testid="analytics-privacy-note">
           تفکیکی که کمتر از {fa(view.minimumCohort)} رکورد داشته باشد با «کمتر از حد نمایش» نشان داده می‌شود؛

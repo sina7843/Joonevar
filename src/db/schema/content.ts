@@ -73,6 +73,9 @@ export const contentItems = pgTable(
     tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
     imageFileId: uuid('image_file_id').references(() => storedFiles.id, { onDelete: 'set null' }),
     imageAltFa: text('image_alt_fa'),
+    /** Shown under the main picture; both optional (KPUB-018). */
+    imageCaptionFa: text('image_caption_fa'),
+    imageCreditFa: text('image_credit_fa'),
     seoTitle: text('seo_title'),
     seoDescription: text('seo_description'),
     reviewedOn: date('reviewed_on'),

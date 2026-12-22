@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { ButtonLink } from './button.tsx';
 import { Icon } from './icon.tsx';
 import { CaseAge as CaseAgeDays } from './case-age.tsx';
 import { ageInDays } from './queue.tsx';
@@ -325,7 +326,26 @@ export function StatTiles({ tiles }: { tiles: readonly StatTileData[] }) {
   );
 }
 
-/** P09 PageHeader meta: «۶ پرونده در صف · قدیمی‌ترین: ۱۲ روز». */
+/** P09 PageHeader action: straight to the case that has waited longest (KOPS-039). */
+export function OldestCaseLink({ href }: { href: string }) {
+  return (
+    <ButtonLink tone="secondary" size="sm" href={href} data-testid="open-oldest-case">
+      باز کردن قدیمی‌ترین پرونده
+    </ButtonLink>
+  );
+}
+
+/** The row that has waited longest; undefined for an empty queue. */
+export function oldestOf<T>(rows: readonly T[], at: (row: T) => Date | null | undefined): T | undefined {
+  return rows.reduce<T | undefined>((found, row) => {
+    const mine = at(row);
+    if (!mine) return found;
+    const best = found === undefined ? null : at(found);
+    return best && best <= mine ? found : row;
+  }, undefined);
+}
+
+/** P09 PageHeader meta: «۶ پرونده در صف · قدیمی‌ترین: ۱۲ روز · به‌روزشده …» (the read time: queues are never cached). */
 export function QueueMeta({ total, oldestDays, noun = 'پرونده در صف' }: { total: number; oldestDays?: number | null; noun?: string }) {
   return (
     <p className="hz-page-header__meta">
@@ -335,6 +355,7 @@ export function QueueMeta({ total, oldestDays, noun = 'پرونده در صف' }
           <CaseAgeDays days={oldestDays} prefix="قدیمی‌ترین: " icon={false} />
         </span>
       ) : null}
+      <span className="hz-page-header__meta-item">{'به‌روزشده ' + whenFa(new Date())}</span>
     </p>
   );
 }

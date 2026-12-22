@@ -1,7 +1,7 @@
 import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../src/ui/access-denied.tsx';
 import { GENETICS_NAV, OpsShell } from '../../../src/ui/shell.tsx';
-import { CaseItem, CaseList, QueueMeta } from '../../../src/ui/desk.tsx';
+import { CaseItem, CaseList, OldestCaseLink, QueueMeta } from '../../../src/ui/desk.tsx';
 import { ageInDays, keyStatus } from '../../../src/ui/queue.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
@@ -48,8 +48,11 @@ export default async function GeneticsSamplesPage({
   const ownerOf = (status: string): ActionOwnerKind =>
     status === 'IN_CUSTODY' || status === 'SEND_INSTRUCTED' || isUnusable(status as SampleStatusName) ? 'VET' : 'GENETICS_CENTRE';
 
+  // The desk is the list itself: the oldest sample opens as its own search result.
+  const oldest = query.sort === 'oldest' && query.page === 1 && query.q === '' ? result.items[0]?.sample.trackingCode : undefined;
+
   return (
-    <OpsShell actor={guard.actor} title="نمونه‌ها" pathname="/genetics/samples" nav={GENETICS_NAV} meta={<QueueMeta total={result.all} oldestDays={result.oldestAt ? ageInDays(result.oldestAt) : null} noun="نمونه در جریان" />}>
+    <OpsShell actor={guard.actor} title="نمونه‌ها" pathname="/genetics/samples" nav={GENETICS_NAV} meta={<QueueMeta total={result.all} oldestDays={result.oldestAt ? ageInDays(result.oldestAt) : null} noun="نمونه در جریان" />} actions={oldest ? <OldestCaseLink href={'/genetics/samples?q=' + encodeURIComponent(oldest)} /> : undefined}>
       <Alert tone="info" title="مرکز نمونه‌گیری نمی‌کند">
         نمونه تا دستور ارسال نزد دامپزشک می‌ماند و ارسال را همان نگهدارنده ثبت می‌کند. پردازش در این مرکز به
         پرداخت صدور سند در هم‌زیست وابسته نیست.

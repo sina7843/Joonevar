@@ -40,14 +40,20 @@ export default async function ReviewSuggestionsPage({ searchParams }: { searchPa
   const params = { view: view === 'OPEN' ? undefined : view, q: query.q, sort: query.sort === defaultSort ? undefined : query.sort };
 
   return (
-    <OpsShell actor={guard.actor} title="پیشنهادهای کاربران" pathname="/review/suggestions" nav={REVIEW_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{fa(all) + ' پیشنهاد'}</span>
-        <span className="hz-page-header__meta-item">
-          رکورد پیشنهادی تا تأیید منتشر نمی‌شود و پس از تأیید، بدون مالک منتشر می‌شود. نام پیشنهاددهنده در این صف نمی‌آید.
-        </span>
-      </p>
-
+    <OpsShell
+      actor={guard.actor}
+      title="پیشنهادهای کاربران"
+      pathname="/review/suggestions"
+      nav={REVIEW_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{fa(all) + ' پیشنهاد'}</span>
+          <span className="hz-page-header__meta-item">
+            رکورد پیشنهادی تا تأیید منتشر نمی‌شود و پس از تأیید، بدون مالک منتشر می‌شود. نام پیشنهاددهنده در این صف نمی‌آید.
+          </span>
+        </p>
+      }
+    >
       <QueueFrame
         path="/review/suggestions"
         params={params}

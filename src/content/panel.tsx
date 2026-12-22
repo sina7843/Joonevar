@@ -242,6 +242,8 @@ export async function ContentEditorView({ actor, panel, contentId }: { actor: Ac
     breedId: row.breedId,
     imageFileId: row.imageFileId,
     imageAltFa: row.imageAltFa,
+    imageCaptionFa: row.imageCaptionFa,
+    imageCreditFa: row.imageCreditFa,
     seoTitle: row.seoTitle,
     seoDescription: row.seoDescription,
     reviewedOn: row.reviewedOn,

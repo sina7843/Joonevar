@@ -39,14 +39,20 @@ export default async function ReviewCentreClaimsPage({ searchParams }: { searchP
   const params = { view: view === 'OPEN' ? undefined : view, q: query.q, sort: query.sort === defaultSort ? undefined : query.sort };
 
   return (
-    <OpsShell actor={guard.actor} title="Claim مراکز" pathname="/review/centres/claims" nav={REVIEW_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{fa(all) + ' درخواست مدیریت مرکز'}</span>
-        <span className="hz-page-header__meta-item">
-          تأیید، ویرایش آینده مرکز را به درخواست‌دهنده می‌سپارد. تاریخچه ثبت‌شده مرکز منتقل نمی‌شود و همان‌جا می‌ماند.
-        </span>
-      </p>
-
+    <OpsShell
+      actor={guard.actor}
+      title="Claim مراکز"
+      pathname="/review/centres/claims"
+      nav={REVIEW_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{fa(all) + ' درخواست مدیریت مرکز'}</span>
+          <span className="hz-page-header__meta-item">
+            تأیید، ویرایش آینده مرکز را به درخواست‌دهنده می‌سپارد. تاریخچه ثبت‌شده مرکز منتقل نمی‌شود و همان‌جا می‌ماند.
+          </span>
+        </p>
+      }
+    >
       <QueueFrame
         path="/review/centres/claims"
         params={params}

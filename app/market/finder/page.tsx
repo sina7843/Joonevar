@@ -46,10 +46,17 @@ export default async function FinderOverviewPage() {
     throw error;
   }
   return (
-    <OpsShell actor={actor} title="عملیات جفت‌یابی" nav={marketNav(actor)} pathname="/market/finder">
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">فقط شمار؛ بدون متن گفت‌وگو، قرارداد، شماره یا نشانی</span>
-      </p>
+    <OpsShell
+      actor={actor}
+      title="عملیات جفت‌یابی"
+      nav={marketNav(actor)}
+      pathname="/market/finder"
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">فقط شمار؛ بدون متن گفت‌وگو، قرارداد، شماره یا نشانی</span>
+        </p>
+      }
+    >
       <div className="space-y-lg" data-testid="finder-overview">
         <StatTiles
           tiles={[

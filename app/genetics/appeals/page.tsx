@@ -2,7 +2,7 @@ import { inArray } from 'drizzle-orm';
 import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../src/ui/access-denied.tsx';
 import { GENETICS_NAV, OpsShell } from '../../../src/ui/shell.tsx';
-import { CaseItem, CaseList, QueueMeta } from '../../../src/ui/desk.tsx';
+import { CaseItem, CaseList, OldestCaseLink, QueueMeta, oldestOf } from '../../../src/ui/desk.tsx';
 import { ageInDays, keyStatus } from '../../../src/ui/queue.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
@@ -40,8 +40,9 @@ export default async function GeneticsAppealsPage({
   const query = readQueueQuery(await searchParams);
   const page = sliceQueue(rows, query, { text: (a) => nameOf(a.animalId), at: (a) => a.createdAt, name: (a) => nameOf(a.animalId) });
 
+  const oldest = oldestOf(rows, (appeal) => appeal.createdAt);
   return (
-    <OpsShell actor={guard.actor} title="اعتراض‌ها" pathname="/genetics/appeals" nav={GENETICS_NAV} meta={<QueueMeta total={rows.length} noun="اعتراض در صف" oldestDays={Math.max(...rows.map((appeal) => ageInDays(appeal.createdAt) ?? 0))} />}>
+    <OpsShell actor={guard.actor} title="اعتراض‌ها" pathname="/genetics/appeals" nav={GENETICS_NAV} meta={<QueueMeta total={rows.length} noun="اعتراض در صف" oldestDays={Math.max(...rows.map((appeal) => ageInDays(appeal.createdAt) ?? 0))} />} actions={oldest ? <OldestCaseLink href={'/genetics/appeals/' + oldest.id} /> : undefined}>
       <Alert tone="info" title="اعتراض، اجازه ویرایش نتیجه نیست">
         نتیجه مورد اعتراض حفظ می‌شود؛ اگر اصلاح لازم باشد، نتیجه اصلاحی نسخه جدید است و سند صادرشده قبلی
         بازنویسی نمی‌شود.

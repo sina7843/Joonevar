@@ -65,11 +65,18 @@ export default async function GeneticsResultsPage({
   ).items;
 
   return (
-    <OpsShell actor={guard.actor} title="نتایج" pathname="/genetics/results" nav={GENETICS_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{processing.all.toLocaleString('fa-IR') + ' نمونه در حال پردازش'}</span>
-        <span className="hz-page-header__meta-item">{waitingAll.length.toLocaleString('fa-IR') + ' نتیجه در انتظار والدین'}</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="نتایج"
+      pathname="/genetics/results"
+      nav={GENETICS_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{processing.all.toLocaleString('fa-IR') + ' نمونه در حال پردازش'}</span>
+          <span className="hz-page-header__meta-item">{waitingAll.length.toLocaleString('fa-IR') + ' نتیجه در انتظار والدین'}</span>
+        </p>
+      }
+    >
       <Alert tone="info" title="خروجی ژنتیکی فقط Parentage Result است">
         هیچ خروجی موازی با نام DNA Profile و هیچ کد نتیجه دومی ساخته نمی‌شود. ثبت نتیجه به پرداخت صدور سند در
         هم‌زیست وابسته نیست.

@@ -1,7 +1,7 @@
 import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../src/ui/access-denied.tsx';
 import { GENETICS_NAV, OpsShell } from '../../../src/ui/shell.tsx';
-import { CaseItem, CaseList, QueueMeta } from '../../../src/ui/desk.tsx';
+import { CaseItem, CaseList, OldestCaseLink, QueueMeta, oldestOf } from '../../../src/ui/desk.tsx';
 import { ageInDays, keyStatus } from '../../../src/ui/queue.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
 import { db } from '../../../src/db/client.ts';
@@ -31,8 +31,9 @@ export default async function GeneticsReceiptsPage({
     name: nameOf,
   });
 
+  const oldest = oldestOf(rows, (receipt) => receipt.firstSubmittedAt);
   return (
-    <OpsShell actor={guard.actor} title="فیش‌ها" pathname="/genetics/receipts" nav={GENETICS_NAV} meta={<QueueMeta total={rows.length} noun="فیش در صف" oldestDays={Math.max(...rows.map((receipt) => ageInDays(receipt.firstSubmittedAt) ?? 0))} />}>
+    <OpsShell actor={guard.actor} title="فیش‌ها" pathname="/genetics/receipts" nav={GENETICS_NAV} meta={<QueueMeta total={rows.length} noun="فیش در صف" oldestDays={Math.max(...rows.map((receipt) => ageInDays(receipt.firstSubmittedAt) ?? 0))} />} actions={oldest ? <OldestCaseLink href={'/genetics/receipts/' + oldest.id} /> : undefined}>
       {rows.length === 0 ? (
         <EmptyState
           title="فیشی در انتظار بررسی نیست"

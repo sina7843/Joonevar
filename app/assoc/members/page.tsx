@@ -72,13 +72,20 @@ export default async function AssocMembersPage({
   const keep = { q: term, sort: query.sort === 'oldest' ? undefined : query.sort };
 
   return (
-    <OpsShell actor={guard.actor} title="عضویت" pathname="/assoc/members" nav={ASSOC_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">
-          {(waiting.items.length + corrections.items.length).toLocaleString('fa-IR') + ' درخواست در صف'}
-        </span>
-        <span className="hz-page-header__meta-item">{total.toLocaleString('fa-IR') + ' رکورد عضویت'}</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="عضویت"
+      pathname="/assoc/members"
+      nav={ASSOC_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">
+            {(waiting.items.length + corrections.items.length).toLocaleString('fa-IR') + ' درخواست در صف'}
+          </span>
+          <span className="hz-page-header__meta-item">{total.toLocaleString('fa-IR') + ' رکورد عضویت'}</span>
+        </p>
+      }
+    >
       <Alert tone="info" title="عضویت پس از بررسی و پرداخت تأییدشده فعال می‌شود">
         <span data-testid="members-note">
           تأیید درخواست فقط پرداخت دوره را باز می‌کند؛ فعال‌سازی با تأیید سروری پرداخت انجام می‌شود. عضویت‌های

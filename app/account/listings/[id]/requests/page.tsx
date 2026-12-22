@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { guardRoute } from '../../../../../src/authz/guard.ts';
 import { AccessDenied, RecordNotFound } from '../../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../../src/ui/shell.tsx';
@@ -6,12 +7,14 @@ import { ButtonLink } from '../../../../../src/ui/button.tsx';
 import { PageHeader } from '../../../../../src/ui/section-header.tsx';
 import { EmptyState } from '../../../../../src/ui/states.tsx';
 import { ActionOwner, StatusBadge } from '../../../../../src/ui/status.tsx';
+import { Icon } from '../../../../../src/ui/icon.tsx';
 import { ConversationList } from '../../../../../src/ui/conversation.tsx';
 import { db } from '../../../../../src/db/client.ts';
 import { AppError } from '../../../../../src/domain/errors.ts';
 import { sellerListing, type ListingDetail } from '../../../../../src/marketplace/listings.ts';
-import { sellerInquiries } from '../../../../../src/marketplace/inquiries.ts';
+import { inquiryThread, sellerInquiries } from '../../../../../src/marketplace/inquiries.ts';
 import { AcceptInquiryForm } from '../../../purchases/forms.tsx';
+import { ThreadPanel, dealOwner } from '../../../purchases/thread-panel.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,15 +27,22 @@ const CLOSED = new Set(['DECLINED', 'WITHDRAWN', 'EXPIRED', 'COMPLETED', 'CLOSED
 /**
  * Every request for one advert — PROMPT-005, DS P12 / K17: the advert's
  * context card, then the ConversationList (one row per buyer thread, its last
- * message and time). The thread itself, with the composer and the offer
- * actions, opens at /account/purchases/[id].
+ * message and time) and, from 1024, the chosen thread with its composer beside
+ * it (`?thread=`, else the first row). Phones open the thread as its own
+ * screen; price, deposit and handover live at /account/purchases/[id].
  *
  * Several people may be asking at once and all of them stay open; the seller
  * picks one. Acceptance appears only where a final price is already locked,
  * because the deposit is a fraction of that number. Buyers are named by role
  * and request date: no name or number reaches the seller before a deposit.
  */
-export default async function ListingRequestsPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ListingRequestsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ thread?: string | string[] }>;
+}) {
   const guard = await guardRoute('/account/listings');
   if (!guard.ok) return <AccessDenied error={guard.denied} />;
   const { id } = await params;
@@ -47,6 +57,10 @@ export default async function ListingRequestsPage({ params }: { params: Promise<
 
   const requests = await sellerInquiries(db(), guard.actor, id);
   const accepted = requests.find((row) => row.status === 'ACCEPTED' || row.status === 'CONVERTED') ?? null;
+  // Only a request of this advert can be opened here; any other id falls back to the first row.
+  const asked = (await searchParams).thread;
+  const selected = requests.find((row) => row.id === asked) ?? requests[0] ?? null;
+  const thread = selected ? await inquiryThread(db(), guard.actor, selected.id) : null;
   const { listing, animal } = detail;
   const title = animal.nameFa ?? 'بدون نام';
   const open = requests.filter((row) => !CLOSED.has(row.status)).length;
@@ -126,37 +140,56 @@ export default async function ListingRequestsPage({ params }: { params: Promise<
           />
         </div>
       ) : (
-        <ConversationList
-          testId="listing-requests"
-          countFa={requests.length.toLocaleString('fa-IR') + ' گفتگو'}
-          items={requests.map((row) => ({
-            id: row.id,
-            href: '/account/purchases/' + row.id,
-            name: 'خریدار، درخواست ' + dateFa(row.createdAt),
-            context:
-              title +
-              (row.finalPriceToman !== null ? '، قیمت نهایی ' + moneyFa(row.finalPriceToman) : '') +
-              (row.depositAmountToman !== null ? '، بیعانه ' + moneyFa(row.depositAmountToman) : ''),
-            last: row.lastMessage ? (row.lastMessage.mine ? 'شما: ' : '') + row.lastMessage.textFa : null,
-            at: row.lastMessage?.at ?? row.createdAt,
-            // CONVERTED (deposit paid, advert reserved) is the dictionary's RESERVED.
-            closedStatus: CLOSED.has(row.status) ? row.status : undefined,
-            testId: 'listing-request-' + row.id,
-          }))}
-        >
-          {(item) => {
-            const row = requests.find((candidate) => candidate.id === item.id)!;
-            const canAccept = row.status === 'OPEN' && row.finalPriceToman !== null && accepted === null;
-            const live = !CLOSED.has(row.status);
-            return live ? (
-              <div className="flex flex-wrap items-center gap-sm px-lg pb-md">
-                <StatusBadge status={row.status === 'CONVERTED' ? 'RESERVED' : row.status} size="sm" />
-                {canAccept ? <ActionOwner owner="USER" /> : null}
-                {canAccept ? <AcceptInquiryForm inquiryId={row.id} listingId={id} version={row.version} /> : null}
-              </div>
-            ) : null;
-          }}
-        </ConversationList>
+        <div className="grid items-start gap-xl lg:grid-cols-[360px_minmax(0,1fr)]">
+          <ConversationList
+            testId="listing-requests"
+            countFa={requests.length.toLocaleString('fa-IR') + ' گفتگو'}
+            items={requests.map((row) => ({
+              id: row.id,
+              href: '/account/purchases/' + row.id,
+              wideHref: '/account/listings/' + id + '/requests?thread=' + row.id,
+              current: row.id === selected?.id,
+              name: 'خریدار، درخواست ' + dateFa(row.createdAt),
+              context:
+                title +
+                (row.finalPriceToman !== null ? '، قیمت نهایی ' + moneyFa(row.finalPriceToman) : '') +
+                (row.depositAmountToman !== null ? '، بیعانه ' + moneyFa(row.depositAmountToman) : ''),
+              last: row.lastMessage ? (row.lastMessage.mine ? 'شما: ' : '') + row.lastMessage.textFa : null,
+              at: row.lastMessage?.at ?? row.createdAt,
+              // CONVERTED (deposit paid, advert reserved) is the dictionary's RESERVED.
+              closedStatus: CLOSED.has(row.status) ? row.status : undefined,
+              testId: 'listing-request-' + row.id,
+            }))}
+          >
+            {(item) => {
+              const row = requests.find((candidate) => candidate.id === item.id)!;
+              const canAccept = row.status === 'OPEN' && row.finalPriceToman !== null && accepted === null;
+              const live = !CLOSED.has(row.status);
+              return live ? (
+                <div className="flex flex-wrap items-center gap-sm px-lg pb-md">
+                  <StatusBadge status={row.status === 'CONVERTED' ? 'RESERVED' : row.status} size="sm" />
+                  {canAccept ? <ActionOwner owner="USER" /> : null}
+                  {canAccept ? <AcceptInquiryForm inquiryId={row.id} listingId={id} version={row.version} /> : null}
+                </div>
+              ) : null;
+            }}
+          </ConversationList>
+          {thread ? (
+            <div className="min-w-0 max-lg:hidden" data-testid="listing-thread">
+              <ThreadPanel
+                key={thread.inquiry.id}
+                thread={thread}
+                owner={dealOwner(thread)}
+                aside={
+                  <Link href={'/account/purchases/' + thread.inquiry.id} className="hz-link hz-link--standalone" data-testid="open-deal">
+                    قیمت، بیعانه و تحویل
+                    <Icon name="arrowRight" size="xs" mirror />
+                  </Link>
+                }
+              />
+            </div>
+          ) : null}
+        </div>
       )}
     </PublicShell>
   );

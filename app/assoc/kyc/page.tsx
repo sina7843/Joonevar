@@ -2,6 +2,7 @@ import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../src/ui/access-denied.tsx';
 import { OpsShell, ASSOC_NAV } from '../../../src/ui/shell.tsx';
 import { CaseQueue, ageInDays } from '../../../src/ui/queue.tsx';
+import { OldestCaseLink, QueueMeta } from '../../../src/ui/desk.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
 import { db } from '../../../src/db/client.ts';
 import { kycQueue } from '../../../src/identity/kyc.ts';
@@ -27,16 +28,17 @@ export default async function AssocKycPage({ searchParams }: { searchParams: Pro
   // P09: the server searches, orders (oldest first by default) and pages.
   const page = await kycQueue(db(), guard.actor, { page: query.page, pageSize: 20 }, undefined, query);
   const rows = page.items;
-  const oldest = query.sort === 'oldest' && query.page === 1 && query.q === '' ? ageInDays(rows[0]?.firstSubmittedAt) : null;
+  const oldest = query.sort === 'oldest' && query.page === 1 && query.q === '' ? rows[0] : undefined;
 
   return (
-    <OpsShell actor={guard.actor} title="صف احراز هویت" pathname="/assoc/kyc" nav={ASSOC_NAV}>
-      {page.all > 0 ? (
-        <p className="hz-page-header__meta">
-          <span>{page.all.toLocaleString('fa-IR') + ' پرونده در صف'}</span>
-          {oldest !== null ? <span>{'قدیمی‌ترین: ' + oldest.toLocaleString('fa-IR') + ' روز'}</span> : null}
-        </p>
-      ) : null}
+    <OpsShell
+      actor={guard.actor}
+      title="صف احراز هویت"
+      pathname="/assoc/kyc"
+      nav={ASSOC_NAV}
+      meta={<QueueMeta total={page.all} oldestDays={ageInDays(oldest?.firstSubmittedAt)} />}
+      actions={oldest ? <OldestCaseLink href={'/assoc/kyc/' + oldest.id} /> : undefined}
+    >
       {page.all === 0 ? (
         <EmptyState
           title="پرونده‌ای در انتظار بررسی نیست"

@@ -74,14 +74,20 @@ export default async function MarketSettingsPage({
   const unset = groups.reduce((sum, view) => sum + view.unset, 0);
   const keys = groups.reduce((sum, view) => sum + view.settings.length, 0);
   return (
-    <OpsShell actor={actor} title="تنظیمات بازار" pathname="/market/settings" nav={marketNav(actor)}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">
-          {keys.toLocaleString('fa-IR') + ' کلید در ' + groups.length.toLocaleString('fa-IR') + ' گروه، ' + unset.toLocaleString('fa-IR') + ' تعیین‌نشده'}
-        </span>
-        <span className="hz-page-header__meta-item">هر تغییر نسخه‌دار است و با دلیل در تاریخچه می‌ماند</span>
-      </p>
-
+    <OpsShell
+      actor={actor}
+      title="تنظیمات بازار"
+      pathname="/market/settings"
+      nav={marketNav(actor)}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">
+            {keys.toLocaleString('fa-IR') + ' کلید در ' + groups.length.toLocaleString('fa-IR') + ' گروه، ' + unset.toLocaleString('fa-IR') + ' تعیین‌نشده'}
+          </span>
+          <span className="hz-page-header__meta-item">هر تغییر نسخه‌دار است و با دلیل در تاریخچه می‌ماند</span>
+        </p>
+      }
+    >
       <div className="hz-settings">
         <nav className="hz-settings__nav hz-show-lg self-start" aria-label="گروه‌های تنظیمات بازار" data-testid="market-setting-tabs">
           <p className="hz-settings__nav-title">{tabs.length.toLocaleString('fa-IR') + ' گروه'}</p>

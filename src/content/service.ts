@@ -128,6 +128,8 @@ const SNAPSHOT_FIELDS = [
   'breedId',
   'imageFileId',
   'imageAltFa',
+  'imageCaptionFa',
+  'imageCreditFa',
   'seoTitle',
   'seoDescription',
   'reviewedOn',
@@ -259,9 +261,18 @@ export interface ContentFieldsInput {
   readonly speciesCode: string | null;
   readonly breedId: string | null;
   readonly imageAltFa: string | null;
+  /** Left out = unchanged. */
+  readonly imageCaptionFa?: string | null;
+  readonly imageCreditFa?: string | null;
   readonly seoTitle: string | null;
   readonly seoDescription: string | null;
   readonly reviewedOn: string | null;
+}
+
+function pictureText(raw: string | null, max: number, labelFa: string): string | null {
+  const value = blankToNull(raw);
+  if (value !== null && value.length > max) throw validation(labelFa + ' حداکثر ' + max.toLocaleString('fa-IR') + ' نویسه است.');
+  return value;
 }
 
 /** Saves the fields of an item as a new revision. */
@@ -332,6 +343,8 @@ export async function updateContent(database: Database, actor: Actor, input: Con
       breedId,
       imageFileId: current.imageFileId,
       imageAltFa: blankToNull(input.imageAltFa),
+      imageCaptionFa: input.imageCaptionFa === undefined ? current.imageCaptionFa : pictureText(input.imageCaptionFa, 300, 'زیرنویس تصویر'),
+      imageCreditFa: input.imageCreditFa === undefined ? current.imageCreditFa : pictureText(input.imageCreditFa, 120, 'منبع عکس'),
       seoTitle,
       seoDescription,
       reviewedOn,

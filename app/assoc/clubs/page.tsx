@@ -32,16 +32,22 @@ export default async function AssocClubsPage({ searchParams }: { searchParams: P
   });
 
   return (
-    <OpsShell actor={guard.actor} title="کلاب‌ها" pathname="/assoc/clubs" nav={ASSOC_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">
-          {queue.waiting.length.toLocaleString('fa-IR') + ' کلاب در انتظار تأیید، ' + queue.requests.length.toLocaleString('fa-IR') + ' درخواست مالکیت'}
-        </span>
-        <span className="hz-page-header__meta-item">
-          تأیید اولیه کلاب و تصمیم درباره مالکیت آن با انجمن است. هر تصمیم دلیل می‌خواهد و در تاریخچه می‌ماند.
-        </span>
-      </p>
-
+    <OpsShell
+      actor={guard.actor}
+      title="کلاب‌ها"
+      pathname="/assoc/clubs"
+      nav={ASSOC_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">
+            {queue.waiting.length.toLocaleString('fa-IR') + ' کلاب در انتظار تأیید، ' + queue.requests.length.toLocaleString('fa-IR') + ' درخواست مالکیت'}
+          </span>
+          <span className="hz-page-header__meta-item">
+            تأیید اولیه کلاب و تصمیم درباره مالکیت آن با انجمن است. هر تصمیم دلیل می‌خواهد و در تاریخچه می‌ماند.
+          </span>
+        </p>
+      }
+    >
       <Panel title="در انتظار بررسی" count={queue.waiting.length.toLocaleString('fa-IR')}>
         {queue.waiting.length === 0 ? (
           <EmptyState title="کلابی در انتظار بررسی نیست" description="کلاب‌های تازه پس از تکمیل معرفی و راه ارتباطی به این صف می‌آیند." />

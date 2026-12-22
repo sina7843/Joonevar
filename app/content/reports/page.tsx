@@ -36,12 +36,19 @@ export default async function ContentReportsPage({ searchParams }: { searchParam
   const noResult = <EmptyState title="نتیجه‌ای پیدا نشد" description="عنوان محتوا را دوباره بررسی کنید." />;
 
   return (
-    <OpsShell actor={guard.actor} title="گزارش‌ها" pathname="/content/reports" nav={CONTENT_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">
-          گزارش‌های باز هر محتوا یک‌جا بررسی می‌شوند. نام گزارش‌دهنده در این صفحه نمی‌آید.
-        </span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="گزارش‌ها"
+      pathname="/content/reports"
+      nav={CONTENT_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">
+            گزارش‌های باز هر محتوا یک‌جا بررسی می‌شوند. نام گزارش‌دهنده در این صفحه نمی‌آید.
+          </span>
+        </p>
+      }
+    >
       <QueueFrame
         path="/content/reports"
         params={params}

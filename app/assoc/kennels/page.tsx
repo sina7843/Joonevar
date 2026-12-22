@@ -2,7 +2,7 @@ import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../src/ui/access-denied.tsx';
 import { ASSOC_NAV, OpsShell } from '../../../src/ui/shell.tsx';
 import { ageInDays, keyStatus } from '../../../src/ui/queue.tsx';
-import { CaseItem, CaseList, QueueMeta } from '../../../src/ui/desk.tsx';
+import { CaseItem, CaseList, OldestCaseLink, QueueMeta, oldestOf } from '../../../src/ui/desk.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
 import { db } from '../../../src/db/client.ts';
 import { kennelQueue } from '../../../src/kennels/service.ts';
@@ -25,8 +25,9 @@ export default async function AssocKennelsPage({ searchParams }: { searchParams:
     name: (kennel) => kennel.nameFa ?? '',
   });
 
+  const oldest = oldestOf(rows, (kennel) => kennel.firstSubmittedAt);
   return (
-    <OpsShell actor={guard.actor} title="کنل" pathname="/assoc/kennels" nav={ASSOC_NAV} meta={<QueueMeta total={rows.length} oldestDays={Math.max(...rows.map((kennel) => ageInDays(kennel.firstSubmittedAt) ?? 0))} />}>
+    <OpsShell actor={guard.actor} title="کنل" pathname="/assoc/kennels" nav={ASSOC_NAV} meta={<QueueMeta total={rows.length} oldestDays={Math.max(...rows.map((kennel) => ageInDays(kennel.firstSubmittedAt) ?? 0))} />} actions={oldest ? <OldestCaseLink href={'/assoc/kennels/' + oldest.id} /> : undefined}>
       {rows.length === 0 ? (
         <EmptyState
           title="پرونده کنلی در انتظار بررسی نیست"

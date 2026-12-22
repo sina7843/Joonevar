@@ -29,11 +29,18 @@ export default async function MarketSpeciesPage() {
 
   const enabled = rows.filter((row) => row.enabled).length;
   return (
-    <OpsShell actor={actor} title="گونه‌های فعال بازار" pathname="/market/species" nav={marketNav(actor)}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{enabled.toLocaleString('fa-IR') + ' فعال از ' + rows.length.toLocaleString('fa-IR')}</span>
-        <span className="hz-page-header__meta-item">هر تغییر با دلیل در تاریخچه می‌ماند</span>
-      </p>
+    <OpsShell
+      actor={actor}
+      title="گونه‌های فعال بازار"
+      pathname="/market/species"
+      nav={marketNav(actor)}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{enabled.toLocaleString('fa-IR') + ' فعال از ' + rows.length.toLocaleString('fa-IR')}</span>
+          <span className="hz-page-header__meta-item">هر تغییر با دلیل در تاریخچه می‌ماند</span>
+        </p>
+      }
+    >
       <Alert tone="info" title="فعال کردن یک گونه یک تصمیم است، نه یک تنظیم فنی">
         <span data-testid="species-notice">
           باز کردن یک گونه در بازار فروش حیوان نیاز به تصمیم حقوقی و محصولی دارد. دلیل هر تغییر ثبت و در

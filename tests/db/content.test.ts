@@ -109,6 +109,19 @@ async function readyDraft(actor: Actor, kind: 'ARTICLE' | 'NEWS' | 'ANNOUNCEMENT
 const publish = (actor: Actor, row: ContentRow, publishAt: Date | null = null, now?: Date) =>
   changeContentStatus(testDb.db, actor, { contentId: row.id, expectedVersion: row.version, to: 'PUBLISHED', publishAt }, now);
 
+test('a picture caption and credit are stored, kept when left out, and bounded', async () => {
+  const draft = await readyDraft(author, 'NEWS', 'زیرنویس');
+  const saved = await updateContent(testDb.db, author, fields(draft, { imageCaptionFa: ' SYNTHETIC زیرنویس ', imageCreditFa: 'SYNTHETIC آرشیو' }));
+  assert.equal(saved.imageCaptionFa, 'SYNTHETIC زیرنویس');
+  assert.equal(saved.imageCreditFa, 'SYNTHETIC آرشیو');
+  const kept = await updateContent(testDb.db, author, fields(saved, { titleFa: saved.titleFa + ' ویرایش' }));
+  assert.equal(kept.imageCaptionFa, saved.imageCaptionFa);
+  const cleared = await updateContent(testDb.db, author, fields(kept, { imageCaptionFa: null }));
+  assert.equal(cleared.imageCaptionFa, null);
+  assert.equal(cleared.imageCreditFa, saved.imageCreditFa);
+  await assert.rejects(() => updateContent(testDb.db, author, fields(cleared, { imageCaptionFa: 'ا'.repeat(301) })), code('VALIDATION'));
+});
+
 test('the superadmin grants and suspends content roles with a reason, and nobody else can', async () => {
   await assert.rejects(
     () => setContentRole(testDb.db, ordinary, { mobile: AUTHOR_MOBILE, role: 'AUTHOR', active: true, reason: 'x' }),

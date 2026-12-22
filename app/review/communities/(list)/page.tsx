@@ -30,13 +30,20 @@ export default async function ReviewCommunitiesPage({ searchParams }: { searchPa
   });
 
   return (
-    <OpsShell actor={guard.actor} title="انجمن و کلاب" pathname="/review/communities" nav={REVIEW_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{rows.length.toLocaleString('fa-IR') + ' رکورد'}</span>
-        <span className="hz-page-header__meta-item">
-          مجوز انتشار مستقیم نوشته کلاب را سوپرادمین می‌دهد؛ اینجا فقط ثبت، مجوز و انتشار پرونده انجام می‌شود.
-        </span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="انجمن و کلاب"
+      pathname="/review/communities"
+      nav={REVIEW_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{rows.length.toLocaleString('fa-IR') + ' رکورد'}</span>
+          <span className="hz-page-header__meta-item">
+            مجوز انتشار مستقیم نوشته کلاب را سوپرادمین می‌دهد؛ اینجا فقط ثبت، مجوز و انتشار پرونده انجام می‌شود.
+          </span>
+        </p>
+      }
+    >
       <div className="grid items-start gap-lg lg:grid-cols-2">
         <Panel title="انجمن‌ها و کلاب‌ها" count={rows.length.toLocaleString('fa-IR')}>
           {rows.length === 0 ? (

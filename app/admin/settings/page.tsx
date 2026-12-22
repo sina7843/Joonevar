@@ -105,17 +105,24 @@ export default async function AdminSettingsPage({
   const otherUnset = unset.filter((setting) => setting.group !== current);
 
   return (
-    <OpsShell actor={actor} title="تنظیمات" pathname={PATH} nav={ADMIN_NAV}>
-      <div className="flex flex-wrap items-center justify-between gap-sm">
+    <OpsShell
+      actor={actor}
+      title="تنظیمات"
+      pathname={PATH}
+      nav={ADMIN_NAV}
+      meta={
         <p className="hz-page-header__meta">
           <span className="hz-page-header__meta-item">{fa(settings.length) + ' کلید در ' + fa(groups.length) + ' گروه'}</span>
           <span className="hz-page-header__meta-item">هر تغییر نسخه‌دار است و با دلیل در تاریخچه می‌ماند</span>
         </p>
+      }
+      actions={
         <Link href="/admin/audit" className="hz-link hz-link--standalone">
           <Icon name="clockCounterClockwise" size="xs" />
           تاریخچه تغییرات
         </Link>
-      </div>
+      }
+    >
 
       <div className="hz-settings">
         <nav className="hz-settings__nav hz-show-lg" aria-label="گروه‌های تنظیمات">

@@ -72,14 +72,20 @@ export default async function AdminMatingFinderPage() {
   const dogBreeds = breeds.filter((breed) => breed.speciesCode === FINDER_LAUNCH_SPECIES).map((b) => ({ value: b.id, label: b.nameFa }));
 
   return (
-    <OpsShell actor={guard.actor} title="جفت‌یابی" pathname="/admin/mating-finder" nav={ADMIN_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">
-          هر انتشار یک نسخه تازه و تغییرناپذیر می‌سازد و نسخه قبلی را بایگانی می‌کند. اشتراکی که خریده شده، همان نسخه‌ای را
-          نگه می‌دارد که خریده است. قیمت، ظرفیت، بازه سنی و آستانه خویشاوندی هیچ مقدار ازپیش‌تعیین‌شده‌ای ندارند.
-        </span>
-      </p>
-
+    <OpsShell
+      actor={guard.actor}
+      title="جفت‌یابی"
+      pathname="/admin/mating-finder"
+      nav={ADMIN_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">
+            هر انتشار یک نسخه تازه و تغییرناپذیر می‌سازد و نسخه قبلی را بایگانی می‌کند. اشتراکی که خریده شده، همان نسخه‌ای را
+            نگه می‌دارد که خریده است. قیمت، ظرفیت، بازه سنی و آستانه خویشاوندی هیچ مقدار ازپیش‌تعیین‌شده‌ای ندارند.
+          </span>
+        </p>
+      }
+    >
       <div className="hz-settings">
         <nav className="hz-settings__nav hz-show-lg self-start" aria-label="گروه‌های تنظیمات جفت‌یابی">
           <p className="hz-settings__nav-title">{fa(GROUPS.length) + ' گروه'}</p>

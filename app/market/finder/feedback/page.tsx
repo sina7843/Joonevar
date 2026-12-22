@@ -33,12 +33,19 @@ export default async function FinderFeedbackPage({ searchParams }: { searchParam
     name: titleOf,
   });
   return (
-    <OpsShell actor={guard.actor} title="بازخورد محرمانه جفت‌یابی" nav={marketNav(guard.actor)} pathname="/market/finder/feedback">
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">
-          این بازخوردها محرمانه‌اند، به هیچ طرفی نشان داده نمی‌شوند و امتیاز عمومی مالک یا کنل نمی‌سازند.
-        </span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="بازخورد محرمانه جفت‌یابی"
+      nav={marketNav(guard.actor)}
+      pathname="/market/finder/feedback"
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">
+            این بازخوردها محرمانه‌اند، به هیچ طرفی نشان داده نمی‌شوند و امتیاز عمومی مالک یا کنل نمی‌سازند.
+          </span>
+        </p>
+      }
+    >
       {rows.length === 0 ? (
         <EmptyState title="بازخوردی ثبت نشده است" description="پس از ثبت نتیجه جفت‌گیری، هر طرف می‌تواند یک بازخورد محرمانه بدهد." />
       ) : (

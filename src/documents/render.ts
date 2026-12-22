@@ -47,6 +47,10 @@ export interface PedigreeNode {
   readonly roleFa: string;
   readonly nameFa: string | null;
   readonly metaFa?: string | null;
+  /** The ancestor's own PET ID, when one was issued. */
+  readonly idFa?: string | null;
+  /** Its lineage comes from an approved foreign pedigree. */
+  readonly foreign?: boolean;
   /** Why the node is unknown: «در همزیست ثبت نشده». */
   readonly unknownFa?: string;
 }
@@ -57,6 +61,8 @@ export interface PedigreeSheet {
   readonly parents: readonly [PedigreeNode, PedigreeNode];
   /** Generation 2: sire's sire, sire's dam, dam's sire, dam's dam. */
   readonly grandparents: readonly [PedigreeNode, PedigreeNode, PedigreeNode, PedigreeNode];
+  /** Generation 3: sire then dam of each grandparent, in the same order. */
+  readonly greatGrandparents?: readonly PedigreeNode[];
 }
 
 export interface DocumentSigner {
@@ -144,17 +150,21 @@ function nodeHtml(node: PedigreeNode, gen: number): string {
   return (
     '<li class="ped' + (known ? '' : ' ped-unknown') + '" data-gen="' + gen + '"><span class="ped-role">' + escapeHtml(node.roleFa) + '</span><b class="ped-name">' +
     (known ? bdi(node.nameFa as string) : 'نامشخص') + '</b><span class="ped-meta">' +
-    escapeHtml(known ? (node.metaFa ?? '') : (node.unknownFa ?? 'در همزیست ثبت نشده')) + '</span></li>'
+    escapeHtml(known ? (node.metaFa ?? '') : (node.unknownFa ?? 'در همزیست ثبت نشده')) + (known && node.idFa ? ' <bdi dir="ltr">' + escapeHtml(node.idFa) + '</bdi>' : '') + '</span></li>'
   );
 }
 
 /** Three generations: subject, parents, grandparents — a list a screen reader can read in order. */
 function pedigreeHtml(tree: PedigreeSheet): string {
+  // Generation 3 prints only when someone in it is recorded: eight «نامشخص» boxes say nothing.
+  const third = (tree.greatGrandparents ?? []).some((n) => n.nameFa !== null) ? (tree.greatGrandparents ?? []) : [];
   return (
     '<section class="section"><h2>درخت نیاکان (سه نسل)</h2>' +
     '<div class="ped-subject"><span class="ped-role">حیوان</span><b class="ped-name">' + bdi(tree.subject.nameFa) + '</b><span class="ped-meta">' + escapeHtml(tree.subject.metaFa) + '</span></div>' +
     '<div class="ped-cols"><div><h3>نسل ۱ — والدین</h3><ul>' + tree.parents.map((n) => nodeHtml(n, 1)).join('') + '</ul></div>' +
-    '<div><h3>نسل ۲ — پدربزرگ و مادربزرگ</h3><ul>' + tree.grandparents.map((n) => nodeHtml(n, 2)).join('') + '</ul></div></div></section>'
+    '<div><h3>نسل ۲ — پدربزرگ و مادربزرگ</h3><ul>' + tree.grandparents.map((n) => nodeHtml(n, 2)).join('') + '</ul></div></div>' +
+    (third.length > 0 ? '<h3>نسل ۳</h3><ul class="ped-third">' + third.map((n) => nodeHtml(n, 3)).join('') + '</ul>' : '') +
+    '</section>'
   );
 }
 
@@ -248,6 +258,7 @@ export function documentHtml(spec: DocumentSpec, extras: { qrSvg?: string | null
   .ped-subject { display: flex; flex-direction: column; padding: 10px 14px; margin-block-end: 12px; border: 1px solid var(--border-control); border-radius: 8px; }
   .ped-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   .ped-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .ped-third { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .ped { display: flex; flex-direction: column; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: 8px; }
   .ped-unknown { border-style: dashed; color: var(--text-secondary); }
   .ped-role { font-size: 11px; line-height: 18px; color: var(--text-secondary); }

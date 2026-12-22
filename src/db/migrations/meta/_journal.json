@@ -442,6 +442,13 @@
       "when": 1797969847856,
       "tag": "0062_image-focus",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1797970191334,
+      "tag": "0063_content-image-caption",
+      "breakpoints": true
     }
   ]
 }

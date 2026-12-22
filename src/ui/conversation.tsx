@@ -22,6 +22,8 @@ export function conversationTimeFa(at: Date, now: Date = new Date()): string {
 export interface ConversationItem {
   readonly id: string;
   readonly href: string;
+  /** From 1024 the thread opens beside the list, at this address (KUSR-037). */
+  readonly wideHref?: string;
   readonly name: string;
   readonly context: string;
   readonly last: string | null;
@@ -30,6 +32,31 @@ export interface ConversationItem {
   /** A closed thread shows its final status instead of a counter. */
   readonly closedStatus?: string;
   readonly testId?: string;
+}
+
+function ConvoRow({ item }: { item: ConversationItem }) {
+  return (
+    <>
+      <Avatar initial={initialsOf(item.name)} />
+      <span className="hz-convo__body">
+        <span className="hz-convo__top">
+          <span className="hz-convo__name">{item.name}</span>
+          {item.at ? (
+            <time className="hz-convo__time" dateTime={item.at.toISOString()}>
+              {conversationTimeFa(item.at)}
+            </time>
+          ) : null}
+        </span>
+        <span className="hz-convo__context">{item.context}</span>
+        <span className="hz-convo__bottom">
+          <span className="hz-convo__last">
+            <span>{item.last ?? 'هنوز پیامی نیست'}</span>
+          </span>
+          {item.closedStatus ? <StatusBadge status={item.closedStatus} size="sm" /> : null}
+        </span>
+      </span>
+    </>
+  );
 }
 
 export function ConversationList({
@@ -56,29 +83,22 @@ export function ConversationList({
         {items.map((item) => (
           <li key={item.id} data-testid={item.testId}>
             <Link
-              className={item.closedStatus ? 'hz-convo hz-convo--closed' : 'hz-convo'}
+              className={'hz-convo' + (item.closedStatus ? ' hz-convo--closed' : '') + (item.wideHref ? ' lg:hidden' : '')}
               href={item.href}
-              aria-current={item.current ? 'true' : undefined}
+              aria-current={item.current && !item.wideHref ? 'true' : undefined}
             >
-              <Avatar initial={initialsOf(item.name)} />
-              <span className="hz-convo__body">
-                <span className="hz-convo__top">
-                  <span className="hz-convo__name">{item.name}</span>
-                  {item.at ? (
-                    <time className="hz-convo__time" dateTime={item.at.toISOString()}>
-                      {conversationTimeFa(item.at)}
-                    </time>
-                  ) : null}
-                </span>
-                <span className="hz-convo__context">{item.context}</span>
-                <span className="hz-convo__bottom">
-                  <span className="hz-convo__last">
-                    <span>{item.last ?? 'هنوز پیامی نیست'}</span>
-                  </span>
-                  {item.closedStatus ? <StatusBadge status={item.closedStatus} size="sm" /> : null}
-                </span>
-              </span>
+              <ConvoRow item={item} />
             </Link>
+            {item.wideHref ? (
+              <Link
+                className={'hz-convo max-lg:hidden' + (item.closedStatus ? ' hz-convo--closed' : '')}
+                href={item.wideHref}
+                scroll={false}
+                aria-current={item.current ? 'true' : undefined}
+              >
+                <ConvoRow item={item} />
+              </Link>
+            ) : null}
             {children ? children(item) : null}
           </li>
         ))}

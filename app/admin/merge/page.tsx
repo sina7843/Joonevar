@@ -35,13 +35,20 @@ export default async function AdminMergePage({ searchParams }: { searchParams: P
   const finished = done ? merged.find((row) => row.id === done) : undefined;
 
   return (
-    <OpsShell actor={guard.actor} title="ادغام رکورد تکراری" pathname="/admin/merge" nav={ADMIN_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">
-          رکورد تکراری حذف نمی‌شود: ردیف، تاریخچه و نشانی عمومی‌اش می‌ماند و همان نشانی به رکورد اصلی اشاره می‌کند.
-          رکوردی که خودش تکراری ثبت شده دوباره ادغام نمی‌شود تا زنجیره‌ای از هدایت ساخته نشود.
-        </span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="ادغام رکورد تکراری"
+      pathname="/admin/merge"
+      nav={ADMIN_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">
+            رکورد تکراری حذف نمی‌شود: ردیف، تاریخچه و نشانی عمومی‌اش می‌ماند و همان نشانی به رکورد اصلی اشاره می‌کند.
+            رکوردی که خودش تکراری ثبت شده دوباره ادغام نمی‌شود تا زنجیره‌ای از هدایت ساخته نشود.
+          </span>
+        </p>
+      }
+    >
       {/* DS MergeTool › kind tabs are Tabs (.hz-tabs--sm), not view chips (CMPB-110). */}
       <NavTabs
         label="نوع رکورد"

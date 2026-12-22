@@ -26,13 +26,20 @@ export default async function ContentRestrictionsPage({ searchParams }: { search
   });
 
   return (
-    <OpsShell actor={guard.actor} title="محدودیت ناشر" pathname="/content/restrictions" nav={CONTENT_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">
-          نویسنده محدودشده نمی‌تواند محتوا منتشر کند یا محتوای منتشرشده را تغییر دهد؛ پیش‌نویس‌هایش قابل ویرایش
-          می‌مانند. محدودیت از صفحه گزارش یک محتوا ثبت می‌شود.
-        </span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="محدودیت ناشر"
+      pathname="/content/restrictions"
+      nav={CONTENT_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">
+            نویسنده محدودشده نمی‌تواند محتوا منتشر کند یا محتوای منتشرشده را تغییر دهد؛ پیش‌نویس‌هایش قابل ویرایش
+            می‌مانند. محدودیت از صفحه گزارش یک محتوا ثبت می‌شود.
+          </span>
+        </p>
+      }
+    >
       {rows.length === 0 ? (
         <EmptyState title="هیچ محدودیتی ثبت نشده است" description="محدودیت‌های ثبت‌شده و برداشته‌شده اینجا می‌مانند." />
       ) : (

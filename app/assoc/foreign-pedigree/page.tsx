@@ -3,7 +3,7 @@ import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../src/ui/access-denied.tsx';
 import { OpsShell, ASSOC_NAV } from '../../../src/ui/shell.tsx';
 import { CaseQueue, ageInDays } from '../../../src/ui/queue.tsx';
-import { QueueMeta } from '../../../src/ui/desk.tsx';
+import { OldestCaseLink, QueueMeta } from '../../../src/ui/desk.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
 import { db } from '../../../src/db/client.ts';
@@ -31,8 +31,9 @@ export default async function AssocForeignPedigreePage({ searchParams }: { searc
     listIssuers(db(), true),
   ]);
 
+  const oldest = query.sort === 'oldest' && query.page === 1 && query.q === '' ? page.items[0] : undefined;
   return (
-    <OpsShell actor={guard.actor} title="Export Pedigree" pathname="/assoc/foreign-pedigree" nav={ASSOC_NAV} meta={<QueueMeta total={page.all} oldestDays={query.sort === 'oldest' && query.page === 1 && query.q === '' ? ageInDays(page.items[0]?.firstSubmittedAt) : null} />}>
+    <OpsShell actor={guard.actor} title="Export Pedigree" pathname="/assoc/foreign-pedigree" nav={ASSOC_NAV} meta={<QueueMeta total={page.all} oldestDays={query.sort === 'oldest' && query.page === 1 && query.q === '' ? ageInDays(page.items[0]?.firstSubmittedAt) : null} />} actions={oldest ? <OldestCaseLink href={'/assoc/foreign-pedigree/' + oldest.id} /> : undefined}>
       <div className="space-y-lg">
         {issuers.length === 0 ? (
           <Alert tone="warning" title="فهرست صادرکنندگان موردتأیید خالی است">

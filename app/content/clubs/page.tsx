@@ -34,14 +34,20 @@ export default async function ContentClubsPage({ searchParams }: { searchParams:
   });
 
   return (
-    <OpsShell actor={guard.actor} title="گزارش کلاب‌ها" pathname="/content/clubs" nav={CONTENT_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{fa(groups.length) + ' کلاب با گزارش باز'}</span>
-        <span className="hz-page-header__meta-item">
-          گزارش‌های باز هر کلاب یک‌جا بررسی می‌شوند. نام گزارش‌دهنده در این صفحه نمی‌آید و به کلاب هم گفته نمی‌شود.
-        </span>
-      </p>
-
+    <OpsShell
+      actor={guard.actor}
+      title="گزارش کلاب‌ها"
+      pathname="/content/clubs"
+      nav={CONTENT_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{fa(groups.length) + ' کلاب با گزارش باز'}</span>
+          <span className="hz-page-header__meta-item">
+            گزارش‌های باز هر کلاب یک‌جا بررسی می‌شوند. نام گزارش‌دهنده در این صفحه نمی‌آید و به کلاب هم گفته نمی‌شود.
+          </span>
+        </p>
+      }
+    >
       {groups.length === 0 ? (
         <EmptyState title="گزارش بازی درباره کلاب‌ها نیست" description="گزارش تازه کاربران در همین صفحه می‌آید." />
       ) : (

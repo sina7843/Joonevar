@@ -232,6 +232,8 @@ export async function postMessageAction(
         : null,
     });
     revalidatePath(threadPath(inquiryId));
+    // The same composer sits beside the advert's request list from 1024 (KUSR-037).
+    revalidatePath('/account/listings/[id]/requests', 'page');
     return { ok: true, message: 'پیام ثبت شد.' };
   } catch (error) {
     return failure(error);

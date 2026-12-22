@@ -2,7 +2,7 @@ import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../src/ui/access-denied.tsx';
 import { ASSOC_NAV, OpsShell } from '../../../src/ui/shell.tsx';
 import { CaseQueue, ageInDays } from '../../../src/ui/queue.tsx';
-import { QueueMeta } from '../../../src/ui/desk.tsx';
+import { OldestCaseLink, QueueMeta, oldestOf } from '../../../src/ui/desk.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
 import { db } from '../../../src/db/client.ts';
 import { permitQueue } from '../../../src/mating/permits.ts';
@@ -21,8 +21,9 @@ export default async function AssocPermitsPage({ searchParams }: { searchParams:
   const rows = await permitQueue(db(), guard.actor);
   const page = sliceQueue(rows, query, { text: (permit) => permit.id, at: (permit) => permit.firstSubmittedAt, name: (permit) => permit.id });
 
+  const oldest = oldestOf(rows, (permit) => permit.firstSubmittedAt);
   return (
-    <OpsShell actor={guard.actor} title="مجوز جفت‌گیری" pathname="/assoc/permits" nav={ASSOC_NAV} meta={<QueueMeta total={rows.length} oldestDays={ageInDays(rows[0]?.firstSubmittedAt)} />}>
+    <OpsShell actor={guard.actor} title="مجوز جفت‌گیری" pathname="/assoc/permits" nav={ASSOC_NAV} meta={<QueueMeta total={rows.length} oldestDays={ageInDays(rows[0]?.firstSubmittedAt)} />} actions={oldest ? <OldestCaseLink href={'/assoc/permits/' + oldest.id} /> : undefined}>
       {rows.length === 0 ? (
         <EmptyState
           title="پرونده مجوزی در انتظار بررسی نیست"

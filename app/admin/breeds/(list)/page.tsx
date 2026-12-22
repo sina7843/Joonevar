@@ -30,11 +30,18 @@ export default async function AdminBreedsPage() {
   const active = rows.filter((row) => row.isActive).length;
 
   return (
-    <OpsShell actor={guard.actor} title="نژادها" pathname="/admin/breeds" nav={ADMIN_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{rows.length.toLocaleString('fa-IR') + ' نژاد در فهرست مرجع'}</span>
-        <span className="hz-page-header__meta-item">{active.toLocaleString('fa-IR') + ' فعال در انتخاب‌های فرم'}</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="نژادها"
+      pathname="/admin/breeds"
+      nav={ADMIN_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{rows.length.toLocaleString('fa-IR') + ' نژاد در فهرست مرجع'}</span>
+          <span className="hz-page-header__meta-item">{active.toLocaleString('fa-IR') + ' فعال در انتخاب‌های فرم'}</span>
+        </p>
+      }
+    >
       <Alert tone="info" title="کنارگذاشتن یک نژاد، پرونده‌های ثبت‌شده را تغییر نمی‌دهد">
         <span data-testid="breeds-note">
           نژاد کنارگذاشته‌شده فقط در انتخاب‌های جدید دیده نمی‌شود؛ حیوان‌هایی که با آن ثبت شده‌اند دست‌نخورده

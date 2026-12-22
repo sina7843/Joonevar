@@ -51,12 +51,19 @@ export default async function MarketOverviewPage() {
   const configured = groups.reduce((sum, group) => sum + group.configured, 0);
   const open = flags.filter((flag) => flag.enabled).length;
   return (
-    <OpsShell actor={actor} title="عملیات بازار و فروشگاه" pathname="/market" nav={marketNav(actor)}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item" data-testid="market-context">
-          {MARKETPLACE_CONTEXT_FA[actor.context] ?? 'سوپرادمین'}
-        </span>
-      </p>
+    <OpsShell
+      actor={actor}
+      title="عملیات بازار و فروشگاه"
+      pathname="/market"
+      nav={marketNav(actor)}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item" data-testid="market-context">
+            {MARKETPLACE_CONTEXT_FA[actor.context] ?? 'سوپرادمین'}
+          </span>
+        </p>
+      }
+    >
       {unset > 0 ? (
         <Alert tone="info" title="تنظیمات بازار کامل نیست">
           <span data-testid="market-readiness">

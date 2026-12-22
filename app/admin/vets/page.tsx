@@ -42,10 +42,17 @@ export default async function AdminVetsPage({ searchParams }: { searchParams: Pr
   );
 
   return (
-    <OpsShell actor={guard.actor} title="دامپزشکان معتمد" pathname="/admin/vets" nav={ADMIN_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{vets.length.toLocaleString('fa-IR') + ' دامپزشک ثبت‌شده'}</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="دامپزشکان معتمد"
+      pathname="/admin/vets"
+      nav={ADMIN_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{vets.length.toLocaleString('fa-IR') + ' دامپزشک ثبت‌شده'}</span>
+        </p>
+      }
+    >
       <Alert tone="info" title="این صفحه فرم درخواست معتمدشدن نیست">
         گردش درخواست و تأیید نقش دامپزشک طبق D01 در فاز بعدی است. اینجا فقط داده دامپزشکان از قبل تأییدشده و
         مراکز آن‌ها ثبت می‌شود.

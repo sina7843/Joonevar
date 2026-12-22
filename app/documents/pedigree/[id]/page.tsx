@@ -1,5 +1,6 @@
 import { notFound as pageNotFound } from 'next/navigation';
 import { isUuid } from '../../../../src/domain/ids.ts';
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { eq } from 'drizzle-orm';
 import QRCode from 'qrcode';
@@ -71,44 +72,80 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
   const name = animal?.name ?? 'بدون نام';
   const issuedFa = formatCivilDateFa(document.issuedAt.toISOString().slice(0, 10));
   const printedFa = formatCivilDateFa(new Date().toISOString().slice(0, 10));
-  const pedNode = (node: PedigreeNode, gen: 1 | 2, row: number, link: 'has-parents' | 'collapsed-parents' | null, testId?: string) => (
+  const pedBody = (node: PedigreeNode, testId?: string) => (
+    <>
+      <span className="hz-ped__role">
+        {node.roleFa}
+        {node.foreign ? <span className="hz-tag hz-tag--neutral">شجره خارجی</span> : null}
+      </span>
+      <span className="hz-ped__name" data-testid={testId}>
+        {node.nameFa ?? 'نامشخص'}
+      </span>
+      <span className="hz-ped__meta">{node.nameFa !== null ? node.metaFa : (node.unknownFa ?? 'در همزیست ثبت نشده')}</span>
+      {node.nameFa !== null && node.idFa ? (
+        <bdi className="hz-id hz-ped__id" dir="ltr">
+          {node.idFa}
+        </bdi>
+      ) : null}
+    </>
+  );
+  const pedNode = (node: PedigreeNode, gen: 1 | 2 | 3, row: number, link: 'has-parents' | 'collapsed-parents' | null, testId?: string) => (
     <li className={'hz-ped hz-ped--g' + gen + (link ? ' hz-ped--' + link : '')} style={{ ['--r' as string]: row }}>
-      <div className={node.nameFa !== null ? 'hz-ped__node' : 'hz-ped__node hz-ped__node--unknown'}>
-        <span className="hz-ped__role">{node.roleFa}</span>
-        <span className="hz-ped__name" data-testid={testId}>
-          {node.nameFa ?? 'نامشخص'}
-        </span>
-        <span className="hz-ped__meta">{node.nameFa !== null ? node.metaFa : (node.unknownFa ?? 'در همزیست ثبت نشده')}</span>
-      </div>
+      <div className={node.nameFa !== null ? 'hz-ped__node' : 'hz-ped__node hz-ped__node--unknown'}>{pedBody(node, testId)}</div>
     </li>
   );
   const [sire, dam] = tree.parents;
   const [sireSire, sireDam, damSire, damDam] = tree.grandparents;
-  // A parent with no recorded parents collapses to one «اجداد …» note instead of two empty boxes.
-  const branch = (parent: PedigreeNode, side: 'پدری' | 'مادری', row: number, testId: string, pair: readonly [PedigreeNode, PedigreeNode]) => {
-    const known = pair[0].nameFa !== null || pair[1].nameFa !== null;
+  const third = tree.greatGrandparents ?? [];
+  const anyKnown = (nodes: readonly PedigreeNode[]) => nodes.some((node) => node.nameFa !== null);
+  // Unrecorded parents collapse to one «اجداد …» note (`rest2` / `rest3`) instead of empty boxes.
+  const rest = (child: PedigreeNode, titleFa: string, level: 2 | 3, row: number) => (
+    <li className={'hz-ped hz-ped--rest' + level} style={{ ['--r' as string]: row }}>
+      <div className="hz-ped__node hz-ped__node--unknown">
+        <span className="hz-ped__role">{titleFa}</span>
+        <span className="hz-ped__name">نامشخص</span>
+        <span className="hz-ped__meta">
+          {child.nameFa !== null ? 'والدین «' + child.nameFa + '» در همزیست ثبت نشده‌اند.' : 'والدین ثبت نشده‌اند.'}
+        </span>
+      </div>
+    </li>
+  );
+  const grand = (node: PedigreeNode, index: number, row: number) => {
+    const pair = third.slice(index * 2, index * 2 + 2);
+    // An unknown grandparent needs no second «نامشخص» beside it.
+    if (node.nameFa === null) return pedNode(node, 2, row, null);
+    const known = anyKnown(pair);
+    return (
+      <>
+        {pedNode(node, 2, row, known ? 'has-parents' : 'collapsed-parents')}
+        {known ? pair.map((entry, offset) => <Fragment key={offset}>{pedNode(entry, 3, row + offset, null)}</Fragment>) : rest(node, 'والدینِ ' + node.roleFa, 3, row)}
+      </>
+    );
+  };
+  const branch = (parent: PedigreeNode, side: 'پدری' | 'مادری', row: number, testId: string, pair: readonly [PedigreeNode, PedigreeNode], first: 0 | 2) => {
+    const known = anyKnown(pair);
     return (
       <>
         {pedNode(parent, 1, row, known ? 'has-parents' : 'collapsed-parents', testId)}
         {known ? (
           <>
-            {pedNode(pair[0], 2, row, null)}
-            {pedNode(pair[1], 2, row + 2, null)}
+            {grand(pair[0], first, row)}
+            {grand(pair[1], first + 1, row + 2)}
           </>
         ) : (
-          <li className="hz-ped hz-ped--rest2" style={{ ['--r' as string]: row }}>
-            <div className="hz-ped__node hz-ped__node--unknown">
-              <span className="hz-ped__role">{'اجداد ' + side}</span>
-              <span className="hz-ped__name">نامشخص</span>
-              <span className="hz-ped__meta">
-                {parent.nameFa !== null ? 'والدین «' + parent.nameFa + '» در همزیست ثبت نشده‌اند.' : 'والدین ثبت نشده‌اند.'}
-              </span>
-            </div>
-          </li>
+          rest(parent, 'اجداد ' + side, 2, row)
         )}
       </>
     );
   };
+  // The phone list: every recorded branch in reading order, indented by generation.
+  const listOf = (parent: PedigreeNode, pair: readonly [PedigreeNode, PedigreeNode], first: 0 | 2) => [
+    { node: parent, level: 0 },
+    ...pair.flatMap((node, index) => {
+      const older = third.slice((first + index) * 2, (first + index) * 2 + 2);
+      return [{ node, level: 1 }, ...(anyKnown(older) ? older.map((entry) => ({ node: entry, level: 2 })) : [])];
+    }),
+  ];
 
   return (
     <PublicShell
@@ -235,11 +272,12 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
 
         <section className="hz-a4__section">
           <h3 className="hz-a4__section-title">حیوان و اجداد</h3>
-          <figure className="hz-pedigree m-0 max-md:hidden" aria-label={'شجره سه‌نسلی ' + name}>
+          <figure className="hz-pedigree m-0 max-md:hidden" style={{ ['--ped-gap' as string]: '24px' }} aria-label={'شجره سه‌نسلی ' + name}>
             <div className="hz-pedigree__cols" aria-hidden="true">
               <span className="hz-pedigree__col">حیوان</span>
               <span className="hz-pedigree__col">والدین</span>
               <span className="hz-pedigree__col">پدربزرگ و مادربزرگ</span>
+              <span className="hz-pedigree__col">نسل سوم</span>
             </div>
             <ol className="hz-pedigree__grid m-0 list-none p-0">
               <li className="hz-ped hz-ped--g0 hz-ped--has-parents">
@@ -247,19 +285,22 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
                   <span className="hz-ped__role">حیوان</span>
                   <span className="hz-ped__name">{name}</span>
                   <span className="hz-ped__meta">{breed?.nameFa ?? '—'}</span>
+                  {animal?.petId ? (
+                    <bdi className="hz-id hz-ped__id" dir="ltr">
+                      {animal.petId}
+                    </bdi>
+                  ) : null}
                 </div>
               </li>
-              {branch(sire, 'پدری', 1, 'pedigree-sire', [sireSire, sireDam])}
-              {branch(dam, 'مادری', 5, 'pedigree-dam', [damSire, damDam])}
+              {branch(sire, 'پدری', 1, 'pedigree-sire', [sireSire, sireDam], 0)}
+              {branch(dam, 'مادری', 5, 'pedigree-dam', [damSire, damDam], 2)}
             </ol>
           </figure>
           {/* Below 768 the grid would scroll sideways: the same ancestors as a list (DS: compact on phones). */}
           <ol className="m-0 list-none space-y-sm p-0 md:hidden" aria-label={'اجداد ' + name} data-testid="pedigree-list">
-            {[sire, sireSire, sireDam, dam, damSire, damDam].map((node, index) => (
-              <li key={node.roleFa + index} className={index % 3 === 0 ? 'hz-ped__node' : 'hz-ped__node ms-lg'}>
-                <span className="hz-ped__role">{node.roleFa}</span>{' '}
-                <span className={node.nameFa === null ? 'hz-ped__name text-text-secondary' : 'hz-ped__name'}>{node.nameFa ?? 'نامشخص'}</span>
-                <span className="hz-ped__meta block">{node.nameFa !== null ? node.metaFa : (node.unknownFa ?? 'در همزیست ثبت نشده')}</span>
+            {[...listOf(sire, [sireSire, sireDam], 0), ...listOf(dam, [damSire, damDam], 2)].map(({ node, level }, index) => (
+              <li key={index} className={['hz-ped__node', node.nameFa === null ? 'hz-ped__node--unknown' : '', ['', 'ms-lg', 'ms-s32'][level]].join(' ')}>
+                {pedBody(node)}
               </li>
             ))}
           </ol>
