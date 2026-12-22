@@ -1,9 +1,9 @@
-# K06-listing-D — K6 `/animals-market/224c96c4-c952-438c-821d-69a4e871a719` @1440
+# K06-listing-D — K6 `/animals-market/38bc45ff-64bd-4e9a-a43c-12ff5d03d3a4` @1440
 
 Reference: `key-screens/html/K06-listing-D.html` → `K06-listing-D.ref.png` · App → `K06-listing-D.app.png`
 
 - [ ] headings in the design but not on the page (static titles must match; record names may differ): h1 توله ژرمن شپرد · h2 والدین · h3 رکس · h3 تارا · h3 کنل آریا · h2 مدارک و سلامت
-- [ ] design-system classes visible in the design but not on the page (28): hz-badge hz-badge--neutral hz-badge--sm hz-badge--success hz-badge__dot hz-btn--block hz-btn--ghost hz-btn--lg hz-countdown hz-countdown__date hz-countdown__value hz-divider hz-divider--subtle hz-entity__line hz-grid hz-id hz-identifier hz-inline-msg hz-inline-msg--info hz-inline-msg__text hz-kv__value--empty hz-media--1x1 hz-media__alt hz-page-header__crumbs hz-price--unset hz-price__note hz-seller__shipping hz-site-footer__trust
+- [ ] design-system classes visible in the design but not on the page (27): hz-badge hz-badge--neutral hz-badge--sm hz-badge--success hz-badge__dot hz-btn--block hz-btn--ghost hz-btn--lg hz-countdown hz-countdown__date hz-countdown__value hz-divider hz-divider--subtle hz-entity__line hz-grid hz-identifier hz-inline-msg hz-inline-msg--info hz-inline-msg__text hz-kv__value--empty hz-media--1x1 hz-media__alt hz-page-header__crumbs hz-price--unset hz-price__note hz-seller__shipping hz-site-footer__trust
 - [ ] 2 primary buttons visible (one per view): ورود / ثبت‌نام · ثبت درخواست خرید
 
 ## Headings

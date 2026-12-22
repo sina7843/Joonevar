@@ -3,7 +3,7 @@
 Reference: `key-screens/html/K01-home-M.html` → `K01-home-M.ref.png` · App → `K01-home-M.app.png`
 
 - [ ] headings in the design but not on the page (static titles must match; record names may differ): h3 میکروچیپ چیست و چرا فقط یک بار کاشته می‌شود؟ · h3 برگزاری نخستین نمایشگاه سگ‌های اصیل انجمن · h3 تمدید مهلت ثبت‌نام آزمون اصالت نسب برای پرورش‌دهندگان عضو انجمن تا پایان آبان‌ما · h3 دامپزشکان معتمد · h3 کلاب سگ سرابی · h2 همزیست در یک نگاه · h3 آزمون ژنتیک · h3 بسته‌های تبلیغاتی
-- [ ] design-system classes visible in the design but not on the page (21): hz-badge--info hz-community__event hz-community__event-text hz-community__event-title hz-community__event-when hz-grid hz-id hz-media--avatar hz-rating hz-rating__count hz-row--stack hz-site-footer--stacked hz-site-footer__contact-item hz-site-footer__contact-list hz-site-footer__trust hz-site-footer__trust-note hz-site-footer__trust-row hz-vet hz-vet__body hz-vet__meta hz-vet__name
+- [ ] design-system classes visible in the design but not on the page (17): hz-badge--info hz-community__event hz-community__event-text hz-community__event-title hz-community__event-when hz-grid hz-media--avatar hz-rating__count hz-row--stack hz-site-footer--stacked hz-site-footer__trust hz-site-footer__trust-note hz-site-footer__trust-row hz-vet hz-vet__body hz-vet__meta hz-vet__name
 - [ ] 2 primary buttons visible (one per view): ثبت حیوان · ثبت حیوان
 
 ## Headings
@@ -41,7 +41,7 @@ Reference: `key-screens/html/K01-home-M.html` → `K01-home-M.ref.png` · App �
 | h2 خدمات همزیست | h3 انجمن سگ‌های اصیل ایران |
 | h3 برگه ثبتی | h3 کلاب رتریورهای تهران |
 | h3 شجره‌نامه | h3 کلاب ژرمن شپرد ایران |
-| h3 مجوز جفت‌گیری | h2 همزیست در یک نگاه تا ۶ آذر ۱۴۰۵ |
+| h3 مجوز جفت‌گیری | h2 همزیست در یک نگاه تا ۱ دی ۱۴۰۵ |
 | h3 ثبت کنل | h3 ثبت حیوان |
 | h3 آزمون ژنتیک | h3 مراجعه به دامپزشک معتمد |
 | h3 بسته‌های تبلیغاتی | h3 دریافت سند رسمی |
