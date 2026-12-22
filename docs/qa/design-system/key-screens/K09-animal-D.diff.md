@@ -1,9 +1,9 @@
-# K09-animal-D — K9 `/animals/dd068aa3-e396-48ad-b8f9-40409923ba6c` @1440
+# K09-animal-D — K9 `/animals/aedae315-5534-46a1-b0ac-414f847e94f7` @1440
 
 Reference: `key-screens/html/K09-animal-D.html` → `K09-animal-D.ref.png` · App → `K09-animal-D.app.png`
 
 - [ ] headings in the design but not on the page (static titles must match; record names may differ): h3 برگه ثبتی · h3 شجره‌نامه · h3 آگهی جفت‌یابی · h3 مجوز جفت‌گیری
-- [ ] design-system classes visible in the design but not on the page (32): hz-btn--sm hz-caption hz-card__footer hz-count--alert hz-document hz-document__head hz-document__icon hz-document__subject hz-document__titles hz-document__type hz-icon--mirror hz-icon-btn--sm hz-icon-btn__dot hz-input--sm hz-input-wrap hz-input-wrap--icon hz-input-wrap__icon hz-link--standalone hz-locked hz-locked__title hz-locked__unlock hz-locked__why hz-section-header__count hz-section-header__link hz-service hz-service__desc hz-service__price hz-service__price--unset hz-service__title hz-show-lg hz-topbar__search hz-visually-hidden
+- [ ] design-system classes visible in the design but not on the page (33): hz-btn--sm hz-caption hz-card__footer hz-count--alert hz-document hz-document__head hz-document__icon hz-document__subject hz-document__titles hz-document__type hz-icon--mirror hz-icon-btn--sm hz-icon-btn__dot hz-input--sm hz-input-wrap hz-input-wrap--icon hz-input-wrap__icon hz-link--standalone hz-locked hz-locked__title hz-locked__unlock hz-locked__why hz-section-header__count hz-section-header__link hz-service hz-service__desc hz-service__price hz-service__price--unset hz-service__title hz-show-lg hz-timeline__body hz-topbar__search hz-visually-hidden
 
 ## Headings
 
