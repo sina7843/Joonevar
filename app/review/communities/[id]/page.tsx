@@ -39,7 +39,7 @@ export default async function ReviewCommunityPage({ params }: { params: Promise<
   const history = await caseHistory('COMMUNITY', community.id, HISTORY_FA);
 
   return (
-    <OpsShell actor={guard.actor} title="انجمن و کلاب" pathname="/review/communities" nav={REVIEW_NAV} headingInPage>
+    <OpsShell actor={guard.actor} title="انجمن و کلاب" pathname="/review/communities" nav={REVIEW_NAV} headingInPage crumb={community.displayNameFa}>
       <DeskHead level={1}
         title={community.displayNameFa}
         status={{ key: community.publicStatus, testId: 'community-public-status' }}

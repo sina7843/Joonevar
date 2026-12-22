@@ -3,7 +3,7 @@ import { SortMenu } from '../../../../src/ui/sort-menu.tsx';
 import { VetCard } from '../../../../src/public/directory-cards.tsx';
 import Link from 'next/link';
 import { db } from '../../../../src/db/client.ts';
-import { directoryReferenceData, publishedVets } from '../../../../src/vets/directory.ts';
+import { directoryReferenceData, publishedVets, type VetStatusFilter } from '../../../../src/vets/directory.ts';
 import { LOCATION_KIND_FA } from '../../../../src/vets/directory-model.ts';
 import { buildMetadata } from '../../../../src/seo/metadata.ts';
 import { site } from '../../../../src/public/request.ts';
@@ -14,7 +14,7 @@ import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { SearchField } from '../../../../src/ui/search-field.tsx';
 import { FilterChips } from '../../../../src/ui/filter-bar.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
-import { FilterPanel, FilterSelect } from '../../public-ui.tsx';
+import { FilterChecks, FilterPanel, FilterSelect } from '../../public-ui.tsx';
 
 const TITLE = 'دامپزشکان';
 const DESCRIPTION =
@@ -35,22 +35,23 @@ const SORTS = [
 type Search = Partial<Record<Key, string | string[]>>;
 
 const one = (value: string | string[] | undefined): string => ((Array.isArray(value) ? value[0] : value) ?? '').trim();
+const many = (value: string | string[] | undefined, pattern: RegExp): string[] =>
+  [...new Set((Array.isArray(value) ? value : [value ?? '']).map((entry) => entry.trim()).filter((entry) => pattern.test(entry)))].slice(0, 20);
 const fa = (value: number): string => value.toLocaleString('fa-IR');
 const matching = (value: string, pattern: RegExp): string | null => (pattern.test(value) ? value : null);
 
 function parseQuery(search: Search) {
   const page = Number(one(search.page));
   const kind = one(search.kind);
-  const status = one(search.status);
   const sort = one(search.sort);
   return {
     term: one(search.q).slice(0, 80),
-    specialty: matching(one(search.specialty), /^[A-Z_]{2,40}$/),
+    specialty: many(search.specialty, /^[A-Z_]{2,40}$/),
     species: matching(one(search.species), /^[A-Z_]{2,20}$/),
     province: matching(one(search.province), /^[a-z-]{2,40}$/),
-    cityId: matching(one(search.city), UUID),
+    cityId: many(search.city, UUID),
     kind: (KINDS as readonly string[]).includes(kind) ? kind : null,
-    status: status === 'VERIFIED' || status === 'TRUSTED' ? status : null,
+    status: many(search.status, /^(VERIFIED|TRUSTED)$/) as VetStatusFilter[],
     sort: sort === 'newest' || sort === 'name' ? sort : null,
     page: Number.isInteger(page) && page >= 1 ? page : 1,
   } as const;
@@ -66,50 +67,37 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
   const query = parseQuery(await searchParams);
   const [result, reference] = await Promise.all([publishedVets(db(), query), directoryReferenceData(db())]);
   const { origin } = site();
-  const provinceName = new Map(reference.provinces.map((p) => [p.code, p.nameFa]));
-  const filtered = query.term !== '' || [query.specialty, query.species, query.province, query.cityId, query.kind, query.status].some(Boolean);
+  const filtered = query.term !== '' || [query.species, query.province, query.kind].some(Boolean) || query.specialty.length + query.cityId.length + query.status.length > 0;
 
-  const sortHref = (sort: string): string => {
+  // The whole list state in the URL; a patch replaces one part and goes back to the first page.
+  const hrefFor = (page: number, patch: { sort?: string | null; status?: readonly string[] } = {}): string => {
     const params = new URLSearchParams();
-    for (const [key, value] of [
+    const sort = patch.sort === undefined ? query.sort : patch.sort;
+    const pairs: [Key, string | null | readonly string[]][] = [
       ['q', query.term || null],
       ['specialty', query.specialty],
       ['species', query.species],
       ['province', query.province],
       ['city', query.cityId],
       ['kind', query.kind],
-      ['status', query.status],
-    ] as const) if (value) params.set(key, value);
-    if (sort !== 'trusted') params.set('sort', sort);
-    const qs = params.toString();
-    return '/veterinarians' + (qs ? '?' + qs : '');
-  };
-
-  const hrefFor = (page: number): string => {
-    const params = new URLSearchParams();
-    const pairs: [Key, string | null][] = [
-      ['q', query.term || null],
-      ['specialty', query.specialty],
-      ['species', query.species],
-      ['province', query.province],
-      ['city', query.cityId],
-      ['kind', query.kind],
-      ['status', query.status],
-      ['sort', query.sort],
+      ['status', patch.status ?? query.status],
+      ['sort', sort],
     ];
-    for (const [key, value] of pairs) if (value) params.set(key, value);
+    for (const [key, value] of pairs) for (const entry of value === null ? [] : [value].flat()) params.append(key, entry);
     if (page > 1) params.set('page', String(page));
     const encoded = params.toString();
     return '/veterinarians' + (encoded === '' ? '' : '?' + encoded);
   };
+  const sortHref = (sort: string) => hrefFor(1, { sort: sort === 'trusted' ? null : sort });
+  const statusHref = (status: string | null) => hrefFor(1, { status: status ? [status] : [] });
+  const statusIs = (status: string) => query.status.length === 1 && query.status[0] === status;
 
   const FORM = 'vet-search-form';
-  const statusHref = (status: string | null): string => {
-    const target = new URL('http://x' + hrefFor(1));
-    if (status) target.searchParams.set('status', status);
-    else target.searchParams.delete('status');
-    return target.pathname + target.search;
-  };
+  // A checked value stays in its group even when the other filters leave it at zero.
+  const withChecked = (options: ReadonlyArray<{ value: string; label: string; count: number }>, values: readonly string[], nameOf: (value: string) => string | undefined) => [
+    ...options,
+    ...values.filter((value) => !options.some((option) => option.value === value)).map((value) => ({ value, label: nameOf(value) ?? value, count: 0 })),
+  ];
 
   return (
     <div className="space-y-xl">
@@ -148,9 +136,9 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
           <FilterChips
             label="فیلترهای سریع"
             chips={[
-              { key: 'all', href: statusHref(null), label: 'همه', current: query.status === null },
-              { key: 'TRUSTED', href: statusHref('TRUSTED'), label: 'معتمد همزیست', current: query.status === 'TRUSTED' },
-              { key: 'VERIFIED', href: statusHref('VERIFIED'), label: 'کد نظام تأییدشده', current: query.status === 'VERIFIED' },
+              { key: 'all', href: statusHref(null), label: 'همه', current: query.status.length === 0 },
+              { key: 'TRUSTED', href: statusHref('TRUSTED'), label: 'معتمد همزیست', current: statusIs('TRUSTED') },
+              { key: 'VERIFIED', href: statusHref('VERIFIED'), label: 'کد نظام تأییدشده', current: statusIs('VERIFIED') },
             ]}
           />
 
@@ -213,15 +201,32 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
             active={filtered}
             formId={FORM}
           >
-            <FilterSelect
-              id="vet-specialty"
+            <FilterChecks
+              name="status"
+              legend="اعتبار"
               form={FORM}
+              testId="vet-filter-status"
+              values={query.status}
+              options={[
+                { value: 'TRUSTED', label: 'فقط دامپزشکان معتمد', count: result.facets.status.TRUSTED },
+                { value: 'VERIFIED', label: 'کد نظام تأییدشده', count: result.facets.status.VERIFIED },
+              ]}
+            />
+            <FilterChecks
+              name="city"
+              legend="شهر"
+              form={FORM}
+              testId="vet-filter-city"
+              values={query.cityId}
+              options={withChecked(result.facets.cities, query.cityId, (id) => reference.cities.find((c) => c.id === id)?.nameFa)}
+            />
+            <FilterChecks
               name="specialty"
-              label="تخصص"
-              all="همه تخصص‌ها"
-              value={query.specialty}
+              legend="تخصص"
+              form={FORM}
               testId="vet-filter-specialty"
-              options={reference.specialties.map((s) => ({ value: s.code, label: s.nameFa }))}
+              values={query.specialty}
+              options={withChecked(result.facets.specialties, query.specialty, (code) => reference.specialties.find((entry) => entry.code === code)?.nameFa)}
             />
             <FilterSelect
               id="vet-species"
@@ -244,18 +249,6 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
               options={reference.provinces.map((p) => ({ value: p.code, label: p.nameFa }))}
             />
             <FilterSelect
-              id="vet-city"
-              form={FORM}
-              name="city"
-              label="شهر"
-              all="همه شهرها"
-              value={query.cityId}
-              testId="vet-filter-city"
-              options={reference.cities
-                .filter((c) => !query.province || c.provinceCode === query.province)
-                .map((c) => ({ value: c.id, label: c.nameFa + ' — ' + (provinceName.get(c.provinceCode) ?? '') }))}
-            />
-            <FilterSelect
               id="vet-kind"
               form={FORM}
               name="kind"
@@ -264,19 +257,6 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
               value={query.kind}
               testId="vet-filter-kind"
               options={KINDS.map((kind) => ({ value: kind, label: LOCATION_KIND_FA[kind] }))}
-            />
-            <FilterSelect
-              id="vet-status"
-              form={FORM}
-              name="status"
-              label="وضعیت تأیید"
-              all="همه"
-              value={query.status}
-              testId="vet-filter-status"
-              options={[
-                { value: 'VERIFIED', label: 'کد نظام تأییدشده' },
-                { value: 'TRUSTED', label: 'دامپزشک معتمد همزیست' },
-              ]}
             />
           </FilterPanel>
         </aside>

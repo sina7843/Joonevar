@@ -236,6 +236,7 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
               ) : (
                 <div className="hz-media__empty">
                   <img src="/brand/logo/symbol.svg" alt="" />
+                  <span className="hz-media__alt">تصویر ثبت نشده</span>
                 </div>
               )}
             </div>

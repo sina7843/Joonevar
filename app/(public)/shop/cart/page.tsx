@@ -90,6 +90,8 @@ export default async function CartPage({
 
   const itemCount = cart.groups.reduce((sum, group) => sum + group.lines.reduce((n, line) => n + line.quantity, 0), 0);
 
+  const totalKnown = cart.groups.every((group) => group.shippingToman !== null);
+
   return (
     <div className="space-y-xl">
       <div className="space-y-md">
@@ -260,11 +262,43 @@ export default async function CartPage({
             </div>
           </div>
 
-          <aside aria-labelledby="cart-summary-title" className="min-w-0 lg:sticky lg:top-[calc(var(--header-site)+24px)]">
-            <section className="hz-card hz-summary">
-              <h2 className="hz-summary__title" id="cart-summary-title">
-                تحویل و پرداخت
-              </h2>
+          <aside aria-label="تحویل و پرداخت" className="min-w-0 space-y-lg">
+            <section className="hz-card space-y-md" aria-labelledby="cart-discount-title">
+              <SectionHeader id="cart-discount-title" title="کد تخفیف و امتیاز" size="sm" />
+              <BasketDiscountForm
+                action={applyBasketDiscountAction}
+                code={code}
+                points={cart.loyaltyPoints}
+                availablePoints={cart.loyaltyAvailable}
+                pointValueFa={null}
+              />
+              {cart.refusedDiscounts.length > 0 ? (
+                <ul className="space-y-2xs" data-testid="cart-refused-discounts">
+                  {cart.refusedDiscounts.map((refusal, index) => (
+                    <li key={index} className="hz-inline-msg hz-inline-msg--error">
+                      <Icon name="warningCircle" size="xs" />
+                      <span className="hz-inline-msg__text">
+                        {refusal.labelFa} — {refusal.reasonFa}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
+            <CheckoutForm
+              action={checkoutAction}
+              totalToman={cart.grandTotalToman}
+              totalKnown={totalKnown}
+              defaults={{ ...defaults, provinceFa: provinceFa ?? defaults.provinceFa }}
+              blocked={cart.blocked || !checkoutOpen}
+              code={code}
+              redeemPoints={cart.loyaltyPoints}
+              chosenMethods={Object.fromEntries(
+                cart.groups
+                  .filter((group) => group.chosenMethodId !== null)
+                  .map((group) => [group.sellerId, group.chosenMethodId!]),
+              )}
+            >
               <dl className="hz-summary__list">
                 <div className="hz-summary__row">
                   <dt>{'جمع کالاها (' + fa(itemCount) + ' عدد)'}</dt>
@@ -309,26 +343,20 @@ export default async function CartPage({
                     <dd>{fa(cart.loyaltyPoints) + ' امتیاز — ' + fa(cart.loyaltyToman) + ' تومان'}</dd>
                   </div>
                 ) : null}
+                <div className="hz-summary__row hz-summary__row--total">
+                  <dt>مبلغ قابل پرداخت</dt>
+                  {/* Announced when it changes; an unknown shipping cost leaves it unknown (CMPB-044, CMPB-047). */}
+                  <dd aria-live="polite" data-testid="checkout-total">
+                    {totalKnown ? (
+                      <>
+                        {fa(cart.grandTotalToman)} <small>تومان</small>
+                      </>
+                    ) : (
+                      <span className="hz-unset">پس از اعلام هزینه ارسال</span>
+                    )}
+                  </dd>
+                </div>
               </dl>
-              <BasketDiscountForm
-                action={applyBasketDiscountAction}
-                code={code}
-                points={cart.loyaltyPoints}
-                availablePoints={cart.loyaltyAvailable}
-                pointValueFa={null}
-              />
-              {cart.refusedDiscounts.length > 0 ? (
-                <ul className="space-y-2xs" data-testid="cart-refused-discounts">
-                  {cart.refusedDiscounts.map((refusal, index) => (
-                    <li key={index} className="hz-inline-msg hz-inline-msg--error">
-                      <Icon name="warningCircle" size="xs" />
-                      <span className="hz-inline-msg__text">
-                        {refusal.labelFa} — {refusal.reasonFa}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
               <p className="hz-summary__note" data-testid="cart-split-note">
                 این سبد از {fa(cart.groups.length)} فروشگاه است. پرداخت یک‌بار انجام می‌شود و هر فروشگاه سفارش خودش را
                 جداگانه آماده و ارسال می‌کند.
@@ -338,21 +366,7 @@ export default async function CartPage({
                   <span data-testid="cart-blocked">قلم‌هایی که قابل خرید نیستند را از سبد بردارید یا تعدادشان را کم کنید.</span>
                 </Alert>
               ) : null}
-              <CheckoutForm
-                action={checkoutAction}
-                totalToman={cart.grandTotalToman}
-                totalKnown={cart.groups.every((group) => group.shippingToman !== null)}
-                defaults={{ ...defaults, provinceFa: provinceFa ?? defaults.provinceFa }}
-                blocked={cart.blocked || !checkoutOpen}
-                code={code}
-                redeemPoints={cart.loyaltyPoints}
-                chosenMethods={Object.fromEntries(
-                  cart.groups
-                    .filter((group) => group.chosenMethodId !== null)
-                    .map((group) => [group.sellerId, group.chosenMethodId!]),
-                )}
-              />
-            </section>
+            </CheckoutForm>
           </aside>
         </div>
       )}

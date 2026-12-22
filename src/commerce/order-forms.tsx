@@ -1,9 +1,10 @@
 'use client';
 
 import { MoneyField } from '../ui/money-field.tsx';
-import { useActionState } from 'react';
+import { useActionState, type ReactNode } from 'react';
 import { Button, StickyActionBar } from '../ui/button.tsx';
 import { Icon } from '../ui/icon.tsx';
+import { SectionHeader } from '../ui/section-header.tsx';
 import { QuantityStepper } from '../ui/quantity-stepper.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { MobileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
@@ -143,6 +144,7 @@ export function CheckoutForm({
   code,
   redeemPoints,
   totalKnown = true,
+  children,
 }: {
   action: Action;
   totalToman: bigint;
@@ -155,53 +157,61 @@ export function CheckoutForm({
   /** The code and the points the basket was priced under (PROMPT-012). */
   code: string;
   redeemPoints: number;
+  /** The money rows of the «خلاصه سفارش» card; the pay button follows them. */
+  children: ReactNode;
 }) {
   const [state, submit, pending] = useActionState(action, EMPTY);
   return (
-    <form action={submit} className="space-y-md" data-testid="checkout-form">
+    <form action={submit} className="space-y-lg" data-testid="checkout-form">
       <input type="hidden" name="confirmedTotal" value={totalToman.toString()} />
       <input type="hidden" name="code" value={code} />
       <input type="hidden" name="redeemPoints" value={String(redeemPoints)} />
       {Object.entries(chosenMethods).map(([sellerId, methodId]) => (
         <input key={sellerId} type="hidden" name={'method-' + sellerId} value={methodId} />
       ))}
-      <Result state={state} testId="checkout-result" />
-      <TextField label="نام گیرنده" name="recipientName" required data-testid="checkout-name" />
-      <MobileField label="شماره تماس گیرنده" name="recipientPhone" required testId="checkout-phone" />
-      <TextField label="استان" name="province" defaultValue={defaults.provinceFa ?? ''} data-testid="checkout-province" />
-      <TextField label="شهر" name="city" defaultValue={defaults.cityFa ?? ''} data-testid="checkout-city" />
-      <TextAreaField
-        label="نشانی تحویل"
-        name="address"
-        required
-        rows={3}
-        defaultValue={defaults.addressFa ?? ''}
-        data-testid="checkout-address"
-      />
-      <TextField
-        label="کد پستی"
-        name="postalCode"
-        ltr
-        inputMode="numeric"
-        defaultValue={defaults.postalCode ?? ''}
-        data-testid="checkout-postal"
-      />
-      <TextAreaField label="توضیح برای فروشنده" name="note" rows={2} data-testid="checkout-note" />
-      {/* DS OrderSummary foot (CMPB-047): the total is announced when it changes, and on phones it stays with the pay button. */}
-      <p className="text-label-lg" aria-live="polite" data-testid="checkout-total">
-        {totalKnown ? 'مبلغ قابل پرداخت: ' + totalToman.toLocaleString('fa-IR') + ' تومان' : 'مبلغ قابل پرداخت پس از اعلام هزینه ارسال همه فروشگاه‌ها معلوم می‌شود.'}
-      </p>
-      <StickyActionBar
-        label="پرداخت سفارش"
-        context="جمع سفارش"
-        total={totalKnown ? totalToman.toLocaleString('fa-IR') + ' تومان' : 'تعیین‌نشده'}
-        totalUnset={!totalKnown}
-        note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید."
-      >
-        <Button type="submit" size="lg" block disabled={pending || blocked || !totalKnown} loading={pending} loadingLabel="در حال انتقال به درگاه…" data-testid="checkout-submit">
-          {totalKnown ? 'پرداخت ' + totalToman.toLocaleString('fa-IR') + ' تومان' : 'تأیید و پرداخت'}
-        </Button>
-      </StickyActionBar>
+      <section className="hz-card space-y-md" aria-labelledby="checkout-address-title">
+        <SectionHeader id="checkout-address-title" title="نشانی تحویل" size="sm" />
+        <TextField label="نام گیرنده" name="recipientName" required data-testid="checkout-name" />
+        <MobileField label="شماره تماس گیرنده" name="recipientPhone" required testId="checkout-phone" />
+        <TextField label="استان" name="province" defaultValue={defaults.provinceFa ?? ''} data-testid="checkout-province" />
+        <TextField label="شهر" name="city" defaultValue={defaults.cityFa ?? ''} data-testid="checkout-city" />
+        <TextAreaField
+          label="نشانی تحویل"
+          name="address"
+          required
+          rows={3}
+          defaultValue={defaults.addressFa ?? ''}
+          data-testid="checkout-address"
+        />
+        <TextField
+          label="کد پستی"
+          name="postalCode"
+          ltr
+          inputMode="numeric"
+          defaultValue={defaults.postalCode ?? ''}
+          data-testid="checkout-postal"
+        />
+        <TextAreaField label="توضیح برای فروشنده" name="note" rows={2} data-testid="checkout-note" />
+      </section>
+      {/* DS OrderSummary (CMPB-044): the money rows, the total, then the one pay button; on phones the button stays in view. */}
+      <section className="hz-card hz-summary" aria-labelledby="cart-summary-title">
+        <h2 className="hz-summary__title" id="cart-summary-title">
+          خلاصه سفارش
+        </h2>
+        {children}
+        <Result state={state} testId="checkout-result" />
+        <StickyActionBar
+          label="پرداخت سفارش"
+          context="جمع سفارش"
+          total={totalKnown ? totalToman.toLocaleString('fa-IR') + ' تومان' : 'تعیین‌نشده'}
+          totalUnset={!totalKnown}
+          note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید."
+        >
+          <Button type="submit" size="lg" block disabled={pending || blocked || !totalKnown} loading={pending} loadingLabel="در حال انتقال به درگاه…" data-testid="checkout-submit">
+            {totalKnown ? 'پرداخت ' + totalToman.toLocaleString('fa-IR') + ' تومان' : 'تأیید و پرداخت'}
+          </Button>
+        </StickyActionBar>
+      </section>
     </form>
   );
 }

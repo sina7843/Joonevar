@@ -454,6 +454,7 @@ export async function OpsShell({
   actions,
   headingInPage = false,
   subtitle,
+  crumb,
 }: {
   actor: Actor;
   title: string;
@@ -470,6 +471,8 @@ export async function OpsShell({
    * gets «بازگشت به {queue}» back to `pathname` (SHL-007).
    */
   headingInPage?: boolean;
+  /** Last link of the trail on a case desk: the record's own name (SHL-006); default `title`. */
+  crumb?: string;
   /** Second line of the mobile top bar (default: the environment). */
   subtitle?: string;
 }) {
@@ -484,7 +487,7 @@ export async function OpsShell({
   const section = nav.find((item) => item.href === pathname && item.href !== home?.href);
   const trail: { href?: string; label: string }[] = [{ href: home?.href, label: short }];
   if (section) trail.push(headingInPage || section.label !== title ? { href: section.href, label: section.label } : { label: section.label });
-  if (!section || headingInPage || section.label !== title) trail.push({ label: title });
+  if (!section || headingInPage || section.label !== title) trail.push({ label: crumb ?? title });
   const back = headingInPage && section ? { href: section.href, label: 'بازگشت به ' + section.label } : null;
 
   return (

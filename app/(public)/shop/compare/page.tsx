@@ -5,6 +5,10 @@ import { buildMetadata } from '../../../../src/seo/metadata.ts';
 import { site } from '../../../../src/public/request.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
+import { ButtonLink } from '../../../../src/ui/button.tsx';
+import { Icon } from '../../../../src/ui/icon.tsx';
+import { RecordImage } from '../../../../src/ui/record-image.tsx';
+import { CompareFrame } from '../../../../src/commerce/compare-frame.tsx';
 import { compare } from '../../../../src/commerce/saved.ts';
 
 export const dynamic = 'force-dynamic';
@@ -39,6 +43,19 @@ export default async function ComparePage({
     .filter(Boolean);
   const outcome = await compare(db(), ids);
 
+  const row = (label: string, cells: readonly string[], testId?: string) => ({ label, cells, testId, same: new Set(cells).size === 1 });
+  const rows =
+    'refusalFa' in outcome
+      ? []
+      : [
+          row(
+            'کمترین قیمت',
+            outcome.products.map((product) => (product.lowestPriceToman === null ? 'تعیین‌نشده' : 'از ' + fa(product.lowestPriceToman) + ' تومان')),
+            'compare-price-',
+          ),
+          ...outcome.attributes.map((attribute) => row(attribute, outcome.products.map((product) => String(product.specifications[attribute] ?? '—')))),
+        ];
+
   const crumbs = [
     { name: 'خانه', path: '/' },
     { name: 'فروشگاه', path: '/shop' },
@@ -60,48 +77,74 @@ export default async function ComparePage({
             دسته: {outcome.categoryNameFa}
           </p>
           {/* DS CompareTable (CMPA1-051): an ARIA table on the bundle grid; on phones two products show and the rest scroll
-              inside the table, never the page; every row is labelled. */}
-          <div className="hz-compare" style={{ ['--hz-compare-cols' as string]: String(outcome.products.length) }}>
-            <div className="hz-compare__table">
-              <div className="hz-compare__scroll" role="table" aria-label="مقایسه کالا" data-testid="compare-table">
-                <div className="hz-compare__row hz-compare__row--head" role="row">
-                  <div className="hz-compare__label" role="columnheader">
-                    <span className="hz-visually-hidden">ویژگی</span>
+              inside the table, never the page. */}
+          <CompareFrame
+            count={outcome.products.length}
+            clear={
+              <ButtonLink tone="ghost" size="sm" href="/shop">
+                پاک کردن همه
+              </ButtonLink>
+            }
+          >
+            <div className="hz-compare__row hz-compare__row--head" role="row">
+              <div className="hz-compare__label" role="columnheader">
+                <span className="hz-visually-hidden">ویژگی</span>
+              </div>
+              {outcome.products.map((product) => (
+                <div key={product.productId} className="hz-compare__cell" role="columnheader" data-testid={'compare-product-' + product.productId}>
+                  <div className="hz-compare__product">
+                    <RecordImage fileId={product.imageFileId} altFa={product.nameFa} variant="thumb-lg" />
+                    {product.slug ? (
+                      <Link className="hz-compare__name" href={'/shop/' + product.slug}>
+                        {product.nameFa}
+                      </Link>
+                    ) : (
+                      <span className="hz-compare__name">{product.nameFa}</span>
+                    )}
+                    {product.brandFa ? <span className="hz-compare__brand">{product.brandFa}</span> : null}
+                    {/* Fewer than two leaves nothing to compare, so «حذف» needs a third. */}
+                    {outcome.products.length > 2 ? (
+                      <Link
+                        className="hz-icon-btn hz-compare__remove"
+                        href={'/shop/compare?ids=' + outcome.products.filter((other) => other !== product).map((other) => other.productId).join(',')}
+                        aria-label={'حذف ' + product.nameFa + ' از مقایسه'}
+                      >
+                        <Icon name="x" size="sm" />
+                      </Link>
+                    ) : null}
                   </div>
-                  {outcome.products.map((product) => (
-                    <div key={product.productId} className="hz-compare__cell" role="columnheader" data-testid={'compare-product-' + product.productId}>
-                      <div className="hz-compare__product">
-                        <span className="hz-compare__name">{product.nameFa}</span>
-                        {product.brandFa ? <span className="hz-compare__brand">{product.brandFa}</span> : null}
-                      </div>
-                    </div>
-                  ))}
                 </div>
-                <div className="hz-compare__row" role="row">
-                  <div className="hz-compare__label" role="rowheader">
-                    <span>کمترین قیمت</span>
-                  </div>
-                  {outcome.products.map((product) => (
-                    <div key={product.productId} className="hz-compare__cell" role="cell" data-testid={'compare-price-' + product.productId}>
-                      {product.lowestPriceToman === null ? <span className="hz-compare__cell--muted">—</span> : <>از <b>{fa(product.lowestPriceToman)}</b> تومان</>}
-                    </div>
-                  ))}
+              ))}
+            </div>
+            {rows.map((row) => (
+              <div key={row.label} className={row.same ? 'hz-compare__row hz-compare__row--same' : 'hz-compare__row'} role="row">
+                <div className="hz-compare__label" role="rowheader">
+                  <span>{row.label}</span>
                 </div>
-                {outcome.attributes.map((attribute) => (
-                  <div key={attribute} className="hz-compare__row" role="row">
-                    <div className="hz-compare__label" role="rowheader">
-                      <span>{attribute}</span>
-                    </div>
-                    {outcome.products.map((product) => (
-                      <div key={product.productId} className="hz-compare__cell" role="cell">
-                        {String(product.specifications[attribute] ?? '—')}
-                      </div>
-                    ))}
+                {row.cells.map((cell, index) => (
+                  <div key={outcome.products[index]!.productId} className={cell === '—' ? 'hz-compare__cell hz-compare__cell--muted' : 'hz-compare__cell'} role="cell" data-testid={row.testId ? row.testId + outcome.products[index]!.productId : undefined}>
+                    {cell}
                   </div>
                 ))}
               </div>
+            ))}
+            <div className="hz-compare__row" role="row">
+              <div className="hz-compare__label" role="rowheader">
+                <span>خرید</span>
+              </div>
+              {outcome.products.map((product) => (
+                <div key={product.productId} className="hz-compare__cell" role="cell">
+                  {product.slug ? (
+                    <ButtonLink tone="secondary" size="sm" href={'/shop/' + product.slug} aria-label={'دیدن و خرید ' + product.nameFa}>
+                      دیدن و خرید
+                    </ButtonLink>
+                  ) : (
+                    '—'
+                  )}
+                </div>
+              ))}
             </div>
-          </div>
+          </CompareFrame>
         </>
       )}
 

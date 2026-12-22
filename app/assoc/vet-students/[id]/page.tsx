@@ -45,7 +45,7 @@ export default async function AssocVetStudentCasePage({ params }: { params: Prom
   const duplicates = detail.duplicates.profiles.length + detail.duplicates.cases.length;
 
   return (
-    <OpsShell actor={guard.actor} title="بررسی دانشجوی دامپزشکی" pathname="/assoc/vet-students" nav={ASSOC_NAV} headingInPage>
+    <OpsShell actor={guard.actor} title="بررسی دانشجوی دامپزشکی" pathname="/assoc/vet-students" nav={ASSOC_NAV} headingInPage crumb={detail.applicantNameFa ?? latest?.fields.displayNameFa}>
       <DeskHead level={1}
         title={'دانشجوی دامپزشکی · ' + (detail.applicantNameFa ?? latest?.fields.displayNameFa ?? '—')}
         status={keyStatus(vetCaseKey(detail.case.status))}

@@ -48,7 +48,7 @@ export default async function GeneticsAppealPage({ params }: { params: Promise<{
 
   const answered = appeal.status === 'ANSWERED';
   return (
-    <OpsShell actor={guard.actor} title="بررسی اعتراض" pathname={'/genetics/appeals/' + id} nav={GENETICS_NAV} headingInPage>
+    <OpsShell actor={guard.actor} title="بررسی اعتراض" pathname={'/genetics/appeals/' + id} nav={GENETICS_NAV} headingInPage crumb={animal?.name ?? 'بدون نام'}>
       <DeskHead level={1}
         title={'اعتراض به نتیجه · ' + (animal?.name ?? 'بدون نام')}
         // GAPS #4: no dictionary key for ANSWERED — module label kept.

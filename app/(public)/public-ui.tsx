@@ -49,6 +49,51 @@ export function FilterSelect({
   );
 }
 
+/**
+ * One group of filter checkboxes (`fieldset.hz-filter-group`, P02): each value
+ * with how many results it would leave. Checked values are always listed, even
+ * at zero, so a filter can be taken off where it was put on.
+ */
+export function FilterChecks({
+  name,
+  legend,
+  values,
+  options,
+  form,
+  testId,
+}: {
+  name: string;
+  legend: string;
+  values: readonly string[];
+  options: ReadonlyArray<{ value: string; label: string; count: number }>;
+  form?: string;
+  /** Each box gets `testId-value`. */
+  testId?: string;
+}) {
+  if (options.length === 0) return null;
+  return (
+    <fieldset className="hz-filter-group">
+      <legend className="hz-filter-group__title">{legend}</legend>
+      <div className="max-h-[264px] overflow-y-auto">
+        {options.map((option) => (
+          <label key={option.value} className="hz-check">
+            <input
+              type="checkbox"
+              name={name}
+              value={option.value}
+              form={form}
+              defaultChecked={values.includes(option.value)}
+              data-testid={testId ? testId + '-' + option.value : undefined}
+            />
+            <span className="hz-check__text">{option.label}</span>
+            <span className="hz-chip__count">{option.count.toLocaleString('fa-IR')}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 /** One filter text/number input with its label. */
 export function FilterInput({
   name,

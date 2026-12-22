@@ -481,6 +481,14 @@ test('the list filters by specialty, species, place, kind, each status axis and 
   assert.deepEqual(await slugs({ province: 'fars', kind: 'CLINIC' }), [], 'place and kind match the same location');
   assert.deepEqual(await slugs({ term: ARABIC_YEH + 'اسمن فیلتری' }), [A]);
 
+  assert.deepEqual(await slugs({ specialty: ['DERMATOLOGY', 'SURGERY'] }), [A, B].sort(), 'values of one group widen it');
+  assert.deepEqual(await slugs({ cityId: [tehranCityId, shirazCityId], status: ['TRUSTED', 'VERIFIED'] }), [A], 'status axes both apply');
+  // A facet counts under every other group, so picking one value never empties its own group.
+  const { facets } = await publishedVets(testDb.db, { term: 'فیلتری', specialty: 'SURGERY', page: 1 });
+  assert.deepEqual(facets.specialties.map((entry) => [entry.value, entry.count]).sort(), [['DERMATOLOGY', 1], ['SURGERY', 1]]);
+  assert.deepEqual(facets.cities.map((entry) => [entry.value, entry.count]), [[shirazCityId, 1]]);
+  assert.deepEqual(facets.status, { TRUSTED: 0, VERIFIED: 1 });
+
   const [card] = (await publishedVets(testDb.db, { term: 'کیان فیلتری', page: 1 })).items;
   assert.equal(card!.verified, true);
   assert.equal(card!.trusted, false);
