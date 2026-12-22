@@ -1,11 +1,11 @@
 'use client';
 
 import { OtpField } from '../../../src/ui/otp-field.tsx';
-import { ConfirmAction } from '../../../src/ui/overlay.tsx';
+import { ConfirmAction, Overlay } from '../../../src/ui/overlay.tsx';
 import { MB, PURPOSE_RULES } from '../../../src/files/signature.ts';
 import { useActionState, useEffect, useState } from 'react';
 import { MoneyField } from '../../../src/ui/money-field.tsx';
-import { ActionRow, Button, StickyActionBar } from '../../../src/ui/button.tsx';
+import { ActionRow, Button, ButtonLink, StickyActionBar } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { Card } from '../../../src/ui/card.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
@@ -60,12 +60,36 @@ function Result({ state }: { state: InquiryFormState }) {
  * A negotiable advert may be opened with a first offer; an exact-price one
  * takes the price from the advert, so there is nothing to type.
  */
-export function AskToBuyForm({ listingId }: { listingId: string }) {
+/**
+ * K6's one action (KPUB-027): «پیام به فروشنده». A visitor is sent to sign in
+ * and back to the advert; a signed-in reader gets the request form in an
+ * overlay. `compact` is the phone bar's copy of the same action.
+ */
+export function MessageSeller({ listingId, loginHref, compact = false }: { listingId: string; loginHref: string | null; compact?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const testId = compact ? undefined : 'message-seller';
+  if (loginHref)
+    return (
+      <ButtonLink href={loginHref} size="lg" block={!compact} iconStart="chatCircle" data-testid={testId}>
+        پیام به فروشنده
+      </ButtonLink>
+    );
+  return (
+    <>
+      <Button size="lg" block={!compact} iconStart="chatCircle" aria-haspopup="dialog" onClick={() => setOpen(true)} data-testid={testId}>
+        پیام به فروشنده
+      </Button>
+      <Overlay open={open} onClose={() => setOpen(false)} title="پیام به فروشنده" subtitle="گفت‌وگو و پیشنهاد قیمت در همزیست ثبت می‌شود." testId="message-seller-dialog">
+        <AskToBuyForm listingId={listingId} />
+      </Overlay>
+    </>
+  );
+}
+
+function AskToBuyForm({ listingId }: { listingId: string }) {
   const [state, submit, pending] = useActionState(createInquiryAction, EMPTY);
   return (
-    <Card>
-      <SectionHeader title="درخواست خرید" size="sm" />
-      <form action={submit} className="mt-lg space-y-md" data-testid="ask-to-buy">
+      <form action={submit} className="space-y-md" data-testid="ask-to-buy">
         <input type="hidden" name="listingId" value={listingId} />
         <Result state={state} />
         <TextAreaField
@@ -85,7 +109,6 @@ export function AskToBuyForm({ listingId }: { listingId: string }) {
           ثبت درخواست خرید
         </Button>
       </form>
-    </Card>
   );
 }
 

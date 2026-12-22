@@ -375,6 +375,7 @@ before(async () => {
   try {
     const page = await buyerContext.newPage();
     await page.goto(BASE_URL + '/animals-market/' + listingId, { waitUntil: 'load' });
+    await page.getByTestId('message-seller').click();
     await page.getByTestId('inquiry-message').fill('SYNTHETIC سلام، همین را می‌خواهم.');
     await Promise.all([
       page.waitForURL('**/account/purchases/**'),

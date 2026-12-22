@@ -385,7 +385,8 @@ test('the advert is readable without an account, and the request needs one', asy
     assert.match(priceText, /۲۰٬۰۰۰٬۰۰۰/);
     assert.match(priceText, /قابل مذاکره/);
     assert.match(await page.getByTestId('listing-safety').innerText(), /بیعانه/);
-    await page.getByTestId('ask-to-buy').waitFor();
+    // One action (K6); a visitor is sent to sign in and back to this advert.
+    assert.equal(await page.getByTestId('message-seller').getAttribute('href'), '/login?next=' + encodeURIComponent('/animals-market/' + listingId));
     await page.screenshot({ path: path.join(SHOTS, 'public-advert-mobile.png'), fullPage: true });
   } finally {
     await anonymous.close();
@@ -398,6 +399,7 @@ test('a buyer asks, the two sides agree a price, and the seller accepts one of t
   try {
     const page = await buyer.newPage();
     await page.goto(BASE_URL + '/animals-market/' + listingId, { waitUntil: 'load' });
+    await page.getByTestId('message-seller').click();
     await page.getByTestId('inquiry-message').fill('SYNTHETIC سلام، هنوز موجود است؟ شماره‌ام 09121234567');
     await page.getByTestId('inquiry-offer').fill('15000000');
     await Promise.all([
@@ -501,7 +503,7 @@ test('the verified deposit reserves the animal and opens the contact details', a
     const page = await anonymous.newPage();
     await page.goto(BASE_URL + '/animals-market/' + listingId, { waitUntil: 'load' });
     assert.equal(await page.getByTestId('listing-reserved').innerText(), 'رزروشده');
-    assert.equal(await page.getByTestId('ask-to-buy').count(), 0);
+    assert.equal(await page.getByTestId('message-seller').count(), 0);
     await page.getByTestId('listing-reserved-notice').waitFor();
   } finally {
     await anonymous.close();

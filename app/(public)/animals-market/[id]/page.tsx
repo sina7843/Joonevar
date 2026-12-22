@@ -7,6 +7,8 @@ import { db } from '../../../../src/db/client.ts';
 import { buildMetadata } from '../../../../src/seo/metadata.ts';
 import { site } from '../../../../src/public/request.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
+import { currentActor } from '../../../../src/authz/request-actor.ts';
+import { Divider } from '../../../../src/ui/divider.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
 import { InlineMessage } from '../../../../src/ui/inline-message.tsx';
@@ -16,7 +18,7 @@ import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx
 import { publicListing, publicListings } from '../../../../src/marketplace/public-listings.ts';
 import { PROMOTED_LABEL_FA, parseListingFilter } from '../../../../src/marketplace/discovery-model.ts';
 import { SELLER_KIND_FA } from '../../../../src/marketplace/listing-eligibility.ts';
-import { AskToBuyForm } from '../../../account/purchases/forms.tsx';
+import { MessageSeller } from '../../../account/purchases/forms.tsx';
 import { ButtonLink, StickyActionBar } from '../../../../src/ui/button.tsx';
 import { ListingCard, ListingPrice, ageFa } from '../listing-card.tsx';
 
@@ -81,6 +83,7 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
   if (listing === null) notFound();
 
   const origin = site().origin;
+  const loginHref = (await currentActor(db())) ? null : '/login?next=' + encodeURIComponent(listing.path);
   const crumbs = [
     { name: 'خانه', path: '/' },
     { name: 'بازار فروش حیوان', path: '/animals-market' },
@@ -173,30 +176,32 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
                   زودترین تاریخ تحویل: {listing.handoverFromFa}
                 </p>
               ) : null}
-              <Alert tone="info" title="پیش از هر پرداختی این را بخوانید">
-                <span data-testid="listing-safety">
-                  بیعانه فقط داخل همزیست پرداخت می‌شود و برابر کارمزد همزیست است. باقی مبلغ بیرون از همزیست تسویه
-                  می‌شود و همزیست درباره آن داوری نمی‌کند.
-                </span>
-              </Alert>
-            </section>
-
-            {/*
-              Asking to buy is where the public part ends (PROMPT-005). Reading the
-              advert needs nothing; the request itself needs a verified identity, and
-              the server says so when the form is posted — the page never decides it.
-            */}
-            {listing.reserved ? (
-              <Alert tone="neutral" title="این حیوان رزرو شده است">
-                <span data-testid="listing-reserved-notice">
-                  بیعانه این آگهی پرداخت شده و فعلاً درخواست تازه‌ای پذیرفته نمی‌شود.
-                </span>
-              </Alert>
-            ) : (
-              <div id="listing-ask" className="scroll-mt-s96">
-                <AskToBuyForm listingId={listing.id} />
+              {/*
+                Asking to buy is where the public part ends (PROMPT-005). Reading the
+                advert needs nothing; the request itself needs a verified identity, and
+                the server says so when the form is posted — the page never decides it.
+              */}
+              {listing.reserved ? (
+                <Alert tone="neutral" title="این حیوان رزرو شده است">
+                  <span data-testid="listing-reserved-notice">
+                    بیعانه این آگهی پرداخت شده و فعلاً درخواست تازه‌ای پذیرفته نمی‌شود.
+                  </span>
+                </Alert>
+              ) : (
+                <>
+                  <MessageSeller listingId={listing.id} loginHref={loginHref} />
+                  <p className="hz-caption">
+                    {(loginHref ? 'برای پیام دادن باید وارد شوید. ' : '') + 'گفت‌وگو و پیشنهاد قیمت در همزیست ثبت می‌شود.'}
+                  </p>
+                </>
+              )}
+              <Divider subtle />
+              <div>
+                <ButtonLink tone="ghost" iconStart="flag" href={'/report/listing/' + listing.id} data-testid="report-listing-link">
+                  گزارش آگهی
+                </ButtonLink>
               </div>
-            )}
+            </section>
 
             <article className="hz-card hz-seller" aria-labelledby="listing-seller" data-testid="listing-seller">
               <p className="hz-caption">فروشنده</p>
@@ -258,12 +263,10 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
               تحویل حیوان و انتقال مالکیت با کد تحویل در همزیست ثبت می‌شود. کد را فقط هنگام تحویل حضوری به فروشنده بگویید.
             </InlineMessage>
 
-            <p className="hz-body-sm">
-              <Link href={'/report/listing/' + listing.id} className="hz-link hz-link--standalone" data-testid="report-listing-link">
-                <Icon name="flag" size="xs" />
-                گزارش این آگهی
-              </Link>
-            </p>
+            <InlineMessage testId="listing-safety">
+              پیش از هر پرداختی: بیعانه فقط داخل همزیست پرداخت می‌شود و برابر کارمزد همزیست است. باقی مبلغ بیرون از همزیست تسویه
+              می‌شود و همزیست درباره آن داوری نمی‌کند.
+            </InlineMessage>
           </aside>
 
           <div className="min-w-0 space-y-lg lg:col-start-1">
@@ -303,6 +306,41 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
                   {listing.cityFa ?? listing.placeFa ?? '—'}
                 </Row>
               </dl>
+            </section>
+
+            <section className="hz-card" aria-labelledby="listing-parents-title" data-testid="listing-parents">
+              <SectionHeader size="sm" id="listing-parents-title" title="والدین" />
+              <div className="grid gap-md md:grid-cols-2">
+                {(
+                  [
+                    ['پدر', listing.parents.sire],
+                    ['مادر', listing.parents.dam],
+                  ] as const
+                ).map(([role, parent]) => (
+                  <div key={role} className="hz-entity">
+                    <RecordImage variant="thumb-lg" fileId={null} altFa={null} />
+                    <div className="hz-entity__body">
+                      <span className="hz-entity__meta">{[role, parent?.breedFa].filter(Boolean).join('، ')}</span>
+                      <h3 className="hz-entity__name">
+                        {parent === null ? (
+                          'ثبت نشده'
+                        ) : parent.petId ? (
+                          <Link href={'/verify?code=' + encodeURIComponent(parent.petId)}>{parent.nameFa ?? 'بدون نام'}</Link>
+                        ) : (
+                          (parent.nameFa ?? 'بدون نام')
+                        )}
+                      </h3>
+                      {parent?.petId ? (
+                        <span>
+                          <bdi className="hz-id" dir="ltr">
+                            {parent.petId}
+                          </bdi>
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </section>
 
             {listing.descriptionFa ? (
@@ -355,9 +393,7 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
           context={listing.titleFa + '، قابل مذاکره'}
           total={listing.priceToman !== null ? listing.priceToman.toLocaleString('fa-IR') + ' تومان' : undefined}
         >
-          <ButtonLink href="#listing-ask" size="lg" iconStart="chatCircle">
-            پیام به فروشنده
-          </ButtonLink>
+          <MessageSeller listingId={listing.id} loginHref={loginHref} compact />
         </StickyActionBar>
       )}
     </div>

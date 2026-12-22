@@ -377,6 +377,7 @@ before(async () => {
   try {
     const page = await buyerContext.newPage();
     await page.goto(BASE_URL + '/animals-market/' + listingId, { waitUntil: 'load' });
+    await page.getByTestId('message-seller').click();
     await page.getByTestId('inquiry-message').fill('SYNTHETIC سلام، همین را می‌خواهم.');
     await Promise.all([
       page.waitForURL('**/account/purchases/**'),
@@ -447,7 +448,7 @@ test('the buyer cancels, sees what the frozen policy cost them, and the advert r
     const page = await anonymous.newPage();
     await page.goto(BASE_URL + '/animals-market/' + listingId, { waitUntil: 'load' });
     assert.equal(await page.getByTestId('listing-reserved').count(), 0);
-    await page.getByTestId('ask-to-buy').waitFor();
+    await page.getByTestId('message-seller').waitFor();
   } finally {
     await anonymous.close();
   }

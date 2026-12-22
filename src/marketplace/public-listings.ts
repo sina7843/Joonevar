@@ -284,6 +284,8 @@ export interface PublicListingDetail {
   readonly priceToman: bigint | null;
   readonly placeFa: string | null;
   readonly sellerKind: string;
+  /** The registered parents, each null when not recorded (KPUB-032). */
+  readonly parents: { readonly sire: PublicParent | null; readonly dam: PublicParent | null };
   readonly kennelNameFa: string | null;
   /** The approved kennel behind a KENNEL advert (KPUB-034); null for an owner's advert or a kennel no longer approved. */
   readonly kennel: { readonly nameFa: string; readonly nameEn: string | null; readonly breedsFa: readonly string[] } | null;
@@ -310,6 +312,38 @@ export interface PublicListingDetail {
  * seller restricted, market shut — so a visitor cannot use this page to learn
  * that an advert exists but is hidden.
  */
+/** One registered parent as the advert names it: never its owner, its photo or its chip. */
+export interface PublicParent {
+  readonly nameFa: string | null;
+  readonly breedFa: string | null;
+  readonly petId: string | null;
+}
+
+/**
+ * The official parents of an animal (KPUB-032). Only the links the lineage
+ * service resolved from issued codes count; a personal declaration never
+ * reaches these columns, so it can never be shown here as a parent.
+ */
+async function officialParents(database: DbClient, animalId: string): Promise<{ sire: PublicParent | null; dam: PublicParent | null }> {
+  const [link] = await database
+    .select({ sire: animals.sireAnimalId, dam: animals.damAnimalId })
+    .from(animals)
+    .where(eq(animals.id, animalId))
+    .limit(1);
+  const parent = async (id: string | null | undefined): Promise<PublicParent | null> => {
+    if (!id) return null;
+    const [row] = await database
+      .select({ nameFa: animals.name, breedFa: referenceBreeds.nameFa, petId: animals.petId })
+      .from(animals)
+      .leftJoin(referenceBreeds, eq(referenceBreeds.id, animals.breedId))
+      .where(eq(animals.id, id))
+      .limit(1);
+    return row ?? null;
+  };
+  const [sire, dam] = await Promise.all([parent(link?.sire), parent(link?.dam)]);
+  return { sire, dam };
+}
+
 export async function publicListing(
   database: DbClient,
   id: string,
@@ -400,6 +434,7 @@ export async function publicListing(
     placeFa: [row.provinceFa, row.cityFa].filter(Boolean).join('، ') || null,
     sellerKind: row.sellerKind,
     kennelNameFa: row.kennelNameFa,
+    parents: await officialParents(database, row.animalId),
     kennel,
     cityFa: row.cityFa,
     vaccinationFa: row.vaccinationStatus ? VACCINATION_FA[row.vaccinationStatus as Disclosure] : null,

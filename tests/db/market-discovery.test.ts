@@ -8,6 +8,7 @@
  * advert and closes its reports together, and that a promotion changes
  * placement and nothing else.
  */
+import { animals } from '../../src/db/schema/animals.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { and, eq } from 'drizzle-orm';
@@ -123,6 +124,24 @@ async function legacyUnpriced(ctx: MatingCtx, name: string): Promise<void> {
   await ctx.testDb.db.update(animalListings).set({ priceToman: null }).where(eq(animalListings.id, listingId));
 }
 
+test('an advert names the official parents only, and nothing about who owns them', async () => {
+  await withMatingCtx(OPTIONS, async (ctx) => {
+    await openMarket(ctx);
+    const { listingId, animalId } = await publishedListing(ctx, 'SYNTHETIC توله');
+    assert.deepEqual((await publicListing(ctx.testDb.db, listingId))?.parents, { sire: null, dam: null });
+
+    const [sire] = await ctx.testDb.db
+      .insert(animals)
+      .values({ ownerAccountId: ctx.second.actor.accountId, status: 'REGISTERED', name: 'SYNTHETIC پدر', petId: 'PET-SYNTHSIRE' })
+      .returning({ id: animals.id });
+    await ctx.testDb.db.update(animals).set({ sireAnimalId: sire!.id }).where(eq(animals.id, animalId));
+    assert.deepEqual((await publicListing(ctx.testDb.db, listingId))?.parents, {
+      sire: { nameFa: 'SYNTHETIC پدر', breedFa: null, petId: 'PET-SYNTHSIRE' },
+      dam: null,
+    });
+  });
+});
+
 // ── visibility ─────────────────────────────────────────────────────────────
 
 test('the four reasons an advert is hidden all really hide it, and none is distinguishable', async () => {
@@ -172,7 +191,7 @@ test('the four reasons an advert is hidden all really hide it, and none is disti
     // 3. The seller is under an active publisher restriction.
     const [restriction] = await ctx.testDb.db
       .insert(publisherRestrictions)
-      .values({ accountId: ctx.first.accountId, reason: 'SYNTHETIC محدودیت' })
+      .values({ accountId: ctx.first.accountId, reason: 'SYNTHETIC محدودیت', startsAt: new Date() })
       .returning({ id: publisherRestrictions.id });
     assert.equal((await publicListings(ctx.testDb.db, EMPTY_FILTER)).total, 0);
     assert.equal(await publicListing(ctx.testDb.db, listingId), null);

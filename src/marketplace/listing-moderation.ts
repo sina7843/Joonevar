@@ -410,6 +410,9 @@ export async function decideListingReports(
       await tx.insert(publisherRestrictions).values({
         accountId: listing.sellerAccountId,
         reason: reasonFa,
+        // The visibility rule compares with this clock, not the database's, so
+        // the restriction is in force from the moment the decision is made.
+        startsAt: new Date(),
         endsAt: input.restrictionEndsAt ?? null,
         createdByAccountId: actor.accountId,
       });
