@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { vetQueueCount } from '../vets/visits.ts';
 import { ButtonLink } from './button.tsx';
 import { Fragment, type ReactNode } from 'react';
 import { cookies } from 'next/headers';
@@ -218,10 +219,11 @@ export async function PublicShell({
   const contexts = switchableContexts(actor.activeRoles);
   const vet = actor.context === 'TRUSTED_VET';
   const tabs = vet ? VET_TABS : PUBLIC_TABS;
-  const [person, unread, latest] = await Promise.all([
+  const [person, unread, latest, vetWaiting] = await Promise.all([
     who(actor),
     unreadCount === undefined ? countUnread(db(), actor) : Promise.resolve(unreadCount),
     listForActor(db(), actor, { page: 1, pageSize: 5 }),
+    vet ? vetQueueCount(db(), actor) : Promise.resolve(0),
   ]);
   const bellItems: BellItem[] = latest.items.map((n) => ({
     id: n.id,
@@ -281,7 +283,7 @@ export async function PublicShell({
             <div className="space-y-xl">{children}</div>
           </main>
 
-          <nav className="hz-tabbar [.hz-app:has(.hz-action-row--sticky)_&]:max-md:hidden [.hz-app:has(.hz-sticky-bar:not([data-over-tabs]))_&]:max-md:hidden" aria-label="ناوبری اصلی">
+          <nav className="hz-tabbar [.hz-app:has(.hz-action-row--sticky)_&]:max-md:hidden [.hz-app:has(.hz-sticky-bar:not([data-over-tabs]))_&]:max-md:hidden" aria-label={vet ? 'ناوبری دامپزشک' : 'ناوبری اصلی'}>
             {tabs.map((tab) => {
               const active = isCurrent(pathname, tab.href);
               return (
@@ -291,6 +293,11 @@ export async function PublicShell({
                   {tab.href === '/notifications' && unread > 0 ? (
                     <span className="hz-tab__badge" aria-label={unread.toLocaleString('fa-IR') + ' خوانده‌نشده'}>
                       {unread.toLocaleString('fa-IR')}
+                    </span>
+                  ) : null}
+                  {vet && tab.href === '/vet' && vetWaiting > 0 ? (
+                    <span className="hz-tab__badge" aria-label={vetWaiting.toLocaleString('fa-IR') + ' پرونده در صف'}>
+                      {vetWaiting.toLocaleString('fa-IR')}
                     </span>
                   ) : null}
                 </Link>

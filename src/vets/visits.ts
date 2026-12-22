@@ -295,6 +295,16 @@ export async function vetQueue(database: DbClient, actor: Actor): Promise<readon
   return decorate(database, rows);
 }
 
+/** How many open visits wait on this vet — the «صف من» tab badge (SHL-022). */
+export async function vetQueueCount(database: DbClient, actor: Actor): Promise<number> {
+  if (actor.context !== 'TRUSTED_VET') return 0;
+  const [row] = await database
+    .select({ total: sql<string>`count(*)` })
+    .from(vetVisitRequests)
+    .where(and(eq(vetVisitRequests.vetAccountId, actor.accountId), inArray(vetVisitRequests.status, ['ACTIVE', 'CHECKED_IN'])));
+  return Number(row?.total ?? 0);
+}
+
 /** Recently finished work, so the summary stays reachable after completion. */
 export async function vetCompleted(
   database: DbClient,
