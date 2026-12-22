@@ -41,7 +41,8 @@ export function Breadcrumbs({ items, origin }: { items: readonly Crumb[]; origin
         {parent ? (
           <Link className="hz-breadcrumbs-back hz-hide-md" href={parent.path} aria-label={'بازگشت به ' + parent.name}>
             <Icon name="arrowLeft" size="sm" mirror />
-            بازگشت
+            {/* The key screens name the parent («مجله», «دامپزشکان»), not a bare «بازگشت» (KPUB-044). */}
+            {parent.name}
           </Link>
         ) : null}
       </nav>
