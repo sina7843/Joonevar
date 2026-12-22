@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ButtonLink } from './button.tsx';
 import { Fragment, type ReactNode } from 'react';
 import { cookies } from 'next/headers';
 import { Logo } from './logo.tsx';
@@ -265,10 +266,10 @@ export async function PublicShell({
             <BellPanel unread={unread} items={bellItems} />
             {primaryAction ? (
               <span className="hz-show-lg">
-                <Link className="hz-btn hz-btn--primary" href={primaryAction.href}>
+                <ButtonLink tone="primary" href={primaryAction.href}>
                   {primaryAction.icon ? <Icon name={primaryAction.icon} size="sm" /> : null}
                   {primaryAction.label}
-                </Link>
+                </ButtonLink>
               </span>
             ) : null}
           </header>

@@ -102,12 +102,30 @@ export function ButtonLink({
   href,
   children,
   className = '',
+  external = false,
+  disabled = false,
   ...rest
-}: CommonProps & { href: string } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'className' | 'children'>) {
+}: CommonProps & {
+  href: string;
+  /** Opens in a new tab with `rel="noopener noreferrer"` and says so to screen readers (CMPA1-038). */
+  external?: boolean;
+  /** Renders the button look without a link: nothing to follow yet (DS disabled ButtonLink). */
+  disabled?: boolean;
+} & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'className' | 'children'>) {
+  const cls = buttonClass({ tone, size, block, wrap, className });
+  if (disabled) {
+    return (
+      <span className={cls} aria-disabled="true" role="link">
+        <Start icon={iconStart} size={size} mirror={mirrorIcon} />
+        {children}
+      </span>
+    );
+  }
   return (
-    <Link href={href} className={buttonClass({ tone, size, block, wrap, className })} {...rest}>
+    <Link href={href} className={cls} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} {...rest}>
       <Start icon={iconStart} size={size} mirror={mirrorIcon} />
       {children}
+      {external ? <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span> : null}
     </Link>
   );
 }

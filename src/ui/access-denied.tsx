@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ButtonLink } from './button.tsx';
 import { Logo } from './logo.tsx';
 import { Icon } from './icon.tsx';
 import type { AppError } from '../domain/errors.ts';
@@ -37,17 +38,17 @@ export function AccessDenied({ error }: { error: AppError }) {
           </p>
           <div className="hz-state__actions">
             {unauthenticated ? (
-              <Link href="/login" className="hz-btn hz-btn--primary">
+              <ButtonLink tone="primary" href="/login">
                 ورود با شماره موبایل
-              </Link>
+              </ButtonLink>
             ) : (
-              <Link href="/dashboard" className="hz-btn hz-btn--secondary">
+              <ButtonLink tone="secondary" href="/dashboard">
                 بازگشت به داشبورد
-              </Link>
+              </ButtonLink>
             )}
-            <Link href="/" className="hz-btn hz-btn--ghost">
+            <ButtonLink tone="ghost" href="/">
               صفحه اصلی
-            </Link>
+            </ButtonLink>
           </div>
         </div>
       </div>
@@ -83,12 +84,12 @@ export function RecordNotFound({ error }: { error: AppError }) {
             {error.message}
           </p>
           <div className="hz-state__actions">
-            <Link href="/requests" className="hz-btn hz-btn--secondary">
+            <ButtonLink tone="secondary" href="/requests">
               درخواست‌های من
-            </Link>
-            <Link href="/dashboard" className="hz-btn hz-btn--ghost">
+            </ButtonLink>
+            <ButtonLink tone="ghost" href="/dashboard">
               داشبورد
-            </Link>
+            </ButtonLink>
           </div>
         </div>
       </div>

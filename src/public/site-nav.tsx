@@ -1,5 +1,6 @@
 'use client';
 
+import { ButtonLink } from '../ui/button.tsx';
 import { IconButton } from '../ui/icon-button.tsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -263,10 +264,10 @@ export function MobileMenu({
               ) : null}
             </nav>
             <div className="hz-mobile-menu__foot">
-              <Link className="hz-btn hz-btn--primary hz-btn--block" href={account.href}>
+              <ButtonLink tone="primary" block href={account.href}>
                 <Icon name="user" size="sm" weight="fill" />
                 {account.label}
-              </Link>
+              </ButtonLink>
             </div>
           </div>
         </>

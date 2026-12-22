@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ButtonLink } from '../../../src/ui/button.tsx';
 import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../src/ui/access-denied.tsx';
 import { OpsShell, ADMIN_NAV } from '../../../src/ui/shell.tsx';
@@ -170,9 +171,9 @@ export default async function AdminSettingsPage({
                 title={term ? 'تنظیمی با «' + term + '» پیدا نشد' : 'مقدار تعیین‌نشده‌ای نیست'}
                 description="با کلید لاتین هم جست‌وجو کنید."
                 action={
-                  <Link className="hz-btn hz-btn--secondary hz-btn--sm" href={PATH}>
+                  <ButtonLink tone="secondary" size="sm" href={PATH}>
                     پاک کردن فیلترها
-                  </Link>
+                  </ButtonLink>
                 }
               />
             ) : (

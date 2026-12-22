@@ -403,7 +403,7 @@ CMPA1-017,T22,3,low,code,CMPA1,,Alert: آیکن neutral، عنوان اجبار�
 CMPA1-032,T22,3,low,code,CMPA1,,کامپوننت مشترک BreedCard نیست؛ tile در دو صفحه با تفاوت ساخته شده,BreedCard (tile),,,
 CMPA1-036,T22,3,low,code,CMPA1,,لحن‌های destructive عملاً استفاده نشده‌اند؛ کنش‌های پرخطر ghost یا secondary هستند,Button `destructive` / `destructive-outline`,FIXED,DEC-0255,۱۴ کنش پرخطر (حذف، رد، لغو معامله/عضویت، تعلیق، خروج) لحن destructive-outline
 CMPA1-037,T22,3,low,code,CMPA1,,حالت loading دکمه‌ها بیشتر دستی است و `aria-busy`/spinner ندارد,Button (loading),FIXED,DEC-0255,۱۲۹ دکمه از متن دستی «در حال…» به loading/loadingLabel (spinner و aria-busy)
-CMPA1-038,T22,3,low,code,CMPA1,,ButtonLink: پراپ `external` و حالت غیرفعال نیست؛ ۲۲ مورد markup خام `hz-btn`,ButtonLink,,,
+CMPA1-038,T22,3,low,code,CMPA1,,ButtonLink: پراپ `external` و حالت غیرفعال نیست؛ ۲۲ مورد markup خام `hz-btn`,ButtonLink,PARTIAL,,"ButtonLink gains external (new tab, noopener, hidden «در زبانه تازه باز می‌شود») and disabled (aria-disabled, no href); 14 raw <Link class=hz-btn> moved to ButtonLink; <a> downloads (PDF/API/invoice) and owner-WIP admin audit keep plain anchors"
 CMPA1-039,T22,3,low,code,CMPA1,,Card: گونه interactive، CardFooter/CardSection و سطح سرتیتر در API نیست؛ ۱۱۵ مورد markup خام,Card / CardHeader,,,
 CMPA1-057,T22,3,low,code,CMPA1,,CtaBand پراپ ندارد، در `app/` است و دو بار دستی تکرار شده,CtaBand,,,
 CMPA2-030,T22,3,low,code,CMPA2,,IconButton: کامپوننت React ندارد؛ ۱۴ استفاده‌ی دستی و یک SVG دستی در دکمه‌ی بستن overlay,IconButton,PARTIAL,,"IconButton (src/ui/icon-button.tsx, required Persian label); overlay close (no more hand-drawn SVG), toast, filter panel and both nav drawers' close buttons use it; steppers, copy and search clear keep inline markup"

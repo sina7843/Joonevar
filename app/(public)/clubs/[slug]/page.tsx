@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ButtonLink } from '../../../../src/ui/button.tsx';
 import { ArticleCard } from '../../../../src/ui/article-card.tsx';
 import Link from 'next/link';
 import { cache } from 'react';
@@ -135,9 +136,9 @@ export default async function ClubPage({ params }: Params) {
             <section aria-labelledby="club-join-title" className="hz-card space-y-md">
               <SectionHeader size="sm" id="club-join-title" title="عضویت در این کلاب" />
               <p className="hz-body-sm text-text-secondary">شرط‌های اعلام‌شده کلاب روی پرونده شما در همزیست بررسی می‌شود و نتیجه را خودتان می‌بینید.</p>
-              <Link href={'/clubs/' + page.slug + '/join'} className="hz-btn hz-btn--secondary hz-btn--block" data-testid="club-join-link">
+              <ButtonLink tone="secondary" block href={'/clubs/' + page.slug + '/join'} data-testid="club-join-link">
                 دیدن شرایط و درخواست عضویت
-              </Link>
+              </ButtonLink>
             </section>
 
             <section aria-labelledby="club-contact-title" className="hz-card space-y-sm">

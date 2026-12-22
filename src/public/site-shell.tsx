@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ButtonLink } from '../ui/button.tsx';
 import type { ReactNode } from 'react';
 import { Logo } from '../ui/logo.tsx';
 import { Icon } from '../ui/icon.tsx';
@@ -70,10 +71,10 @@ export async function SiteShell({ children }: { children: ReactNode }) {
                 <Icon name="magnifyingGlass" size="md" />
               </Link>
               <span className="hz-show-lg">
-                <Link href={account.href} className="hz-btn hz-btn--primary hz-btn--sm" data-testid="site-account-link">
+                <ButtonLink tone="primary" size="sm" href={account.href} data-testid="site-account-link">
                   <Icon name="user" size="xs" weight="fill" />
                   {account.label}
-                </Link>
+                </ButtonLink>
               </span>
               <span className="hz-hide-lg">
                 <MobileMenu groups={groups} verify={verify} account={account} />

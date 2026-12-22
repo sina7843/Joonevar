@@ -24,7 +24,7 @@ import { PostalRequestForm } from '../../../pedigree/forms.tsx';
 import { pedigreeSheetOf } from '../../../../src/documents/pedigree-tree.ts';
 import type { PedigreeNode } from '../../../../src/documents/render.ts';
 import { PrintButton } from '../../../../src/ui/print-button.tsx';
-import { StickyActionBar } from '../../../../src/ui/button.tsx';
+import { ButtonLink, StickyActionBar } from '../../../../src/ui/button.tsx';
 import { site } from '../../../../src/public/request.ts';
 
 export const dynamic = 'force-dynamic';
@@ -142,10 +142,10 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
                   <Icon name="downloadSimple" size="sm" />
                   دریافت نسخه PDF این سند
                 </a>
-                <Link href={'/verify/' + document.pedigreeCode} className="hz-btn hz-btn--ghost">
+                <ButtonLink tone="ghost" href={'/verify/' + document.pedigreeCode}>
                   <Icon name="sealCheck" size="sm" />
                   استعلام اصالت
-                </Link>
+                </ButtonLink>
               </span>
             }
           />

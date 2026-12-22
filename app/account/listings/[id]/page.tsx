@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ButtonLink } from '../../../../src/ui/button.tsx';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied, RecordNotFound } from '../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
@@ -102,10 +103,10 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             ]}
             actions={
               <>
-                <Link href={'/account/listings/' + listing.id + '/requests'} className="hz-btn hz-btn--secondary" data-testid="listing-requests-link">
+                <ButtonLink tone="secondary" href={'/account/listings/' + listing.id + '/requests'} data-testid="listing-requests-link">
                   <Icon name="chatCircleDots" size="sm" />
                   درخواست‌های خرید این آگهی
-                </Link>
+                </ButtonLink>
                 <Link href="/account/listings" className="hz-link hz-link--standalone hz-show-md" data-testid="back-to-listings">
                   بازگشت به آگهی‌های من
                 </Link>
