@@ -34,6 +34,8 @@ const REQUEST_STEP_FA: Readonly<Record<string, string>> = {
   VET_VISIT_SERVICE_CORRECTED: 'خدمت ثبت‌شده اصلاح شد',
 };
 
+const DAY_FA = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Tehran' });
+
 export const dynamic = 'force-dynamic';
 
 /**
@@ -95,10 +97,12 @@ export default async function RequestPage({
               </span>
             }
             meta={[
+              referral ? <Identifier key="code" value={referral.code} copy /> : null,
               CONTEXT_FA[request.context],
               view.vetNameFa + ' · ' + view.locationNameFa,
               // K11: when it was filed (KUSR-033).
-              'ثبت ' + new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Tehran' }).format(request.createdAt),
+              'ثبت ' + DAY_FA.format(request.createdAt),
+              DAY_FA.format(request.updatedAt) === DAY_FA.format(request.createdAt) ? null : 'به‌روزرسانی ' + DAY_FA.format(request.updatedAt),
               expiryFa ? 'مهلت مراجعه تا ' + expiryFa : null,
             ].filter(Boolean)}
           />
@@ -118,9 +122,6 @@ export default async function RequestPage({
               <SectionHeader size="sm" title="کد مراجعه" />
               <p className="mt-md hz-h3" data-testid="referral-code">
                 <Identifier value={referral.code} copy />
-              </p>
-              <p className="mt-sm text-caption text-text-secondary">
-                QR و ورود دستی دو نمایش از همین یک کد هستند؛ کد دومی وجود ندارد.
               </p>
               <div className="mt-md">
                 <KeyValueList
@@ -193,6 +194,7 @@ export default async function RequestPage({
               <KeyValueList
                 rows={[
                   { key: 'خدمت', value: SERVICE_TYPE_FA[request.serviceType] },
+                  { key: 'ثبت درخواست', value: DAY_FA.format(request.createdAt) },
                   { key: 'زمینه', value: CONTEXT_FA[request.context] },
                   { key: 'حیوان', value: view.animalName ?? 'بدون نام' },
                   { key: 'دامپزشک معتمد', value: view.vetNameFa },

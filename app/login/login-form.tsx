@@ -35,8 +35,9 @@ export function LoginForm({ next, supportHoursFa = null }: { next: string | null
   const [mobileState, submitMobile, mobilePending] = useActionState(requestCodeAction, INITIAL);
   const [codeState, submitCode, codePending] = useActionState(verifyCodeAction, INITIAL);
 
-  // The code step is driven by whichever action last produced a challenge.
-  const active: LoginState = codeState.challengeId ? { ...mobileState, ...codeState } : mobileState;
+  // What the code check said counts only for the challenge on screen; a fresh code starts clean.
+  const active: LoginState =
+    codeState.challengeId && codeState.challengeId === mobileState.challengeId ? { ...mobileState, ...codeState } : mobileState;
   const remaining = useCountdown(active.resendAfterSeconds, active.challengeId ?? '');
 
   const codeStep = !(active.step === 'MOBILE' || !active.challengeId);
@@ -130,15 +131,15 @@ export function LoginForm({ next, supportHoursFa = null }: { next: string | null
                   {active.tone === 'error' && active.message ? (
                     <p id="code-error" className="hz-field__error" role="alert">
                       {active.message}
+                      {active.attemptsRemaining ? (
+                        <span data-testid="attempts-remaining">
+                          {' ' + active.attemptsRemaining.toLocaleString('fa-IR') + ' بار دیگر می‌توانید امتحان کنید.'}
+                        </span>
+                      ) : null}
                     </p>
                   ) : null}
                 </div>
-                {active.attemptsRemaining !== undefined ? (
-                  <p className="hz-caption" data-testid="attempts-remaining">
-                    تلاش باقی‌مانده: {active.attemptsRemaining}
-                  </p>
-                ) : null}
-                <Button type="submit" size="lg" block loading={codePending} loadingLabel="در حال بررسی…" data-testid="verify-code">
+                <Button type="submit" size="lg" block disabled={active.expired} loading={codePending} loadingLabel="در حال بررسی…" data-testid="verify-code">
                   تأیید و ورود
                 </Button>
               </form>

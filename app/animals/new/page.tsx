@@ -7,6 +7,8 @@ import { PageHeader } from '../../../src/ui/section-header.tsx';
 import { db } from '../../../src/db/client.ts';
 import { eligibilityFor } from '../../../src/domain/eligibility/service.ts';
 import { breedOptions, openDraft } from '../../../src/animals/service.ts';
+import { formatTomanFa } from '../../../src/domain/money.ts';
+import { readMoney } from '../../../src/settings/service.ts';
 import { AnimalWizard } from '../[id]/edit/wizard.tsx';
 
 export const dynamic = 'force-dynamic';
@@ -29,6 +31,7 @@ export default async function NewAnimalPage() {
   const draft = eligibility.allowed ? await openDraft(db(), actor) : null;
   if (draft) redirect('/animals/' + draft.id + '/edit?resumed=1');
   const breeds = eligibility.allowed ? await breedOptions(db()) : [];
+  const sheetFeeFa = formatTomanFa(await readMoney(db(), 'fee.registration_sheet_toman'));
 
   return (
     <PublicShell
@@ -51,8 +54,8 @@ export default async function NewAnimalPage() {
       {eligibility.allowed ? (
         <AnimalWizard
           parentOf={null}
+          sheetFeeFa={sheetFeeFa}
           breeds={breeds.map((breed) => ({ id: breed.id, nameFa: breed.nameFa, nameEn: breed.nameEn }))}
-
         />
       ) : (
         <LockedServiceCard serviceLabel="ثبت حیوان هم‌زیست" lock={eligibility.lock} />

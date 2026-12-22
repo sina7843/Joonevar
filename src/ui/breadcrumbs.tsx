@@ -13,7 +13,7 @@ export function Breadcrumbs({ items, origin }: { items: readonly Crumb[]; origin
   const parent = items.length > 1 ? items[items.length - 2] : undefined;
   return (
     <>
-      <nav aria-label="مسیر صفحه" data-testid="breadcrumbs">
+      <nav aria-label="مسیر" data-testid="breadcrumbs">
         <ol className="hz-breadcrumbs hz-show-md">
           {items.map((item, index) => {
             const last = index === items.length - 1;

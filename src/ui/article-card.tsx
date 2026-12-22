@@ -5,10 +5,11 @@ import { RecordImage } from './record-image.tsx';
 const DATE_FA = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'long', timeZone: 'Asia/Tehran' });
 
 /**
- * DS *ArticleCard* (`.hz-article`, CMPA1-021): optional photo, a category tag,
- * the title as h3, a two-line summary and the publish date. `feature` is the
- * lead of a list; without an image it is the cream text card used for club
- * and association posts. One link, one accessible name (the card's title).
+ * DS *ArticleCard* (`.hz-article`, CMPA1-021, CMPA1-022): a 16:9 photo with
+ * the kind tag on it, the category as a kicker, the title as h3, a two-line
+ * summary and the publish date. `feature` is the lead of a list, `horizontal`
+ * the compact row with a 4:3 photo at its start; without an image it is a
+ * white text card (club and association posts). One link, one accessible name.
  */
 export function ArticleCard({
   href,
@@ -29,7 +30,7 @@ export function ArticleCard({
   summary?: string | null;
   /** The brand tag: the content kind («مقاله», «خبر», «آموزش»), never the category (CMPA1-044). */
   tag: string;
-  /** The category, as a neutral tag after the kind. */
+  /** The category: a kicker above the title under a photo, a neutral tag otherwise. */
   category?: string | null;
   /** `undefined` draws a text card; `{ fileId: null }` draws the empty photo frame. */
   image?: { fileId: string | null; altFa: string | null };
@@ -46,15 +47,24 @@ export function ArticleCard({
     ? horizontal
       ? 'hz-article hz-article--horizontal'
       : (feature ? 'hz-article hz-article--feature' : 'hz-article') + ' hz-card--interactive h-full'
-    : 'hz-card hz-card--feature hz-card--interactive hz-article h-full';
+    : 'hz-card hz-card--interactive hz-article h-full';
+  const tagOnMedia = image !== undefined && !horizontal;
   return (
     <Link href={href} className={className} data-testid={testId}>
-      {image ? <RecordImage variant={feature ? 'banner' : horizontal ? '4x3' : '3x2'} fileId={image.fileId} altFa={image.altFa} priority={priority} /> : null}
+      {image ? (
+        <RecordImage variant={horizontal ? '4x3' : 'banner'} fileId={image.fileId} altFa={image.altFa} priority={priority}>
+          {tagOnMedia ? <span className="hz-tag hz-tag--on-media">{tag}</span> : null}
+        </RecordImage>
+      ) : null}
       <div className="hz-article__body">
-        <span className="flex flex-wrap gap-xs">
-          <span className="hz-tag">{tag}</span>
-          {category ? <span className="hz-tag hz-tag--neutral">{category}</span> : null}
-        </span>
+        {tagOnMedia ? (
+          category ? <span className="hz-article__kicker">{category}</span> : null
+        ) : (
+          <span className="flex flex-wrap gap-xs">
+            <span className="hz-tag">{tag}</span>
+            {category ? <span className="hz-tag hz-tag--neutral">{category}</span> : null}
+          </span>
+        )}
         <h3 className="hz-article__title">{title}</h3>
         {summary && !horizontal ? <p className="hz-article__summary">{summary}</p> : null}
         {date || readMinutes ? (

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { RecordImage } from '../../../src/ui/record-image.tsx';
 import { eq, sql } from 'drizzle-orm';
 import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied, RecordNotFound } from '../../../src/ui/access-denied.tsx';
@@ -542,7 +542,7 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
         </div>
 
         <aside className="min-w-0 space-y-xl max-lg:order-first lg:col-span-4" aria-label="وضعیت و اقدام">
-          <AnimalPhoto fileId={animal.photoFileId} name={name} />
+          <RecordImage priority isPrivate variant="4x3" fileId={animal.photoFileId} altFa={'سگ ' + name} />
           {next ? (
             nextLock ? (
               <LockedServiceCard serviceLabel={next.labelFa} lock={nextLock} />
@@ -644,24 +644,5 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
         </StickyActionBar>
       )}
     </PublicShell>
-  );
-}
-
-/**
- * The owner's own photo is private: it is read through the authorised file
- * route, never `/media`. Without one, the DS RecordImage placeholder.
- */
-function AnimalPhoto({ fileId, name }: { fileId: string | null; name: string }): ReactNode {
-  return (
-    <div className="hz-media hz-media--4x3">
-      {fileId ? (
-        <img src={'/api/files/' + fileId} alt={'تصویر ' + name} width={800} height={600} />
-      ) : (
-        <div className="hz-media__empty" data-testid="record-image-empty">
-          <img src="/brand/logo/symbol.svg" alt="" />
-          <span className="hz-media__alt">تصویر ثبت نشده</span>
-        </div>
-      )}
-    </div>
   );
 }

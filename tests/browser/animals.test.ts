@@ -198,7 +198,7 @@ async function registerAnimalThroughForm(
   await page.getByTestId('step-5-continue').click();
 
   await page.getByTestId('register-animal').waitFor();
-  await Promise.all([page.waitForURL('**/animals/**'), page.getByTestId('register-animal').click()]);
+  await Promise.all([page.waitForURL((url) => !url.pathname.endsWith('/edit')), page.getByTestId('register-animal').click()]);
   return animalId;
 }
 
@@ -232,7 +232,7 @@ test('an owner with approved KYC registers a G0 animal without membership or an 
     assert.match((await page.getByTestId('pet-id').textContent()) ?? '', /تا صدور برگه ثبتی/);
     // The declared chip number is recorded but explicitly not official yet.
     assert.ok(body.includes('میکروچیپ اعلامی'));
-    assert.ok(body.includes('تا اسکن و تأیید دامپزشک معتمد رسمی نیست'));
+    assert.match((await page.getByTestId('identity-provenance').textContent()) ?? '', /با تأیید دامپزشک معتمد رسمی می‌شود/);
     await page.screenshot({ path: path.join(SHOTS, 'animal-profile-g0.png'), fullPage: true });
 
     // Membership is still inactive, and it never came up.
@@ -318,7 +318,7 @@ test('G1+ computes the generation from resolved parents and never offers to set 
     await page.reload({ waitUntil: 'load' });
     assert.equal(await page.getByTestId('computed-generation').textContent(), 'G1');
 
-    await Promise.all([page.waitForURL('**/animals/**'), page.getByTestId('register-animal').click()]);
+    await Promise.all([page.waitForURL((url) => !url.pathname.endsWith('/edit')), page.getByTestId('register-animal').click()]);
     await page.goto(BASE_URL + '/animals/' + childId, { waitUntil: 'load' });
     assert.equal(await page.getByTestId('animal-generation').textContent(), 'G1');
     assert.equal(await page.getByTestId('animal-origin').textContent(), 'نسب ثبت‌شده در هم‌زیست');
@@ -403,7 +403,7 @@ test('a missing parent gives G0 with a CTA, and the return rematches the same an
     await page.getByTestId('has-microchip-no').waitFor();
     await page.getByTestId('has-microchip-no').check();
     await page.getByTestId('step-5-continue').click();
-    await Promise.all([page.waitForURL('**/animals/**'), page.getByTestId('register-animal').click()]);
+    await Promise.all([page.waitForURL((url) => !url.pathname.endsWith('/edit')), page.getByTestId('register-animal').click()]);
     await seedPedigreeCode(parentDraftId, code('NOBODY'), 3);
 
     // Back on the child, the rematch updates the same record.

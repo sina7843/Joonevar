@@ -1,3 +1,9 @@
+/** Up to two initials from a Persian name («سارا احمدی» → «س‌ا»), DS Avatar (CMPA1-026). */
+export function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return words.length === 0 ? 'ح' : words.slice(0, 2).map((word) => word.charAt(0)).join('\u200c');
+}
+
 /**
  * DS *Avatar* (`.hz-avatar`): the holder's photo, or their initials when there
  * is none. Decorative: the name always stands beside it, so it is hidden from

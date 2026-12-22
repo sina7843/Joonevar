@@ -9,6 +9,9 @@ import { Field, ImageField, SelectField, TextField } from '../../../../src/ui/fi
 import { Stepper } from '../../../../src/ui/stepper.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
+import { Icon } from '../../../../src/ui/icon.tsx';
+import { RecordImage } from '../../../../src/ui/record-image.tsx';
+import { UnsetValue } from '../../../../src/ui/unset.tsx';
 import { BreedPicker } from '../../../../src/ui/breed-picker.tsx';
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import {
@@ -34,7 +37,7 @@ export interface WizardAnimal {
   readonly birthDateApproximate: boolean;
   readonly color: string | null;
   readonly markings: string | null;
-  readonly hasPhoto: boolean;
+  readonly photoFileId: string | null;
   readonly declaredMicrochipNumber: string | null;
   readonly origin: 'G0' | 'INTERNAL_G1PLUS' | 'FOREIGN_PEDIGREE';
   readonly generation: number;
@@ -55,7 +58,7 @@ const NEW_ANIMAL: WizardAnimal = {
   birthDateApproximate: false,
   color: null,
   markings: null,
-  hasPhoto: false,
+  photoFileId: null,
   declaredMicrochipNumber: null,
   origin: 'G0',
   generation: 0,
@@ -92,11 +95,14 @@ export function AnimalWizard({
   animal = NEW_ANIMAL,
   breeds,
   parentOf,
+  sheetFeeFa,
   resumed = false,
 }: {
   animal?: WizardAnimal;
   breeds: ReadonlyArray<{ id: string; nameFa: string; nameEn: string }>;
   parentOf: string | null;
+  /** «۲۵۰٬۰۰۰ تومان» from the settings; null while the fee is not set (KUSR-024). */
+  sheetFeeFa: string | null;
   /** The owner came back to an open draft: say once where it was left (P07). */
   resumed?: boolean;
 }) {
@@ -140,7 +146,9 @@ export function AnimalWizard({
   const next = () => setStep((value) => Math.min(value + 1, 6));
   // A saved value of a step already passed, with a way back to that step; nothing for a step not reached yet.
   const withEdit = (target: number, value: React.ReactNode) =>
-    value === null || value === undefined || value === '' ? null : target < step ? (
+    value === null || value === undefined || value === '' ? (
+      target === step ? <span className="hz-kv__value--empty">در همین مرحله</span> : null
+    ) : target < step ? (
       <span className="inline-flex flex-wrap items-center gap-sm">
         {value}
         <button type="button" className="hz-btn hz-btn--ghost hz-btn--sm" onClick={() => setStep(target)} data-testid={'summary-edit-' + target}>
@@ -150,6 +158,9 @@ export function AnimalWizard({
     ) : (
       value
     );
+
+  const breedFa = breeds.find((breed) => breed.id === animal.breedId)?.nameFa;
+  const photo = { isPrivate: true, fileId: animal.photoFileId, altFa: 'سگ ' + (animal.name ?? 'بدون نام') };
 
   return (
     <div className="space-y-lg" data-testid="animal-wizard">
@@ -181,6 +192,22 @@ export function AnimalWizard({
       <div className="grid items-start gap-xl lg:grid-cols-12">
         <div className="min-w-0 space-y-lg lg:col-span-7">
           <Result state={saveState} />
+
+          {/* K10-M: below 1024 what is already saved stays in one line above the form (KUSR-024). */}
+          {step > 1 && step < 6 && breedFa ? (
+            <Card variant="compact" className="hz-hide-lg">
+              <div className="hz-entity items-center" data-testid="summary-compact">
+                <RecordImage {...photo} variant="thumb" />
+                <div className="hz-entity__body">
+                  <span className="hz-entity__meta">گونه و نژاد</span>
+                  <span className="hz-entity__name">{'سگ، ' + breedFa}</span>
+                </div>
+                <Button tone="ghost" type="button" onClick={() => setStep(1)}>
+                  تغییر
+                </Button>
+              </div>
+            </Card>
+          ) : null}
 
           {step === 1 ? (
             <Card>
@@ -375,7 +402,7 @@ export function AnimalWizard({
                   shape="square"
                   testId="animal-photo"
                 />
-                {animal.hasPhoto ? <span className="hz-tag hz-tag--neutral">تصویر ذخیره شده است</span> : null}
+                {animal.photoFileId ? <span className="hz-tag hz-tag--neutral">تصویر ذخیره شده است</span> : null}
                 <Button tone="secondary" type="submit" block disabled={photoPending} data-testid="upload-photo" loading={photoPending} loadingLabel="در حال بارگذاری…">
                   بارگذاری تصویر
                 </Button>
@@ -622,8 +649,10 @@ export function AnimalWizard({
         </div>
 
         <aside className="min-w-0 space-y-xl lg:col-span-5" aria-label="خلاصه پیش‌نویس">
-          <Card>
+          {/* The last step is the review, so the full summary is there on a phone too. */}
+          <Card className={step === 6 ? '' : 'hz-show-lg'}>
             <SectionHeader size="sm" title="خلاصه پیش‌نویس" />
+            {animal.photoFileId ? <RecordImage {...photo} className="mt-md" /> : null}
             <div className="mt-md">
               {/* The summary is the review: a done step's row offers «ویرایش», which opens that step (KUSR-028); later steps never do. */}
               <KeyValueList
@@ -631,7 +660,7 @@ export function AnimalWizard({
                   { key: 'گونه', value: 'سگ' },
                   {
                     key: 'نژاد',
-                    value: withEdit(1, breeds.find((breed) => breed.id === animal.breedId)?.nameFa),
+                    value: withEdit(1, breedFa),
                   },
                   { key: 'نام', value: withEdit(1, animal.name) },
                   {
@@ -643,7 +672,7 @@ export function AnimalWizard({
                     value: withEdit(2, animal.birthDate ? formatCivilDateFa(animal.birthDate) + (animal.birthDateApproximate ? ' (تقریبی)' : '') : null),
                   },
                   { key: 'رنگ', value: withEdit(3, animal.color) },
-                  { key: 'تصویر', value: withEdit(4, animal.hasPhoto ? 'ذخیره شده' : null) },
+                  { key: 'تصویر', value: withEdit(4, animal.photoFileId ? 'ذخیره شده' : null) },
                   {
                     key: 'میکروچیپ اعلامی',
                     value: withEdit(5, animal.declaredMicrochipNumber ? <bdi dir="ltr">{animal.declaredMicrochipNumber}</bdi> : null),
@@ -657,13 +686,17 @@ export function AnimalWizard({
           </Card>
           <Card>
             <SectionHeader size="sm" title="پس از ثبت" />
-            <ol className="mt-md list-decimal space-y-sm ps-xl text-body-sm text-text-secondary">
+            <ol className="mt-md list-[persian] space-y-sm ps-xl text-body-sm text-text-secondary">
               <li>حیوان را برای کاشت یا تأیید میکروچیپ و نمونه‌گیری نزد دامپزشک معتمد ببرید.</li>
               <li>پس از تأیید دامپزشک، مشخصات رسمی ثبت می‌شود و برگه ثبتی قابل درخواست است.</li>
+              <li data-testid="after-sheet-fee">
+                هزینه صدور برگه ثبتی: {sheetFeeFa ? <b className="text-text-primary">{sheetFeeFa}</b> : <UnsetValue />}
+              </li>
             </ol>
             <CardFooter>
-              <Link href="/vets" className="hz-link hz-link--standalone">
+              <Link href="/veterinarians" className="hz-link hz-link--standalone">
                 فهرست دامپزشکان معتمد
+                <Icon name="arrowRight" size="xs" mirror />
               </Link>
             </CardFooter>
           </Card>

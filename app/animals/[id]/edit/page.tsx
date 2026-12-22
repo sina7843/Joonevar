@@ -4,6 +4,8 @@ import { AppError } from '../../../../src/domain/errors.ts';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { breedOptions, draftOf, requireOwnedAnimal } from '../../../../src/animals/service.ts';
+import { formatTomanFa } from '../../../../src/domain/money.ts';
+import { readMoney } from '../../../../src/settings/service.ts';
 import { AnimalWizard } from './wizard.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { StatusBadge } from '../../../../src/ui/status.tsx';
@@ -36,6 +38,7 @@ export default async function EditAnimalPage({
     throw error;
   }
   const breeds = await breedOptions(db());
+  const sheetFeeFa = formatTomanFa(await readMoney(db(), 'fee.registration_sheet_toman'));
   const draft = draftOf(animal);
   const { parentOf, resumed } = await searchParams;
   const isDraft = animal.status === 'DRAFT';
@@ -73,6 +76,7 @@ export default async function EditAnimalPage({
     >
       <AnimalWizard
         parentOf={parentOf ?? null}
+        sheetFeeFa={sheetFeeFa}
         resumed={isDraft && resumed === '1'}
         breeds={breeds.map((breed) => ({
           id: breed.id,
@@ -88,7 +92,7 @@ export default async function EditAnimalPage({
           birthDateApproximate: animal.birthDateApproximate,
           color: animal.color,
           markings: animal.markings,
-          hasPhoto: animal.photoFileId !== null,
+          photoFileId: animal.photoFileId,
           declaredMicrochipNumber: animal.declaredMicrochipNumber,
           origin: animal.origin,
           generation: animal.generation,

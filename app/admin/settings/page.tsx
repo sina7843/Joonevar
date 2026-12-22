@@ -144,7 +144,7 @@ export default async function AdminSettingsPage({
               {onlyUnset ? <input type="hidden" name="unset" value="1" /> : null}
               <SearchField id="settings-search" label="نام فارسی یا کلید، مثلاً fee.pedigree" name="q" defaultValue={term} className="min-w-0 flex-1" />
             </form>
-            <Link href={hrefWith(PATH, keep, { unset: onlyUnset ? undefined : '1', group: undefined })} className="hz-chip no-underline" aria-pressed={onlyUnset} data-testid="settings-unset-filter">
+            <Link href={hrefWith(PATH, keep, { unset: onlyUnset ? undefined : '1', group: undefined })} className="hz-chip no-underline" aria-current={onlyUnset ? 'true' : undefined} data-testid="settings-unset-filter">
               فقط تعیین‌نشده
               <span className="hz-chip__count">{fa(unset.length)}</span>
             </Link>

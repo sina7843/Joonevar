@@ -9,6 +9,7 @@ import { buildMetadata } from '../../../../../../src/seo/metadata.ts';
 import { articleLd } from '../../../../../../src/seo/structured-data.ts';
 import { JsonLdScript } from '../../../../../../src/seo/json-ld.tsx';
 import { site } from '../../../../../../src/public/request.ts';
+import { Avatar, initialsOf } from '../../../../../../src/ui/avatar.tsx';
 import { Breadcrumbs } from '../../../../../../src/ui/breadcrumbs.tsx';
 
 type Params = { params: Promise<{ slug: string; postSlug: string }> };
@@ -79,9 +80,7 @@ export default async function CommunityPostPage({ params }: Params) {
         <p className="hz-content-detail__lead">{post.summaryFa}</p>
         <div className="hz-content-detail__byline">
           <span className="hz-content-detail__author" data-testid="community-post-author">
-            <span className="hz-avatar-initials" aria-hidden="true">
-              {post.communityNameFa.trim().charAt(0)}
-            </span>
+            <Avatar size="sm" initial={initialsOf(post.communityNameFa)} />
             <span>
               {'نوشته '}
               <Link href={communityPath} className="hz-link">

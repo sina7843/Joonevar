@@ -103,7 +103,7 @@ export default async function VeterinarianPage({ params }: Params) {
           />
 
           <header className="hz-vet items-center">
-            <RecordImage priority variant="avatar" fileId={page.imageFileId} altFa={page.imageAltFa} className="size-[88px]" />
+            <RecordImage priority variant="avatar" fileId={page.imageFileId} altFa={page.imageAltFa} className="size-[80px]" />
             <div className="hz-vet__body gap-xs">
               <h1 className="hz-h2">{page.nameFa}</h1>
               {page.headlineFa ? <p className="hz-body text-text-secondary">{page.headlineFa}</p> : null}

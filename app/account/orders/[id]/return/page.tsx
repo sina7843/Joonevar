@@ -50,7 +50,7 @@ export default async function OrderReturnPage({
   );
 
   return (
-    <PublicShell actor={guard.actor} title="نتیجه پرداخت سفارش" pathname="/account/orders" header={<PageHeader title="نتیجه پرداخت سفارش" back={{ href: '/account/orders/' + id }} />}>
+    <PublicShell actor={guard.actor} title="نتیجه پرداخت سفارش" pathname="/account/orders" header={<PageHeader level="p" size="h3" title="نتیجه پرداخت سفارش" back={{ href: '/account/orders/' + id }} />}>
       {outcome.state === 'PAID' ? (
         <PaymentResult paymentId={reference ?? null}
           state="PAID"
@@ -61,7 +61,7 @@ export default async function OrderReturnPage({
           actions={back}
         />
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref={'/account/orders/' + id} testId="order-payment-result" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref={'/account/orders/' + id} testId="order-payment-result" title="پرداخت انجام نشد" facts={facts} actions={back}>
           {outcome.reasonFa} سفارش و کالاهای نگه‌داشته‌شده تا پایان مهلت باقی است و می‌توانید دوباره تلاش کنید.
         </PaymentResult>
       ) : outcome.state === 'CANCELLED' ? (

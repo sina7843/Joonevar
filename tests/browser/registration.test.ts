@@ -506,7 +506,7 @@ test('a browser that returns without paying issues nothing, and the retry still 
       BASE_URL + '/registration/' + batchId + '/return?reference=' + encodeURIComponent(reference),
       { waitUntil: 'load' },
     );
-    await expectText(owner.page, 'پرداخت تأیید نشد');
+    await expectText(owner.page, 'پرداخت انجام نشد');
     await owner.page.screenshot({ path: path.join(SHOTS, 'sheet-not-verified.png'), fullPage: true });
 
     await owner.page.goto(BASE_URL + '/registration/' + batchId, { waitUntil: 'load' });

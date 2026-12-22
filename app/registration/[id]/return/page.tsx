@@ -44,7 +44,7 @@ export default async function SheetReturnPage({
       actor={guard.actor}
       title="نتیجه پرداخت"
       pathname={'/registration/' + id + '/return'}
-      header={<PageHeader title={'نتیجه پرداخت'} back={{ href: '/registration/' + id }} />}
+      header={<PageHeader level="p" size="h3" title={'نتیجه پرداخت'} back={{ href: '/registration/' + id }} />}
     >
       <div className="mx-auto w-full max-w-[560px]">
         <PaymentResult paymentId={reference ?? null}
@@ -53,7 +53,7 @@ export default async function SheetReturnPage({
             outcome.state === 'PAID'
               ? 'پرداخت تأیید شد'
               : outcome.state === 'FAILED'
-                ? 'پرداخت تأیید نشد'
+                ? 'پرداخت انجام نشد'
                 : outcome.state === 'CANCELLED'
                   ? 'پرداخت لغو شد'
                   : 'این بازگشت پرداخت شناسایی نشد'

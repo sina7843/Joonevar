@@ -87,8 +87,8 @@ export interface PublicListingCard {
   readonly priceToman: bigint | null;
   readonly placeFa: string | null;
   readonly sellerKind: string;
-  readonly pedigreeIssued: boolean;
-  readonly parentageFinal: boolean;
+  /** The approved kennel behind a KENNEL advert; null otherwise. */
+  readonly kennelNameFa: string | null;
   readonly coverFileId: string | null;
   readonly coverAltFa: string | null;
   readonly publishedAt: Date | null;
@@ -215,10 +215,7 @@ export async function publicListings(
       cityFa: cities.nameFa,
       sellerKind: animalListings.sellerKind,
       publishedAt: animalListings.publishedAt,
-      pedigreeIssued: sql<boolean>`exists (select 1 from pedigree p where p.animal_id = ${animals.id})`,
-      parentageFinal: sql<boolean>`exists (
-        select 1 from parentage_result r where r.animal_id = ${animals.id} and r.status = 'FINAL'
-      )`,
+      kennelNameFa: kennels.nameFa,
       coverFileId: sql<string | null>`(
         select m.file_id from animal_listing_media m
         where m.listing_id = ${animalListings.id} and m.kind = 'IMAGE'
@@ -235,6 +232,7 @@ export async function publicListings(
     .leftJoin(referenceBreeds, eq(referenceBreeds.id, animals.breedId))
     .leftJoin(provinces, eq(provinces.code, animalListings.provinceCode))
     .leftJoin(cities, eq(cities.id, animalListings.cityId))
+    .leftJoin(kennels, and(eq(kennels.id, animalListings.kennelId), eq(kennels.status, 'APPROVED')))
     .where(where)
     .orderBy(...orderFor(filter.sort))
     .limit(filter.pageSize)
@@ -257,8 +255,7 @@ export async function publicListings(
     priceToman: row.priceToman,
     placeFa: [row.provinceFa, row.cityFa].filter(Boolean).join('، ') || null,
     sellerKind: row.sellerKind,
-    pedigreeIssued: row.pedigreeIssued,
-    parentageFinal: row.parentageFinal,
+    kennelNameFa: row.sellerKind === 'KENNEL' ? row.kennelNameFa : null,
     coverFileId: row.coverFileId,
     coverAltFa: row.coverAltFa,
     publishedAt: row.publishedAt,

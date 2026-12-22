@@ -19,6 +19,8 @@ export interface LoginState {
   readonly tone?: 'info' | 'error';
   readonly resendAfterSeconds?: number;
   readonly attemptsRemaining?: number;
+  /** The code on screen is spent: only a fresh one can go on (CMPB-004). */
+  readonly expired?: boolean;
 }
 
 /** Only a relative path is ever followed back, so `next` cannot become an open redirect. */
@@ -81,14 +83,21 @@ export async function verifyCodeAction(previous: LoginState, form: FormData): Pr
       challengeId,
       message: OTP_MESSAGE_FA.OTP_INVALID,
       tone: 'error',
+      expired: false,
       attemptsRemaining: outcome.attemptsRemaining,
     };
   }
-  if (outcome.state === 'OTP_EXPIRED') {
-    return { step: 'MOBILE', message: OTP_MESSAGE_FA.OTP_EXPIRED, tone: 'error' };
-  }
-  if (outcome.state === 'TOO_MANY_ATTEMPTS') {
-    return { step: 'MOBILE', message: OTP_MESSAGE_FA.TOO_MANY_ATTEMPTS, tone: 'error' };
+  // A spent or locked code keeps its challenge id too: without it the form had nothing to show (CMPB-004).
+  if (outcome.state === 'OTP_EXPIRED' || outcome.state === 'TOO_MANY_ATTEMPTS') {
+    return {
+      ...previous,
+      step: 'CODE',
+      challengeId,
+      message: OTP_MESSAGE_FA[outcome.state],
+      tone: 'error',
+      expired: outcome.state === 'OTP_EXPIRED',
+      attemptsRemaining: undefined,
+    };
   }
 
   const account = await signInWithVerifiedMobile(db(), outcome.mobile);

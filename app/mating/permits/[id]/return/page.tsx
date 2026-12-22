@@ -44,7 +44,7 @@ export default async function PermitReturnPage({
       actor={guard.actor}
       title="نتیجه پرداخت مجوز جفت‌گیری"
       pathname={'/mating/permits/' + id + '/return'}
-      header={<PageHeader title={'نتیجه پرداخت مجوز جفت‌گیری'} back={{ href: '/mating/permits/' + id }} />}
+      header={<PageHeader level="p" size="h3" title={'نتیجه پرداخت مجوز جفت‌گیری'} back={{ href: '/mating/permits/' + id }} />}
     >
       <div className="mx-auto w-full max-w-[560px]">
         <PaymentResult paymentId={reference ?? null}
@@ -53,7 +53,7 @@ export default async function PermitReturnPage({
             outcome.state === 'PAID'
               ? 'پرداخت تأیید شد'
               : outcome.state === 'FAILED'
-                ? 'پرداخت تأیید نشد'
+                ? 'پرداخت انجام نشد'
                 : outcome.state === 'CANCELLED'
                   ? 'پرداخت لغو شد'
                   : 'این بازگشت پرداخت شناسایی نشد'

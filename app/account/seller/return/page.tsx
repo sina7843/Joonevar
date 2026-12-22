@@ -44,7 +44,7 @@ export default async function SellerPlanReturnPage({
   );
 
   return (
-    <PublicShell actor={guard.actor} title="نتیجه پرداخت پلن فروشندگی" pathname="/account/seller" header={<PageHeader title="نتیجه پرداخت پلن فروشندگی" back={{ href: '/account/seller' }} />}>
+    <PublicShell actor={guard.actor} title="نتیجه پرداخت پلن فروشندگی" pathname="/account/seller" header={<PageHeader level="p" size="h3" title="نتیجه پرداخت پلن فروشندگی" back={{ href: '/account/seller' }} />}>
       {outcome.state === 'PAID' ? (
         <PaymentResult paymentId={reference ?? null}
           state="PAID"
@@ -55,7 +55,7 @@ export default async function SellerPlanReturnPage({
           actions={back}
         />
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref="/account/seller" testId="plan-payment-result" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref="/account/seller" testId="plan-payment-result" title="پرداخت انجام نشد" facts={facts} actions={back}>
           {outcome.reasonFa} پرونده فروشگاه و مبلغ منجمدشده حفظ شده است و می‌توانید دوباره تلاش کنید.
         </PaymentResult>
       ) : outcome.state === 'CANCELLED' ? (

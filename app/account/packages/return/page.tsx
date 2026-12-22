@@ -38,7 +38,7 @@ export default async function PackageReturnPage({
   );
 
   return (
-    <PublicShell actor={guard.actor} title="نتیجه پرداخت بسته" pathname="/account/packages" header={<PageHeader title="نتیجه پرداخت بسته" back={{ href: '/account/packages' }} />}>
+    <PublicShell actor={guard.actor} title="نتیجه پرداخت بسته" pathname="/account/packages" header={<PageHeader level="p" size="h3" title="نتیجه پرداخت بسته" back={{ href: '/account/packages' }} />}>
       {outcome.state === 'PAID' ? (
         <PaymentResult paymentId={reference ?? null}
           state="PAID"
@@ -55,7 +55,7 @@ export default async function PackageReturnPage({
           مبلغ این خرید ثابت مانده است و می‌توانید همان خرید را دوباره ادامه دهید.
         </PaymentResult>
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref="/account/packages" testId="package-failed" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref="/account/packages" testId="package-failed" title="پرداخت انجام نشد" facts={facts} actions={back}>
           {outcome.reasonFa}
         </PaymentResult>
       ) : (

@@ -459,7 +459,6 @@ test('two animals in one group get two independent codes and deadlines', async (
     const expiry = await page.getByTestId('referral-expiry').textContent();
     assert.match(expiry ?? '', /[۰-۹]{4}/, 'the Persian date carries a year');
     assert.equal((await page.getByTestId('referral-status').textContent())?.trim(), 'فعال');
-    await expectText(page, 'QR و ورود دستی دو نمایش از همین یک کد هستند');
     await page.screenshot({ path: path.join(SHOTS, 'referral-code.png'), fullPage: true });
   } finally {
     await owner.context.close();

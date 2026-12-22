@@ -8,7 +8,7 @@ import Link from 'next/link';
  */
 export function PageCrumbs({ items }: { items: ReadonlyArray<{ name: string; href?: string }> }) {
   return (
-    <nav aria-label="مسیر صفحه" className="hz-page-header__crumbs">
+    <nav aria-label="مسیر" className="hz-page-header__crumbs">
       <ol className="hz-breadcrumbs">
         {items.map((item, index) => [
           index > 0 ? (

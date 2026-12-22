@@ -15,7 +15,8 @@ import { KeyValueList, type KeyValueRow } from './key-value.tsx';
  * PaymentResult — DS *PaymentResult* (`.hz-pay-result`, P08 return page): one
  * centred card rendering only what the server's verification found. The page
  * is never a receipt; `UNKNOWN` is a return the server could not match to any
- * payment (no badge — there is no payment status to show).
+ * payment (no badge — there is no payment status to show). Its heading is the
+ * page's h1 and takes the focus; the page header above is plain text (CMPB-050).
  */
 const WHEN = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Tehran' });
 
@@ -70,7 +71,7 @@ export async function PaymentResult({
           <Icon name={head.icon} size="lg" />
         </div>
         {state === 'UNKNOWN' ? null : <StatusBadge status={state} />}
-        <FocusHeading className="hz-state__title" id="pay-result-title">
+        <FocusHeading as="h1" className="hz-state__title" id="pay-result-title">
           {title}
         </FocusHeading>
         {children ? <div className="hz-state__body">{children}</div> : null}

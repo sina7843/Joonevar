@@ -37,7 +37,7 @@ export default async function FinderReturnPage({
   );
 
   return (
-    <PublicShell actor={guard.actor} title="نتیجه پرداخت اشتراک" pathname="/account/mating-finder" header={<PageHeader title="نتیجه پرداخت اشتراک" back={{ href: '/account/mating-finder' }} />}>
+    <PublicShell actor={guard.actor} title="نتیجه پرداخت اشتراک" pathname="/account/mating-finder" header={<PageHeader level="p" size="h3" title="نتیجه پرداخت اشتراک" back={{ href: '/account/mating-finder' }} />}>
       {outcome.state === 'PAID' ? (
         <PaymentResult paymentId={reference ?? null}
           state="PAID"
@@ -54,7 +54,7 @@ export default async function FinderReturnPage({
           مبلغ این خرید ثابت مانده است و می‌توانید همان خرید را دوباره ادامه دهید.
         </PaymentResult>
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref="/account/mating-finder" testId="finder-failed" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref="/account/mating-finder" testId="finder-failed" title="پرداخت انجام نشد" facts={facts} actions={back}>
           {outcome.reasonFa}
         </PaymentResult>
       ) : (

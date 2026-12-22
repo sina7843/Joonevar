@@ -1,7 +1,8 @@
 /**
  * The image of a record — DS *RecordImage* (`.hz-media`).
  *
- * The address is always `/media/<file id>`, the alternative text comes from the
+ * The address is `/media/<file id>`, or the authorised `/api/files/<file id>`
+ * for a private photo shown to its own account (`isPrivate`, CMPB-073). The alternative text comes from the
  * record and is never invented here, and the frame reserves its ratio so the
  * text below does not jump (PROMPT-018). A record without an image shows the
  * system's designed placeholder (symbol at 40% + the Persian alt text), never an
@@ -26,6 +27,7 @@ export function RecordImage({
   fileId,
   altFa,
   priority = false,
+  isPrivate = false,
   variant = 'banner',
   className = '',
   children,
@@ -34,6 +36,8 @@ export function RecordImage({
   altFa: string | null;
   /** The one image above the fold on a page loads eagerly; every other waits. */
   priority?: boolean;
+  /** An owner's own photo: read through `/api/files`, which checks who asks. */
+  isPrivate?: boolean;
   variant?: RecordImageVariant;
   className?: string;
   /** Overlays inside the frame — only the DS tag pill (`.hz-tag--on-media`) may sit on a photo. */
@@ -51,7 +55,7 @@ export function RecordImage({
         </div>
       ) : (
         <RecordImageImg
-          src={'/media/' + fileId}
+          src={(isPrivate ? '/api/files/' : '/media/') + fileId}
           alt={altFa ?? ''}
           small={small}
           priority={priority}

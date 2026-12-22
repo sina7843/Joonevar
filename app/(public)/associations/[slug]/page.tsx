@@ -89,7 +89,7 @@ export default async function CommunityPage({ params }: Params) {
         <div className="space-y-md">
           <Breadcrumbs items={crumbs} origin={origin} />
           <header className="hz-entity items-center">
-            <RecordImage priority variant="avatar" fileId={page.imageFileId} altFa={page.imageAltFa} className="size-[88px]" />
+            <RecordImage priority variant="avatar" fileId={page.imageFileId} altFa={page.imageAltFa} className="size-[80px]" />
             <div className="hz-entity__body gap-xs">
               <h1 className="hz-h2">{page.nameFa}</h1>
               <p className="hz-body text-text-secondary">{kindFa + '، حوزه ' + COMMUNITY_SCOPE_FA[page.scope]}</p>

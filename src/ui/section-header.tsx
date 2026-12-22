@@ -80,7 +80,8 @@ export function PageHeader({
   back?: { href: string; label?: string };
   /** Next to the title (identifier, badge). */
   aside?: ReactNode;
-  level?: 'h1' | 'h2';
+  /** `p` when the card below holds the page's h1 (payment return pages, CMPB-050). */
+  level?: 'h1' | 'h2' | 'p';
   size?: 'h1' | 'h2' | 'h3';
 }) {
   const Tag = level;

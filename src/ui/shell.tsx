@@ -9,7 +9,7 @@ import { PageHeader } from './section-header.tsx';
 import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
 import { RoleSwitcher, CONTEXT_LABEL_FA, environmentName, hasRoleChoice } from './role-switcher.tsx';
-import { Avatar } from './avatar.tsx';
+import { Avatar, initialsOf } from './avatar.tsx';
 import { AccountPopover, NavDrawer, SidebarCollapse, SidebarNav, SignOutRow, type ShellNavSection } from './shell-client.tsx';
 import type { Actor, ActorContextName } from '../authz/actor.ts';
 import { canReadSettingGroup } from '../authz/policy.ts';
@@ -68,12 +68,6 @@ async function withCounts(actor: Actor, nav: readonly NavItem[]): Promise<readon
     if (!entry || entry.waiting === 0 || item.href === nav[0]?.href) return item;
     return { ...item, count: entry.waiting, overdue: ageState(ageInDays(entry.oldestAt), clock) === 'overdue' };
   });
-}
-
-/** Up to two initials from a Persian name («سارا احمدی» → «س‌ا»), DS Avatar (CMPA1-026). */
-function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return words.length === 0 ? 'ح' : words.slice(0, 2).map((word) => word.charAt(0)).join('\u200c');
 }
 
 interface Person {

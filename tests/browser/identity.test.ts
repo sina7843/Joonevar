@@ -246,7 +246,7 @@ test('a wrong code is reported with the remaining attempts and does not sign any
     await expectText(page, 'کد واردشده درست نیست');
     assert.match(page.url(), /\/login/, 'a wrong code never creates a session');
     const attempts = await page.getByTestId('attempts-remaining').textContent();
-    assert.ok(attempts && /\d/.test(attempts), 'the remaining attempts are shown');
+    assert.ok(attempts && /[۰-۹]/.test(attempts), 'the remaining attempts are shown');
     await page.screenshot({ path: path.join(SHOTS, 'otp-invalid.png'), fullPage: true });
 
     // The real code still works afterwards.

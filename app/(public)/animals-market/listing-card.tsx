@@ -5,7 +5,6 @@ import { Price } from '../../../src/ui/price.tsx';
 import { StatusBadge } from '../../../src/ui/status.tsx';
 import type { PublicListingCard } from '../../../src/marketplace/public-listings.ts';
 import { PROMOTED_LABEL_FA } from '../../../src/marketplace/discovery-model.ts';
-import { SELLER_KIND_FA } from '../../../src/marketplace/listing-eligibility.ts';
 
 const fa = (value: number | bigint): string => value.toLocaleString('fa-IR');
 const SEX_FA: Record<string, string> = { MALE: 'نر', FEMALE: 'ماده' };
@@ -31,7 +30,7 @@ export function ListingPrice({ mode, amount, size = 'md', testId }: { mode: stri
   return <Price toman={amount} modeFa="قابل مذاکره" unsetFa="قیمت ثبت نشده" size={size} testId={testId} />;
 }
 
-/** DS *ListingCard* (`.hz-listing`): 4:3 photo, title, breed/sex, price, city, seller kind. */
+/** DS *ListingCard* (`.hz-listing`): 4:3 photo, title, breed/sex, price, city and the seller: «مالک» or the approved kennel's name (KPUB-035). */
 export function ListingCard({ card, testId }: { card: PublicListingCard; testId?: string }) {
   return (
     <Link href={card.path} className="hz-listing hz-card--interactive h-full" data-testid={testId}>
@@ -60,9 +59,7 @@ export function ListingCard({ card, testId }: { card: PublicListingCard; testId?
         ) : null}
         <span className="hz-listing__meta hz-meta__item">
           <Icon name="storefront" size="xs" />
-          {[SELLER_KIND_FA[card.sellerKind as 'OWNER' | 'KENNEL'], card.pedigreeIssued ? 'شجره‌نامه دارد' : null, card.parentageFinal ? 'تست اصالت دارد' : null]
-            .filter(Boolean)
-            .join('، ')}
+          {card.sellerKind === 'KENNEL' ? (card.kennelNameFa ?? 'کنل') : 'مالک'}
         </span>
       </div>
     </Link>

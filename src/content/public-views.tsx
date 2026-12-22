@@ -20,6 +20,7 @@ import { Breadcrumbs } from '../ui/breadcrumbs.tsx';
 import { EmptyState } from '../ui/states.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { Button, ButtonLink } from '../ui/button.tsx';
+import { Avatar, initialsOf } from '../ui/avatar.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { PageHeader, SectionHeader } from '../ui/section-header.tsx';
 import { RecordImage } from '../ui/record-image.tsx';
@@ -341,9 +342,7 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
           <p className="hz-content-detail__lead">{item.summaryFa}</p>
           <div className="hz-content-detail__byline" data-testid="content-meta">
             <span className="hz-content-detail__author">
-              <span className="hz-avatar-initials" aria-hidden="true">
-                {byline.trim().charAt(0)}
-              </span>
+              <Avatar size="sm" initial={initialsOf(byline)} />
               <span>
                 {byline}
                 <span className="hz-content-detail__author-role">{byline === TEAM_BYLINE ? 'ناشر' : 'نویسنده'}</span>

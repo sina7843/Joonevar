@@ -97,7 +97,7 @@ test('a browser that returns from the gateway without paying activates nothing',
       waitUntil: 'load',
     });
 
-    await expectText(page, 'پرداخت تأیید نشد');
+    await expectText(page, 'پرداخت انجام نشد');
     await page.screenshot({ path: path.join(SHOTS, 'payment-not-verified.png'), fullPage: true });
 
     await page.goto(BASE_URL + '/membership', { waitUntil: 'load' });
@@ -128,7 +128,7 @@ test('a failed gateway decision leaves the account able to retry', async () => {
     await page.getByTestId('gateway-fail').click();
 
     await page.waitForURL('**/membership/return**');
-    await expectText(page, 'پرداخت تأیید نشد');
+    await expectText(page, 'پرداخت انجام نشد');
 
     await page.goto(BASE_URL + '/membership', { waitUntil: 'load' });
     assert.notEqual(await page.getByTestId('membership-status').textContent(), 'فعال');

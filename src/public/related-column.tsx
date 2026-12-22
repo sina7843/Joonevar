@@ -6,8 +6,8 @@ import type { RelatedItem } from './related.ts';
 
 /**
  * The column beside a page — DS *RelatedColumn* (`.hz-related`): one white card
- * per group, a small SectionHeader and compact ArticleCards (tag or kicker,
- * two-line title, the RecordImage thumbnail — its placeholder when the record
+ * per group, a small SectionHeader and horizontal ArticleCards (the 4:3
+ * RecordImage at the start, tag or kicker, two-line title — its placeholder when the record
  * has no image), and «همه … ←» at the foot when the group has a list.
  *
  * A group with nothing in it is not rendered, and a column with no groups is not
@@ -36,7 +36,8 @@ export function RelatedColumn({
           <ul className="hz-related__list">
             {group.items.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="hz-article hz-article--compact flex-row items-start gap-md">
+                <Link href={item.href} className="hz-article hz-article--horizontal">
+                  <RecordImage variant="4x3" fileId={item.imageFileId} altFa={item.imageAltFa} />
                   <span className="hz-article__body min-w-0 flex-1">
                     {item.noteFa ? (
                       group.noteAsTag ? (
@@ -45,10 +46,9 @@ export function RelatedColumn({
                         <span className="hz-article__kicker">{item.noteFa}</span>
                       )
                     ) : null}
-                    <h3 className="hz-article__title text-label-lg m-0">{item.titleFa}</h3>
+                    <h3 className="hz-article__title">{item.titleFa}</h3>
                     {item.metaFa ? <span className="hz-meta__item text-caption text-text-secondary">{item.metaFa}</span> : null}
                   </span>
-                  <RecordImage variant="thumb-lg" fileId={item.imageFileId} altFa={item.imageAltFa} />
                 </Link>
               </li>
             ))}

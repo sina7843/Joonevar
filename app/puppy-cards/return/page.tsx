@@ -44,7 +44,7 @@ export default async function CardReturnPage({
       actor={guard.actor}
       title="نتیجه پرداخت کارت توله"
       pathname="/puppy-cards/return"
-      header={<PageHeader title={'نتیجه پرداخت کارت توله'} back={{ href: '/mating/permits' }} />}
+      header={<PageHeader level="p" size="h3" title={'نتیجه پرداخت کارت توله'} back={{ href: '/mating/permits' }} />}
     >
       <div className="mx-auto w-full max-w-[560px]">
         <PaymentResult paymentId={reference ?? null}
@@ -53,7 +53,7 @@ export default async function CardReturnPage({
             outcome.state === 'PAID'
               ? 'پرداخت تأیید شد'
               : outcome.state === 'FAILED'
-                ? 'پرداخت تأیید نشد'
+                ? 'پرداخت انجام نشد'
                 : outcome.state === 'CANCELLED'
                   ? 'پرداخت لغو شد'
                   : 'این بازگشت پرداخت شناسایی نشد'

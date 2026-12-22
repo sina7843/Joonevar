@@ -48,7 +48,7 @@ export default async function DepositReturnPage({
   );
 
   return (
-    <PublicShell actor={guard.actor} title="نتیجه پرداخت بیعانه" pathname="/account/purchases" header={<PageHeader title="نتیجه پرداخت بیعانه" back={{ href: '/account/purchases/' + id }} />}>
+    <PublicShell actor={guard.actor} title="نتیجه پرداخت بیعانه" pathname="/account/purchases" header={<PageHeader level="p" size="h3" title="نتیجه پرداخت بیعانه" back={{ href: '/account/purchases/' + id }} />}>
       {outcome.state === 'PAID' ? (
         <PaymentResult paymentId={reference ?? null}
           state="PAID"
@@ -59,7 +59,7 @@ export default async function DepositReturnPage({
           actions={back}
         />
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref={'/account/purchases/' + id} testId="deposit-result" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref={'/account/purchases/' + id} testId="deposit-result" title="پرداخت انجام نشد" facts={facts} actions={back}>
           {outcome.reasonFa} درخواست و مبلغ منجمدشده آن حفظ شده است و تا پایان مهلت می‌توانید دوباره تلاش کنید.
         </PaymentResult>
       ) : outcome.state === 'CANCELLED' ? (

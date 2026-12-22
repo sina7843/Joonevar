@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Avatar, initialsOf } from './avatar.tsx';
 import { StatusBadge } from './status.tsx';
 
 /**
@@ -59,9 +60,7 @@ export function ConversationList({
               href={item.href}
               aria-current={item.current ? 'true' : undefined}
             >
-              <span className="hz-avatar" aria-hidden="true">
-                {item.name.trim().charAt(0) || 'خ'}
-              </span>
+              <Avatar initial={initialsOf(item.name)} />
               <span className="hz-convo__body">
                 <span className="hz-convo__top">
                   <span className="hz-convo__name">{item.name}</span>

@@ -8,6 +8,7 @@ import { PageHeader } from '../../src/ui/section-header.tsx';
 import { Identifier, StatusBadge } from '../../src/ui/status.tsx';
 import { RecordList, type RawSearch } from '../../src/ui/record-list.tsx';
 import { familyOfRow } from '../../src/ui/record-list-model.ts';
+import { RecordImage } from '../../src/ui/record-image.tsx';
 import { db } from '../../src/db/client.ts';
 import { listAnimals } from '../../src/animals/service.ts';
 import { referenceBreeds } from '../../src/db/schema/core.ts';
@@ -66,23 +67,7 @@ export default async function AnimalsPage({ searchParams }: { searchParams: Prom
                       href={registered ? '/animals/' + animal.id : '/animals/' + animal.id + '/edit'}
                       className="hz-animal-tile hz-card--interactive h-full"
                     >
-                      <div className="hz-media hz-media--4x3">
-                        {animal.photoFileId ? (
-                          // Private photo: only through the authorised file route.
-                          <img
-                            src={'/api/files/' + animal.photoFileId}
-                            alt={'تصویر ' + name}
-                            loading="lazy"
-                            width={800}
-                            height={600}
-                          />
-                        ) : (
-                          <div className="hz-media__empty">
-                            <img src="/brand/logo/symbol.svg" alt="" />
-                            <span className="hz-media__alt">تصویر ثبت نشده</span>
-                          </div>
-                        )}
-                      </div>
+                      <RecordImage isPrivate variant="4x3" fileId={animal.photoFileId} altFa={'سگ ' + name} />
                       <div className="hz-animal-tile__body">
                         <div className="flex flex-wrap items-center justify-between gap-sm">
                           <span className={animal.name ? 'hz-animal__name' : 'hz-animal__name hz-muted'} title={animal.name ?? undefined}>
