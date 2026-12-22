@@ -4,7 +4,7 @@ import { useActionState, useRef, useState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { SelectField, TextField } from '../ui/field.tsx';
 import { Result, submitWith } from '../vets/directory-forms.tsx';
-import type { MergeKind } from './merge-model.ts';
+import { MERGE_KIND_PATH, type MergeKind } from './merge-model.ts';
 import { mergeRecordAction, type MergeFormState } from './actions.ts';
 
 const EMPTY: MergeFormState = {};
@@ -29,6 +29,11 @@ export function MergeForm({ kind, options }: { kind: MergeKind; options: readonl
   // address for good, so it is confirmed in place, naming both records, first.
   const [confirming, setConfirming] = useState<{ duplicate: string; primary: string } | null>(null);
   const form = useRef<HTMLFormElement>(null);
+  // DS MergeTool (CMPB-109): both records side by side once chosen — the one kept, the one that points to it.
+  const [duplicateValue, setDuplicateValue] = useState('');
+  const [primaryValue, setPrimaryValue] = useState('');
+  const duplicate = options.find((option) => duplicateValue.startsWith(option.id)) ?? null;
+  const primary = options.find((option) => option.id === primaryValue) ?? null;
   const nameOf = (value: string) => options.find((option) => value.startsWith(option.id))?.nameFa ?? '—';
 
   /*
@@ -46,6 +51,7 @@ export function MergeForm({ kind, options }: { kind: MergeKind; options: readonl
         name="duplicate"
         required
         options={options.map((option) => ({ value: option.id + ':' + option.version, label: option.nameFa }))}
+        onChange={(event) => setDuplicateValue(event.target.value)}
         data-testid="merge-duplicate"
       />
       <SelectField
@@ -53,8 +59,30 @@ export function MergeForm({ kind, options }: { kind: MergeKind; options: readonl
         name="primaryId"
         required
         options={options.map((option) => ({ value: option.id, label: option.nameFa }))}
+        onChange={(event) => setPrimaryValue(event.target.value)}
         data-testid="merge-primary"
       />
+      {duplicate || primary ? (
+        <div className="hz-merge__records" data-testid="merge-records">
+          <div className="hz-merge__record hz-merge__record--kept">
+            <span className="hz-merge__role">رکورد اصلی (می‌ماند)</span>
+            <span className="hz-merge__name">{primary?.nameFa ?? '—'}</span>
+            <span className="hz-merge__meta">
+              {primary ? (primary.slug ? MERGE_KIND_PATH[kind] + primary.slug : 'بدون نشانی عمومی') + '، نسخه ' + primary.version.toLocaleString('fa-IR') : 'انتخاب نشده'}
+            </span>
+          </div>
+          <div className="hz-merge__record hz-merge__record--discarded">
+            <span className="hz-merge__role">رکورد تکراری (به اصلی می‌رود)</span>
+            <span className="hz-merge__name">{duplicate?.nameFa ?? '—'}</span>
+            <span className="hz-merge__meta">
+              {duplicate ? (duplicate.slug ? MERGE_KIND_PATH[kind] + duplicate.slug : 'بدون نشانی عمومی') + '، نسخه ' + duplicate.version.toLocaleString('fa-IR') : 'انتخاب نشده'}
+            </span>
+          </div>
+          {duplicate && primary && duplicate.id === primary.id ? (
+            <p className="hz-merge__same">یک رکورد را نمی‌شود با خودش ادغام کرد؛ دو رکورد متفاوت انتخاب کنید.</p>
+          ) : null}
+        </div>
+      ) : null}
       <TextField
         label="دلیل ادغام"
         name="reason"
