@@ -19,8 +19,13 @@ import { SearchField } from '../../../src/ui/search-field.tsx';
 import { hrefWith } from '../../../src/ui/queue-head.tsx';
 import { displaySetting } from '../../../src/settings/display.ts';
 import { updateMarketSettingAction } from '../actions.ts';
+import { FlagForm } from '../forms.tsx';
+import { StatusBadge } from '../../../src/ui/status.tsx';
+import { hasMarketplaceCapability, MARKET_FLAG_KEYS } from '../../../src/marketplace/model.ts';
 
 export const dynamic = 'force-dynamic';
+
+const isMarketFlag = (key: string): boolean => (MARKET_FLAG_KEYS as readonly string[]).includes(key);
 
 const SOURCE_FA: Record<string, string> = {
   PRODUCT_DECISION: 'تصمیم محصول',
@@ -63,6 +68,7 @@ export default async function MarketSettingsPage({
     if (error instanceof AppError) return <AccessDenied error={error} />;
     throw error;
   }
+  const canToggle = hasMarketplaceCapability(actor, 'MARKET_FLAG_TOGGLE');
   const tabs = MARKET_SETTING_GROUPS.filter((name) => canReadSettingGroup(actor, name));
 
   const unset = groups.reduce((sum, view) => sum + view.unset, 0);
@@ -149,7 +155,33 @@ export default async function MarketSettingsPage({
                       (!onlyUnset || !setting.configured) &&
                       (term === '' || setting.labelFa.includes(term) || setting.key.toLowerCase().includes(term.toLowerCase())),
                   )
-                  .map((setting) => (
+                  .map((setting) => isMarketFlag(setting.key) && canToggle ? (
+                    // A switch is thrown, not typed: one button that says what it does, and a reason (RTO-014).
+                    <div key={setting.key} className="hz-setting" data-testid={'flag-' + setting.key}>
+                      <div className="hz-setting__label">
+                        <span className="hz-setting__name">{setting.labelFa}</span>
+                        <bdi className="hz-setting__key" dir="ltr">
+                          {setting.key}
+                        </bdi>
+                        {setting.noteFa ? <span className="hz-setting__hint">{setting.noteFa}</span> : null}
+                        <span className="hz-setting__hint">
+                          <Link href={'/market/settings/' + encodeURIComponent(setting.key)} className="hz-link" data-testid={'market-history-link-' + setting.key}>
+                            تاریخچه
+                          </Link>
+                        </span>
+                      </div>
+                      <div className="hz-setting__end">
+                        {/* GAPS #4: no dictionary key for an open/closed flow flag. */}
+                        <StatusBadge tone={setting.value === true ? 'success' : 'neutral'} size="sm">
+                          {setting.value === true ? 'باز' : setting.configured ? 'بسته' : 'بسته (تعیین‌نشده)'}
+                        </StatusBadge>
+                        <span className="text-caption text-text-secondary">{'نسخه ' + setting.version.toLocaleString('fa-IR')}</span>
+                      </div>
+                      <div className="col-span-full">
+                        <FlagForm settingKey={setting.key} version={setting.version} enabled={setting.value === true} />
+                      </div>
+                    </div>
+                  ) : (
                     <SettingRow
                       key={setting.key}
                       setting={{

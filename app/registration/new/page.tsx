@@ -40,7 +40,7 @@ export default async function NewSheetRequestPage() {
         actor={actor}
         title="درخواست برگه ثبتی"
         pathname="/registration/new"
-        header={<PageHeader title={'درخواست برگه ثبتی'} back={{ href: '/registration' }} />}
+        header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/registration', name: 'برگه ثبتی' }, { name: 'درخواست برگه ثبتی' }]} title={'درخواست برگه ثبتی'} back={{ href: '/registration' }} />}
       >
         <LockedServiceCard serviceLabel="صدور برگه ثبتی" lock={eligibility.lock} />
       </PublicShell>
@@ -58,7 +58,7 @@ export default async function NewSheetRequestPage() {
       actor={actor}
       title="درخواست برگه ثبتی"
       pathname="/registration/new"
-      header={<PageHeader title={'درخواست برگه ثبتی'} back={{ href: '/registration' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/registration', name: 'برگه ثبتی' }, { name: 'درخواست برگه ثبتی' }]} title={'درخواست برگه ثبتی'} back={{ href: '/registration' }} />}
     >
       <div className="space-y-lg">
         <Alert tone="info" title="مراحل این مسیر">

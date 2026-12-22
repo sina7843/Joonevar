@@ -53,7 +53,7 @@ export default async function ForeignPedigreePage({ params }: { params: Promise<
       actor={actor}
       title="Export Pedigree"
       pathname={'/animals/' + id + '/foreign-pedigree'}
-      header={<PageHeader title={'Export Pedigree'} back={{ href: '/animals/' + id }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/animals', name: 'حیوان‌های من' }, { href: '/animals/' + id, name: animal.name ?? 'بدون نام' }, { name: 'Export Pedigree' }]} title={'Export Pedigree'} back={{ href: '/animals/' + id }} />}
     >
       <div className="space-y-lg">
         <Card>

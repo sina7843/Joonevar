@@ -63,7 +63,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
       actor={guard.actor}
       title="تخصیص توله‌ها"
       pathname={'/litters/' + id + '/allocation'}
-      header={<PageHeader title={'تخصیص توله‌ها'} back={{ href: '/mating/permits' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + view.permit.id, name: 'پرونده مجوز' }, { name: 'تخصیص توله‌ها' }]} title={'تخصیص توله‌ها'} back={{ href: '/mating/permits' }} />}
     >
       <div className="space-y-lg">
         <Card>

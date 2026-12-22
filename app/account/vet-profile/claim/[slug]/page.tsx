@@ -47,7 +47,7 @@ export default async function ClaimVetProfilePage({ params }: { params: Promise<
       title="Claim پروفایل دامپزشک"
       pathname="/account/vet-profile"
       header={
-        <PageHeader
+        <PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/vet-profile', name: 'پروفایل دامپزشکی' }, { name: profile.displayNameFa }]}
           title={profile.displayNameFa}
           back={{ href: '/account/vet-profile' }}
           meta={[...(profile.cityNameFa ? [profile.cityNameFa] : []), 'پروفایل بدون مالک', 'Claim پروفایل دامپزشک']}

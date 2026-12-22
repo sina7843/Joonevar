@@ -59,7 +59,7 @@ export async function openFlag(options: ShopFixtureOptions, key: string): Promis
   const admin = await contextFor(options.browser, options.adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?group=MARKETPLACE_OPERATIONS', { waitUntil: 'load' });
     const button = page.getByTestId('flag-toggle-' + key);
     if ((await button.innerText()).includes('بستن')) return;
     await page.getByTestId('flag-reason-' + key).fill(options.reasonFa);

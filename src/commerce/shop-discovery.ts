@@ -13,10 +13,12 @@
  * it reaches a query, and the free-text term is bound as a parameter with its
  * wildcards escaped.
  */
-import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import type { DbClient } from '../db/client.ts';
 import { commerceProducts, offerSkus, productCategories, productMedia, productSpecies, productVariants, sellerOffers } from '../db/schema/catalog.ts';
 import { commerceSellers } from '../db/schema/commerce.ts';
+import { shippingMethods } from '../db/schema/fulfilment.ts';
+import { cities } from '../db/schema/geography.ts';
 import { productAggregates } from './reviews.ts';
 import { compareOffers, isProductSort, type OfferComparison, type ProductSort } from './catalog-model.ts';
 
@@ -237,18 +239,74 @@ export async function shopPage(
   };
 }
 
+/**
+ * What the seller card says about a shop (DS SellerCard, CMPB-060). Kept apart
+ * from `OfferComparison`, so the comparison order still cannot tell which shop
+ * is the platform's own.
+ */
+export interface PublicSellerFacts {
+  readonly kind: string;
+  readonly cityFa: string | null;
+  /** The lowest charge among the shop's active delivery methods; null when it has stated none. */
+  readonly shippingFromToman: bigint | null;
+  /** True when that charge is not the only one: other methods, or a weight part on top. */
+  readonly shippingVaries: boolean;
+  readonly freeShippingFromToman: bigint | null;
+}
+
+async function sellerFacts(database: DbClient, sellerIds: readonly string[]): Promise<ReadonlyMap<string, PublicSellerFacts>> {
+  if (sellerIds.length === 0) return new Map();
+  const ids = [...new Set(sellerIds)];
+  const [sellers, methods] = await Promise.all([
+    database
+      .select({ id: commerceSellers.id, kind: commerceSellers.kind, cityFa: cities.nameFa })
+      .from(commerceSellers)
+      .leftJoin(cities, eq(cities.id, commerceSellers.cityId))
+      .where(inArray(commerceSellers.id, ids)),
+    database
+      .select({
+        sellerId: shippingMethods.sellerId,
+        pricingKind: shippingMethods.pricingKind,
+        fee: shippingMethods.baseFeeToman,
+        free: shippingMethods.freeThresholdToman,
+      })
+      .from(shippingMethods)
+      .where(and(inArray(shippingMethods.sellerId, ids), eq(shippingMethods.isActive, true)))
+      .orderBy(asc(shippingMethods.baseFeeToman)),
+  ]);
+  return new Map(
+    sellers.map((seller) => {
+      const own = methods.filter((method) => method.sellerId === seller.id);
+      const cheapest = own[0];
+      return [
+        seller.id,
+        {
+          kind: seller.kind,
+          cityFa: seller.cityFa,
+          shippingFromToman: cheapest?.fee ?? null,
+          shippingVaries: own.some((method) => method.pricingKind !== 'FIXED' || method.fee !== cheapest!.fee),
+          // Said only for the method whose charge is shown: another method's offer would not apply to it.
+          freeShippingFromToman: cheapest?.free ?? null,
+        },
+      ];
+    }),
+  );
+}
+
 export interface PublicProductPage {
   readonly id: string;
   readonly slug: string;
   readonly path: string;
   readonly nameFa: string;
   readonly brandFa: string | null;
+  readonly categoryId: string;
   readonly categoryNameFa: string;
   readonly descriptionFa: string | null;
   readonly specifications: Record<string, unknown>;
   readonly speciesCodes: readonly string[];
   readonly media: readonly { fileId: string; altFa: string }[];
   readonly offers: readonly OfferComparison[];
+  readonly sellers: ReadonlyMap<string, PublicSellerFacts>;
   readonly variantLabels: Record<string, string>;
 }
 
@@ -278,6 +336,7 @@ export async function publicProduct(
       brandFa: commerceProducts.brandFa,
       descriptionFa: commerceProducts.descriptionFa,
       specifications: commerceProducts.specifications,
+      categoryId: productCategories.id,
       categoryNameFa: productCategories.nameFa,
     })
     .from(commerceProducts)
@@ -344,12 +403,14 @@ export async function publicProduct(
     path: '/shop/' + row.slug,
     nameFa: row.nameFa,
     brandFa: row.brandFa,
+    categoryId: row.categoryId,
     categoryNameFa: row.categoryNameFa,
     descriptionFa: row.descriptionFa,
     specifications: (row.specifications ?? {}) as Record<string, unknown>,
     speciesCodes: speciesRows.map((species) => species.code),
     media,
     offers: compareOffers(offers),
+    sellers: await sellerFacts(database, offers.map((offer) => offer.sellerId)),
     variantLabels,
   };
 }

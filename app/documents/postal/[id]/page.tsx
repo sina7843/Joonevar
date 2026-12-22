@@ -47,7 +47,7 @@ export default async function PostalRequestPage({ params }: { params: Promise<{ 
       actor={guard.actor}
       title="درخواست ارسال پستی"
       pathname={'/documents/postal/' + id}
-      header={<PageHeader title={'درخواست ارسال پستی'} back={{ href: documentHref }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/documents', name: 'اسناد من' }, { href: documentHref, name: 'سند' }, { name: 'درخواست ارسال پستی' }]} title={'درخواست ارسال پستی'} back={{ href: documentHref }} />}
     >
       <div className="space-y-lg">
         <Alert tone="success" title="درخواست ارسال ثبت شد">

@@ -115,7 +115,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
       actor={guard.actor}
       title="پرونده مراجعه"
       pathname={'/vet/requests/' + id}
-      header={<PageHeader title={'پرونده مراجعه'} back={{ href: '/vet' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/vet', name: 'پنل دامپزشک' }, { name: 'پرونده مراجعه' }]} title={'پرونده مراجعه'} back={{ href: '/vet' }} />}
     >
       <div className="space-y-lg">
         <Card>

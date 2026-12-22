@@ -42,7 +42,7 @@ export default async function PuppyCardPage({ params }: { params: Promise<{ id: 
       actor={guard.actor}
       title="کارت توله"
       pathname={'/documents/puppy-card/' + id}
-      header={<PageHeader title={'کارت توله'} back={{ href: '/dashboard' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/documents', name: 'اسناد من' }, { name: 'کارت توله' }]} title={'کارت توله'} back={{ href: '/dashboard' }} />}
     >
       <div className="space-y-lg">
         <Card>

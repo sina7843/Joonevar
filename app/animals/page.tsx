@@ -85,12 +85,21 @@ export default async function AnimalsPage({ searchParams }: { searchParams: Prom
                       </div>
                       <div className="hz-animal-tile__body">
                         <div className="flex flex-wrap items-center justify-between gap-sm">
-                          <span className="hz-animal__name">{name}</span>
+                          <span className={animal.name ? 'hz-animal__name' : 'hz-animal__name hz-muted'} title={animal.name ?? undefined}>
+                            {name}
+                          </span>
                           {/* A registered animal is the norm; only a draft says so (KUSR-049). */}
                           {registered ? null : <StatusBadge status={animal.status} size="sm" />}
                         </div>
                         <span className="hz-animal__meta">
-                          {[breeds.find((breed) => breed.id === animal.breedId)?.nameFa, animal.sex === 'MALE' ? 'نر' : animal.sex === 'FEMALE' ? 'ماده' : null].filter(Boolean).join('، ') || 'نژاد و جنس هنوز ثبت نشده'}
+                          {/* A draft says how far it got instead of the sex (CMPA1-020). */}
+                          {[
+                            'سگ',
+                            breeds.find((breed) => breed.id === animal.breedId)?.nameFa,
+                            registered
+                              ? animal.sex === 'MALE' ? 'نر' : animal.sex === 'FEMALE' ? 'ماده' : null
+                              : 'مرحله ' + fa(Math.min(Math.max(animal.draftStep, 1), 6)) + ' از ۶',
+                          ].filter(Boolean).join('، ')}
                         </span>
                         <span className="hz-animal__meta">
                           {animal.petId ? <Identifier label="شناسه:" value={animal.petId} /> : 'شناسه: —'}

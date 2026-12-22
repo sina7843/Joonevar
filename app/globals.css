@@ -365,6 +365,8 @@ body {
 /* Below 768 the whole queue card opens the case: the name link stretches over it. */
 @media (max-width: 767.98px) {
   .hz-table--stack .hz-case__name::after { content: ""; position: absolute; inset: 0; }
+  /* Codes stay selectable: outside the name link they lift above it (KUSR-048). */
+  .hz-table--stack td .hz-id:not(.hz-case__name *) { position: relative; z-index: 1; }
   /* A row's own step stays clickable above the stretched link. Only the row's controls lift, never the cell: a z-index on the cell would trap a Drawer rendered inside it under the sticky head. */
   .hz-table--stack td.hz-table__action :is(.hz-btn, a, input, select, textarea, label):not([role="dialog"] *) { position: relative; z-index: 1; }
 }

@@ -57,7 +57,7 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
         actor={guard.actor}
         title="بارداری"
         pathname={'/mating/permits/' + id + '/pregnancy'}
-        header={<PageHeader title={'بارداری'} back={{ href: '/mating/permits/' + id }} />}
+        header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + id, name: 'پرونده مجوز' }, { name: 'بارداری' }]} title={'بارداری'} back={{ href: '/mating/permits/' + id }} />}
       >
         <Card>
           <Alert tone="info" title="این پرونده هنوز مجوز صادرشده ندارد">
@@ -84,7 +84,7 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
       actor={guard.actor}
       title="بارداری"
       pathname={'/mating/permits/' + id + '/pregnancy'}
-      header={<PageHeader title={'بارداری'} back={{ href: '/mating/permits/' + id }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + id, name: 'پرونده مجوز' }, { name: 'بارداری' }]} title={'بارداری'} back={{ href: '/mating/permits/' + id }} />}
     >
       <div className="space-y-lg">
         <Card>

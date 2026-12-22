@@ -84,7 +84,7 @@ export default async function PedigreeBatchPage({ params }: { params: Promise<{ 
       actor={guard.actor}
       title="درخواست صدور شجره‌نامه"
       pathname={'/pedigree/batch/' + id}
-      header={<PageHeader title={'درخواست صدور شجره‌نامه'} back={{ href: '/pedigree' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/pedigree', name: 'شجره‌نامه' }, { name: 'درخواست صدور شجره‌نامه' }]} title={'درخواست صدور شجره‌نامه'} back={{ href: '/pedigree' }} />}
     >
       <div className="space-y-lg">
         <Card>

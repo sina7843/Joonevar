@@ -29,7 +29,7 @@ export default async function ReportClubPage({ params }: { params: Promise<{ id:
       actor={guard.actor}
       title="گزارش کلاب"
       pathname={path}
-      header={<PageHeader title={'گزارش کلاب'} back={{ href: '/dashboard' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/clubs/' + club.publicSlug, name: club.displayNameFa }, { name: 'گزارش کلاب' }]} title={'گزارش کلاب'} back={{ href: '/clubs/' + club.publicSlug }} />}
     >
       <div className="space-y-lg">
         <Card>

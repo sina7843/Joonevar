@@ -48,7 +48,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
         actor={guard.actor}
         title="زایمان"
         pathname={'/mating/permits/' + id + '/birth'}
-        header={<PageHeader title={'زایمان'} back={{ href: '/mating/permits/' + id }} />}
+        header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + id, name: 'پرونده مجوز' }, { name: 'زایمان' }]} title={'زایمان'} back={{ href: '/mating/permits/' + id }} />}
       >
         <Card>
           <Alert tone="info" title="این پرونده هنوز مجوز صادرشده ندارد">
@@ -69,7 +69,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
       actor={guard.actor}
       title="زایمان و توله‌ها"
       pathname={'/mating/permits/' + id + '/birth'}
-      header={<PageHeader title={'زایمان و توله‌ها'} back={{ href: '/mating/permits/' + id }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + id, name: 'پرونده مجوز' }, { name: 'زایمان و توله‌ها' }]} title={'زایمان و توله‌ها'} back={{ href: '/mating/permits/' + id }} />}
     >
       <div className="space-y-lg">
         <Card>

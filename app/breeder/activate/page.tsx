@@ -31,7 +31,7 @@ export default async function BreederActivatePage() {
       actor={guard.actor}
       title="فعال‌سازی پرورش‌دهنده"
       pathname="/breeder/activate"
-      header={<PageHeader title={'فعال‌سازی پرورش‌دهنده'} back={{ href: '/dashboard' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { name: 'فعال‌سازی پرورش‌دهنده' }]} title={'فعال‌سازی پرورش‌دهنده'} back={{ href: '/dashboard' }} />}
     >
       <div className="space-y-lg">
         <Card>

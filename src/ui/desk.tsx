@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { Icon } from './icon.tsx';
+import { CaseAge as CaseAgeDays } from './case-age.tsx';
+import { ageInDays } from './queue.tsx';
 import type { IconName } from './icon-paths.ts';
 import { SectionHeader } from './section-header.tsx';
 import { DocumentPreview } from './document-preview.tsx';
@@ -145,20 +147,9 @@ export function deskPosition(ids: readonly string[], id: string, href: (id: stri
   };
 }
 
-/**
- * Case age in the queue — DS `hz-age`: «۱۲ روز در صف», amber past the late
- * threshold, red past the overdue one; thresholds are managed settings, and an
- * unset threshold never colours anything.
- */
-export function CaseAge({ since, lateDays, overdueDays, now = new Date() }: { since: Date; lateDays?: number | null; overdueDays?: number | null; now?: Date }) {
-  const days = Math.max(0, Math.floor((now.getTime() - since.getTime()) / 86_400_000));
-  const tone = overdueDays != null && days > overdueDays ? 'overdue' : lateDays != null && days > lateDays ? 'late' : null;
-  return (
-    <span className={tone ? 'hz-age hz-age--' + tone : 'hz-age'} title={tone ? 'بیش از مهلت بررسی' : undefined}>
-      <Icon name="clock" size="xs" />
-      {days.toLocaleString('fa-IR') + ' روز در صف'}
-    </span>
-  );
+/** Case age in a desk header: «۱۲ روز در صف», coloured by the shared review clock. */
+export function CaseAge({ since }: { since: Date }) {
+  return <CaseAgeDays days={ageInDays(since) ?? 0} suffix=" روز در صف" />;
 }
 
 /**
@@ -340,7 +331,9 @@ export function QueueMeta({ total, oldestDays, noun = 'پرونده در صف' }
     <p className="hz-page-header__meta">
       <span className="hz-page-header__meta-item">{total.toLocaleString('fa-IR') + ' ' + noun}</span>
       {total > 0 && oldestDays !== undefined && oldestDays !== null && Number.isFinite(oldestDays) ? (
-        <span className="hz-page-header__meta-item">{'قدیمی‌ترین: ' + oldestDays.toLocaleString('fa-IR') + ' روز'}</span>
+        <span className="hz-page-header__meta-item">
+          <CaseAgeDays days={oldestDays} prefix="قدیمی‌ترین: " icon={false} />
+        </span>
       ) : null}
     </p>
   );
@@ -437,7 +430,6 @@ type CaseItemProps = {
   sub?: ReactNode;
   type?: string;
   ageDays?: number | null;
-  age?: 'late' | 'overdue';
   status?: DeskStatus;
   owner?: ActionOwnerKind | null;
   ownerIsUs?: boolean;
@@ -465,7 +457,6 @@ export function CaseItem({
   sub,
   type,
   ageDays,
-  age,
   status,
   owner,
   ownerIsUs = false,
@@ -490,10 +481,7 @@ export function CaseItem({
       {cols.age ? (
         <td data-label="سن پرونده">
           {ageDays !== undefined && ageDays !== null ? (
-            <span className={age ? 'hz-age hz-age--' + age : 'hz-age'}>
-              <Icon name="clock" size="xs" />
-              {ageDays.toLocaleString('fa-IR') + ' روز'}
-            </span>
+            <CaseAgeDays days={ageDays} owner={owner} />
           ) : (
             '—'
           )}
@@ -644,49 +632,4 @@ export function ViewChips({
 function hasContent(node: ReactNode): boolean {
   if (Array.isArray(node)) return node.some(hasContent);
   return node !== null && node !== undefined && node !== false && node !== '';
-}
-
-/**
- * Environment home tiles (DS *QueueTile* row, P09 home) from real queue counts.
- * The visible count is in Persian digits; a visually hidden twin carries the
- * plain number under `countTestId` for machine checks.
- */
-export function CountTiles({
-  queues,
-  testId,
-  countTestId,
-  linkTestId,
-}: {
-  queues: ReadonlyArray<{ key: string; titleFa: string; noteFa?: string; href: string; waiting: number }>;
-  testId?: string;
-  countTestId?: string;
-  linkTestId?: string;
-}) {
-  return (
-    <div className="hz-queue-tiles" data-testid={testId}>
-      {queues.map((queue) => (
-        <Link
-          key={queue.key}
-          href={queue.href}
-          className={['hz-queue-tile', 'hz-card--interactive', queue.waiting === 0 ? 'hz-queue-tile--empty' : ''].join(' ').trim()}
-          data-testid={linkTestId ? linkTestId + queue.key : undefined}
-          title={queue.noteFa}
-        >
-          <span className="hz-queue-tile__head">
-            <span className="hz-queue-tile__name">{queue.titleFa}</span>
-            <Icon name="arrowRight" size="xs" mirror />
-          </span>
-          <span className="hz-queue-tile__count hz-num" aria-hidden={countTestId ? true : undefined}>
-            {queue.waiting.toLocaleString('fa-IR')}
-          </span>
-          {countTestId ? (
-            <span className="hz-visually-hidden" data-testid={countTestId + queue.key}>
-              {queue.waiting}
-            </span>
-          ) : null}
-          <span className="hz-queue-tile__oldest">{queue.waiting === 0 ? 'صف خالی است' : (queue.noteFa ?? '')}</span>
-        </Link>
-      ))}
-    </div>
-  );
 }

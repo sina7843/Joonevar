@@ -5,6 +5,7 @@ import { publicContentList } from '../../../src/content/service.ts';
 import { buildMetadata } from '../../../src/seo/metadata.ts';
 import { site } from '../../../src/public/request.ts';
 import { Breadcrumbs } from '../../../src/ui/breadcrumbs.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 import { ButtonLink } from '../../../src/ui/button.tsx';
 import { JsonLdScript } from '../../../src/seo/json-ld.tsx';
 import { faqLd } from '../../../src/seo/structured-data.ts';
@@ -92,9 +93,7 @@ export default async function ParentageTestPage() {
       </header>
 
       <section aria-labelledby="parentage-facts-title" className="space-y-md">
-        <h2 id="parentage-facts-title" className="hz-h4">
-          در یک نگاه
-        </h2>
+        <SectionHeader id="parentage-facts-title" title="در یک نگاه" />
         <dl className="grid gap-md md:grid-cols-2" data-testid="parentage-facts">
           {FACTS.map((fact) => (
             <div key={fact.title} className="rounded-xl border border-border-default bg-bg-surface p-lg">
@@ -106,9 +105,7 @@ export default async function ParentageTestPage() {
       </section>
 
       <section aria-labelledby="parentage-steps-title" className="space-y-md">
-        <h2 id="parentage-steps-title" className="hz-h4">
-          مراحل
-        </h2>
+        <SectionHeader id="parentage-steps-title" title="مراحل" />
         <ol className="list-decimal space-y-sm ps-lg text-body-md" data-testid="parentage-steps">
           {STEPS.map((step) => (
             <li key={step}>{step}</li>
@@ -123,9 +120,7 @@ export default async function ParentageTestPage() {
       </section>
 
       <section aria-labelledby="parentage-faq-title" className="space-y-md">
-        <h2 id="parentage-faq-title" className="hz-h4">
-          پرسش‌های پرتکرار
-        </h2>
+        <SectionHeader id="parentage-faq-title" title="پرسش‌های پرتکرار" />
         <Accordion
           testId="parentage-faq"
           items={FAQ.map((entry, index) => ({ id: entry.question, title: entry.question, body: entry.answer, open: index === 0 }))}
@@ -134,9 +129,7 @@ export default async function ParentageTestPage() {
 
       {related.items.length > 0 ? (
         <section aria-labelledby="parentage-related-title" className="space-y-md">
-          <h2 id="parentage-related-title" className="hz-h4">
-            خواندن بیشتر
-          </h2>
+          <SectionHeader id="parentage-related-title" title="خواندن بیشتر" />
           <ul className="space-y-sm" data-testid="parentage-related">
             {related.items.map((item) => (
               <li key={item.slug}>

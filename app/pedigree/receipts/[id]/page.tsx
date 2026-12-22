@@ -73,7 +73,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       actor={guard.actor}
       title="فیش مرکز ژنتیک"
       pathname={'/pedigree/receipts/' + id}
-      header={<PageHeader title={'فیش مرکز ژنتیک'} back={{ href: '/pedigree' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/pedigree', name: 'شجره‌نامه' }, { name: 'فیش مرکز ژنتیک' }]} title={'فیش مرکز ژنتیک'} back={{ href: '/pedigree' }} />}
     >
       <div className="space-y-lg">
         <Card>

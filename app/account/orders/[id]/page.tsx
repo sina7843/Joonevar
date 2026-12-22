@@ -53,6 +53,16 @@ const TRACK_STEP: Readonly<Record<string, number>> = {
   SHIPPED: 4,
   DELIVERED: 5,
 };
+/** «اقدام بعدی با» per status, the buyer's view (README table); a finished sub-order has no next actor. */
+const NEXT_OWNER: Readonly<Record<string, { owner: 'USER' | 'COUNTERPARTY' | 'SYSTEM'; label?: string }>> = {
+  PENDING_PAYMENT: { owner: 'USER' },
+  PAID: { owner: 'COUNTERPARTY', label: 'فروشنده (پذیرش)' },
+  ACCEPTED_BY_SELLER: { owner: 'COUNTERPARTY', label: 'فروشنده' },
+  PREPARING: { owner: 'COUNTERPARTY', label: 'فروشنده' },
+  SHIPPED: { owner: 'COUNTERPARTY', label: 'شرکت حمل' },
+  RETURN_REQUESTED: { owner: 'COUNTERPARTY', label: 'فروشنده' },
+  DISPUTED: { owner: 'SYSTEM' },
+};
 const TRACK_LABEL = ['در انتظار پرداخت', 'پرداخت شد', 'فروشنده پذیرفت', 'در حال آماده‌سازی', 'ارسال شد', 'تحویل شد'];
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -174,15 +184,16 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
         <div className="min-w-0 space-y-lg lg:col-span-8 lg:col-start-1 lg:row-start-1" data-testid="order-parts">
           <SectionHeader title="زیرسفارش هر فروشگاه" count={fa(parts.length)} />
+          <div className={parts.length > 1 ? 'hz-suborders' : undefined}>
           {parts.map((part, index) => (
-            <section key={part.subOrder.id} className="hz-card hz-suborder" data-testid={'order-part-' + part.subOrder.id}>
+            <article key={part.subOrder.id} className="hz-card hz-suborder" aria-labelledby={'suborder-' + part.subOrder.id} data-testid={'order-part-' + part.subOrder.id}>
               <div className="hz-suborder__head">
                 <div className="hz-suborder__shop">
                   <Icon name="storefront" size="md" />
                   <div className="hz-suborder__shop-text">
-                    <h3 className="hz-suborder__name">{part.sellerNameFa}</h3>
+                    <h3 className="hz-suborder__name" id={'suborder-' + part.subOrder.id}>{part.sellerNameFa}</h3>
                     <span className="hz-suborder__sub" data-testid={'suborder-ref-' + part.subOrder.id}>
-                      {'زیرسفارش ' + fa(index + 1) + ' از ' + fa(parts.length) + '، '}
+                      {'زیرسفارش ' + fa(index + 1) + ' از ' + fa(parts.length) + '، ' + (part.sellerCityFa ? part.sellerCityFa + '، ' : '')}
                       <bdi dir="ltr">{part.subOrder.reference}</bdi>
                     </span>
                   </div>
@@ -216,10 +227,19 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               <ul className="hz-suborder__items" data-testid={'suborder-items-' + part.subOrder.id}>
                 {part.items.map((item) => (
                   <li key={item.id} className="hz-suborder__item">
+                    <span className="hz-media hz-media--thumb">
+                      {item.productId && part.imageOf.has(item.productId) ? (
+                        <img src={'/media/' + part.imageOf.get(item.productId)} alt="" loading="lazy" width={56} height={56} />
+                      ) : (
+                        <span className="hz-media__empty">
+                          <img src="/brand/logo/symbol.svg" alt="" />
+                        </span>
+                      )}
+                    </span>
                     <span className="hz-suborder__item-text">
                       <span className="hz-suborder__item-name">{item.productNameFa}</span>
                       <span className="hz-suborder__item-meta">
-                        {(item.variantLabelFa ? item.variantLabelFa + ' · ' : '') + '× ' + fa(item.quantity)}
+                        {(item.variantLabelFa ? item.variantLabelFa + '، ' : '') + fa(item.quantity) + ' عدد'}
                       </span>
                     </span>
                     <span className="hz-suborder__item-amount">{fa(item.lineTotalToman)} تومان</span>
@@ -235,6 +255,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </dl>
 
               <div className="hz-suborder__foot">
+                {NEXT_OWNER[part.subOrder.status] ? (
+                  <ActionOwner
+                    {...NEXT_OWNER[part.subOrder.status]!}
+                    deadline={part.subOrder.status === 'PAID' ? part.subOrder.acceptanceDueAt : null}
+                  />
+                ) : null}
                 <SubOrderMoveForm action={moveAsBuyerAction} subOrderId={part.subOrder.id} moves={part.moves} testPrefix="buyer-move" />
               </div>
 
@@ -276,8 +302,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   />
                 </div>
               </details>
-            </section>
+            </article>
           ))}
+          </div>
         </div>
       </div>
     </PublicShell>

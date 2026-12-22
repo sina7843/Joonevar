@@ -92,7 +92,7 @@ async function openFlag(key: string): Promise<void> {
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?group=MARKETPLACE_OPERATIONS', { waitUntil: 'load' });
     const button = page.getByTestId('flag-toggle-' + key);
     if ((await button.innerText()).includes('بستن')) return;
     await page.getByTestId('flag-reason-' + key).fill(REASON);
@@ -504,7 +504,7 @@ test('another account cannot open the advert, and the market banner is honest wh
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?group=MARKETPLACE_OPERATIONS', { waitUntil: 'load' });
     await page.getByTestId('flag-reason-market.flag.animal_market_enabled').fill(REASON + ' — بستن');
     await page.getByTestId('flag-toggle-market.flag.animal_market_enabled').click();
     await expectText(page, 'مقدار ذخیره شد.');

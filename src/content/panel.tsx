@@ -12,6 +12,8 @@ import { Alert } from '../ui/alert.tsx';
 import { StatusBadge, type StatusTone } from '../ui/status.tsx';
 import { EmptyState } from '../ui/states.tsx';
 import { ButtonLink } from '../ui/button.tsx';
+import { QueueBoard } from '../ui/queue-board.tsx';
+import { contentQueueBoard } from '../admin/queues.ts';
 import { contentForEditing, contentForPanel } from './service.ts';
 import { restrictionMessage } from '../moderation/restrictions.ts';
 import {
@@ -74,7 +76,11 @@ export async function ContentPanelList({ actor, panel, search }: { actor: Actor;
   const kind = isContentKind(one(search.kind)) ? one(search.kind) : null;
   const pageNumber = Number(one(search.page));
   const page = Number.isInteger(pageNumber) && pageNumber >= 1 ? pageNumber : 1;
-  const result = await contentForPanel(db(), actor, { status, kind: kind as never, page });
+  const [result, queues] = await Promise.all([
+    contentForPanel(db(), actor, { status, kind: kind as never, page }),
+    // An author has no review queue; the content admin's are above the list (RTO-014).
+    panel === 'content' ? contentQueueBoard(db(), actor) : [],
+  ]);
   const base = PANEL_BASE[panel];
   const hrefFor = (target: number) => {
     const params = new URLSearchParams();
@@ -99,6 +105,8 @@ export async function ContentPanelList({ actor, panel, search }: { actor: Actor;
           نوشته تازه
         </ButtonLink>
       </div>
+
+      {queues.length > 0 ? <QueueBoard queues={queues} testId="content-queues" /> : null}
 
       <form method="get" action={base} className="hz-card hz-card--compact flex flex-wrap items-end gap-md" data-testid="panel-filter" role="search">
         <div className="min-w-0 flex-1 basis-48">

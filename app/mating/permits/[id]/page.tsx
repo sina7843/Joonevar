@@ -104,7 +104,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
       actor={guard.actor}
       title="پرونده مجوز جفت‌گیری"
       pathname={'/mating/permits/' + id}
-      header={<PageHeader title={'پرونده مجوز جفت‌گیری'} back={{ href: '/mating/permits' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { name: 'پرونده مجوز جفت‌گیری' }]} title={'پرونده مجوز جفت‌گیری'} back={{ href: '/mating/permits' }} />}
     >
       <div className="space-y-lg">
         <Card>

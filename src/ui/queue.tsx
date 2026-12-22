@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon } from './icon.tsx';
+import { CaseAge } from './case-age.tsx';
 import { StatusBadge, type ActionOwnerKind, type StatusTone } from './status.tsx';
 import { statusOf } from './status-dictionary.ts';
 
@@ -35,8 +36,6 @@ export interface QueueRow {
   readonly code?: string | null;
   /** Whole days since first submission; null when unknown. */
   readonly ageDays?: number | null;
-  /** Only when the clock is ours (P09 › Overdue). */
-  readonly age?: 'late' | 'overdue';
   readonly status?: RowStatus;
   readonly owner?: ActionOwnerKind;
   /** The owner is the viewing environment itself. */
@@ -102,10 +101,7 @@ export function CaseQueue({
                   {row.ageDays === null || row.ageDays === undefined ? (
                     '—'
                   ) : (
-                    <span className={row.age ? 'hz-age hz-age--' + row.age : 'hz-age'}>
-                      <Icon name="clock" size="xs" />
-                      {row.ageDays.toLocaleString('fa-IR') + ' روز'}
-                    </span>
+                    <CaseAge days={row.ageDays} owner={row.owner} />
                   )}
                 </td>
               ) : null}

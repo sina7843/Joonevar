@@ -52,7 +52,7 @@ export default async function AnimalPedigreePage({ params }: { params: Promise<{
       actor={guard.actor}
       title="نتیجه Parentage"
       pathname={'/pedigree/' + animalId}
-      header={<PageHeader title={'نتیجه Parentage'} back={{ href: '/pedigree' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/pedigree', name: 'شجره‌نامه' }, { name: 'نتیجه Parentage' }]} title={'نتیجه Parentage'} back={{ href: '/pedigree' }} />}
     >
       <div className="space-y-lg">
         <Card>

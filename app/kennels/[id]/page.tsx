@@ -69,7 +69,7 @@ export default async function KennelPage({ params }: { params: Promise<{ id: str
       actor={guard.actor}
       title="پرونده کنل"
       pathname={'/kennels/' + id}
-      header={<PageHeader title={'پرونده کنل'} back={{ href: '/kennels' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/kennels', name: 'کنل' }, { name: 'پرونده کنل' }]} title={'پرونده کنل'} back={{ href: '/kennels' }} />}
     >
       <div className="space-y-lg">
         <Card>

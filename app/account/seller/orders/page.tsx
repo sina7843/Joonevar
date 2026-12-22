@@ -60,7 +60,7 @@ export default async function SellerOrdersPage({
   return (
     <PublicShell actor={guard.actor} title="سفارش‌های فروشگاه" pathname="/account/seller" header={<PageHeader title="سفارش‌های فروشگاه" back={{ href: '/account/seller', label: 'فروشگاه من' }} />}>
       <div className="space-y-xl">
-      <h2 className="hz-h2">سفارش‌های {store.displayNameFa ?? 'فروشگاه'}</h2>
+      <SectionHeader title={'سفارش‌های ' + (store.displayNameFa ?? 'فروشگاه')} />
 
       {stores.length > 1 ? (
         <nav className="hz-rail flex gap-sm" data-testid="seller-order-stores">
@@ -98,11 +98,11 @@ export default async function SellerOrdersPage({
                   data-testid={'seller-suborder-' + row.subOrder.id}
                 >
                   <header className="flex flex-wrap items-center justify-between gap-sm">
-                    <h2 className="text-label-lg" data-testid={'seller-ref-' + row.subOrder.id}>
+                    <h3 className="text-label-lg" data-testid={'seller-ref-' + row.subOrder.id}>
                       <bdi className="hz-id" dir="ltr">
                         {row.subOrder.reference}
                       </bdi>
-                    </h2>
+                    </h3>
                     <span data-testid={'seller-state-' + row.subOrder.id}>
                       <StatusBadge status={row.subOrder.status} />
                     </span>
@@ -134,7 +134,7 @@ export default async function SellerOrdersPage({
                   </dl>
 
                   <section className="space-y-2xs">
-                    <h3 className="text-label-sm">گیرنده</h3>
+                    <h4 className="text-label-sm">گیرنده</h4>
                     <p className="text-body-sm" data-testid={'seller-contact-' + row.subOrder.id}>
                       {row.contact.recipientNameFa} — {row.contact.recipientPhone}
                       <br />

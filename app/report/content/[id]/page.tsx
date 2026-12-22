@@ -32,7 +32,7 @@ export default async function ReportContentPage({ params }: { params: Promise<{ 
       actor={guard.actor}
       title="گزارش مطلب"
       pathname={path}
-      header={<PageHeader title={'گزارش مطلب'} back={{ href: '/dashboard' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: publicHref, name: item.titleFa }, { name: 'گزارش مطلب' }]} title={'گزارش مطلب'} back={{ href: publicHref }} />}
     >
       <div className="space-y-lg">
         <Card>

@@ -17,24 +17,28 @@ import {
   MARKETPLACE_CONTEXT_FA,
   type MarketName,
 } from '../../src/marketplace/model.ts';
-import { FlagForm } from './forms.tsx';
+import { marketQueueBoard } from '../../src/admin/queues.ts';
+import { ButtonLink } from '../../src/ui/button.tsx';
+import { QueueBoard } from '../../src/ui/queue-board.tsx';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * Marketplace operations home — Phase 3, PROMPT-002.
  *
- * Three honest answers in one place: which flows are open, which species each
- * market is open for, and how much of the managed configuration is still
- * missing. Nothing here pretends a flow works: every switch starts closed and
- * every unset figure is counted rather than defaulted.
+ * P09 home: the queues this role may open, then three honest answers in one
+ * place: which flows are open, which species each market is open for, and how
+ * much of the managed configuration is still missing. The switches themselves
+ * are thrown in /market/settings (RTO-014); here they are only read.
  */
 export default async function MarketOverviewPage() {
   const guard = await guardRoute('/market');
   if (!guard.ok) return <AccessDenied error={guard.denied} />;
   const { actor } = guard;
 
-  const [flags, species, groups] = await Promise.all([
+  const [queues, flags, species, groups] = await Promise.all([
+    marketQueueBoard(db(), actor),
     flagStates(db()),
     marketSpecies(db()),
     marketSettingGroups(db(), actor),
@@ -53,13 +57,23 @@ export default async function MarketOverviewPage() {
           {MARKETPLACE_CONTEXT_FA[actor.context] ?? 'سوپرادمین'}
         </span>
       </p>
-      <Alert tone="info" title="وضعیت واقعی فاز ۳">
-        <span data-testid="market-readiness">
-          هیچ جریان بازار یا فروشگاهی هنوز ساخته نشده است. کلیدهای زیر بسته‌اند و{' '}
-          <bdi>{unset.toLocaleString('fa-IR')}</bdi> مقدار مدیریت‌شده هنوز ثبت نشده است؛ تا ثبت مقدار واقعی،
-          مسیر وابسته بسته می‌ماند.
-        </span>
-      </Alert>
+      {unset > 0 ? (
+        <Alert tone="info" title="تنظیمات بازار کامل نیست">
+          <span data-testid="market-readiness">
+            <bdi>{unset.toLocaleString('fa-IR')}</bdi> مقدار مدیریت‌شده هنوز ثبت نشده است؛ تا ثبت مقدار واقعی،
+            مسیر وابسته بسته می‌ماند.
+          </span>
+        </Alert>
+      ) : null}
+
+      {queues.length > 0 ? (
+        <section className="space-y-md" aria-labelledby="market-queues-title">
+          <SectionHeader title="صف‌ها" size="sm" id="market-queues-title" />
+          <QueueBoard queues={queues} />
+        </section>
+      ) : null}
+
+      <SectionHeader title="مرور بازار" size="sm" />
 
       <StatTiles
         tiles={[
@@ -78,9 +92,13 @@ export default async function MarketOverviewPage() {
 
       <div className="grid items-start gap-lg lg:grid-cols-2">
         <Panel title="کلیدهای قطع و وصل" count={flags.length.toLocaleString('fa-IR')}>
-          <p className="text-caption text-text-secondary">
-            هر کلید یک تنظیم نسخه‌دار است؛ هر بار زدن آن با نام، زمان و دلیل در تاریخچه ثبت می‌شود.
-          </p>
+          {canToggle ? (
+            <ButtonLink tone="secondary" size="sm" href="/market/settings?group=MARKETPLACE_OPERATIONS" data-testid="change-flags">
+              باز و بسته کردن کلیدها
+            </ButtonLink>
+          ) : (
+            <p className="text-caption text-text-secondary">تغییر این کلیدها در نقش فعلی شما مجاز نیست.</p>
+          )}
           <ul data-testid="market-flags">
             {flags.map((flag) => (
               <li key={flag.key} className="hz-setting" data-testid={'flag-' + flag.key}>
@@ -98,13 +116,7 @@ export default async function MarketOverviewPage() {
                   </StatusBadge>
                   <span className="text-caption text-text-secondary">{'نسخه ' + flag.version.toLocaleString('fa-IR')}</span>
                 </div>
-                <div className="col-span-full">
-                  {canToggle ? (
-                    <FlagForm settingKey={flag.key} version={flag.version} enabled={flag.enabled} />
-                  ) : (
-                    <p className="text-caption text-text-secondary">تغییر این کلید در نقش فعلی شما مجاز نیست.</p>
-                  )}
-                </div>
+
               </li>
             ))}
           </ul>

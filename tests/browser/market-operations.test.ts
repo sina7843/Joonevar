@@ -93,7 +93,6 @@ test('the marketplace shell opens for its own role and says what is closed and u
 
     await expectText(page, 'عملیات بازار و فروشگاه');
     const readiness = await page.getByTestId('market-readiness').innerText();
-    assert.match(readiness, /هیچ جریان بازار یا فروشگاهی هنوز ساخته نشده است/);
     assert.match(readiness, /مقدار مدیریت‌شده هنوز ثبت نشده است/);
 
     /*
@@ -131,7 +130,7 @@ test('a kill switch really opens and closes, and its history reads back as a dif
   const context = await contextFor(adminState);
   try {
     const page = await context.newPage();
-    await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?group=MARKETPLACE_OPERATIONS', { waitUntil: 'load' });
 
     await page.getByTestId('flag-reason-' + key).fill(REASON + ' — باز');
     await page.getByTestId('flag-toggle-' + key).click();
@@ -146,7 +145,7 @@ test('a kill switch really opens and closes, and its history reads back as a dif
     await page.screenshot({ path: path.join(SHOTS, 'flag-history-desktop.png'), fullPage: true });
 
     // Close it again so the suite leaves the environment the way it found it.
-    await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?group=MARKETPLACE_OPERATIONS', { waitUntil: 'load' });
     await page.getByTestId('flag-reason-' + key).fill(REASON + ' — بستن دوباره');
     await page.getByTestId('flag-toggle-' + key).click();
     await expectText(page, 'مقدار ذخیره شد.');
@@ -226,7 +225,11 @@ test('a moderator opens the shell but is stopped at the work it was not given', 
 
     // No switch to press, and the page says why rather than hiding the section.
     assert.equal(await page.getByTestId('flag-toggle-market.flag.payout_enabled').count(), 0);
-    await expectText(page, 'تغییر این کلید در نقش فعلی شما مجاز نیست.');
+    await expectText(page, 'تغییر این کلیدها در نقش فعلی شما مجاز نیست.');
+    // Its queues are the ones its capabilities open; the rest are absent, not zero (RTO-014).
+    assert.equal(await page.getByTestId('queue-listing-reports').count(), 1);
+    assert.equal(await page.getByTestId('queue-sellers').count(), 0);
+    assert.equal(await page.getByTestId('queue-refunds').count(), 0);
 
     // The settings it may read are read-only, and the settlement group it may
     // not read is not offered at all.

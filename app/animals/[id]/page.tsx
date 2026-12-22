@@ -132,6 +132,10 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
   const sexFa = animal.sex === 'MALE' ? 'نر' : animal.sex === 'FEMALE' ? 'ماده' : null;
   const registered = animal.status === 'REGISTERED';
   const dateFa = (value: Date) => formatCivilDateFa(value.toISOString().slice(0, 10));
+  // P06 hard case: an approximate date reads «حدود …», not a date with a footnote (KUSR-020).
+  const birthFa = animal.birthDate
+    ? (animal.birthDateApproximate ? 'حدود ' : '') + formatCivilDateFa(animal.birthDate)
+    : null;
   const subject = (
     <>
       {name}
@@ -179,9 +183,7 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
             }
             meta={[
               ['سگ', breed?.nameFa, sexFa].filter(Boolean).join(' · '),
-              animal.birthDate
-                ? 'تولد ' + formatCivilDateFa(animal.birthDate) + (animal.birthDateApproximate ? ' (تقریبی)' : '')
-                : 'تاریخ تولد: تعیین‌نشده',
+              birthFa ? 'تولد ' + birthFa : 'تاریخ تولد: تعیین‌نشده',
               generationLabel(animal.generation),
             ]}
             actions={
@@ -197,15 +199,6 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
         <div className="min-w-0 space-y-xl lg:col-span-8">
           <Card>
             <SectionHeader size="sm" title={'مشخصات ' + name} />
-            {/* §10: verified data is not rewritten from this form, and the screen
-                says which of the two it is looking at. */}
-            <p className="mt-sm text-caption text-text-secondary" data-testid="identity-provenance">
-              {animal.identityVerifiedAt === null
-                ? 'این مشخصات اظهار شماست. در مراجعه به دامپزشک معتمد، مشخصات رسمی ثبت می‌شود و پس از آن تغییر نمی‌کند.'
-                : 'مشخصات رسمی، در ' +
-                  dateFa(animal.identityVerifiedAt) +
-                  ' توسط دامپزشک معتمد ثبت شده است و از این فرم تغییر نمی‌کند.'}
-            </p>
             <div className="mt-md">
               <KeyValueList
                 twoCol
@@ -213,12 +206,34 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
                   { key: 'گونه', value: 'سگ' },
                   { key: 'نژاد', value: breed?.nameFa },
                   { key: 'جنس', value: sexFa },
+                  { key: 'تاریخ تولد', value: birthFa, empty: 'تعیین‌نشده' },
+                  { key: 'رنگ', value: animal.color },
+                  { key: 'شماره میکروچیپ', value: chip ? <Identifier value={chip.number} /> : null, empty: 'ثبت نشده' },
+                  // §23.3: a name identifies a person; an account key identifies a row.
                   {
-                    key: 'تاریخ تولد',
-                    value: animal.birthDate
-                      ? formatCivilDateFa(animal.birthDate) + (animal.birthDateApproximate ? ' (تقریبی)' : '')
-                      : null,
-                    empty: 'تعیین‌نشده',
+                    key: 'مالک',
+                    value: <span data-testid="animal-owner">{ownerName ?? 'شما'}</span>,
+                  },
+                  { key: 'تاریخ ثبت', value: animal.registeredAt ? dateFa(animal.registeredAt) : null, empty: 'ثبت نشده' },
+                  {
+                    key: 'پدر',
+                    testId: 'family-sire',
+                    value: family.sire ? (
+                      <Link href={'/animals/' + family.sire.id} className="hz-link">
+                        {(family.sire.name ?? 'بدون نام') + '، ' + generationLabel(family.sire.generation)}
+                      </Link>
+                    ) : null,
+                    empty: 'ثبت نشده',
+                  },
+                  {
+                    key: 'مادر',
+                    testId: 'family-dam',
+                    value: family.dam ? (
+                      <Link href={'/animals/' + family.dam.id} className="hz-link">
+                        {(family.dam.name ?? 'بدون نام') + '، ' + generationLabel(family.dam.generation)}
+                      </Link>
+                    ) : null,
+                    empty: 'ثبت نشده',
                   },
                   {
                     key: 'نسل',
@@ -235,7 +250,6 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
                           ? 'نسب ثبت‌شده در هم‌زیست'
                           : 'Export Pedigree',
                   },
-                  { key: 'رنگ', value: animal.color },
                   { key: 'نشانه‌های ظاهری', value: animal.markings },
                   {
                     key: 'میکروچیپ اعلامی',
@@ -243,31 +257,6 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
                     value: animal.declaredMicrochipNumber ? (
                       <Identifier value={animal.declaredMicrochipNumber} />
                     ) : null,
-                  },
-                  // §23.3: a name identifies a person; an account key identifies a row.
-                  {
-                    key: 'مالک',
-                    value: <span data-testid="animal-owner">{ownerName ?? 'شما'}</span>,
-                  },
-                  {
-                    key: 'پدر',
-                    testId: 'family-sire',
-                    value: family.sire ? (
-                      <Link href={'/animals/' + family.sire.id} className="hz-link">
-                        {(family.sire.name ?? 'بدون نام') + ' · ' + generationLabel(family.sire.generation)}
-                      </Link>
-                    ) : null,
-                    empty: 'ثبت نشده',
-                  },
-                  {
-                    key: 'مادر',
-                    testId: 'family-dam',
-                    value: family.dam ? (
-                      <Link href={'/animals/' + family.dam.id} className="hz-link">
-                        {(family.dam.name ?? 'بدون نام') + ' · ' + generationLabel(family.dam.generation)}
-                      </Link>
-                    ) : null,
-                    empty: 'ثبت نشده',
                   },
                   {
                     key: 'فرزندان',
@@ -277,8 +266,12 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
                 ]}
               />
             </div>
-            <p className="mt-md text-caption text-text-secondary">
-              نسل فقط‌خواندنی است. شماره میکروچیپ اعلامی تا اسکن و تأیید دامپزشک معتمد رسمی نیست.
+            {/* §10: verified data is not rewritten from this form, and the one note
+                under the facts says which of the two the reader is looking at. */}
+            <p className="mt-md text-caption text-text-secondary" data-testid="identity-provenance">
+              {animal.identityVerifiedAt === null
+                ? 'این مشخصات و میکروچیپ اعلامی اظهار شماست و با تأیید دامپزشک معتمد رسمی می‌شود. نسل از والدین به دست می‌آید و ویرایش نمی‌شود.'
+                : 'مشخصات رسمی، در ' + dateFa(animal.identityVerifiedAt) + ' توسط دامپزشک معتمد ثبت شده است و از این فرم تغییر نمی‌کند. نسل از والدین به دست می‌آید.'}
             </p>
           </Card>
 

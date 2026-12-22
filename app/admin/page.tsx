@@ -2,7 +2,8 @@ import { guardRoute } from '../../src/authz/guard.ts';
 import { AccessDenied } from '../../src/ui/access-denied.tsx';
 import { OpsShell, ADMIN_NAV } from '../../src/ui/shell.tsx';
 import { ButtonLink } from '../../src/ui/button.tsx';
-import { CountTiles, StatTiles } from '../../src/ui/desk.tsx';
+import { StatTiles } from '../../src/ui/desk.tsx';
+import { QueueBoard } from '../../src/ui/queue-board.tsx';
 import { SectionHeader } from '../../src/ui/section-header.tsx';
 import { db } from '../../src/db/client.ts';
 import { healthReport } from '../../src/health/service.ts';
@@ -75,11 +76,7 @@ export default async function AdminPage() {
         {queues.length === 0 ? (
           <EmptyState title="صفی در دسترس این نقش نیست" description="هر صف با مجوز خودش باز می‌شود." />
         ) : (
-          <CountTiles
-            testId="queue-board"
-            linkTestId="queue-"
-            queues={queues.map((queue) => ({ key: queue.key, titleFa: queue.labelFa, href: queue.href, waiting: queue.waiting }))}
-          />
+          <QueueBoard queues={queues} />
         )}
       </section>
     </OpsShell>

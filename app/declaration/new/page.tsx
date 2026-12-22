@@ -30,7 +30,7 @@ export default async function NewDeclarationPage() {
       actor={guard.actor}
       title="ثبت اعلام توافق شخصی"
       pathname="/declaration/new"
-      header={<PageHeader title={'ثبت اعلام توافق شخصی'} back={{ href: '/declaration' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/declaration', name: 'اعلام توافق شخصی' }, { name: 'ثبت اعلام توافق شخصی' }]} title={'ثبت اعلام توافق شخصی'} back={{ href: '/declaration' }} />}
     >
       <div className="space-y-lg">
         {eligibility.allowed ? null : <LockedServiceCard serviceLabel="اعلام توافق شخصی" lock={eligibility.lock} />}

@@ -6,6 +6,7 @@ import { buildMetadata } from '../../../../src/seo/metadata.ts';
 import { site } from '../../../../src/public/request.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { ButtonLink } from '../../../../src/ui/button.tsx';
 import { RichText } from '../../../../src/content/rich-text.tsx';
 import { JsonLdScript } from '../../../../src/seo/json-ld.tsx';
@@ -76,9 +77,7 @@ export default async function AssociationMembershipPage() {
       </header>
 
       <section aria-labelledby="membership-steps-title" className="space-y-md">
-        <h2 id="membership-steps-title" className="hz-h4">
-          مسیر عضویت
-        </h2>
+        <SectionHeader id="membership-steps-title" title="مسیر عضویت" />
         <ol className="list-decimal space-y-sm ps-lg text-body-md" data-testid="membership-steps">
           {STEPS.map((step) => (
             <li key={step}>{step}</li>
@@ -90,9 +89,7 @@ export default async function AssociationMembershipPage() {
       </section>
 
       <section aria-labelledby="membership-terms-title" className="space-y-md">
-        <h2 id="membership-terms-title" className="hz-h4">
-          متن شرایط عضویت
-        </h2>
+        <SectionHeader id="membership-terms-title" title="متن شرایط عضویت" />
         {terms.configured ? (
           <div className="rounded-xl border border-border-default bg-bg-surface p-lg" data-testid="membership-terms">
             <RichText source={String(terms.value)} />
@@ -107,9 +104,7 @@ export default async function AssociationMembershipPage() {
       </section>
 
       <section aria-labelledby="membership-faq-title" className="space-y-md">
-        <h2 id="membership-faq-title" className="hz-h4">
-          پرسش‌های پرتکرار
-        </h2>
+        <SectionHeader id="membership-faq-title" title="پرسش‌های پرتکرار" />
         <Accordion
           testId="membership-faq"
           items={FAQ.map((entry, index) => ({ id: entry.question, title: entry.question, body: entry.answer, open: index === 0 }))}

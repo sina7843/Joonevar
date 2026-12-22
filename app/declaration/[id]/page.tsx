@@ -61,7 +61,7 @@ export default async function DeclarationPage({ params }: { params: Promise<{ id
       actor={guard.actor}
       title="اعلام توافق شخصی"
       pathname={'/declaration/' + id}
-      header={<PageHeader title={'اعلام توافق شخصی'} back={{ href: '/declaration' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/declaration', name: 'اعلام توافق شخصی' }, { name: 'اعلام توافق شخصی' }]} title={'اعلام توافق شخصی'} back={{ href: '/declaration' }} />}
     >
       <div className="space-y-lg">
         <Card>

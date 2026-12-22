@@ -48,7 +48,7 @@ export default async function PermitDatesPage({ params }: { params: Promise<{ id
         actor={guard.actor}
         title="تاریخ‌های جفت‌گیری"
         pathname={'/mating/permits/' + id + '/dates'}
-        header={<PageHeader title={'تاریخ‌های جفت‌گیری'} back={{ href: '/mating/permits/' + id }} />}
+        header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + id, name: 'پرونده مجوز' }, { name: 'تاریخ‌های جفت‌گیری' }]} title={'تاریخ‌های جفت‌گیری'} back={{ href: '/mating/permits/' + id }} />}
       >
         <Card>
           <Alert tone="info" title="این پرونده هنوز مجوز صادرشده ندارد">
@@ -85,7 +85,7 @@ export default async function PermitDatesPage({ params }: { params: Promise<{ id
       actor={guard.actor}
       title="تاریخ‌های جفت‌گیری"
       pathname={'/mating/permits/' + id + '/dates'}
-      header={<PageHeader title={'تاریخ‌های جفت‌گیری'} back={{ href: '/mating/permits/' + id }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + id, name: 'پرونده مجوز' }, { name: 'تاریخ‌های جفت‌گیری' }]} title={'تاریخ‌های جفت‌گیری'} back={{ href: '/mating/permits/' + id }} />}
     >
       <div className="space-y-lg">
         <Card>

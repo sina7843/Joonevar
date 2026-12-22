@@ -477,7 +477,7 @@ const emptyCart = (cartId: string | null): CartView => ({
 });
 
 /** The first picture of each product, for the basket to show. */
-async function productImages(
+export async function productImages(
   database: DbClient,
   productIds: readonly string[],
 ): Promise<Map<string, string>> {

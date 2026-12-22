@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { QuantityStepper } from '../ui/quantity-stepper.tsx';
+import { Icon } from '../ui/icon.tsx';
 
 interface FormState {
   readonly ok?: boolean;
@@ -16,6 +17,9 @@ export interface BuyOffer {
   readonly skuId: string;
   readonly sellerNameFa: string;
   readonly sellerMetaFa: string;
+  /** «۸۵٬۰۰۰ تومان» or «از …»; null when the shop has stated no delivery method. */
+  readonly shippingFa: string | null;
+  readonly freeShippingFa: string | null;
   readonly priceFa: string;
   readonly available: number;
 }
@@ -136,6 +140,11 @@ export function BuyBox({
 
       <article className="hz-card hz-seller" aria-labelledby="buy-seller-name" data-testid={'offer-' + offer.offerId}>
         <div className="hz-entity">
+          <div className="hz-media hz-media--thumb-lg">
+            <div className="hz-media__empty">
+              <img src="/brand/logo/symbol.svg" alt="" />
+            </div>
+          </div>
           <div className="hz-entity__body">
             <span className="hz-caption">فروشنده</span>
             <h2 className="hz-entity__name" id="buy-seller-name">
@@ -143,6 +152,21 @@ export function BuyBox({
             </h2>
             {offer.sellerMetaFa ? <span className="hz-entity__meta">{offer.sellerMetaFa}</span> : null}
           </div>
+        </div>
+        <div className="hz-seller__shipping" data-testid="seller-shipping">
+          <span className="hz-entity__line">
+            <Icon name="truck" size="xs" />
+            <span>
+              هزینه ارسال: <b className="hz-seller__fee">{offer.shippingFa ?? 'تعیین‌نشده'}</b>
+              {offer.shippingFa ? '' : '؛ این فروشگاه هنوز روش ارسالی اعلام نکرده است.'}
+            </span>
+          </span>
+          {offer.freeShippingFa ? (
+            <span className="hz-entity__line">
+              <Icon name="check" size="xs" />
+              <span>{'ارسال رایگان برای خرید از ' + offer.freeShippingFa}</span>
+            </span>
+          ) : null}
         </div>
       </article>
     </div>

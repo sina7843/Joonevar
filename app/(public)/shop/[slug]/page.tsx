@@ -10,6 +10,7 @@ import { JsonLdScript } from '../../../../src/seo/json-ld.tsx';
 import { breadcrumbLd } from '../../../../src/seo/structured-data.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
+import { whenFa } from '../../../../src/ui/desk.tsx';
 import { ButtonLink, StickyActionBar } from '../../../../src/ui/button.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { ProductCard, StockBadge } from '../product-card.tsx';
@@ -19,7 +20,8 @@ import { parseShopFilter, publicProduct, shopPage } from '../../../../src/commer
 import { OFFER_CONDITION_FA, type OfferCondition } from '../../../../src/commerce/catalog-model.ts';
 import { AddToCartForm } from '../../../../src/commerce/order-forms.tsx';
 import { BuyBox, type BuyVariant } from '../../../../src/commerce/buy-box.tsx';
-import { Rating, RatingSummary } from '../../../../src/ui/rating.tsx';
+import { SELLER_KIND_FA, type SellerKind } from '../../../../src/commerce/seller-model.ts';
+import { Rating, RatingSummary, ReviewStars } from '../../../../src/ui/rating.tsx';
 import { setCartLineAction } from '../cart/actions.ts';
 import { currentSession } from '../../../../src/authz/request-actor.ts';
 import { productAggregate, reviewsOfProduct } from '../../../../src/commerce/reviews.ts';
@@ -94,11 +96,15 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
     const key = offer.variantLabelFa ?? '';
     let group = variants.find((candidate) => candidate.key === key);
     if (!group) variants.push((group = { key, labelFa: offer.variantLabelFa ?? 'پیش‌فرض', offers: [] }));
+    const seller = product.sellers.get(offer.sellerId);
     (group.offers as BuyVariant['offers'][number][]).push({
       offerId: offer.offerId,
       skuId: offer.skuId,
       sellerNameFa: offer.sellerNameFa,
-      sellerMetaFa: OFFER_CONDITION_FA[offer.condition as OfferCondition] ?? '',
+      sellerMetaFa: [seller ? SELLER_KIND_FA[seller.kind as SellerKind] : null, seller?.cityFa].filter(Boolean).join('، '),
+      shippingFa:
+        seller?.shippingFromToman == null ? null : (seller.shippingVaries ? 'از ' : '') + fa(seller.shippingFromToman) + ' تومان',
+      freeShippingFa: seller?.freeShippingFromToman == null ? null : fa(seller.freeShippingFromToman) + ' تومان',
       priceFa: fa(offer.priceToman),
       available: offer.available,
     });
@@ -107,9 +113,11 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   // The SKU the buy box opens on: its add form lives there, not twice on the page.
   const boxSku = (variants.find((variant) => (variant.offers[0]?.available ?? 0) > 0) ?? variants[0])?.offers[0]?.skuId ?? null;
   const origin = site().origin;
+  const categoryPath = '/shop?category=' + product.categoryId;
   const crumbs = [
     { name: 'خانه', path: '/' },
-    { name: 'فروشگاه', path: '/shop' },
+    { name: 'فروشگاه کالا', path: '/shop' },
+    { name: product.categoryNameFa, path: categoryPath },
     { name: product.nameFa, path: product.path },
   ];
   // «کالاهای مرتبط»: the newest public products, this one left out. Hidden when there are none.
@@ -134,8 +142,14 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
           <div className="min-w-0 space-y-lg">
             <header className="space-y-sm border-b border-border-subtle pb-lg">
               <div className="flex flex-wrap items-center gap-sm">
-                {product.brandFa ? <span className="hz-body-sm font-bold">{product.brandFa}</span> : null}
-                <span className="hz-tag hz-tag--neutral">{product.categoryNameFa}</span>
+                {product.brandFa ? (
+                  <Link href={'/shop?q=' + encodeURIComponent(product.brandFa)} className="hz-link hz-body-sm font-bold">
+                    {product.brandFa}
+                  </Link>
+                ) : null}
+                <Link href={categoryPath} className="hz-tag hz-tag--neutral">
+                  {product.categoryNameFa}
+                </Link>
               </div>
               <h1 className="hz-h1">{product.nameFa}</h1>
               <Rating value={rating.overall} count={rating.count} href={rating.count > 0 ? '#rating-title' : undefined} size="md" />
@@ -259,11 +273,30 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
                 {reviews.length > 0 ? (
                   <ul className="divide-y divide-border-subtle" data-testid="product-reviews">
                     {reviews.map((view) => (
-                      <li key={view.row.id} className="hz-body-sm py-sm" data-testid={'product-review-' + view.row.id}>
-                        {view.dimensionsFa[0]}: {fa(view.row.scoreOne)} — {view.dimensionsFa[1]}: {fa(view.row.scoreTwo)} —{' '}
-                        {view.dimensionsFa[2]}: {fa(view.row.scoreThree)}
-                        {view.row.bodyFa ? ' — ' + view.row.bodyFa : ''}
-                        {view.row.replyFa ? ' — پاسخ فروشنده: ' + view.row.replyFa : ''}
+                      <li key={view.row.id} className="py-md" data-testid={'product-review-' + view.row.id}>
+                        <article className="space-y-xs">
+                          <div className="flex items-center justify-between gap-sm">
+                            {/* No reviewer name: nobody agreed to have theirs published with a review. */}
+                            <span className="hz-person__text">
+                              <span className="hz-person__name">خریدار این کالا</span>
+                              <time className="hz-person__sub" dateTime={view.row.createdAt.toISOString()}>
+                                {whenFa(view.row.createdAt, false)}
+                              </time>
+                            </span>
+                            <ReviewStars value={(view.row.scoreOne + view.row.scoreTwo + view.row.scoreThree) / 3} />
+                          </div>
+                          <p className="hz-caption">
+                            {[view.row.scoreOne, view.row.scoreTwo, view.row.scoreThree]
+                              .map((score, index) => view.dimensionsFa[index] + ': ' + fa(score))
+                              .join('، ')}
+                          </p>
+                          {view.row.bodyFa ? <p className="hz-body-sm">{view.row.bodyFa}</p> : null}
+                          {view.row.replyFa ? (
+                            <p className="hz-body-sm hz-muted">
+                              <b>پاسخ فروشنده:</b> {view.row.replyFa}
+                            </p>
+                          ) : null}
+                        </article>
                       </li>
                     ))}
                   </ul>
@@ -281,9 +314,14 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
                 ) : (
                   <ul className="divide-y divide-border-subtle" data-testid="product-questions">
                     {questions.map((question) => (
-                      <li key={question.id} className="hz-body-sm py-sm" data-testid={'product-question-' + question.id}>
-                        {question.bodyFa}
-                        {question.answerFa ? ' — پاسخ: ' + question.answerFa : ''}
+                      <li key={question.id} className="space-y-xs py-md" data-testid={'product-question-' + question.id}>
+                        <span className="hz-caption">پرسش خریدار</span>
+                        <p className="hz-body-sm font-bold">{question.bodyFa}</p>
+                        {question.answerFa ? (
+                          <p className="hz-body-sm hz-muted">
+                            <b>پاسخ فروشنده:</b> {question.answerFa}
+                          </p>
+                        ) : null}
                       </li>
                     ))}
                   </ul>

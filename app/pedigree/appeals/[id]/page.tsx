@@ -50,7 +50,7 @@ export default async function AppealPage({ params }: { params: Promise<{ id: str
       actor={guard.actor}
       title="اعتراض به نتیجه"
       pathname={'/pedigree/appeals/' + id}
-      header={<PageHeader title={'اعتراض به نتیجه'} back={{ href: '/pedigree' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/pedigree', name: 'شجره‌نامه' }, { name: 'اعتراض به نتیجه' }]} title={'اعتراض به نتیجه'} back={{ href: '/pedigree' }} />}
     >
       <div className="space-y-lg">
         <Card>

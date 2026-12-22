@@ -57,7 +57,7 @@ export default async function KycPage() {
       title="احراز هویت"
       pathname="/account/kyc"
       header={
-        <PageHeader
+        <PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { name: 'احراز هویت' }]}
           title="احراز هویت"
           back={{ href: '/dashboard' }}
           aside={<StatusBadge status={kycKey(status)} />}
@@ -117,7 +117,7 @@ export default async function KycPage() {
           {editable ? (
             <Card id="correction" className="scroll-mt-s80">
               <p className="hz-overline">مرحله ۱ از ۴</p>
-              <h2 className="hz-h3">اطلاعات هویتی</h2>
+              <SectionHeader size="sm" title="اطلاعات هویتی" />
               <p className="mt-2xs text-caption text-text-secondary">
                 نام، نام خانوادگی، کد ملی و تاریخ تولد لازم است. نام نمایشی همان چیزی است که در صورت روشن‌بودن
                 نمایش، دیگران می‌بینند.
@@ -150,7 +150,7 @@ export default async function KycPage() {
           {editable ? (
             <Card>
               <p className="hz-overline">مرحله ۲ از ۴</p>
-              <h2 className="hz-h3">نشانی (اختیاری)</h2>
+              <SectionHeader size="sm" title="نشانی (اختیاری)" />
               <p className="mt-2xs text-caption text-text-secondary">
                 خالی‌گذاشتن نشانی و کدپستی، ارسال پرونده را متوقف نمی‌کند (§۶.۲).
               </p>
@@ -173,7 +173,7 @@ export default async function KycPage() {
             <>
               <Card>
                 <p className="hz-overline">مرحله ۳ از ۴</p>
-                <h2 className="hz-h3">مدرک هویتی</h2>
+                <SectionHeader size="sm" title="مدرک هویتی" />
                 <p className="mt-2xs text-caption text-text-secondary">
                   {hasDocument
                     ? 'تصویر بارگذاری‌شده شما حفظ شده است؛ در صورت نیاز می‌توانید آن را جایگزین کنید.'
@@ -185,8 +185,10 @@ export default async function KycPage() {
               </Card>
               <Card>
                 <p className="hz-overline">مرحله ۴ از ۴</p>
-                <h2 className="hz-h3 mb-md">ارسال برای بررسی</h2>
-                <KycSubmitForm disabled={!ready} />
+                <SectionHeader size="sm" title="ارسال برای بررسی" />
+                <div className="mt-md">
+                  <KycSubmitForm disabled={!ready} />
+                </div>
                 {!ready ? (
                   <p className="mt-sm text-caption text-text-secondary">
                     برای ارسال، تکمیل اطلاعات هویتی و بارگذاری تصویر کارت ملی لازم است.

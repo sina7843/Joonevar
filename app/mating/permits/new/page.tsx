@@ -30,7 +30,7 @@ export default async function NewPermitPage() {
       actor={guard.actor}
       title="شروع مجوز جفت‌گیری"
       pathname="/mating/permits/new"
-      header={<PageHeader title={'شروع مجوز جفت‌گیری'} back={{ href: '/mating/permits' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { name: 'شروع مجوز جفت‌گیری' }]} title={'شروع مجوز جفت‌گیری'} back={{ href: '/mating/permits' }} />}
     >
       <div className="space-y-lg">
         {eligibility.allowed ? null : <LockedServiceCard serviceLabel="مجوز جفت‌گیری" lock={eligibility.lock} />}

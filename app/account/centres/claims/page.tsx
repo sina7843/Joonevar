@@ -35,7 +35,7 @@ export default async function AccountCentreClaimsPage({ searchParams }: { search
       title="درخواست‌های مدیریت مرکز"
       pathname="/account/centres"
       header={
-        <PageHeader
+        <PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/centres', name: 'مراکز من' }, { name: 'درخواست‌های مدیریت مرکز' }]}
           title="درخواست‌های مدیریت مرکز"
           back={{ href: '/account/centres' }}
           meta={[
