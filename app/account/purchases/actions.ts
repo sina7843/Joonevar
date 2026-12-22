@@ -34,6 +34,9 @@ import {
 export interface InquiryFormState {
   readonly ok?: boolean;
   readonly message?: string;
+  /** A just-issued handover code and until when it holds (shown once, DS DeliveryCodeCard). */
+  readonly code?: string;
+  readonly untilFa?: string;
 }
 
 const text = (form: FormData, key: string): string => String(form.get(key) ?? '').trim();
@@ -441,6 +444,8 @@ export async function issueHandoverCodeAction(
     revalidatePath(threadPath(inquiryId));
     return {
       ok: true,
+      code: issued.code,
+      untilFa: new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(issued.expiresAt),
       message:
         'کد تحویل شما: ' +
         issued.code +

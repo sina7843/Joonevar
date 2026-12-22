@@ -1,5 +1,6 @@
 'use client';
 
+import { OtpField } from '../../../src/ui/otp-field.tsx';
 import { ConfirmAction } from '../../../src/ui/overlay.tsx';
 import { MB, PURPOSE_RULES } from '../../../src/files/signature.ts';
 import { useActionState, useEffect, useState } from 'react';
@@ -8,6 +9,7 @@ import { ActionRow, Button, StickyActionBar } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { Card } from '../../../src/ui/card.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
+import { ActionOwner } from '../../../src/ui/status.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../../../src/ui/field.tsx';
 import { REASON_FA, REPORT_REASONS } from '../../../src/moderation/model.ts';
 import { DELIVERY_METHODS, DELIVERY_METHOD_FA } from '../../../src/marketplace/listing-model.ts';
@@ -555,14 +557,35 @@ export function IssueHandoverCodeForm({ inquiryId }: { inquiryId: string }) {
   return (
     <form action={submit} className="space-y-sm" data-testid="issue-code-form">
       <input type="hidden" name="inquiryId" value={inquiryId} />
-      {state.message ? (
+      {state.ok && state.code ? (
+        // DS DeliveryCodeCard, buyer view (CMPA2-014): the code in its own box, Latin and LTR, with copy.
+        <div className="hz-handover" data-testid="issued-code">
+          <h3 className="hz-handover__title">
+            <Icon name="key" size="sm" />
+            کد تحویل
+          </h3>
+          <p className="hz-handover__lead">
+            این کد را <b>فقط هنگام تحویل حضوری</b> و پس از دیدن حیوان به فروشنده بگویید.
+          </p>
+          <div className="hz-handover__code">
+            <span className="hz-visually-hidden">کد تحویل:</span>
+            <bdi className="hz-handover__digits" dir="ltr">
+              {state.code}
+            </bdi>
+          </div>
+          <p className="hz-handover__lead">{'تا ساعت ' + state.untilFa + ' معتبر است.'}</p>
+          <ActionOwner owner="USER" />
+        </div>
+      ) : state.message ? (
         <div data-testid="issued-code">
           <Alert tone={state.ok ? 'success' : 'error'} title={state.message} />
         </div>
       ) : null}
-      <Button type="submit" disabled={pending} data-testid="issue-code-submit" loading={pending} loadingLabel="در حال صدور…">
-        گرفتن کد تحویل
-      </Button>
+      {state.ok && state.code ? null : (
+        <Button type="submit" disabled={pending} data-testid="issue-code-submit" loading={pending} loadingLabel="در حال صدور…">
+          گرفتن کد تحویل
+        </Button>
+      )}
       <p className="text-caption text-text-secondary">
         کد فقط همین یک بار نشان داده می‌شود و در اعلان یا تاریخچه ثبت نمی‌شود. آن را جز هنگام تحویل به
         کسی نگویید.
@@ -577,15 +600,12 @@ export function EnterHandoverCodeForm({ inquiryId }: { inquiryId: string }) {
     <form action={submit} className="space-y-sm" data-testid="enter-code-form">
       <input type="hidden" name="inquiryId" value={inquiryId} />
       <Result state={state} />
-      <TextField
-        label="کد تحویل خریدار"
-        name="code"
-        required
-        ltr
-        inputMode="numeric"
-        hint="کد شش‌رقمی را هنگام تحویل از خریدار بپرسید."
-        data-testid="handover-code"
-      />
+      {/* DS DeliveryCodeCard, seller view: six LTR boxes (OtpField). */}
+      <div className="hz-otp-field">
+        <p className="hz-field__label">کد تحویل خریدار</p>
+        <OtpField name="code" label="کد تحویل خریدار" testId="handover-code" />
+        <p className="hz-field__hint">کد شش‌رقمی را هنگام تحویل از خریدار بپرسید.</p>
+      </div>
       <Button type="submit" disabled={pending} data-testid="enter-code-submit" loading={pending} loadingLabel="در حال بررسی…">
         ثبت کد تحویل
       </Button>
