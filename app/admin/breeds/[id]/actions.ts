@@ -10,6 +10,8 @@ import {
   markBreedDuplicate,
   updateBreedProfile,
 } from '../../../../src/breeds/service.ts';
+import { attachPublicImage } from '../../../../src/media/public-image.ts';
+import { env } from '../../../../src/config/env.ts';
 import { parseAltNames } from '../../../../src/breeds/model.ts';
 import { AppError, staleOf } from '../../../../src/domain/errors.ts';
 
@@ -38,6 +40,28 @@ function failure(error: unknown): BreedEditState {
 function refresh(breedId: string): void {
   revalidatePath('/admin/breeds');
   revalidatePath('/admin/breeds/' + breedId);
+}
+
+/** The breed's one public photo with its alternative text (RTO-025); the register's own version guards the write. */
+export async function attachBreedImageAction(_previous: BreedEditState, form: FormData): Promise<BreedEditState> {
+  const breedId = text(form, 'breedId');
+  try {
+    const actor = await superadmin();
+    const file = form.get('image');
+    if (!(file instanceof File) || file.size === 0) return { ok: false, message: 'یک تصویر انتخاب کنید.' };
+    await attachPublicImage(db(), env().PRIVATE_STORAGE_DIR, actor, {
+      kind: 'BREED',
+      recordId: breedId,
+      expectedVersion: Number(text(form, 'expectedVersion')),
+      bytes: new Uint8Array(await file.arrayBuffer()),
+      originalName: file.name,
+      altFa: text(form, 'altFa'),
+    });
+    refresh(breedId);
+    return { ok: true, message: 'تصویر نژاد ذخیره شد.' };
+  } catch (error) {
+    return failure(error);
+  }
 }
 
 export async function updateBreedProfileAction(_previous: BreedEditState, form: FormData): Promise<BreedEditState> {

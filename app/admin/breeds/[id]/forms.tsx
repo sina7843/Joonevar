@@ -4,7 +4,8 @@ import { startTransition, useActionState } from 'react';
 import { Card } from '../../../../src/ui/card.tsx';
 import { ActionRow, Button } from '../../../../src/ui/button.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { SelectField, TextAreaField, TextField } from '../../../../src/ui/field.tsx';
+import { ImageField, SelectField, TextAreaField, TextField } from '../../../../src/ui/field.tsx';
+import { RecordImage } from '../../../../src/ui/record-image.tsx';
 import { ReasonField } from '../../../../src/ui/decision.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import {
@@ -25,6 +26,7 @@ import {
 import {
   addMedicalClaimAction,
   archiveMedicalClaimAction,
+  attachBreedImageAction,
   changeBreedStatusAction,
   markBreedDuplicateAction,
   updateBreedProfileAction,
@@ -239,6 +241,29 @@ export function BreedStatusForm({
           ثبت وضعیت
         </Button>
       </form>
+    </Card>
+  );
+}
+
+/** DS ImageUploader for the breed's one photo; the alternative text is mandatory (RTO-025). */
+export function BreedImageForm({ breedId, version, current }: { breedId: string; version: number; current: { fileId: string; altFa: string | null } | null }) {
+  const [state, submit, pending] = useActionState(attachBreedImageAction, EMPTY);
+  return (
+    <Card>
+      <SectionHeader title="تصویر نژاد" size="sm" />
+      <div className="mt-lg space-y-lg">
+        {current ? <RecordImage variant="4x3" fileId={current.fileId} altFa={current.altFa} className="max-w-[320px]" /> : null}
+        <form action={submit} className="space-y-lg" data-testid="breed-image-form">
+          <input type="hidden" name="breedId" value={breedId} />
+          <input type="hidden" name="expectedVersion" value={version} />
+          <Result state={state} testId="breed-image-result" />
+          <ImageField label={current ? 'تصویر تازه' : 'تصویر'} name="image" maxBytes={5 * 1024 * 1024} shape="cover" required testId="breed-image-file" />
+          <TextField label="متن جایگزین تصویر" name="altFa" required maxLength={200} hint="آنچه در تصویر دیده می‌شود، برای کسی که آن را نمی‌بیند." data-testid="breed-image-alt" />
+          <Button type="submit" tone="secondary" disabled={pending} loading={pending} loadingLabel="در حال بارگذاری…" data-testid="save-breed-image">
+            ذخیره تصویر
+          </Button>
+        </form>
+      </div>
     </Card>
   );
 }

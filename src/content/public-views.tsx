@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { StoryHero } from '../ui/story-hero.tsx';
 import { ArticleCard } from '../ui/article-card.tsx';
 import { RichText } from './rich-text.tsx';
 import { RelatedColumn } from '../public/related-column.tsx';
@@ -20,7 +21,7 @@ import { EmptyState } from '../ui/states.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { Button, ButtonLink } from '../ui/button.tsx';
 import { Icon } from '../ui/icon.tsx';
-import { PageHeader } from '../ui/section-header.tsx';
+import { PageHeader, SectionHeader } from '../ui/section-header.tsx';
 import { RecordImage } from '../ui/record-image.tsx';
 import { SearchField } from '../ui/search-field.tsx';
 import { FilterChips } from '../ui/filter-bar.tsx';
@@ -89,7 +90,14 @@ export async function ContentList({ kind, searchParams }: { kind: PublicKind; se
     return base + (encoded ? '?' + encoded : '');
   };
   // P01 landing: the newest item leads as the feature card on the unfiltered first page.
-  const leadFirst = result.page === 1 && !term && categorySlug === null;
+  const landing = result.page === 1 && !term && categorySlug === null;
+  // DS story row (CMPA2-021, DEC-0235): the four newest turn in the hero, the next four stand beside it. With too
+  // few items for both, the newest leads the grid as before.
+  const storyRow = landing && result.items.length >= 6;
+  const stories = storyRow ? result.items.slice(0, 4) : [];
+  const featured = storyRow ? result.items.slice(4, 8) : [];
+  const gridItems = storyRow ? result.items.slice(8) : result.items;
+  const leadFirst = landing && !storyRow;
 
   return (
     <div className="space-y-s48 lg:space-y-s64">
@@ -152,8 +160,47 @@ export async function ContentList({ kind, searchParams }: { kind: PublicKind; se
             <h2 id="content-results-title" className="hz-visually-hidden">
               {fa(result.total) + ' مطلب'}
             </h2>
+            {storyRow ? (
+              <div className="hz-story-row">
+                <StoryHero
+                  label={'تازه‌ترین ' + KIND_PLURAL_FA[kind]}
+                  stories={stories.map((item) => ({
+                    href: base + '/' + item.slug,
+                    titleFa: item.titleFa,
+                    summaryFa: item.summaryFa,
+                    kindFa: KIND_FA[kind],
+                    readMinutes: item.readMinutes,
+                    imageFileId: item.imageFileId,
+                    imageAltFa: item.imageAltFa,
+                    testId: 'content-card-' + item.slug,
+                  }))}
+                />
+                {featured.length > 1 ? (
+                  <section className="hz-card hz-featured" aria-labelledby="featured-title" data-testid="featured-list">
+                    <SectionHeader size="sm" id="featured-title" title="منتخب همزیست" />
+                    <ul className="hz-featured__list mt-md">
+                      {featured.map((item) => (
+                        <li key={item.slug}>
+                          <ArticleCard
+                            horizontal
+                            href={base + '/' + item.slug}
+                            title={item.titleFa}
+                            tag={KIND_FA[kind]}
+                            image={{ fileId: item.imageFileId, altFa: item.imageAltFa }}
+                            date={item.publishAt}
+                            readMinutes={item.readMinutes}
+                            testId={'content-card-' + item.slug}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
+              </div>
+            ) : null}
+            {gridItems.length > 0 ? (
             <ul className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3" data-testid="content-results">
-              {result.items.map((item, index) => {
+              {gridItems.map((item, index) => {
                 const lead = leadFirst && index === 0;
                 return (
                   <li key={item.slug} className={lead ? 'md:col-span-2 lg:row-span-2' : undefined}>
@@ -165,6 +212,7 @@ export async function ContentList({ kind, searchParams }: { kind: PublicKind; se
                       category={item.categoryNameFa}
                       image={{ fileId: item.imageFileId, altFa: item.imageAltFa }}
                       date={item.publishAt}
+                      readMinutes={item.readMinutes}
                       feature={lead}
                       priority={index === 0}
                       testId={'content-card-' + item.slug}
@@ -173,6 +221,7 @@ export async function ContentList({ kind, searchParams }: { kind: PublicKind; se
                 );
               })}
             </ul>
+            ) : null}
             <Pagination
               page={result.page}
               pageSize={result.pageSize}
