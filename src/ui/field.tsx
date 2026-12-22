@@ -319,7 +319,7 @@ export function LocationField({
         )}
       </Field>
       {mapAvailable ? (
-        <button type="button" onClick={onPickOnMap} className="hz-link hz-link--standalone">
+        <button type="button" onClick={onPickOnMap} className="hz-btn hz-btn--ghost hz-btn--sm">
           <Icon name="mapPin" size="sm" />
           انتخاب موقعیت روی نقشه
         </button>

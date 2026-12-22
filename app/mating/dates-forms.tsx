@@ -89,12 +89,7 @@ export function RespondToDateForm({
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>{'پاسخ شما به نسخه ' + version.toLocaleString('fa-IR')}</span>
-        </h2>
-      </div>
+      <SectionHeader size="sm" title={'پاسخ شما به نسخه ' + version.toLocaleString('fa-IR')} />
       <p className="mt-md text-body-sm" data-testid="pending-date-value">
         تاریخ اعلام‌شده:{' '}
         {formatCivilDateFa(matedOn)}
