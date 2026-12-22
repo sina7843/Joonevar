@@ -5,6 +5,7 @@ import { Icon } from '../ui/icon.tsx';
 import { DesktopNav, FooterColumn, MobileMenu, type NavLink, type ResolvedNavGroup } from './site-nav.tsx';
 import { FOOTER_GROUPS, NAV_GROUPS, VERIFY_HREF, liveLinks } from './sections.ts';
 import { viewer } from './request.ts';
+import { ToastRegion } from '../ui/toast.tsx';
 import { db } from '../db/client.ts';
 import { readSetting } from '../settings/service.ts';
 
@@ -86,6 +87,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         <div className="hz-container py-xl lg:pb-s64 lg:pt-s40 has-[>.hz-home-stack]:!py-0">{children}</div>
       </main>
 
+      <ToastRegion />
       <footer className="hz-site-footer" data-testid="site-footer">
         <div className="hz-container">
           <div className="hz-site-footer__grid">

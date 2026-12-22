@@ -2,9 +2,10 @@
 
 import { useRef, useState } from 'react';
 import { Icon } from './icon.tsx';
+import { toast } from './toast.tsx';
 
 /**
- * DS *Identifier* › copy: `copy` → `check` for 2 s with a polite «کپی شد»; with
+ * DS *Identifier* › copy: `copy` → `check` for 2 s and the toast «شناسه کپی شد»; with
  * no clipboard permission it selects the id and says «شناسه را انتخاب و کپی کنید».
  */
 export function CopyButton({ value }: { value: string }) {
@@ -17,6 +18,7 @@ export function CopyButton({ value }: { value: string }) {
     try {
       await navigator.clipboard.writeText(value);
       setState('copied');
+      toast('شناسه کپی شد');
     } catch {
       const bdi = button.current?.parentElement?.querySelector('bdi');
       if (bdi) {
@@ -37,7 +39,8 @@ export function CopyButton({ value }: { value: string }) {
         <Icon name={state === 'copied' ? 'check' : 'copy'} size="sm" className={state === 'copied' ? 'text-status-success-text' : undefined} />
       </button>
       <span className="hz-visually-hidden" aria-live="polite">
-        {state === 'copied' ? 'کپی شد' : state === 'failed' ? 'شناسه را انتخاب و کپی کنید' : ''}
+        {/* «کپی شد» is the toast's (role=status); only the fallback is said here. */}
+        {state === 'failed' ? 'شناسه را انتخاب و کپی کنید' : ''}
       </span>
     </>
   );

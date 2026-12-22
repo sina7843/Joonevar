@@ -16,6 +16,7 @@ import { findProfile, findResidence } from '../identity/account.ts';
 import { signOutAction } from '../identity/sign-out-action.ts';
 import { listForActor, unreadCount as countUnread } from '../notifications/service.ts';
 import { BellPanel, type BellItem } from './bell-panel.tsx';
+import { ToastRegion } from './toast.tsx';
 import { ageState, associationQueues, countsByHref, geneticsQueues, reviewClock } from '../operations/service.ts';
 import { ageInDays } from './queue.tsx';
 
@@ -231,6 +232,7 @@ export async function PublicShell({
   return (
     <>
       <SkipLink />
+      <ToastRegion aboveBar />
       <div className="hz-app min-h-dvh">
         <aside className="hz-sidebar hz-sidebar--app" aria-label="ناوبری حساب">
           <div className="hz-sidebar__head">
@@ -403,6 +405,7 @@ export async function OpsShell({
   return (
     <>
       <SkipLink />
+      <ToastRegion />
       <div className={saved.collapsed ? 'hz-app hz-app--ops hz-app--rail min-h-dvh' : 'hz-app hz-app--ops min-h-dvh'}>
         <aside className={saved.collapsed ? 'hz-sidebar hz-sidebar--ops hz-sidebar--collapsed' : 'hz-sidebar hz-sidebar--ops'} aria-label={'ناوبری ' + env}>
           <div className="hz-sidebar__head">
