@@ -58,6 +58,24 @@ const AUDIT_TITLE_FA: Record<string, string> = {
   ANIMAL_MATING_PERMIT_ISSUED: 'مجوز رسمی جفت‌گیری صادر شد',
   ANIMAL_MATING_PERMIT_REVIEWED: 'پرونده مجوز جفت‌گیری بررسی شد',
   ANIMAL_MATING_DATE_CONFIRMED: 'تاریخ جفت‌گیری دوطرفه تأیید شد',
+  // Document and clinical events on the same record (KUSR-021).
+  ANIMAL_IDENTITY_VERIFIED: 'هویت رسمی حیوان نزد دامپزشک ثبت شد',
+  MICROCHIP_BOUND: 'میکروچیپ به این حیوان متصل شد',
+  MICROCHIP_CONFLICT_RECORDED: 'مغایرت میکروچیپ ثبت شد',
+  REGISTRATION_SHEET_ISSUED: 'برگه ثبتی صادر شد',
+  REGISTRATION_SHEET_BLOCKED: 'صدور برگه ثبتی متوقف ماند',
+  PEDIGREE_ISSUED: 'شجره‌نامه صادر شد',
+  PEDIGREE_ISSUANCE_BLOCKED: 'صدور شجره‌نامه متوقف ماند',
+  PEDIGREE_CORRECTION_NOTICED: 'نتیجه اصلاحی نسب پس از صدور ثبت شد',
+  ANIMAL_LIFE_EVENT_RECORDED: 'رویداد حیات حیوان ثبت شد',
+};
+
+/** Who made a history entry, in the words the owner reads — never another person's name (KUSR-021). */
+const ACTOR_FA: Record<string, string> = {
+  TRUSTED_VET: 'دامپزشک معتمد',
+  ASSOCIATION_OPERATOR: 'انجمن',
+  GENETICS_OPERATOR: 'مرکز ژنتیک',
+  SUPERADMIN: 'همزیست',
 };
 
 export default async function AnimalProfilePage({ params }: { params: Promise<{ id: string }> }) {
@@ -495,12 +513,20 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
                           <div className="hz-timeline__head">
                             <span className="hz-timeline__title">{AUDIT_TITLE_FA[row.action] ?? 'رویداد پرونده'}</span>
                           </div>
-                          <div className="hz-timeline__meta">{dateFa(row.occurredAt)}</div>
-                          <p className="hz-timeline__body">
-                            {row.action === 'ANIMAL_LINEAGE_RESOLVED'
-                              ? 'نسل از رکورد والدین بازمحاسبه شد.'
-                              : 'رویداد پرونده حیوان.'}
-                          </p>
+                          <div className="hz-timeline__meta">
+                            {(row.actorType === 'SYSTEM'
+                              ? 'همزیست'
+                              : row.actorAccountId === actor.accountId
+                                ? 'شما'
+                                : (ACTOR_FA[row.actorContext ?? ''] ?? 'طرف دیگر پرونده')) +
+                              '، ' +
+                              dateFa(row.occurredAt)}
+                          </div>
+                          {row.action === 'ANIMAL_LINEAGE_RESOLVED' ? (
+                            <p className="hz-timeline__body">نسل از رکورد والدین بازمحاسبه شد.</p>
+                          ) : row.reason ? (
+                            <p className="hz-timeline__body">{row.reason}</p>
+                          ) : null}
                         </div>
                       </li>
                     ))}
