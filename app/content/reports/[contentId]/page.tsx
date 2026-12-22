@@ -14,6 +14,7 @@ import { restrictionMessage } from '../../../../src/moderation/restrictions.ts';
 import { DECISION_FA, REASON_FA, REPORT_STATUS_FA, type ModerationDecision } from '../../../../src/moderation/model.ts';
 import { KIND_FA, KIND_PATH, PUBLIC_STATE_FA, STATUS_FA, formatInstantFa } from '../../../../src/content/model.ts';
 import { ReportDecisionForm } from '../../../../src/moderation/forms.tsx';
+import { ReportCard } from '../../../../src/ui/report-card.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,6 +47,11 @@ export default async function ContentReportDetailPage({ params }: { params: Prom
   // ponytail: position within the first 100 cases of the queue (its page ceiling), in queue order.
   const queue = open ? await openReportQueue(db(), guard.actor, { page: 1, pageSize: 100 }) : null;
   const position = queue ? deskPosition(queue.items.map((entry) => entry.contentId), item.id, (other) => '/content/reports/' + other) : null;
+  // The main reason first: the one most reports give (DS ReportCard «+ n دلیل دیگر»).
+  const reasonCounts = new Map<string, number>();
+  for (const report of data.open) reasonCounts.set(REASON_FA[report.reason], (reasonCounts.get(REASON_FA[report.reason]) ?? 0) + 1);
+  const reasonsByCount = [...reasonCounts].sort((a, b) => b[1] - a[1]).map(([reason]) => reason);
+  const newest = data.open.reduce<Date | null>((max, report) => (max === null || report.createdAt > max ? report.createdAt : max), null);
   // Reporter identities stay hidden from the content admin (DEC-0235): numbered, oldest first.
   const reporterNumber = new Map([...data.open].reverse().map((report, index) => [report.id, index + 1]));
   return (
@@ -113,6 +119,22 @@ export default async function ContentReportDetailPage({ params }: { params: Prom
           </Alert>
         ) : null}
 
+        {/* K16 head: the reported item and a summary of its reports (DS ReportCard, KOPS-030). */}
+        {open ? (
+          <ReportCard
+            kind="CONTENT"
+            testId="report-summary"
+            status={{ tone: 'info', label: 'در انتظار بررسی' }}
+            title={item.titleFa}
+            href={'/content/' + item.id}
+            meta={KIND_FA[item.kind] + '، ' + data.authorName}
+            reasons={reasonsByCount}
+            excerpt={item.summaryFa || null}
+            count={data.open.length}
+            latestFa={newest ? formatInstantFa(newest) : null}
+          />
+        ) : null}
+
         <Panel title="گزارش‌ها" count={fa(data.open.length)} aside="هویت گزارش‌دهندگان در این صفحه نمی‌آید">
           {data.open.length === 0 ? (
             <EmptyState title="گزارش بازی برای این محتوا نیست" description="تصمیم‌های قبلی پایین همین صفحه آمده‌اند." />
@@ -122,7 +144,7 @@ export default async function ContentReportDetailPage({ params }: { params: Prom
                 <li key={report.id} className="hz-kv__row" data-testid="open-report">
                   <span className="hz-kv__key">
                     <b className="block">{'گزارش‌دهنده ' + fa(reporterNumber.get(report.id) ?? 0)}</b>
-                    {formatInstantFa(report.createdAt) + (report.contentRevision ? ' · روی نسخه ' + fa(report.contentRevision) : '')}
+                    {formatInstantFa(report.createdAt) + (report.contentRevision ? '، روی نسخه ' + fa(report.contentRevision) : '')}
                   </span>
                   <span className="hz-kv__value">
                     <span className="hz-tag hz-tag--neutral">{REASON_FA[report.reason]}</span>
