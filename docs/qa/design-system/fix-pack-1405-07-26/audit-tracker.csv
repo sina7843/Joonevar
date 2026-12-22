@@ -394,7 +394,7 @@ SHL-027,T28,2,low,code,SHL,,جزئیات منوی موبایل سایت,GroupedN
 SHL-028,T28,2,low,code,SHL,,سمت باز شدن Drawerهای ناوبری — تناقض در خود طراحی,Drawer ناوبری SiteShell و OpsShell (<1024 / <768),,,
 CMPA1-021,T22,3,medium,code,CMPA1,,کامپوننت مشترک ArticleCard نیست؛ markup در ۶ فایل تکرار شده و ReadTime هیچ‌جا نیست,ArticleCard,,,
 CMPA2-035,T22,3,medium,code,CMPA2,,KeyValueList: حدود ۴۵ `<dl>` دستی؛ چند جا با grid محلی و بدون حالت خالی DS,KeyValueList,,,
-CMPB-055,T22,3,medium,code,CMPB,,PriceDisplay · کامپوننت `Price` و `formatToman` ساخته نشده‌اند و قیمت‌ها در هر صفحه دستی ساخته می‌شوند,همهٔ نمایش‌های پول,,,
+CMPB-055,T22,3,medium,code,CMPB,,PriceDisplay · کامپوننت `Price` و `formatToman` ساخته نشده‌اند و قیمت‌ها در هر صفحه دستی ساخته می‌شوند,همهٔ نمایش‌های پول,FIXED,,"Price (src/ui/price.tsx, .hz-price): amount + «تومان», optional «از» and mode, unset in words; ListingPrice, ProductCard and the product offers use it; formatToman (unset.tsx) is the text formatter"
 CMPB-089,T22,3,medium,code,CMPB,,PageHeader · ده صفحهٔ PublicShell به‌جای PageHeader فقط `h1` ساده دارند,PageHeader در PublicShell,FIXED,DEC-0255,سربرگ پیش‌فرض PublicShell اکنون PageHeader است (ده صفحه بی‌header)
 CMPB-092,T22,3,medium,code,CMPB,,Pagination · صفحه‌بندی محلی در شش صفحه به‌جای کامپوننت,Pagination (نمونه‌های محلی),FIXED,DEC-0255,آخرین صفحه‌بندی محلی (/search) به کامپوننت Pagination رفت
 CMPB-095,T22,3,medium,code,CMPB,,SectionHeader · ۱۴۵ نسخهٔ دستی از markup در ۵۶ فایل,SectionHeader (look-alike محلی),FIXED,DEC-0255,۱۳۸ نسخه دستی SectionHeader در ۶۶ فایل به کامپوننت رفت؛ یک مورد با ساختار ویژه ماند

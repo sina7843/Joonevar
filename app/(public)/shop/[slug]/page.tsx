@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Price } from '../../../../src/ui/price.tsx';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { db } from '../../../../src/db/client.ts';
@@ -176,9 +177,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
                         </div>
                       </div>
                       <div className="flex flex-col items-end gap-xs">
-                        <div className="hz-price">
-                          <span className="hz-price__amount">{fa(offer.priceToman)}</span> <span className="hz-price__unit">تومان</span>
-                        </div>
+                        <Price toman={offer.priceToman} />
                         <StockBadge available={offer.available} size="sm" />
                       </div>
                     </div>

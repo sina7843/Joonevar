@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Icon } from '../../../src/ui/icon.tsx';
+import { Price } from '../../../src/ui/price.tsx';
 import { RecordImage } from '../../../src/ui/record-image.tsx';
 import type { ShopCard } from '../../../src/commerce/shop-discovery.ts';
 
@@ -38,16 +39,7 @@ export function ProductCard({ item }: { item: ShopCard }) {
         ) : (
           <span className="hz-rating hz-rating--none">هنوز نظری ثبت نشده</span>
         )}
-        <div className={item.fromPriceToman === null ? 'hz-price hz-price--unset' : 'hz-price'} data-testid={'shop-price-' + item.id}>
-          {item.fromPriceToman === null ? (
-            <span className="hz-price__amount">تعیین‌نشده</span>
-          ) : (
-            <>
-              <span className="hz-price__from">از</span> <span className="hz-price__amount">{fa(item.fromPriceToman)}</span>{' '}
-              <span className="hz-price__unit">تومان</span>
-            </>
-          )}
-        </div>
+        <Price toman={item.fromPriceToman} from testId={'shop-price-' + item.id} />
         {/* DS ProductCard: in stock is the norm and says nothing; only low or out of stock is shown. */}
         {item.available <= 0 ? (
           <StockBadge available={0} size="sm" />

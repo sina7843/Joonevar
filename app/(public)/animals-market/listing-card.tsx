@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Icon } from '../../../src/ui/icon.tsx';
 import { RecordImage } from '../../../src/ui/record-image.tsx';
+import { Price } from '../../../src/ui/price.tsx';
 import { StatusBadge } from '../../../src/ui/status.tsx';
 import type { PublicListingCard } from '../../../src/marketplace/public-listings.ts';
 import { PROMOTED_LABEL_FA } from '../../../src/marketplace/discovery-model.ts';
@@ -17,20 +18,7 @@ const SEX_FA: Record<string, string> = { MALE: 'نر', FEMALE: 'ماده' };
 export function ListingPrice({ mode, amount, size = 'md', testId }: { mode: string | null; amount: bigint | null; size?: 'sm' | 'md' | 'lg'; testId?: string }) {
   // Decision 7g: always the amount + «قابل مذاکره» (`mode` is kept for old callers).
   void mode;
-  const cls = 'hz-price' + (size === 'md' ? '' : ' hz-price--' + size);
-  if (amount === null) {
-    return (
-      <div className={cls + ' hz-price--unset'} data-testid={testId}>
-        <span className="hz-price__amount">قیمت ثبت نشده</span>
-      </div>
-    );
-  }
-  return (
-    <div className={cls} data-testid={testId}>
-      <span className="hz-price__amount">{fa(amount)}</span> <span className="hz-price__unit">تومان</span>{' '}
-      <span className="hz-price__mode">قابل مذاکره</span>
-    </div>
-  );
+  return <Price toman={amount} modeFa="قابل مذاکره" unsetFa="قیمت ثبت نشده" size={size} testId={testId} />;
 }
 
 /** DS *ListingCard* (`.hz-listing`): 4:3 photo, title, breed/sex, price, city, seller kind. */
