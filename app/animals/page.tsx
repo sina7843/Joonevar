@@ -6,6 +6,8 @@ import { EmptyState } from '../../src/ui/states.tsx';
 import { ButtonLink, StickyActionBar } from '../../src/ui/button.tsx';
 import { PageHeader } from '../../src/ui/section-header.tsx';
 import { Identifier, StatusBadge } from '../../src/ui/status.tsx';
+import { RecordList, type RawSearch } from '../../src/ui/record-list.tsx';
+import { familyOfRow } from '../../src/ui/record-list-model.ts';
 import { db } from '../../src/db/client.ts';
 import { listAnimals } from '../../src/animals/service.ts';
 import { referenceBreeds } from '../../src/db/schema/core.ts';
@@ -15,11 +17,12 @@ export const dynamic = 'force-dynamic';
 const fa = (n: number) => n.toLocaleString('fa-IR');
 
 /** The owner's animals (P05, tiles). Each tile links to its own independent file (§10). */
-export default async function AnimalsPage() {
+export default async function AnimalsPage({ searchParams }: { searchParams: Promise<RawSearch> }) {
   const guard = await guardRoute('/animals');
   if (!guard.ok) return <AccessDenied error={guard.denied} />;
 
   const animals = await listAnimals(db(), guard.actor);
+  const search = await searchParams;
   const breeds = await db().select().from(referenceBreeds);
   const drafts = animals.filter((animal) => animal.status !== 'REGISTERED').length;
 
@@ -51,51 +54,55 @@ export default async function AnimalsPage() {
           action={<ButtonLink href="/animals/new">ثبت حیوان هم‌زیست</ButtonLink>}
         />
       ) : (
-        <ul className="grid grid-cols-2 gap-md md:grid-cols-3 md:gap-lg lg:grid-cols-4" aria-label="حیوان‌های من">
-          {animals.map((animal) => {
-            const registered = animal.status === 'REGISTERED';
-            const name = animal.name ?? 'بدون نام';
-            return (
-              <li key={animal.id} className="min-w-0">
-                <Link
-                  href={registered ? '/animals/' + animal.id : '/animals/' + animal.id + '/edit'}
-                  className="hz-animal-tile hz-card--interactive h-full"
-                >
-                  <div className="hz-media hz-media--4x3">
-                    {animal.photoFileId ? (
-                      // Private photo: only through the authorised file route.
-                      <img
-                        src={'/api/files/' + animal.photoFileId}
-                        alt={'تصویر ' + name}
-                        loading="lazy"
-                        width={800}
-                        height={600}
-                      />
-                    ) : (
-                      <div className="hz-media__empty">
-                        <img src="/brand/logo/symbol.svg" alt="" />
-                        <span className="hz-media__alt">تصویر ثبت نشده</span>
+        <RecordList path="/animals" search={search} label="حیوان‌ها" rows={animals} pageSize={24} familyOf={(animal) => familyOfRow(animal.status)}>
+          {(items) => (
+            <ul className="grid grid-cols-2 gap-md md:grid-cols-3 md:gap-lg lg:grid-cols-4" aria-label="حیوان‌های من">
+              {items.map((animal) => {
+                const registered = animal.status === 'REGISTERED';
+                const name = animal.name ?? 'بدون نام';
+                return (
+                  <li key={animal.id} className="min-w-0">
+                    <Link
+                      href={registered ? '/animals/' + animal.id : '/animals/' + animal.id + '/edit'}
+                      className="hz-animal-tile hz-card--interactive h-full"
+                    >
+                      <div className="hz-media hz-media--4x3">
+                        {animal.photoFileId ? (
+                          // Private photo: only through the authorised file route.
+                          <img
+                            src={'/api/files/' + animal.photoFileId}
+                            alt={'تصویر ' + name}
+                            loading="lazy"
+                            width={800}
+                            height={600}
+                          />
+                        ) : (
+                          <div className="hz-media__empty">
+                            <img src="/brand/logo/symbol.svg" alt="" />
+                            <span className="hz-media__alt">تصویر ثبت نشده</span>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                  <div className="hz-animal-tile__body">
-                    <div className="flex flex-wrap items-center justify-between gap-sm">
-                      <span className="hz-animal__name">{name}</span>
-                      {/* A registered animal is the norm; only a draft says so (KUSR-049). */}
-                      {registered ? null : <StatusBadge status={animal.status} size="sm" />}
-                    </div>
-                    <span className="hz-animal__meta">
-                      {[breeds.find((breed) => breed.id === animal.breedId)?.nameFa, animal.sex === 'MALE' ? 'نر' : animal.sex === 'FEMALE' ? 'ماده' : null].filter(Boolean).join('، ') || 'نژاد و جنس هنوز ثبت نشده'}
-                    </span>
-                    <span className="hz-animal__meta">
-                      {animal.petId ? <Identifier label="شناسه:" value={animal.petId} /> : 'شناسه: —'}
-                    </span>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                      <div className="hz-animal-tile__body">
+                        <div className="flex flex-wrap items-center justify-between gap-sm">
+                          <span className="hz-animal__name">{name}</span>
+                          {/* A registered animal is the norm; only a draft says so (KUSR-049). */}
+                          {registered ? null : <StatusBadge status={animal.status} size="sm" />}
+                        </div>
+                        <span className="hz-animal__meta">
+                          {[breeds.find((breed) => breed.id === animal.breedId)?.nameFa, animal.sex === 'MALE' ? 'نر' : animal.sex === 'FEMALE' ? 'ماده' : null].filter(Boolean).join('، ') || 'نژاد و جنس هنوز ثبت نشده'}
+                        </span>
+                        <span className="hz-animal__meta">
+                          {animal.petId ? <Identifier label="شناسه:" value={animal.petId} /> : 'شناسه: —'}
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </RecordList>
       )}
       {animals.length > 0 ? (
         // The main action stays reachable on phones (DS StickyActionBar, KUSR-049).

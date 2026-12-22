@@ -20,10 +20,19 @@ import { cancelOrderAction, moveAsBuyerAction, retryOrderPaymentAction } from '.
 import { ReturnRequestForm } from '../../../../src/commerce/finance-forms.tsx';
 import { requestReturnAction } from '../finance-actions.ts';
 import { RETURN_RULE_FA, type ReturnRule } from '../../../../src/commerce/fulfilment-model.ts';
+import { CaseHistory, whenFa } from '../../../../src/ui/desk.tsx';
+import { historyFromAudit, memberSteps } from '../../../assoc/audit-history.ts';
 
 export const dynamic = 'force-dynamic';
 
 const fa = (value: number | bigint): string => value.toLocaleString('fa-IR');
+
+/** What each recorded step of the order itself is called on its timeline (CMPB-102); each shop's steps stay on its sub-order. */
+const ORDER_STEP_FA: Readonly<Record<string, string>> = {
+  COMMERCE_ORDER_PLACED: 'سفارش ثبت شد',
+  COMMERCE_ORDER_PAID: 'پرداخت تأیید شد',
+  COMMERCE_ORDER_CANCELLED: 'سفارش لغو شد',
+};
 
 /**
  * One order, with each shop's part shown separately — PROMPT-010. P06 record
@@ -61,6 +70,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
     throw error;
   }
   const { order, parts } = view;
+  // orderForBuyer has authorized this order, so its steps are the buyer's to read.
+  const orderSteps = await memberSteps('COMMERCE_ORDER', order.id);
   const histories = await Promise.all(
     parts.map(
       async (part) => [part.subOrder.id, await subOrderHistory(db(), guard.actor, part.subOrder.id)] as const,
@@ -151,6 +162,13 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               {[order.provinceFa, order.cityFa].filter(Boolean).join('، ')} {order.addressFa}
               {order.postalCode ? ' — کد پستی ' + order.postalCode : ''}
             </p>
+          </Card>
+
+          <Card variant="compact">
+            <SectionHeader size="sm" title="تاریخچه پرونده" />
+            <div className="mt-md" data-testid="order-history">
+              <CaseHistory entries={historyFromAudit(orderSteps, ORDER_STEP_FA, pending)} />
+            </div>
           </Card>
         </aside>
 
@@ -245,14 +263,18 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
               <details className="hz-accordion__item">
                 <summary className="hz-link hz-link--standalone cursor-pointer text-text-secondary">سابقه این زیرسفارش</summary>
-                <ol className="mt-sm space-y-2xs text-caption" data-testid={'suborder-history-' + part.subOrder.id}>
-                  {(historyOf.get(part.subOrder.id) ?? []).map((event) => (
-                    <li key={event.id}>
-                      {event.createdAt.toLocaleString('fa-IR')} — {SUB_ORDER_STATUS_FA[event.toStatus as SubOrderStatus]}
-                      {event.reasonFa ? ' — ' + event.reasonFa : ''}
-                    </li>
-                  ))}
-                </ol>
+                <div className="mt-md" data-testid={'suborder-history-' + part.subOrder.id}>
+                  <CaseHistory
+                    label="سابقه این زیرسفارش"
+                    entries={[...(historyOf.get(part.subOrder.id) ?? [])].reverse().map((event) => ({
+                      id: event.id,
+                      title: SUB_ORDER_STATUS_FA[event.toStatus as SubOrderStatus],
+                      whenFa: whenFa(event.createdAt),
+                      at: event.createdAt,
+                      body: event.reasonFa ?? undefined,
+                    }))}
+                  />
+                </div>
               </details>
             </section>
           ))}

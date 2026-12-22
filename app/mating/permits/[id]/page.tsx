@@ -7,7 +7,7 @@ import { AppError } from '../../../../src/domain/errors.ts';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { ActionOwner, Identifier, StatusBadge, type ActionOwnerKind } from '../../../../src/ui/status.tsx';
+import { ActionOwner, Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
 import { NeedsCorrectionState } from '../../../../src/ui/states.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { readMoney } from '../../../../src/settings/service.ts';
@@ -32,8 +32,23 @@ import { NO_BASIS_NOTE_FA } from '../../../../src/mating/cooldown.ts';
 import { AllocationRuleForm, ConfirmPartyForm, PayPermitForm, SubmitPermitForm } from '../../forms.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
+import { CaseHistory } from '../../../../src/ui/desk.tsx';
+import { historyFromAudit, memberSteps } from '../../../assoc/audit-history.ts';
+import { permitOwner } from '../owner.ts';
 
 export const dynamic = 'force-dynamic';
+
+/** What each recorded step of a permit case is called on its timeline (CMPB-102). */
+const PERMIT_STEP_FA: Readonly<Record<string, string>> = {
+  MATING_PERMIT_STARTED: 'پرونده شروع شد',
+  MATING_PERMIT_CONFIRMED: 'طرف مقابل تأیید کرد',
+  MATING_PERMIT_DECLINED: 'طرف مقابل رد کرد',
+  MATING_PERMIT_RULE_SAVED: 'توافق تقسیم ثبت شد',
+  MATING_PERMIT_PAYMENT_VERIFIED: 'پرداخت تأیید شد',
+  MATING_PERMIT_SUBMITTED: 'برای بررسی ارسال شد',
+  MATING_PERMIT_REVIEWED: 'انجمن تصمیم گرفت',
+  MATING_PERMIT_ISSUED: 'مجوز صادر شد',
+};
 
 const EDITABLE = ['DRAFT', 'AWAITING_COUNTERPARTY', 'AWAITING_PAYMENT', 'NEEDS_CORRECTION'];
 
@@ -61,28 +76,19 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
     throw error;
   }
 
-  const [view, readiness, batch, fee, cooldown] = await Promise.all([
+  // permitForParty has authorized this case, so its steps are both parties' to read.
+  const [view, readiness, batch, fee, cooldown, steps] = await Promise.all([
     permitView(db(), permit),
     permitReadiness(db(), permit),
     permitBatch(db(), permit),
     readMoney(db(), PERMIT_FEE_KEY),
     cooldownAdvisory(db(), permit),
+    memberSteps('MATING_CASE', permit.id),
   ]);
   const feeLabel = formatTomanFa(fee);
 
   const isInitiator = permit.initiatorAccountId === guard.actor.accountId;
-  const permitOwner: ActionOwnerKind | null =
-    permit.status === 'UNDER_REVIEW'
-      ? 'ASSOCIATION'
-      : permit.status === 'AWAITING_COUNTERPARTY'
-        ? isInitiator
-          ? 'COUNTERPARTY'
-          : 'USER'
-        : permit.status === 'ISSUED' || permit.status === 'REJECTED'
-          ? null
-          : isInitiator
-            ? 'USER'
-            : 'COUNTERPARTY';
+  const owner = permitOwner(permit, guard.actor.accountId);
   const awaitingMyConfirmation =
     permit.status === 'AWAITING_COUNTERPARTY' && permit.counterpartyAccountId === guard.actor.accountId;
   const shareOf = (side: AllocationSide) => view.shares.find((row) => row.side === side) ?? null;
@@ -115,9 +121,9 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
           </div>
 
           {/* P06: who moves next, from the case state (RTU-011); a closed case names nobody. */}
-          {permitOwner ? (
+          {owner ? (
             <div className="mt-lg" data-testid="permit-owner">
-              <ActionOwner owner={permitOwner} />
+              <ActionOwner owner={owner} />
             </div>
           ) : null}
           {permit.permitNo ? (
@@ -327,6 +333,13 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
             <p className="mt-sm text-caption text-text-secondary">{PRE_BIRTH_RULE_NOTE_FA}</p>
           </Card>
         ) : null}
+
+        <Card>
+          <SectionHeader title="تاریخچه پرونده" size="sm" />
+          <div className="mt-md" data-testid="permit-history">
+            <CaseHistory entries={historyFromAudit(steps, PERMIT_STEP_FA, owner !== null)} />
+          </div>
+        </Card>
       </div>
     </PublicShell>
   );

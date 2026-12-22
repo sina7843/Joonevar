@@ -19,8 +19,20 @@ import { configuredMoney, formatTomanFa, tomanFromColumn } from '../../../src/do
 import { CancelSheetPaymentForm, PaySheetBatchForm, RetryIssuanceForm } from './batch-forms.tsx';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
 import { SectionHeader } from '../../../src/ui/section-header.tsx';
+import { CaseHistory, whenFa, type HistoryEntry } from '../../../src/ui/desk.tsx';
+import { historyFromAudit, memberSteps } from '../../assoc/audit-history.ts';
 
 export const dynamic = 'force-dynamic';
+
+/** What each recorded step of this request is called on its timeline (CMPB-102). */
+const SHEET_STEP_FA: Readonly<Record<string, string>> = {
+  PAYMENT_BATCH_CREATED: 'درخواست ثبت شد',
+  PAYMENT_ATTEMPT_STARTED: 'پرداخت شروع شد',
+  PAYMENT_FAILED: 'پرداخت ناموفق بود',
+  PAYMENT_CANCELLED: 'پرداخت لغو شد',
+  PAYMENT_VERIFIED: 'پرداخت تأیید شد',
+  REGISTRATION_SHEET_ISSUANCE_RETRIED: 'صدور دوباره بررسی شد',
+};
 
 const STATE_FA = {
   AWAITING_PAYMENT: 'در انتظار پرداخت',
@@ -48,11 +60,12 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
     return <RecordNotFound error={notFoundError('درخواست برگه ثبتی پیدا نشد.')} />;
   }
 
-  const [items, lines, total, attempt] = await Promise.all([
+  const [items, lines, total, attempt, steps] = await Promise.all([
     itemsOfBatch(db(), batch.id),
     batchItems(db(), batch.id),
     batchTotalToman(db(), batch.id),
     latestAttempt(db(), batch.id),
+    memberSteps('PAYMENT_BATCH', batch.id),
   ]);
 
   // The selection lives on the money lines before the payment and on the sheet
@@ -74,6 +87,15 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
     : [];
 
   const blocked = items.filter((i) => i.state === 'BLOCKED');
+  // Payment steps come from the audit; what happened to each animal comes from its own sheet or blocked item.
+  const nameOf = (animalId: string) => animalRows.find((a) => a.id === animalId)?.name ?? 'بدون نام';
+  const history: HistoryEntry[] = [
+    ...historyFromAudit(steps, SHEET_STEP_FA, false),
+    ...sheets
+      .filter((sheet) => sheet.batchId === batch.id)
+      .map((sheet) => ({ id: sheet.id, title: 'برگه ثبتی ' + nameOf(sheet.animalId) + ' صادر شد', whenFa: whenFa(sheet.issuedAt), at: sheet.issuedAt })),
+    ...blocked.map((item) => ({ id: item.id, title: 'صدور برای ' + nameOf(item.animalId) + ' متوقف شد', whenFa: whenFa(item.updatedAt), at: item.updatedAt })),
+  ].sort((a, b) => b.at!.getTime() - a.at!.getTime());
   const payable =
     batch.status === 'DRAFT' ||
     batch.status === 'AWAITING_PAYMENT' ||
@@ -194,6 +216,13 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
             <span data-testid="sheet-parentage-note">{SAMPLE_TAKEN_NOTE_FA}</span>
           </Alert>
         ) : null}
+
+        <Card>
+          <SectionHeader title="تاریخچه پرونده" size="sm" />
+          <div className="mt-md" data-testid="sheet-history">
+            <CaseHistory entries={history} />
+          </div>
+        </Card>
       </div>
     </PublicShell>
   );

@@ -19,6 +19,8 @@ export function Card({
   variant = 'default',
   as: Tag = 'section',
   id,
+  href,
+  testId,
 }: {
   children: ReactNode;
   className?: string;
@@ -26,12 +28,32 @@ export function Card({
   as?: 'section' | 'article' | 'div';
   /** Target of an in-page link. */
   id?: string;
+  /** The interactive card: the whole card is this one link, so it holds no other control. */
+  href?: string;
+  testId?: string;
 }) {
+  const classes = ['hz-card', variant === 'default' ? '' : 'hz-card--' + variant, href ? 'hz-card--interactive' : '', className].filter(Boolean).join(' ');
+  if (href)
+    return (
+      <Link id={id} href={href} className={classes} data-testid={testId}>
+        {children}
+      </Link>
+    );
   return (
-    <Tag id={id} className={['hz-card', variant === 'default' ? '' : 'hz-card--' + variant, className].join(' ').trim()}>
+    <Tag id={id} className={classes} data-testid={testId}>
       {children}
     </Tag>
   );
+}
+
+/** The padded part of a `flush` card (`.hz-card__section`). */
+export function CardSection({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={('hz-card__section ' + className).trim()}>{children}</div>;
+}
+
+/** The last row of a card, above its own hairline (`.hz-card__footer`). */
+export function CardFooter({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={('hz-card__footer ' + className).trim()}>{children}</div>;
 }
 
 /**
@@ -49,16 +71,20 @@ export function CardHeader({
   subtitle,
   badge,
   action,
+  level = 3,
 }: {
   title: string;
   subtitle?: ReactNode;
   badge?: CardStatus;
   action?: ReactNode;
+  /** The heading level follows the page outline, not the size. */
+  level?: 2 | 3 | 4;
 }) {
+  const Title = ('h' + level) as 'h2' | 'h3' | 'h4';
   return (
     <div className="hz-card__header">
       <div className="min-w-0">
-        <h3 className="hz-card__title">{title}</h3>
+        <Title className="hz-card__title">{title}</Title>
         {subtitle ? <div className="mt-2xs text-caption text-text-secondary">{subtitle}</div> : null}
       </div>
       {badge ? <CardStatusBadge status={badge} /> : null}
@@ -233,7 +259,7 @@ export function ServiceCard({
   void icon;
   const Title = heading;
   return (
-    <Link href={href} className="hz-card hz-card--interactive hz-service-card h-full" data-testid={testId}>
+    <Card href={href} className="hz-service-card h-full" testId={testId}>
       <div className="hz-service">
         <Title className="hz-service__title">
           {label}
@@ -242,14 +268,14 @@ export function ServiceCard({
         <p className="hz-service__desc">{description}</p>
       </div>
       {price !== undefined ? (
-        <div className="hz-card__footer">
+        <CardFooter>
           <span className={price === null ? 'hz-service__price hz-service__price--unset' : 'hz-service__price'}>
             {price ?? 'تعیین‌نشده'}
           </span>
           {/* An unset tariff says what it means (CMPB-067). */}
           {price === null ? <span className="hz-caption">تا ثبت تعرفه، پرداخت این خدمت باز نمی‌شود.</span> : null}
-        </div>
+        </CardFooter>
       ) : null}
-    </Link>
+    </Card>
   );
 }

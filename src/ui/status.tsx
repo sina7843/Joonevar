@@ -64,7 +64,7 @@ export function Identifier({ value, label, copy = false }: { value: string; labe
  */
 export type ActionOwnerKind = 'USER' | 'VET' | 'ASSOCIATION' | 'GENETICS_CENTRE' | 'COUNTERPARTY' | 'SYSTEM';
 
-const OWNER_FA: Record<ActionOwnerKind, string> = {
+export const OWNER_FA: Record<ActionOwnerKind, string> = {
   USER: 'شما',
   VET: 'دامپزشک معتمد',
   ASSOCIATION: 'انجمن',

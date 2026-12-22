@@ -4,6 +4,7 @@ import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
 import { KeyValueList } from './key-value.tsx';
 import { Identifier } from './status.tsx';
+import { CardFooter } from './card.tsx';
 
 export type IssuedDocumentKind = 'REGISTRATION_SHEET' | 'PEDIGREE' | 'MATING_PERMIT' | 'PUPPY_CARD';
 
@@ -62,7 +63,7 @@ export function DocumentCard({
         ]}
       />
       {note ? <p className="hz-document__note mt-sm">{note}</p> : null}
-      <div className="hz-card__footer">
+      <CardFooter>
         <a className="hz-btn hz-btn--secondary hz-btn--sm" href={pdfHref} data-testid={testId ? testId + '-pdf' : undefined}>
           <Icon name="downloadSimple" size="xs" />
           دریافت PDF
@@ -76,7 +77,7 @@ export function DocumentCard({
             مشاهده سند
           </Link>
         ) : null}
-      </div>
+      </CardFooter>
     </article>
   );
 }

@@ -4,6 +4,9 @@ import { AccessDenied } from '../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../src/ui/shell.tsx';
 import { EmptyState } from '../../src/ui/states.tsx';
 import { PageHeader } from '../../src/ui/section-header.tsx';
+import { Pagination } from '../../src/ui/pagination.tsx';
+import { param } from '../../src/ui/queue-head.tsx';
+import type { RawSearch } from '../../src/ui/record-list.tsx';
 import { db } from '../../src/db/client.ts';
 import { listForActor, unreadCount } from '../../src/notifications/service.ts';
 import { formatCivilDateFa, todayCivil } from '../../src/domain/calendar.ts';
@@ -17,13 +20,15 @@ export const dynamic = 'force-dynamic';
  * the server (`/notifications/[id]`), so it is marked read and the reader lands
  * on the stored resume route of the same case; the target page re-authorizes.
  */
-export default async function NotificationsPage() {
+export default async function NotificationsPage({ searchParams }: { searchParams: Promise<RawSearch> }) {
   const guard = await guardRoute('/notifications');
   if (!guard.ok) return <AccessDenied error={guard.denied} />;
   const { actor } = guard;
 
+  // A malformed or absurd page in the URL is the first one, not an error.
+  const asked = Number(param((await searchParams).page));
   const [page, unread] = await Promise.all([
-    listForActor(db(), actor, { page: 1, pageSize: 20 }),
+    listForActor(db(), actor, { page: Number.isInteger(asked) && asked >= 1 && asked <= 10_000 ? asked : 1, pageSize: 20 }),
     unreadCount(db(), actor),
   ]);
 
@@ -44,7 +49,7 @@ export default async function NotificationsPage() {
         />
       }
     >
-      {page.items.length === 0 ? (
+      {page.total === 0 ? (
         <EmptyState
           title={'اعلانی ندارید (تا ' + formatCivilDateFa(todayCivil()) + ')'}
           description="اعلان‌های مربوط به درخواست‌ها، بررسی‌ها و اسناد شما در این بخش نمایش داده می‌شوند و به همان پرونده برمی‌گردند."
@@ -79,6 +84,16 @@ export default async function NotificationsPage() {
           </ul>
         </div>
       )}
+      {page.totalPages > 1 ? (
+        <Pagination
+          label="صفحه‌بندی اعلان‌ها"
+          page={page.page}
+          pageSize={page.pageSize}
+          total={page.total}
+          totalPages={page.totalPages}
+          hrefFor={(target) => (target > 1 ? '/notifications?page=' + target : '/notifications')}
+        />
+      ) : null}
     </PublicShell>
   );
 }

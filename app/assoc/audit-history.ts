@@ -45,6 +45,11 @@ export async function auditSteps(targetType: string, targetId: string, limit = 5
   });
 }
 
+/** The same rows for a member's own record: no staff name and no internal version number. The page authorizes the record first. */
+export async function memberSteps(targetType: string, targetId: string): Promise<AuditStep[]> {
+  return (await auditSteps(targetType, targetId)).map((step) => ({ ...step, actorName: null, version: null }));
+}
+
 /** «{who}، {when}» — the timeline meta line. */
 export const stepMeta = (step: AuditStep): string =>
   [step.system ? 'همزیست' : step.actorName, whenFa(step.at)].filter(Boolean).join('، ');

@@ -80,8 +80,9 @@ const tomanFa = (value: bigint | null) => (value === null ? 'تعیین‌نشد
  * One deal thread — PROMPT-005. K17 (P12 conversation): the advert strip, the
  * thread with its composer in the main column, and the deal itself — status,
  * the one next move, price, handover, cancellation and arbitration — in the
- * side column (P06 status card). Below 1024 the status card comes first, then
- * the thread, then the rest of the deal.
+ * side column (P06 status card). Below 1024 the thread is the screen: its own
+ * top bar, a strip that leads to the status card, the composer held at the
+ * bottom while the thread is in view, then the status card and the rest.
  *
  * Both sides read the same page from their own side of it. What changes is not
  * the layout but what the server put in the view: the counterpart's telephone
@@ -147,8 +148,25 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
       actor={guard.actor}
       title="گفت‌وگوی خرید"
       pathname="/account/purchases"
+      thread={{
+        back: { href: '/account/purchases', label: 'بازگشت به درخواست‌های خرید' },
+        title: role === 'BUYER' ? 'فروشنده' : role === 'SELLER' ? 'خریدار' : 'نمای ناظر',
+        sub: thread.listingTitleFa,
+        context: (
+          <a href="#deal" className="hz-hide-lg flex items-center gap-md border-b border-border-default bg-bg-surface px-lg py-sm text-text-primary no-underline" data-testid="thread-context">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-label-sm">{thread.listingTitleFa}</span>
+              <span className="hz-caption text-text-secondary">
+                {inquiry.finalPriceToman !== null ? 'قیمت نهایی ' + tomanFa(inquiry.finalPriceToman) : 'قیمت آگهی ' + tomanFa(thread.listPriceToman)}
+              </span>
+              <span className="hz-caption text-text-brand">وضعیت و اقدام</span>
+            </span>
+            <StatusBadge status={status === 'CONVERTED' ? 'RESERVED' : status} size="sm" />
+          </a>
+        ),
+      }}
       header={
-        <div>
+        <div className="hz-show-lg">
           <PageHeader
             crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/purchases', name: 'درخواست‌های خرید' }, { name: thread.listingTitleFa }]}
             title="گفت‌وگوی خرید"
@@ -165,90 +183,10 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
       }
     >
       <div className="grid items-start gap-xl lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
-        {/* Status card: first on phones, top of the side column on desktop. */}
-        <aside aria-label="وضعیت و اقدام" className="min-w-0 space-y-lg lg:col-span-4 lg:col-start-9 lg:row-start-1">
-          <Card variant="compact">
-            <div className="flex flex-wrap items-start justify-between gap-sm">
-              <SectionHeader size="sm" title={thread.listingTitleFa} />
-              <span data-testid="inquiry-status">
-                <StatusBadge status={status === 'CONVERTED' ? 'RESERVED' : status} />
-              </span>
-            </div>
-            <div className="mt-sm" data-testid="inquiry-facts">
-              <KeyValueList
-                rows={[
-                  { key: 'قیمت نهایی', value: tomanFa(inquiry.finalPriceToman), testId: 'final-price' },
-                  { key: 'بیعانه (برابر کارمزد)', value: tomanFa(inquiry.depositAmountToman), testId: 'deposit-amount' },
-                  { key: 'مهلت پرداخت بیعانه', value: dateTimeFa(inquiry.paymentDeadlineAt), testId: 'payment-deadline' },
-                  {
-                    key: 'نسخه سیاست لغو و استرداد',
-                    value: inquiry.cancellationPolicyVersion ? <bdi dir="ltr">{inquiry.cancellationPolicyVersion}</bdi> : null,
-                  },
-                  {
-                    key: 'اطلاعات تماس طرف مقابل',
-                    value:
-                      thread.counterpartMobile === null ? (
-                        'پس از تأیید بیعانه نمایش داده می‌شود'
-                      ) : (
-                        <bdi className="hz-id" dir="ltr">
-                          {thread.counterpartMobile}
-                        </bdi>
-                      ),
-                    testId: 'counterpart-contact',
-                  },
-                ]}
-              />
-            </div>
-            {inquiry.closedReasonFa ? (
-              <p className="mt-sm text-caption text-text-secondary" data-testid="inquiry-closed-reason">
-                {inquiry.closedReasonFa}
-              </p>
-            ) : null}
-
-            {/* Acceptance, the deposit, and the two ordinary ways this ends. */}
-            {party !== null ? (
-              <div className="mt-md space-y-md">
-                {owner ? (
-                  <ActionOwner
-                    owner={owner}
-                    extra={awaitingDeposit && inquiry.paymentDeadlineAt ? 'مهلت: ' + dateTimeFa(inquiry.paymentDeadlineAt) : undefined}
-                  />
-                ) : null}
-                {status !== 'OPEN' && status !== 'ACCEPTED' ? (
-                  <p className="text-body-sm" data-testid="deal-state-note">
-                    {status === 'CONVERTED'
-                      ? 'بیعانه تأیید شده و این حیوان رزرو است؛ تسویه باقی مبلغ بیرون از همزیست انجام می‌شود.'
-                      : status === 'COMPLETED'
-                        ? 'تحویل ثبت و مالکیت منتقل شد. صورت‌جلسه در همین صفحه و انتقال در پرونده حیوان باقی می‌ماند.'
-                        : 'این درخواست بسته شده است و اقدام تازه‌ای روی آن باقی نمانده.'}
-                  </p>
-                ) : null}
-                {role === 'SELLER' && status === 'OPEN' && priceLocked ? (
-                  <AcceptInquiryForm inquiryId={inquiry.id} listingId={inquiry.listingId} version={inquiry.version} />
-                ) : null}
-                {role === 'SELLER' && status === 'OPEN' && !priceLocked ? (
-                  <Alert tone="info" title="تا قفل‌شدن قیمت نهایی، پذیرش باز نمی‌شود">
-                    ابتدا یکی از پیشنهادهای قیمت پذیرفته شود؛ کارمزد و بیعانه از همان قیمت محاسبه می‌شود.
-                  </Alert>
-                ) : null}
-                {role === 'BUYER' && awaitingDeposit ? (
-                  <PayDepositForm inquiryId={inquiry.id} amountFa={moneyFa(inquiry.depositAmountToman)} />
-                ) : null}
-                {role === 'SELLER' && (status === 'OPEN' || status === 'ACCEPTED') ? (
-                  <CloseInquiryForm inquiryId={inquiry.id} listingId={inquiry.listingId} version={inquiry.version} to="DECLINED" label="رد این درخواست" />
-                ) : null}
-                {role === 'BUYER' && (status === 'OPEN' || status === 'ACCEPTED') ? (
-                  <CloseInquiryForm inquiryId={inquiry.id} listingId={inquiry.listingId} version={inquiry.version} to="WITHDRAWN" label="پس‌گرفتن درخواست" />
-                ) : null}
-              </div>
-            ) : null}
-          </Card>
-        </aside>
-
         {/* The transcript. Append-only; a redaction is recorded beside the text. */}
         <section
           aria-labelledby="thread-title"
-          className="hz-card hz-card--flush min-w-0 overflow-hidden lg:col-span-8 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+          className="hz-card hz-card--flush min-w-0 lg:overflow-hidden lg:col-span-8 lg:col-start-1 lg:row-span-2 lg:row-start-1"
         >
           <div className="flex flex-wrap items-center justify-between gap-sm border-b border-border-default bg-bg-subtle p-lg">
             <div className="min-w-0">
@@ -374,31 +312,113 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
             </ul>
           </div>
 
-          {thread.writable ? (
-            <MessageForm inquiryId={inquiry.id} />
-          ) : (
-            // DS MessageComposer «closed»: the reason first, then the same row with every control disabled (KUSR-040).
-            <div className="hz-composer" aria-label="نوشتن پیام">
-              <p className="hz-composer__closed" data-testid="composer-closed">
-                <Icon name="lockSimple" size="sm" />
-                <span>
-                  <b>این گفتگو بسته شده است.</b> آنچه گفته شده در همین صفحه می‌ماند.
-                </span>
-              </p>
-              <div className="hz-composer__row">
-                <button type="button" className="hz-icon-btn" disabled aria-label="پیوست تصویر یا سند">
-                  <Icon name="paperclip" size="md" />
-                </button>
-                <div className="hz-composer__field">
-                  <textarea className="hz-composer__input" rows={1} disabled placeholder="ارسال پیام ممکن نیست" aria-label="پیام" />
+          <div className="max-lg:sticky max-lg:bottom-0 max-lg:z-10">
+            {thread.writable ? (
+              <MessageForm inquiryId={inquiry.id} />
+            ) : (
+              // DS MessageComposer «closed»: the reason first, then the same row with every control disabled (KUSR-040).
+              <div className="hz-composer" aria-label="نوشتن پیام">
+                <p className="hz-composer__closed" data-testid="composer-closed">
+                  <Icon name="lockSimple" size="sm" />
+                  <span>
+                    <b>این گفتگو بسته شده است.</b> آنچه گفته شده در همین صفحه می‌ماند.
+                  </span>
+                </p>
+                <div className="hz-composer__row">
+                  <button type="button" className="hz-icon-btn" disabled aria-label="پیوست تصویر یا سند">
+                    <Icon name="paperclip" size="md" />
+                  </button>
+                  <div className="hz-composer__field">
+                    <textarea className="hz-composer__input" rows={1} disabled placeholder="ارسال پیام ممکن نیست" aria-label="پیام" />
+                  </div>
+                  <button type="button" className="hz-composer__send" disabled aria-label="ارسال پیام">
+                    <Icon name="paperPlaneRight" size="md" mirror />
+                  </button>
                 </div>
-                <button type="button" className="hz-composer__send" disabled aria-label="ارسال پیام">
-                  <Icon name="paperPlaneRight" size="md" mirror />
-                </button>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </section>
+
+        {/* Status card: after the thread on phones (the strip under the top bar leads here), top of the side column on desktop. */}
+        <aside id="deal" aria-label="وضعیت و اقدام" className="min-w-0 scroll-mt-24 space-y-lg lg:col-span-4 lg:col-start-9 lg:row-start-1">
+          <Card variant="compact">
+            <div className="flex flex-wrap items-start justify-between gap-sm">
+              <SectionHeader size="sm" title={thread.listingTitleFa} />
+              <span data-testid="inquiry-status">
+                <StatusBadge status={status === 'CONVERTED' ? 'RESERVED' : status} />
+              </span>
+            </div>
+            <div className="mt-sm" data-testid="inquiry-facts">
+              <KeyValueList
+                rows={[
+                  { key: 'قیمت نهایی', value: tomanFa(inquiry.finalPriceToman), testId: 'final-price' },
+                  { key: 'بیعانه (برابر کارمزد)', value: tomanFa(inquiry.depositAmountToman), testId: 'deposit-amount' },
+                  { key: 'مهلت پرداخت بیعانه', value: dateTimeFa(inquiry.paymentDeadlineAt), testId: 'payment-deadline' },
+                  {
+                    key: 'نسخه سیاست لغو و استرداد',
+                    value: inquiry.cancellationPolicyVersion ? <bdi dir="ltr">{inquiry.cancellationPolicyVersion}</bdi> : null,
+                  },
+                  {
+                    key: 'اطلاعات تماس طرف مقابل',
+                    value:
+                      thread.counterpartMobile === null ? (
+                        'پس از تأیید بیعانه نمایش داده می‌شود'
+                      ) : (
+                        <bdi className="hz-id" dir="ltr">
+                          {thread.counterpartMobile}
+                        </bdi>
+                      ),
+                    testId: 'counterpart-contact',
+                  },
+                ]}
+              />
+            </div>
+            {inquiry.closedReasonFa ? (
+              <p className="mt-sm text-caption text-text-secondary" data-testid="inquiry-closed-reason">
+                {inquiry.closedReasonFa}
+              </p>
+            ) : null}
+
+            {/* Acceptance, the deposit, and the two ordinary ways this ends. */}
+            {party !== null ? (
+              <div className="mt-md space-y-md">
+                {owner ? (
+                  <ActionOwner
+                    owner={owner}
+                    extra={awaitingDeposit && inquiry.paymentDeadlineAt ? 'مهلت: ' + dateTimeFa(inquiry.paymentDeadlineAt) : undefined}
+                  />
+                ) : null}
+                {status !== 'OPEN' && status !== 'ACCEPTED' ? (
+                  <p className="text-body-sm" data-testid="deal-state-note">
+                    {status === 'CONVERTED'
+                      ? 'بیعانه تأیید شده و این حیوان رزرو است؛ تسویه باقی مبلغ بیرون از همزیست انجام می‌شود.'
+                      : status === 'COMPLETED'
+                        ? 'تحویل ثبت و مالکیت منتقل شد. صورت‌جلسه در همین صفحه و انتقال در پرونده حیوان باقی می‌ماند.'
+                        : 'این درخواست بسته شده است و اقدام تازه‌ای روی آن باقی نمانده.'}
+                  </p>
+                ) : null}
+                {role === 'SELLER' && status === 'OPEN' && priceLocked ? (
+                  <AcceptInquiryForm inquiryId={inquiry.id} listingId={inquiry.listingId} version={inquiry.version} />
+                ) : null}
+                {role === 'SELLER' && status === 'OPEN' && !priceLocked ? (
+                  <Alert tone="info" title="تا قفل‌شدن قیمت نهایی، پذیرش باز نمی‌شود">
+                    ابتدا یکی از پیشنهادهای قیمت پذیرفته شود؛ کارمزد و بیعانه از همان قیمت محاسبه می‌شود.
+                  </Alert>
+                ) : null}
+                {role === 'BUYER' && awaitingDeposit ? (
+                  <PayDepositForm inquiryId={inquiry.id} amountFa={moneyFa(inquiry.depositAmountToman)} />
+                ) : null}
+                {role === 'SELLER' && (status === 'OPEN' || status === 'ACCEPTED') ? (
+                  <CloseInquiryForm inquiryId={inquiry.id} listingId={inquiry.listingId} version={inquiry.version} to="DECLINED" label="رد این درخواست" />
+                ) : null}
+                {role === 'BUYER' && (status === 'OPEN' || status === 'ACCEPTED') ? (
+                  <CloseInquiryForm inquiryId={inquiry.id} listingId={inquiry.listingId} version={inquiry.version} to="WITHDRAWN" label="پس‌گرفتن درخواست" />
+                ) : null}
+              </div>
+            ) : null}
+          </Card>
+        </aside>
 
         <div className="min-w-0 space-y-lg lg:col-span-4 lg:col-start-9 lg:row-start-2">
           {/* The price ladder. Immutable rows: a counteroffer supersedes, never edits. */}

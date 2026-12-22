@@ -262,12 +262,19 @@ export async function PublicShell({
   unreadCount,
   primaryAction,
   header,
+  thread,
   children,
 }: {
   actor: Actor;
   title: string;
   pathname: string;
   unreadCount?: number;
+  /**
+   * DS P12 / K17: below 1024 one conversation is the whole screen — its own top
+   * bar (back, who, about what), a context strip under it, and no tab bar. From
+   * 1024 nothing changes. `header` must then hide itself below 1024.
+   */
+  thread?: { back: { href: string; label: string }; title: string; sub: string; context?: ReactNode };
   primaryAction?: { href: string; label: string; icon?: IconName };
   /** Replaces the default h1 with the page's own PageHeader. */
   header?: ReactNode;
@@ -317,7 +324,24 @@ export async function PublicShell({
         </aside>
 
         <div className="hz-main flex min-h-dvh flex-col">
-          <header className="hz-topbar">
+          {thread ? (
+            <>
+              <header className="hz-topbar hz-hide-lg" data-testid="thread-topbar">
+                <Link className="hz-icon-btn" href={thread.back.href} aria-label={thread.back.label}>
+                  <Icon name="arrowRight" size="md" mirror />
+                </Link>
+                <span className="hz-avatar hz-avatar--sm" aria-hidden="true">
+                  <Icon name="user" size="sm" />
+                </span>
+                <div className="hz-topbar__title">
+                  <h1 className="hz-topbar__primary">{thread.title}</h1>
+                  <span className="hz-topbar__sub">{thread.sub}</span>
+                </div>
+              </header>
+              {thread.context}
+            </>
+          ) : null}
+          <header className={thread ? 'hz-topbar hz-show-lg' : 'hz-topbar'}>
             <Link href="/dashboard" aria-label="همزیست — پیشخوان" className="hz-topbar__logo hz-hide-lg">
               <Logo size="mobile" />
             </Link>
@@ -352,27 +376,29 @@ export async function PublicShell({
             <div className="space-y-xl">{children}</div>
           </main>
 
-          <nav className="hz-tabbar [.hz-app:has(.hz-action-row--sticky)_&]:max-md:hidden [.hz-app:has(.hz-sticky-bar:not([data-over-tabs]))_&]:max-md:hidden" aria-label={vet ? 'ناوبری دامپزشک' : 'ناوبری اصلی'}>
-            {tabs.map((tab) => {
-              const active = isCurrent(pathname, tab.href);
-              return (
-                <Link key={tab.href} className="hz-tab" href={tab.href} aria-current={active ? 'page' : undefined}>
-                  <Icon name={tab.icon} size="md" weight={active ? 'fill' : 'regular'} />
-                  <span>{tab.label}</span>
-                  {tab.href === '/notifications' && unread > 0 ? (
-                    <span className="hz-tab__badge" aria-label={unread.toLocaleString('fa-IR') + ' خوانده‌نشده'}>
-                      {unread.toLocaleString('fa-IR')}
-                    </span>
-                  ) : null}
-                  {vet && tab.href === '/vet' && vetWaiting > 0 ? (
-                    <span className="hz-tab__badge" aria-label={vetWaiting.toLocaleString('fa-IR') + ' پرونده در صف'}>
-                      {vetWaiting.toLocaleString('fa-IR')}
-                    </span>
-                  ) : null}
-                </Link>
-              );
-            })}
-          </nav>
+          {thread ? null : (
+            <nav className="hz-tabbar [.hz-app:has(.hz-action-row--sticky)_&]:max-md:hidden [.hz-app:has(.hz-sticky-bar:not([data-over-tabs]))_&]:max-md:hidden" aria-label={vet ? 'ناوبری دامپزشک' : 'ناوبری اصلی'}>
+              {tabs.map((tab) => {
+                const active = isCurrent(pathname, tab.href);
+                return (
+                  <Link key={tab.href} className="hz-tab" href={tab.href} aria-current={active ? 'page' : undefined}>
+                    <Icon name={tab.icon} size="md" weight={active ? 'fill' : 'regular'} />
+                    <span>{tab.label}</span>
+                    {tab.href === '/notifications' && unread > 0 ? (
+                      <span className="hz-tab__badge" aria-label={unread.toLocaleString('fa-IR') + ' خوانده‌نشده'}>
+                        {unread.toLocaleString('fa-IR')}
+                      </span>
+                    ) : null}
+                    {vet && tab.href === '/vet' && vetWaiting > 0 ? (
+                      <span className="hz-tab__badge" aria-label={vetWaiting.toLocaleString('fa-IR') + ' پرونده در صف'}>
+                        {vetWaiting.toLocaleString('fa-IR')}
+                      </span>
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
         </div>
       </div>
     </>

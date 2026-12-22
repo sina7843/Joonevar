@@ -101,7 +101,7 @@ export function CaseTable({
       );
     },
   });
-  if (has((row) => row.type)) all.push({ key: 'type', header: 'نوع', cell: (row) => row.type ?? '—' });
+  if (has((row) => row.type)) all.push({ key: 'type', header: 'نوع', hideBelow: 'lg', cell: (row) => row.type ?? '—' });
   all.push(...columns);
   if (has((row) => row.status))
     all.push({ key: 'status', header: 'وضعیت', cell: (row) => (row.status ? <DeskStatusBadge status={row.status} size="sm" /> : '—') });

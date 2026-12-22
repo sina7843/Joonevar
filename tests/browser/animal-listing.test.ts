@@ -453,7 +453,7 @@ test('an advert may be published before the minimum handover age, and the page s
   try {
     const page = await context.newPage();
     await page.goto(BASE_URL + '/account/listings', { waitUntil: 'load' });
-    await page.getByTestId('listing-row-' + (await firstListingId(page))).click();
+    await page.getByTestId('listing-row-' + (await firstListingId(page))).locator('a').first().click();
     await page.waitForURL('**/account/listings/**');
     const note = await page.getByTestId('handover-note').innerText();
     // The fixture animal was born in 2022, so it is past the age; what matters

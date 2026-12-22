@@ -4,7 +4,7 @@ import { useActionState, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { Button, ButtonLink, StickyActionBar } from '../../../../src/ui/button.tsx';
-import { Card } from '../../../../src/ui/card.tsx';
+import { Card, CardFooter } from '../../../../src/ui/card.tsx';
 import { Field, ImageField, SelectField, TextField } from '../../../../src/ui/field.tsx';
 import { Stepper } from '../../../../src/ui/stepper.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
@@ -661,11 +661,11 @@ export function AnimalWizard({
               <li>حیوان را برای کاشت یا تأیید میکروچیپ و نمونه‌گیری نزد دامپزشک معتمد ببرید.</li>
               <li>پس از تأیید دامپزشک، مشخصات رسمی ثبت می‌شود و برگه ثبتی قابل درخواست است.</li>
             </ol>
-            <div className="hz-card__footer">
+            <CardFooter>
               <Link href="/vets" className="hz-link hz-link--standalone">
                 فهرست دامپزشکان معتمد
               </Link>
-            </div>
+            </CardFooter>
           </Card>
         </aside>
       </div>

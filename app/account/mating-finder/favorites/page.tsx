@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
-import { Card } from '../../../../src/ui/card.tsx';
+import { Card, CardFooter } from '../../../../src/ui/card.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { ButtonLink } from '../../../../src/ui/button.tsx';
 import { EmptyState } from '../../../../src/ui/states.tsx';
@@ -57,12 +57,12 @@ export default async function FinderFavoritesPage() {
               <li key={fav.profileId} className="min-w-0" data-testid={'finder-fav-' + fav.profileId}>
                 {fav.card ? (
                   <MatingProfileCardView card={fav.card} href={'/mating-finder/' + fav.profileId}>
-                    <div className="hz-card__footer">
+                    <CardFooter>
                       <FavoriteForm profileId={fav.profileId} favorite />
                       <Link href={'/mating-finder/' + fav.profileId} className="hz-link hz-link--standalone">
                         مشاهده پروفایل
                       </Link>
-                    </div>
+                    </CardFooter>
                   </MatingProfileCardView>
                 ) : (
                   <Card className="space-y-sm">

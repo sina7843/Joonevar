@@ -8,6 +8,7 @@ import { ReviewForm } from '../../../src/commerce/trust-forms.tsx';
 import { leaveReviewAction } from '../orders/trust-actions.ts';
 import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
+import { RecordList, type RawSearch } from '../../../src/ui/record-list.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,9 +21,10 @@ const fa = (value: number): string => value.toLocaleString('fa-IR');
  * so it is the eligibility rather than a copy of it that could fall out of
  * step.
  */
-export default async function MyReviewsPage() {
+export default async function MyReviewsPage({ searchParams }: { searchParams: Promise<RawSearch> }) {
   const guard = await guardRoute('/account/reviews');
   if (!guard.ok) throw guard.denied;
+  const search = await searchParams;
 
   const [pending, mine] = await Promise.all([
     reviewablePurchases(db(), guard.actor),
@@ -88,27 +90,31 @@ export default async function MyReviewsPage() {
               هنوز نظری ثبت نکرده‌اید.
             </p>
           ) : (
-            <ul className="hz-cardlist" data-testid="my-reviews">
-              {mine.map((view) => (
-                <li key={view.row.id} className="hz-cardlist__item" data-testid={'my-review-' + view.row.id}>
-                  <span className="flex flex-wrap gap-x-lg gap-y-xs">
-                    {[view.row.scoreOne, view.row.scoreTwo, view.row.scoreThree].map((score, index) => (
-                      <span key={index} className="inline-flex items-center gap-xs hz-body-sm">
-                        <Icon name="star" size="xs" className="text-text-brand" />
-                        {view.dimensionsFa[index] + ': ' + fa(score)}
+            <RecordList path="/account/reviews" search={search} label="نظرها" familyOf={() => 'done'} rows={mine}>
+              {(items) => (
+                <ul className="hz-cardlist" data-testid="my-reviews">
+                  {items.map((view) => (
+                    <li key={view.row.id} className="hz-cardlist__item" data-testid={'my-review-' + view.row.id}>
+                      <span className="flex flex-wrap gap-x-lg gap-y-xs">
+                        {[view.row.scoreOne, view.row.scoreTwo, view.row.scoreThree].map((score, index) => (
+                          <span key={index} className="inline-flex items-center gap-xs hz-body-sm">
+                            <Icon name="star" size="xs" className="text-text-brand" />
+                            {view.dimensionsFa[index] + ': ' + fa(score)}
+                          </span>
+                        ))}
                       </span>
-                    ))}
-                  </span>
-                  {view.row.bodyFa ? <p className="hz-body-sm">{view.row.bodyFa}</p> : null}
-                  {view.row.replyFa ? (
-                    <p className="hz-body-sm border-t border-border-subtle pt-sm">
-                      <span className="text-text-secondary">پاسخ فروشنده: </span>
-                      {view.row.replyFa}
-                    </p>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+                      {view.row.bodyFa ? <p className="hz-body-sm">{view.row.bodyFa}</p> : null}
+                      {view.row.replyFa ? (
+                        <p className="hz-body-sm border-t border-border-subtle pt-sm">
+                          <span className="text-text-secondary">پاسخ فروشنده: </span>
+                          {view.row.replyFa}
+                        </p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </RecordList>
           )}
         </Card>
       </div>

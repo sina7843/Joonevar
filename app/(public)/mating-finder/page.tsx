@@ -16,6 +16,7 @@ import { MatingProfileCardView } from '../../../src/finder/profile-card.tsx';
 import { FavoriteForm, SaveSearchForm } from '../../../src/finder/discovery-forms.tsx';
 import { PROFILE_STATE_FA, PUBLIC_STATES } from '../../../src/finder/profile-model.ts';
 import { SCORE_DISCLAIMER_FA } from '../../../src/finder/compatibility.ts';
+import { CardFooter } from '../../../src/ui/card.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -230,7 +231,7 @@ export default async function MatingFinderSearchPage({ searchParams }: { searchP
                           {'درخواست ممکن نیست: ' + item.evaluation.blockers[0]}
                         </p>
                       ) : null}
-                      <div className="hz-card__footer">
+                      <CardFooter>
                         {/* DS MatingProfileCard footer: «ارسال درخواست» first (only when nothing blocks it), «مشاهده پروفایل» last (CMPB-036). */}
                         {item.evaluation && item.evaluation.blockers.length === 0 ? (
                           <ButtonLink tone="secondary" size="sm" href={'/mating-finder/' + item.profileId + '#request'} data-testid={'finder-request-' + item.profileId}>
@@ -243,7 +244,7 @@ export default async function MatingFinderSearchPage({ searchParams }: { searchP
                           مشاهده پروفایل
                           <Icon name="arrowRight" size="xs" mirror />
                         </Link>
-                      </div>
+                      </CardFooter>
                     </MatingProfileCardView>
                   </li>
                 ))}

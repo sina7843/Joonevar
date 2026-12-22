@@ -2,10 +2,13 @@ import Link from 'next/link';
 import { guardRoute } from '../../src/authz/guard.ts';
 import { AccessDenied } from '../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../src/ui/shell.tsx';
-import { Card } from '../../src/ui/card.tsx';
+import { Card, CardFooter } from '../../src/ui/card.tsx';
 import { ButtonLink } from '../../src/ui/button.tsx';
 import { EmptyState } from '../../src/ui/states.tsx';
-import { Identifier } from '../../src/ui/status.tsx';
+import { Identifier, StatusBadge } from '../../src/ui/status.tsx';
+import { DataTable } from '../../src/ui/data-table.tsx';
+import { OwnerCell, RecordList, type RawSearch } from '../../src/ui/record-list.tsx';
+import { familyOfRow } from '../../src/ui/record-list-model.ts';
 import { PageHeader, SectionHeader } from '../../src/ui/section-header.tsx';
 import { Icon } from '../../src/ui/icon.tsx';
 import { db } from '../../src/db/client.ts';
@@ -17,7 +20,7 @@ export const dynamic = 'force-dynamic';
 const dateFa = (at: Date) => formatCivilDateFa(at.toISOString().slice(0, 10));
 
 /** Registration sheets (P05): the requests in flight and the documents already issued. */
-export default async function RegistrationPage() {
+export default async function RegistrationPage({ searchParams }: { searchParams: Promise<RawSearch> }) {
   const guard = await guardRoute('/registration');
   if (!guard.ok) return <AccessDenied error={guard.denied} />;
 
@@ -25,6 +28,9 @@ export default async function RegistrationPage() {
     sheetBatchesOfOwner(db(), guard.actor),
     sheetsOfOwner(db(), guard.actor),
   ]);
+  const search = await searchParams;
+  // Until it is paid the next move is the owner's; after that the system issues (RTU-011).
+  const ownerOf = (batch: (typeof batches)[number]) => (batch.status === 'PAID' ? null : 'USER');
 
   return (
     <PublicShell
@@ -61,11 +67,11 @@ export default async function RegistrationPage() {
                     <span className="hz-document__subject">صادرشده در {dateFa(sheet.issuedAt)}</span>
                   </div>
                 </div>
-                <div className="hz-card__footer">
+                <CardFooter>
                   <Link href={'/documents/' + sheet.id} className="hz-link hz-link--standalone">
                     <Identifier value={sheet.sheetNo} />
                   </Link>
-                </div>
+                </CardFooter>
               </li>
             ))}
           </ul>
@@ -80,16 +86,34 @@ export default async function RegistrationPage() {
       ) : (
         <Card>
           <SectionHeader size="sm" title="درخواست‌های صدور" />
-          <ul className="mt-md divide-y divide-border-subtle" data-testid="sheet-batches">
-            {batches.map((batch) => (
-              <li key={batch.id} className="flex items-center justify-between gap-md py-md">
-                <Link href={'/registration/' + batch.id} className="hz-link">
-                  درخواست {dateFa(batch.createdAt)}
-                </Link>
-                <Icon name="caretRight" size="sm" mirror />
-              </li>
-            ))}
-          </ul>
+          <div className="mt-md">
+            <RecordList path="/registration" search={search} label="درخواست‌های صدور" rows={batches} familyOf={(batch) => familyOfRow(batch.status, ownerOf(batch))}>
+              {(items) => (
+                <div data-testid="sheet-batches">
+                  <DataTable
+                    label="درخواست‌های صدور برگه ثبتی"
+                    rows={items}
+                    rowKey={(batch) => batch.id}
+                    open
+                    columns={[
+                      {
+                        key: 'request',
+                        header: 'درخواست',
+                        lead: true,
+                        cell: (batch) => (
+                          <Link href={'/registration/' + batch.id} className="hz-case__name">
+                            درخواست {dateFa(batch.createdAt)}
+                          </Link>
+                        ),
+                      },
+                      { key: 'status', header: 'پرداخت', cell: (batch) => <StatusBadge size="sm" status={batch.status} /> },
+                      { key: 'owner', header: 'اقدام بعدی با', cell: (batch) => <OwnerCell owner={ownerOf(batch)} /> },
+                    ]}
+                  />
+                </div>
+              )}
+            </RecordList>
+          </div>
         </Card>
       )}
     </PublicShell>

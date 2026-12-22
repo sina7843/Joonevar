@@ -6,9 +6,12 @@ import { Alert } from '../../../src/ui/alert.tsx';
 import { ButtonLink } from '../../../src/ui/button.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
 import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
-import { ActionOwner, StatusBadge } from '../../../src/ui/status.tsx';
+import { StatusBadge } from '../../../src/ui/status.tsx';
 import { db } from '../../../src/db/client.ts';
-import { buyerInquiries, buyerRisk, sellerInquiries } from '../../../src/marketplace/inquiries.ts';
+import { buyerInquiries, buyerRisk, sellerInquiries, type InquirySummary } from '../../../src/marketplace/inquiries.ts';
+import { DataTable, type DataColumn } from '../../../src/ui/data-table.tsx';
+import { OwnerCell, RecordList, type RawSearch } from '../../../src/ui/record-list.tsx';
+import { familyOfRow } from '../../../src/ui/record-list-model.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +25,35 @@ const moneyFa = (value: bigint | null) => (value === null ? 'تعیین‌نشد
 /** CONVERTED (deposit paid, advert reserved) is the dictionary's RESERVED; the rest are keys as-is. */
 const inquiryKey = (status: string): string => (status === 'CONVERTED' ? 'RESERVED' : status);
 
+/** Whose move a request is, from its status alone: the seller answers an open one, the buyer pays an accepted one. */
+function ownerOf(row: InquirySummary, side: 'BUYER' | 'SELLER'): 'USER' | 'COUNTERPARTY' | null {
+  if (row.status === 'OPEN') return side === 'SELLER' ? 'USER' : 'COUNTERPARTY';
+  if (row.status === 'ACCEPTED') return side === 'BUYER' ? 'USER' : 'COUNTERPARTY';
+  return null;
+}
+
+/** A reserved deal still has a handover ahead of both sides, so it is not «بسته» yet. */
+const familyOf = (row: InquirySummary, side: 'BUYER' | 'SELLER') =>
+  row.status === 'CONVERTED' ? 'waiting' : familyOfRow(row.status, ownerOf(row, side));
+
+const columnsFor = (side: 'BUYER' | 'SELLER'): readonly DataColumn<InquirySummary>[] => [
+  {
+    key: 'listing',
+    header: 'آگهی',
+    lead: true,
+    cell: (row) => (
+      <Link className="hz-case__name" href={'/account/purchases/' + row.id}>
+        {row.listingTitleFa}
+      </Link>
+    ),
+  },
+  { key: 'status', header: 'وضعیت', cell: (row) => <StatusBadge size="sm" status={inquiryKey(row.status)} /> },
+  { key: 'price', header: 'قیمت نهایی', numeric: true, cell: (row) => moneyFa(row.finalPriceToman) },
+  { key: 'deposit', header: 'بیعانه', numeric: true, hideBelow: 'lg', cell: (row) => moneyFa(row.depositAmountToman) },
+  { key: 'owner', header: 'اقدام بعدی با', cell: (row) => <OwnerCell owner={ownerOf(row, side)} /> },
+  { key: 'deadline', header: 'مهلت پرداخت', cell: (row) => dateTimeFa(row.paymentDeadlineAt) },
+];
+
 /**
  * The two sides of one list — PROMPT-005. P05 list, two sections.
  *
@@ -29,7 +61,7 @@ const inquiryKey = (status: string): string => (status === 'CONVERTED' ? 'RESERV
  * kind of row read from two directions, so they are shown together rather than
  * in two screens that drift apart.
  */
-export default async function PurchasesPage() {
+export default async function PurchasesPage({ searchParams }: { searchParams: Promise<RawSearch> }) {
   const guard = await guardRoute('/account/purchases');
   if (!guard.ok) return <AccessDenied error={guard.denied} />;
   const { actor } = guard;
@@ -39,6 +71,7 @@ export default async function PurchasesPage() {
     sellerInquiries(db(), actor),
     buyerRisk(db(), actor.accountId),
   ]);
+  const search = await searchParams;
   const fa = (n: number) => n.toLocaleString('fa-IR');
 
   return (
@@ -80,26 +113,13 @@ export default async function PurchasesPage() {
             }
           />
         ) : (
-          <ul className="hz-cardlist" data-testid="my-inquiries">
-            {mine.map((row) => (
-              <li key={row.id} className="hz-cardlist__item" data-testid={'my-inquiry-' + row.id}>
-                <div className="hz-cardlist__row">
-                  <Link href={'/account/purchases/' + row.id} className="hz-cardlist__title min-w-0 hover:underline">
-                    {row.listingTitleFa}
-                  </Link>
-                  <StatusBadge status={inquiryKey(row.status)} />
-                </div>
-                <span className="hz-cardlist__meta">قیمت نهایی: {moneyFa(row.finalPriceToman)}</span>
-                {row.status === 'ACCEPTED' ? (
-                  <ActionOwner owner="USER" extra={row.paymentDeadlineAt ? 'مهلت پرداخت: ' + dateTimeFa(row.paymentDeadlineAt) : undefined} />
-                ) : row.status === 'OPEN' ? (
-                  <ActionOwner owner="COUNTERPARTY" />
-                ) : row.paymentDeadlineAt ? (
-                  <span className="hz-cardlist__meta">مهلت پرداخت: {dateTimeFa(row.paymentDeadlineAt)}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <RecordList path="/account/purchases" search={search} name="mine" label="درخواست‌های من" rows={mine} familyOf={(row) => familyOf(row, 'BUYER')}>
+            {(items) => (
+              <div data-testid="my-inquiries">
+                <DataTable label="درخواست‌های من" rows={items} rowKey={(row) => row.id} rowTestId={(row) => 'my-inquiry-' + row.id} open columns={columnsFor('BUYER')} />
+              </div>
+            )}
+          </RecordList>
         )}
       </section>
 
@@ -117,20 +137,13 @@ export default async function PurchasesPage() {
             description="درخواست‌های خریداران برای آگهی‌های منتشرشده شما اینجا می‌آید."
           />
         ) : (
-          <ul className="hz-cardlist" data-testid="incoming-inquiries">
-            {incoming.map((row) => (
-              <li key={row.id} className="hz-cardlist__item" data-testid={'incoming-inquiry-' + row.id}>
-                <div className="hz-cardlist__row">
-                  <Link href={'/account/purchases/' + row.id} className="hz-cardlist__title min-w-0 hover:underline">
-                    {row.listingTitleFa}
-                  </Link>
-                  <StatusBadge status={inquiryKey(row.status)} />
-                </div>
-                <span className="hz-cardlist__meta">بیعانه: {moneyFa(row.depositAmountToman)}</span>
-                {row.status === 'OPEN' ? <ActionOwner owner="USER" /> : row.status === 'ACCEPTED' ? <ActionOwner owner="COUNTERPARTY" /> : null}
-              </li>
-            ))}
-          </ul>
+          <RecordList path="/account/purchases" search={search} name="incoming" label="درخواست‌های رسیده" rows={incoming} familyOf={(row) => familyOf(row, 'SELLER')}>
+            {(items) => (
+              <div data-testid="incoming-inquiries">
+                <DataTable label="درخواست‌های رسیده" rows={items} rowKey={(row) => row.id} rowTestId={(row) => 'incoming-inquiry-' + row.id} open columns={columnsFor('SELLER')} />
+              </div>
+            )}
+          </RecordList>
         )}
       </section>
     </PublicShell>

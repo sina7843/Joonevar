@@ -16,6 +16,7 @@ import { FilterChips } from '../../../../src/ui/filter-bar.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
 import { FilterPanel, FilterSelect } from '../../public-ui.tsx';
 import { RecordImage } from '../../../../src/ui/record-image.tsx';
+import { Card } from '../../../../src/ui/card.tsx';
 
 const TITLE = 'انجمن‌ها و کلاب‌ها';
 const DESCRIPTION =
@@ -141,7 +142,7 @@ export default async function AssociationsPage({ searchParams }: { searchParams:
               <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="community-results">
                 {result.items.map((community) => (
                   <li key={community.slug}>
-                    <Link href={'/associations/' + community.slug} className="hz-card hz-card--interactive hz-community h-full" data-testid={'community-card-' + community.slug}>
+                    <Card href={'/associations/' + community.slug} className="hz-community h-full" testId={'community-card-' + community.slug}>
                       <div className="hz-entity">
                         <RecordImage variant="avatar" fileId={community.imageFileId} altFa={community.imageAltFa} />
                         <div className="hz-entity__body">
@@ -187,7 +188,7 @@ export default async function AssociationsPage({ searchParams }: { searchParams:
                           </span>
                         </div>
                       ) : null}
-                    </Link>
+                    </Card>
                   </li>
                 ))}
               </ul>

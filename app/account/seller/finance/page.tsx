@@ -20,6 +20,9 @@ import {
   type PayoutBlocker,
   type SettlementStatus,
 } from '../../../../src/commerce/fulfilment-model.ts';
+import { DataTable } from '../../../../src/ui/data-table.tsx';
+import { Pagination } from '../../../../src/ui/pagination.tsx';
+import { hrefWith, pageSlice, param } from '../../../../src/ui/queue-head.tsx';
 import { CadenceForm } from '../../../../src/commerce/finance-forms.tsx';
 import { requestCadenceAction } from '../../orders/finance-actions.ts';
 
@@ -43,7 +46,8 @@ export default async function SellerFinancePage({
   if (!guard.ok) throw guard.denied;
 
   const stores = await myStores(db(), guard.actor);
-  const requested = String((await searchParams).store ?? '');
+  const search = await searchParams;
+  const requested = String(search.store ?? '');
   const store = stores.find((row) => row.id === requested) ?? stores[0] ?? null;
   if (store === null) {
     return (
@@ -58,6 +62,7 @@ export default async function SellerFinancePage({
   }
 
   const view = await financeFor(db(), guard.actor, store.id);
+  const ledger = pageSlice(view.entries, param(search.page));
 
   return (
     <PublicShell actor={guard.actor} title="مالی فروشگاه" pathname="/account/seller" header={<PageHeader title="مالی فروشگاه" back={{ href: '/account/seller', label: 'فروشگاه من' }} />}>
@@ -125,28 +130,55 @@ export default async function SellerFinancePage({
               هنوز دسته تسویه‌ای ساخته نشده است.
             </p>
           ) : (
-            <ul className="hz-cardlist mt-md" data-testid="batches">
-              {view.batches.map((batch) => (
-                <li
-                  key={batch.id}
-                  className="hz-cardlist__item hz-cardlist__row text-body-sm"
-                  data-testid={'batch-' + batch.id}
-                >
-                  <span>
-                    {batch.reference} — {fa(batch.totalToman)} تومان
-                    {batch.bankReference ? ' — پیگیری ' + batch.bankReference : ''}
-                  </span>
-                  <span data-testid={'batch-status-' + batch.id}>
-                    {batch.status === 'RECONCILED' ? (
-                      // GAPS #4: no dictionary key for RECONCILED
-                      <StatusBadge tone="success">{SETTLEMENT_STATUS_FA[batch.status as SettlementStatus]}</StatusBadge>
-                    ) : (
-                      <StatusBadge status={batch.status} />
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-md" data-testid="batches">
+              <DataTable
+                label="دسته‌های تسویه"
+                rows={view.batches}
+                rowKey={(batch) => batch.id}
+                rowTestId={(batch) => 'batch-' + batch.id}
+                columns={[
+                  {
+                    key: 'reference',
+                    header: 'دسته',
+                    lead: true,
+                    cell: (batch) => (
+                      <bdi className="hz-id" dir="ltr">
+                        {batch.reference}
+                      </bdi>
+                    ),
+                  },
+                  {
+                    key: 'status',
+                    header: 'وضعیت',
+                    cell: (batch) => (
+                      <span data-testid={'batch-status-' + batch.id}>
+                        {batch.status === 'RECONCILED' ? (
+                          // GAPS #4: no dictionary key for RECONCILED
+                          <StatusBadge tone="success" size="sm">
+                            {SETTLEMENT_STATUS_FA[batch.status as SettlementStatus]}
+                          </StatusBadge>
+                        ) : (
+                          <StatusBadge status={batch.status} size="sm" />
+                        )}
+                      </span>
+                    ),
+                  },
+                  { key: 'total', header: 'مبلغ', numeric: true, cell: (batch) => fa(batch.totalToman) + ' تومان' },
+                  {
+                    key: 'bank',
+                    header: 'پیگیری بانکی',
+                    cell: (batch) =>
+                      batch.bankReference ? (
+                        <bdi className="hz-id" dir="ltr">
+                          {batch.bankReference}
+                        </bdi>
+                      ) : (
+                        '—'
+                      ),
+                  },
+                ]}
+              />
+            </div>
           )}
         </Card>
 
@@ -157,14 +189,31 @@ export default async function SellerFinancePage({
               هنوز ردیفی در دفتر مالی این فروشگاه ثبت نشده است.
             </p>
           ) : (
-            <ul className="mt-md space-y-2xs text-body-sm" data-testid="ledger">
-              {view.entries.map((entry) => (
-                <li key={entry.id} data-testid={'ledger-entry-' + entry.id}>
-                  {entry.createdAt.toLocaleDateString('fa-IR')} — {LEDGER_BUCKET_FA[entry.bucket as LedgerBucket]} —{' '}
-                  {LEDGER_KIND_FA[entry.kind as LedgerKind]} — {fa(entry.amountToman)} تومان — {entry.descriptionFa}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-md space-y-md" data-testid="ledger">
+              <DataTable
+                label="دفتر مالی"
+                rows={ledger.items}
+                rowKey={(entry) => entry.id}
+                rowTestId={(entry) => 'ledger-entry-' + entry.id}
+                columns={[
+                  { key: 'kind', header: 'رویداد', lead: true, cell: (entry) => LEDGER_KIND_FA[entry.kind as LedgerKind] },
+                  { key: 'date', header: 'تاریخ', cell: (entry) => entry.createdAt.toLocaleDateString('fa-IR') },
+                  { key: 'bucket', header: 'موجودی', cell: (entry) => LEDGER_BUCKET_FA[entry.bucket as LedgerBucket] },
+                  { key: 'amount', header: 'مبلغ', numeric: true, cell: (entry) => fa(entry.amountToman) + ' تومان' },
+                  { key: 'text', header: 'شرح', cell: (entry) => entry.descriptionFa },
+                ]}
+              />
+              {ledger.totalPages > 1 ? (
+                <Pagination
+                  label="صفحه‌بندی دفتر مالی"
+                  page={ledger.page}
+                  pageSize={ledger.pageSize}
+                  total={ledger.total}
+                  totalPages={ledger.totalPages}
+                  hrefFor={(target) => hrefWith('/account/seller/finance', { store: requested || undefined }, { page: target > 1 ? String(target) : undefined })}
+                />
+              ) : null}
+            </div>
           )}
         </Card>
       </div>

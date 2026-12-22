@@ -4,6 +4,7 @@ import { RecordImage } from '../ui/record-image.tsx';
 import { StatusBadge, TrustedMark } from '../ui/status.tsx';
 import type { VetCard as VetCardData } from '../vets/directory.ts';
 import type { CentreCard as CentreCardData } from '../centres/service.ts';
+import { Card, CardSection } from '../ui/card.tsx';
 
 const fa = (value: number): string => value.toLocaleString('fa-IR');
 
@@ -16,7 +17,7 @@ const fa = (value: number): string => value.toLocaleString('fa-IR');
 export function VetCard({ vet, testId }: { vet: VetCardData; testId?: string }) {
   const place = [vet.placesFa.join('، '), vet.clinicFa].filter(Boolean).join('، ');
   return (
-    <Link href={'/veterinarians/' + vet.slug} className="hz-card hz-card--interactive block h-full" data-testid={testId}>
+    <Card href={'/veterinarians/' + vet.slug} className="block h-full" testId={testId}>
       <div className="hz-vet">
         <RecordImage variant="avatar" fileId={vet.imageFileId} altFa={vet.imageAltFa} />
         <div className="hz-vet__body">
@@ -49,7 +50,7 @@ export function VetCard({ vet, testId }: { vet: VetCardData; testId?: string }) 
           ) : null}
         </div>
       </div>
-    </Link>
+    </Card>
   );
 }
 
@@ -62,9 +63,9 @@ export function CentreCard({ centre, testId }: { centre: CentreCardData; testId?
   const shown = centre.servicesFa.slice(0, 3);
   const more = centre.servicesFa.length - shown.length;
   return (
-    <Link href={'/centers/' + centre.slug} className="hz-card hz-card--flush hz-card--interactive hz-centre h-full" data-testid={testId}>
+    <Card href={'/centers/' + centre.slug} variant="flush" className="hz-centre h-full" testId={testId}>
       <RecordImage variant="banner" fileId={centre.imageFileId} altFa={centre.imageAltFa} />
-      <div className="hz-card__section hz-centre__body">
+      <CardSection className="hz-centre__body">
         <span className="hz-centre__type">{centre.typeFa}</span>
         <h3 className="hz-centre__name">{centre.nameFa}</h3>
         {centre.placesFa.length > 0 ? (
@@ -108,11 +109,11 @@ export function CentreCard({ centre, testId }: { centre: CentreCardData; testId?
             {centre.serves ? <span className="hz-tag hz-tag--neutral">همکار خدمات همزیست</span> : null}
           </span>
         ) : null}
-      </div>
-      <div className="hz-card__section hz-centre__foot">
+      </CardSection>
+      <CardSection className="hz-centre__foot">
         پروانه فعالیت
         <StatusBadge status={centre.verified ? 'VALID' : 'NONE'} size="sm" />
-      </div>
-    </Link>
+      </CardSection>
+    </Card>
   );
 }

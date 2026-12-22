@@ -35,6 +35,7 @@ import { formatCivilDateFa } from '../../src/domain/calendar.ts';
 import { ListingCard } from './animals-market/listing-card.tsx';
 import { ProductCard } from './shop/product-card.tsx';
 import { CtaBand } from './public-ui.tsx';
+import { Card, CardSection } from '../../src/ui/card.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -538,9 +539,9 @@ async function CommunitiesSection() {
       <ul className="hz-row" style={row(4, 2, '72%')} data-testid="home-communities">
         {communities.items.map((community) => (
           <li key={community.slug}>
-            <Link href={'/associations/' + community.slug} className="hz-card hz-card--flush hz-card--interactive hz-club-cover">
+            <Card href={'/associations/' + community.slug} variant="flush" className="hz-club-cover">
               <RecordImage variant="banner" fileId={community.imageFileId} altFa={community.imageAltFa} />
-              <div className="hz-card__section hz-club-cover__body">
+              <CardSection className="hz-club-cover__body">
                 <h3 className="hz-entity__name">{community.nameFa}</h3>
                 <span className="hz-entity__meta">
                   {[COMMUNITY_KIND_FA[community.kind], COMMUNITY_SCOPE_FA[community.scopeFa as never] ?? community.scopeFa]
@@ -560,8 +561,8 @@ async function CommunitiesSection() {
                     </span>
                   </div>
                 ) : null}
-              </div>
-            </Link>
+              </CardSection>
+            </Card>
           </li>
         ))}
       </ul>

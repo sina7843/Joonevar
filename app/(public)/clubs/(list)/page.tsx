@@ -17,6 +17,7 @@ import { Pagination } from '../../../../src/ui/pagination.tsx';
 import { FilterPanel, FilterSelect } from '../../public-ui.tsx';
 import { RecordImage } from '../../../../src/ui/record-image.tsx';
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
+import { Card } from '../../../../src/ui/card.tsx';
 
 const TITLE = 'کلاب‌ها';
 const DESCRIPTION = 'کلاب‌های تأییدشده حیوانات خانگی با حوزه فعالیت، نژاد، استان، راه عضویت و رویدادهای اعلام‌شده.';
@@ -137,7 +138,7 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
               <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="club-results">
                 {result.items.map((club) => (
                   <li key={club.slug}>
-                    <Link href={'/clubs/' + club.slug} className="hz-card hz-card--interactive hz-community h-full" data-testid={'club-card-' + club.slug}>
+                    <Card href={'/clubs/' + club.slug} className="hz-community h-full" testId={'club-card-' + club.slug}>
                       <div className="hz-entity">
                         <RecordImage variant="avatar" fileId={club.imageFileId} altFa={club.imageAltFa} />
                         <div className="hz-entity__body">
@@ -168,7 +169,7 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
                           </span>
                         </div>
                       ) : null}
-                    </Link>
+                    </Card>
                   </li>
                 ))}
               </ul>
