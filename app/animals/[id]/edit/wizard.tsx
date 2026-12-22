@@ -113,6 +113,18 @@ export function AnimalWizard({
     setStep(Math.min(Math.max(animal.draftStep, 1), 6));
   }
   const next = () => setStep((value) => Math.min(value + 1, 6));
+  // A saved value of a step already passed, with a way back to that step; nothing for a step not reached yet.
+  const withEdit = (target: number, value: React.ReactNode) =>
+    value === null || value === undefined || value === '' ? null : target < step ? (
+      <span className="inline-flex flex-wrap items-center gap-sm">
+        {value}
+        <button type="button" className="hz-btn hz-btn--ghost hz-btn--sm" onClick={() => setStep(target)} data-testid={'summary-edit-' + target}>
+          ویرایش
+        </button>
+      </span>
+    ) : (
+      value
+    );
 
   return (
     <div className="space-y-lg" data-testid="animal-wizard">
@@ -578,31 +590,28 @@ export function AnimalWizard({
           <Card>
             <SectionHeader size="sm" title="خلاصه پیش‌نویس" />
             <div className="mt-md">
+              {/* The summary is the review: a done step's row offers «ویرایش», which opens that step (KUSR-028); later steps never do. */}
               <KeyValueList
                 rows={[
                   { key: 'گونه', value: 'سگ' },
                   {
                     key: 'نژاد',
-                    value: breeds.find((breed) => breed.id === animal.breedId)?.nameFa,
+                    value: withEdit(1, breeds.find((breed) => breed.id === animal.breedId)?.nameFa),
                   },
-                  { key: 'نام', value: animal.name },
+                  { key: 'نام', value: withEdit(1, animal.name) },
                   {
                     key: 'جنس',
-                    value: animal.sex === 'MALE' ? 'نر' : animal.sex === 'FEMALE' ? 'ماده' : null,
+                    value: withEdit(2, animal.sex === 'MALE' ? 'نر' : animal.sex === 'FEMALE' ? 'ماده' : null),
                   },
                   {
                     key: 'تاریخ تولد',
-                    value: animal.birthDate ? (
-                      <>{formatCivilDateFa(animal.birthDate) + (animal.birthDateApproximate ? ' (تقریبی)' : '')}</>
-                    ) : null,
+                    value: withEdit(2, animal.birthDate ? formatCivilDateFa(animal.birthDate) + (animal.birthDateApproximate ? ' (تقریبی)' : '') : null),
                   },
-                  { key: 'رنگ', value: animal.color },
-                  { key: 'تصویر', value: animal.hasPhoto ? 'ذخیره شده' : null },
+                  { key: 'رنگ', value: withEdit(3, animal.color) },
+                  { key: 'تصویر', value: withEdit(4, animal.hasPhoto ? 'ذخیره شده' : null) },
                   {
                     key: 'میکروچیپ اعلامی',
-                    value: animal.declaredMicrochipNumber ? (
-                      <bdi dir="ltr">{animal.declaredMicrochipNumber}</bdi>
-                    ) : null,
+                    value: withEdit(5, animal.declaredMicrochipNumber ? <bdi dir="ltr">{animal.declaredMicrochipNumber}</bdi> : null),
                   },
                 ]}
               />
