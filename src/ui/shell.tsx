@@ -82,22 +82,24 @@ async function who(actor: Actor): Promise<{ name: string; initial: string; role:
 function AccountItems({ flat = false }: { flat?: boolean }) {
   // `flat`: plain rows in the navigation drawer's foot, not menu items of a popover.
   const role = flat ? undefined : 'menuitem';
+  // In the popover each row is presentation only; the link/button is the item (CMPB-034).
+  const li = flat ? undefined : ('none' as const);
   return (
     <ul className="hz-menu__list">
-      <li>
+      <li role={li}>
         <Link className="hz-menu__action" href="/dashboard" role={role}>
           <Icon name="house" size="sm" />
           <span className="hz-menu__action-label">پنل من</span>
         </Link>
       </li>
-      <li>
+      <li role={li}>
         <Link className="hz-menu__action" href="/account/profile" role={role}>
           <Icon name="user" size="sm" />
           <span className="hz-menu__action-label">پروفایل</span>
         </Link>
       </li>
       <li className="hz-menu__sep" role={flat ? undefined : 'separator'} />
-      <li>
+      <li role={li}>
         <form action={signOutAction}>
           <button type="submit" className="hz-menu__action" role={role} data-testid="header-sign-out">
             <Icon name="signOut" size="sm" mirror />

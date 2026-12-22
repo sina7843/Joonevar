@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
+import { useMenuKeys } from './menu-keys.ts';
 import { Icon } from './icon.tsx';
 
 /**
@@ -23,21 +24,15 @@ export function SortMenu({
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
   const current = options.find((option) => option.current) ?? options[0];
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
-    const onClick = (event: MouseEvent) => !root.current?.contains(event.target as Node) && setOpen(false);
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('mousedown', onClick);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('mousedown', onClick);
-    };
-  }, [open]);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useMenuKeys(open, close, menu, trigger, root);
   if (!current) return null;
   return (
     <div ref={root} className="hz-popover hz-sort" data-testid={testId}>
       <button
+        ref={trigger}
         type="button"
         className="hz-btn hz-btn--secondary hz-btn--sm hz-sort__trigger hz-menu-trigger"
         aria-haspopup="menu"
@@ -50,7 +45,7 @@ export function SortMenu({
         <span className="hz-sort__value">{current.label}</span>
         <Icon name="caretDown" size="xs" className="hz-menu-trigger__caret" />
       </button>
-      <div className="hz-menu hz-menu--popover" role="menu" id={id} aria-label={label} hidden={!open}>
+      <div ref={menu} className="hz-menu hz-menu--popover" role="menu" id={id} aria-label={label} hidden={!open}>
         <p className="hz-menu__group-label" aria-hidden="true">
           مرتب‌سازی بر اساس
         </p>

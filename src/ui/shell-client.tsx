@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useMenuKeys } from './menu-keys.ts';
 import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
 
@@ -303,17 +304,11 @@ export function AccountPopover({
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
-    const onClick = (event: MouseEvent) => !root.current?.contains(event.target as Node) && setOpen(false);
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('mousedown', onClick);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('mousedown', onClick);
-    };
-  }, [open]);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+  const close = useCallback(() => setOpen(false), []);
+  useMenuKeys(open, close, menu, trigger, root);
 
   const avatar = (
     <span className={variant === 'topbar' ? 'hz-avatar hz-avatar--sm' : 'hz-avatar'} aria-hidden="true">
@@ -323,10 +318,12 @@ export function AccountPopover({
   return (
     <div ref={root} className={variant === 'sidebar' ? 'hz-popover hz-popover--block' : 'hz-popover'}>
       <button
+        ref={trigger}
         type="button"
         className={variant === 'topbar' ? 'hz-topbar__account' : 'hz-sidebar__user hz-sidebar__user--button'}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls={menuId}
         aria-label={'حساب ' + name + '، ' + role}
         onClick={() => setOpen((value) => !value)}
         data-testid="account-name"
@@ -340,8 +337,11 @@ export function AccountPopover({
         <Icon name="caretDown" size="xs" className="hz-account-caret" />
       </button>
       <div
+        ref={menu}
+        id={menuId}
         className="hz-menu hz-menu--popover hz-account-menu"
         role="menu"
+        aria-label={'حساب ' + name}
         hidden={!open}
         style={variant === 'sidebar' ? { insetBlockStart: 'auto', insetBlockEnd: 'calc(100% + 6px)' } : undefined}
       >
