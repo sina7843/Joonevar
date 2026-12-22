@@ -211,7 +211,7 @@ CMPA2-036,T13,2,high,needs decision,CMPA2,K1 K6,ListingCard: آگهی «تواف
 CMPB-054,T13,2,high,code,CMPB,K1 K14 K6,PriceDisplay · قیمت آگهی «قیمت توافقی» بدون مبلغ است و «قابل مذاکره» نمایش داده نمی‌شود,کارت آگهی (K1، K14) و جعبهٔ خرید آگهی (K6),FIXED,DEC-0245,ListingPrice مبلغ + تومان + قابل مذاکره
 KPUB-027,T13,2,high,code,KPUB,K6,K6 ستون کناری: فرم درون‌خطی «درخواست خرید» به‌جای یک دکمهٔ «پیام به فروشنده»,K6 — کارت قیمت و اقدام,,,
 KPUB-032,T13,2,high,code,KPUB,K6,K6 بخش «والدین» (پدر و مادر) نیست,K6 — «والدین»,PARTIAL,DEC-0259,parents section needs a product decision (GAPS #27)
-CMPA2-037,T13,2,medium,code,CMPA2,,ListingCard: سن در meta نیست، «فروخته‌شده» نمایش داده نمی‌شود و ردیف و نشان اضافه دارد,ListingCard,,,
+CMPA2-037,T13,2,medium,code,CMPA2,,ListingCard: سن در meta نیست، «فروخته‌شده» نمایش داده نمی‌شود و ردیف و نشان اضافه دارد,ListingCard,PARTIAL,,ListingCard meta: breed، sex، age («۴ ماهه» / «۲ ساله» from the birth date); «فروخته‌شده» never appears because sold listings are not public; seller line kept
 CMPB-062,T13,2,medium,code,CMPB,K6,SellerCard · کارت فروشندهٔ آگهی بدون لینک، لوگو، badge «تأییدشده» و خطوط کنل است,buy box آگهی حیوان (K6),PARTIAL,DEC-0259,GAPS #26
 KPUB-029,T13,2,medium,needs decision,KPUB,K6 K1,قیمت آگهی: «قیمت توافقی» بدون مبلغ به‌جای «مبلغ + تومان + قابل مذاکره»,K6، ListingCard (K1 بازار، `/animals-market`، آگهی‌های مشابه) — PriceDisplay,FIXED,DEC-0245,7g
 KPUB-031,T13,2,medium,needs decision,KPUB,K6,K6 «مشخصات حیوان»: ردیف‌ها و پیوند استعلام با طرح فرق دارد,K6 — KeyValueList,PARTIAL,,birth date Jalali; fact rows kept
