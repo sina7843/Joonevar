@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
 import { isValidNationalId, MOBILE_PATTERN, normalizeMobile, toLatinDigits } from '../domain/identity.ts';
@@ -684,5 +684,101 @@ export function RadioGroup({
         </label>
       ))}
     </fieldset>
+  );
+}
+
+/**
+ * DS *ImageUploader* (`.hz-image-up`, CMPA2-032): the chosen image previewed in
+ * its frame before it is sent, «افزودن / تغییر تصویر» as the label of the
+ * hidden file input, «حذف تصویر» to clear the choice, and the size checked on
+ * pick. The preview is local (an object URL); nothing is uploaded until the
+ * form is submitted. Crop and focal point are not offered: no column stores them.
+ */
+export function ImageField({
+  label,
+  name,
+  accept = 'image/jpeg,image/png',
+  maxBytes,
+  hint,
+  required,
+  shape = 'square',
+  testId,
+}: {
+  label: string;
+  name: string;
+  accept?: string;
+  maxBytes: number;
+  hint?: string;
+  required?: boolean;
+  shape?: 'avatar' | 'square' | 'cover';
+  testId?: string;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const megabytes = Math.floor(maxBytes / (1024 * 1024));
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => () => (preview ? URL.revokeObjectURL(preview) : undefined), [preview]);
+  return (
+    <Field label={label} hint={hint ?? 'JPG یا PNG، حداکثر ' + megabytes.toLocaleString('fa-IR') + ' مگابایت.'} required={required} error={error ?? undefined}>
+      {({ inputId, describedBy, invalid }) => (
+        <div className="hz-image-up">
+          <div className={'hz-media hz-image-up__preview hz-image-up__preview--' + shape + (invalid ? ' hz-image-up__preview--invalid' : '')} data-testid={testId ? testId + '-preview' : undefined}>
+            {preview ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a local object URL, never optimised
+              <img src={preview} alt="پیش‌نمایش تصویر انتخاب‌شده" className="h-full w-full object-cover" />
+            ) : (
+              <div className="hz-media__empty">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/logo/symbol.svg" alt="" />
+                <span className="hz-caption">تصویر انتخاب نشده</span>
+              </div>
+            )}
+          </div>
+          <div className="hz-image-up__actions">
+            <input
+              ref={inputRef}
+              id={inputId}
+              name={name}
+              type="file"
+              accept={accept}
+              required={required}
+              aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
+              className="hz-visually-hidden"
+              data-testid={testId}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file && file.size > maxBytes) {
+                  setError('حجم این تصویر بیش از حد مجاز است (حداکثر ' + megabytes.toLocaleString('fa-IR') + ' مگابایت).');
+                  event.target.value = '';
+                  setPreview(null);
+                  return;
+                }
+                setError(null);
+                setPreview(file ? URL.createObjectURL(file) : null);
+              }}
+            />
+            <label htmlFor={inputId} className="hz-btn hz-btn--secondary hz-btn--sm">
+              <Icon name="uploadSimple" size="xs" />
+              {preview ? 'تغییر تصویر' : 'افزودن تصویر'}
+            </label>
+            {preview ? (
+              <button
+                type="button"
+                className="hz-btn hz-btn--ghost hz-btn--sm"
+                onClick={() => {
+                  if (inputRef.current) inputRef.current.value = '';
+                  setPreview(null);
+                  setError(null);
+                }}
+              >
+                <Icon name="trash" size="xs" />
+                حذف تصویر
+              </button>
+            ) : null}
+          </div>
+        </div>
+      )}
+    </Field>
   );
 }

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { Button, ButtonLink, StickyActionBar } from '../../../../src/ui/button.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
-import { Field, FileField, SelectField, TextField } from '../../../../src/ui/field.tsx';
+import { Field, ImageField, SelectField, TextField } from '../../../../src/ui/field.tsx';
 import { Stepper } from '../../../../src/ui/stepper.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
@@ -319,12 +319,13 @@ export function AnimalWizard({
               <Result state={photoState} />
               <form action={uploadPhoto} className="space-y-lg" data-testid="step-4">
                 <input type="hidden" name="animalId" value={animal.id} />
-                <FileField
+                <ImageField
                   label="تصویر حیوان"
                   name="photo"
                   accept="image/jpeg,image/png"
                   maxBytes={5 * 1024 * 1024}
                   hint="JPG یا PNG تا ۵ مگابایت. این تصویر خصوصی است."
+                  shape="square"
                   testId="animal-photo"
                 />
                 {animal.hasPhoto ? <span className="hz-tag hz-tag--neutral">تصویر ذخیره شده است</span> : null}

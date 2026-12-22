@@ -4,7 +4,7 @@ import { startTransition, useActionState, useState } from 'react';
 import { Card } from '../ui/card.tsx';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
-import { FileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
+import { ImageField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import {
   changeContentStatusAction,
   createCategoryAction,
@@ -211,7 +211,7 @@ export function ContentImageForm({ panel, item }: { panel: ContentPanel; item: E
         <input type="hidden" name="contentId" value={item.id} />
         <input type="hidden" name="expectedVersion" value={item.version} />
         <Result state={state} testId="content-image-result" />
-        <FileField label="فایل تصویر" name="image" accept="image/jpeg,image/png" maxBytes={5 * 1024 * 1024} required testId="content-image-file" />
+        <ImageField label="فایل تصویر" name="image" accept="image/jpeg,image/png" maxBytes={5 * 1024 * 1024} required shape="cover" testId="content-image-file" />
         <TextField label="متن جایگزین تصویر" name="altFa" required data-testid="content-image-alt-new" />
         <Button type="submit" tone="secondary" disabled={pending} data-testid="upload-content-image" loading={pending} loadingLabel="در حال بارگذاری…">
           ذخیره تصویر
