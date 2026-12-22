@@ -526,7 +526,7 @@ RTU-012,T30,3,low,code,RTU,,مسیر صفحه (PageCrumbs) در پرونده‌�
     - `/registration/new`
     - `/pedigree/issue`
   - جزئیات در جدول آمده است.",,,
-CMPA1-051,T31,3,medium,code,CMPA1,,CompareTable با یک جدول Tailwind ساده و اسکرول افقی ساخته شده,CompareTable (`/shop/compare`),,,
+CMPA1-051,T31,3,medium,code,CMPA1,,CompareTable با یک جدول Tailwind ساده و اسکرول افقی ساخته شده,CompareTable (`/shop/compare`),PARTIAL,,"/shop/compare uses the DS CompareTable grid (.hz-compare, --hz-compare-cols) with role table/row/columnheader/rowheader/cell, brand under the name, «از … تومان»; the swipe navigation buttons and «فقط تفاوت‌ها» are not built"
 CMPA2-014,T31,3,medium,code,CMPA2,,DeliveryCodeCard وجود ندارد؛ کد تحویل در یک Alert و ورود فروشنده در یک TextField ساده است,DeliveryCodeCard (نمای خریدار و فروشنده),FIXED,,"DeliveryCodeCard: the buyer sees the issued code once in .hz-handover (dashed box, Latin LTR digits, validity, «اقدام بعدی با: شما»), no repeat button; the seller enters it in a six-box OtpField"
 CMPB-044,T31,3,medium,code,CMPB,,OrderSummary · کامپوننت مشترک وجود ندارد؛ جعبهٔ خلاصه با فرم نشانی ترکیب شده است,سبد خرید، جعبهٔ کناری `.hz-summary`,PARTIAL,,the summary foot (total + pay) is its own StickyActionBar; per-shop money stays in the cart rows; a separate OrderSummary card beside the address form not built
 CMPB-045,T31,3,medium,code,CMPB,,OrderSummary · وقتی هزینهٔ ارسال یک فروشگاه نامعلوم است، جمع ارسال و مبلغ نهایی عدد نشان می‌دهند,سبد خرید، ردیف‌های ارسال و مبلغ قابل پرداخت,FIXED,DEC-0254,هزینه ارسال نامعلوم: جمع فروشگاه، جمع ارسال و مبلغ قابل پرداخت «اعلام نشده»

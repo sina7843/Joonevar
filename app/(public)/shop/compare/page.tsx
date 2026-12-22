@@ -59,55 +59,48 @@ export default async function ComparePage({
           <p className="text-caption text-text-secondary" data-testid="compare-category">
             دسته: {outcome.categoryNameFa}
           </p>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-body-sm" data-testid="compare-table">
-              <thead>
-                <tr>
-                  <th className="border-b border-border-subtle p-sm text-start">ویژگی</th>
+          {/* DS CompareTable (CMPA1-051): an ARIA table on the bundle grid; on phones two products show and the rest scroll
+              inside the table, never the page; every row is labelled. */}
+          <div className="hz-compare" style={{ ['--hz-compare-cols' as string]: String(outcome.products.length) }}>
+            <div className="hz-compare__table">
+              <div className="hz-compare__scroll" role="table" aria-label="مقایسه کالا" data-testid="compare-table">
+                <div className="hz-compare__row hz-compare__row--head" role="row">
+                  <div className="hz-compare__label" role="columnheader">
+                    <span className="hz-visually-hidden">ویژگی</span>
+                  </div>
                   {outcome.products.map((product) => (
-                    <th
-                      key={product.productId}
-                      className="border-b border-border-subtle p-sm text-start"
-                      data-testid={'compare-product-' + product.productId}
-                    >
-                      {product.nameFa}
-                    </th>
+                    <div key={product.productId} className="hz-compare__cell" role="columnheader" data-testid={'compare-product-' + product.productId}>
+                      <div className="hz-compare__product">
+                        <span className="hz-compare__name">{product.nameFa}</span>
+                        {product.brandFa ? <span className="hz-compare__brand">{product.brandFa}</span> : null}
+                      </div>
+                    </div>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th className="border-b border-border-subtle p-sm text-start">برند</th>
+                </div>
+                <div className="hz-compare__row" role="row">
+                  <div className="hz-compare__label" role="rowheader">
+                    <span>کمترین قیمت</span>
+                  </div>
                   {outcome.products.map((product) => (
-                    <td key={product.productId} className="border-b border-border-subtle p-sm">
-                      {product.brandFa ?? '—'}
-                    </td>
+                    <div key={product.productId} className="hz-compare__cell" role="cell" data-testid={'compare-price-' + product.productId}>
+                      {product.lowestPriceToman === null ? <span className="hz-compare__cell--muted">—</span> : <>از <b>{fa(product.lowestPriceToman)}</b> تومان</>}
+                    </div>
                   ))}
-                </tr>
-                <tr>
-                  <th className="border-b border-border-subtle p-sm text-start">کمترین قیمت</th>
-                  {outcome.products.map((product) => (
-                    <td
-                      key={product.productId}
-                      className="border-b border-border-subtle p-sm"
-                      data-testid={'compare-price-' + product.productId}
-                    >
-                      {product.lowestPriceToman === null ? '—' : fa(product.lowestPriceToman) + ' تومان'}
-                    </td>
-                  ))}
-                </tr>
+                </div>
                 {outcome.attributes.map((attribute) => (
-                  <tr key={attribute}>
-                    <th className="border-b border-border-subtle p-sm text-start">{attribute}</th>
+                  <div key={attribute} className="hz-compare__row" role="row">
+                    <div className="hz-compare__label" role="rowheader">
+                      <span>{attribute}</span>
+                    </div>
                     {outcome.products.map((product) => (
-                      <td key={product.productId} className="border-b border-border-subtle p-sm">
+                      <div key={product.productId} className="hz-compare__cell" role="cell">
                         {String(product.specifications[attribute] ?? '—')}
-                      </td>
+                      </div>
                     ))}
-                  </tr>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+            </div>
           </div>
         </>
       )}
