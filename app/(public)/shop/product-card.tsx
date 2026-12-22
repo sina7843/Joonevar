@@ -18,7 +18,7 @@ export function StockBadge({ available, size = 'md', children }: { available: nu
 /** DS *ProductCard* (`.hz-listing.hz-product`): 1:1 photo, brand, two-line name, «از …» price, stock. */
 export function ProductCard({ item }: { item: ShopCard }) {
   return (
-    <Link href={'/shop/' + item.slug} className="hz-listing hz-product hz-card--interactive h-full" title={item.nameFa} data-testid={'shop-item-' + item.id}>
+    <Link href={'/shop/' + item.slug} className="hz-listing hz-product hz-card--interactive h-full" data-testid={'shop-item-' + item.id}>
       <RecordImage fileId={item.imageFileId} altFa={item.imageAltFa ?? item.nameFa} variant="1x1" />
       <div className="hz-listing__body">
         <span className="hz-product__brand">{[item.brandFa, item.categoryNameFa].filter(Boolean).join('، ')}</span>

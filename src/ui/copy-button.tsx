@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { Icon } from './icon.tsx';
 import { toast } from './toast.tsx';
+import { Tooltip } from './tooltip.tsx';
 
 /**
  * DS *Identifier* › copy: `copy` → `check` for 2 s and the toast «شناسه کپی شد»; with
@@ -20,7 +21,7 @@ export function CopyButton({ value }: { value: string }) {
       setState('copied');
       toast('شناسه کپی شد');
     } catch {
-      const bdi = button.current?.parentElement?.querySelector('bdi');
+      const bdi = button.current?.closest('.hz-identifier')?.querySelector('bdi');
       if (bdi) {
         const range = document.createRange();
         range.selectNodeContents(bdi);
@@ -35,9 +36,11 @@ export function CopyButton({ value }: { value: string }) {
 
   return (
     <>
-      <button ref={button} type="button" className="hz-icon-btn" aria-label="کپی شناسه" onClick={copy} data-testid="copy-identifier">
-        <Icon name={state === 'copied' ? 'check' : 'copy'} size="sm" className={state === 'copied' ? 'text-status-success-text' : undefined} />
-      </button>
+      <Tooltip text={state === 'copied' ? 'کپی شد' : 'کپی شناسه'}>
+        <button ref={button} type="button" className="hz-icon-btn" aria-label="کپی شناسه" onClick={copy} data-testid="copy-identifier">
+          <Icon name={state === 'copied' ? 'check' : 'copy'} size="sm" className={state === 'copied' ? 'text-status-success-text' : undefined} />
+        </button>
+      </Tooltip>
       <span className="hz-visually-hidden" aria-live="polite">
         {/* «کپی شد» is the toast's (role=status); only the fallback is said here. */}
         {state === 'failed' ? 'شناسه را انتخاب و کپی کنید' : ''}

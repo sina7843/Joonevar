@@ -36,7 +36,7 @@ export function RelatedColumn({
           <ul className="hz-related__list">
             {group.items.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="hz-article hz-article--compact flex-row items-start gap-md" title={item.titleFa}>
+                <Link href={item.href} className="hz-article hz-article--compact flex-row items-start gap-md">
                   <span className="hz-article__body min-w-0 flex-1">
                     {item.noteFa ? (
                       group.noteAsTag ? (

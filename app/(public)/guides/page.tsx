@@ -114,7 +114,7 @@ export default async function GuidesPage() {
           <ul className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3" data-testid="guides-tutorials">
             {tutorials.items.map((item) => (
               <li key={item.slug}>
-                <Link href={'/articles/' + item.slug} className="hz-article hz-card--interactive h-full" title={item.titleFa}>
+                <Link href={'/articles/' + item.slug} className="hz-article hz-card--interactive h-full">
                   <RecordImage variant="3x2" fileId={item.imageFileId} altFa={item.imageAltFa} />
                   <div className="hz-article__body">
                     <span className="hz-tag">{item.categoryNameFa ?? 'آموزش'}</span>

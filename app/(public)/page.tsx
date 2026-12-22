@@ -227,7 +227,7 @@ async function ReadingSection() {
       <div className="flex flex-col gap-sm lg:grid lg:grid-cols-12 lg:items-start lg:gap-lg" data-testid="home-reading">
         {lead ? (
           <div className="lg:col-span-7">
-            <Link className="hz-article hz-article--feature" href={'/articles/' + lead.slug} title={lead.titleFa}>
+            <Link className="hz-article hz-article--feature" href={'/articles/' + lead.slug}>
               <RecordImage variant="banner" fileId={lead.imageFileId} altFa={lead.imageAltFa} priority>
                 <span className="hz-tag hz-tag--on-media">آموزش</span>
               </RecordImage>
@@ -250,7 +250,7 @@ async function ReadingSection() {
           <ul className="hz-featured__list lg:col-span-5">
             {rest.map(({ item, path, kind }) => (
               <li key={path + item.slug}>
-                <Link className="hz-article hz-article--horizontal" href={path + item.slug} title={item.titleFa}>
+                <Link className="hz-article hz-article--horizontal" href={path + item.slug}>
                   <RecordImage variant="4x3" fileId={item.imageFileId} altFa={item.imageAltFa} />
                   <div className="hz-article__body">
                     <span className="hz-tag">{kind}</span>

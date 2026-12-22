@@ -36,7 +36,7 @@ export function ListingPrice({ mode, amount, size = 'md', testId }: { mode: stri
 /** DS *ListingCard* (`.hz-listing`): 4:3 photo, title, breed/sex, price, city, seller kind. */
 export function ListingCard({ card, testId }: { card: PublicListingCard; testId?: string }) {
   return (
-    <Link href={card.path} className="hz-listing hz-card--interactive h-full" title={card.titleFa} data-testid={testId}>
+    <Link href={card.path} className="hz-listing hz-card--interactive h-full" data-testid={testId}>
       <RecordImage fileId={card.coverFileId} altFa={card.coverAltFa} variant="4x3" />
       <div className="hz-listing__body">
         {card.promoted || card.reserved ? (
