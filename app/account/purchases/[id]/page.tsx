@@ -301,7 +301,11 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
                   ) : null,
                   <li
                     key={message.id}
-                    className={['hz-msg', message.mine ? 'hz-msg--mine' : '', continued ? 'hz-msg--cont' : ''].join(' ').trim()}
+                    className={
+                      message.kind === 'SYSTEM' || message.kind === 'HANDOVER'
+                        ? 'hz-msg hz-msg--system'
+                        : ['hz-msg', message.mine ? 'hz-msg--mine' : '', continued ? 'hz-msg--cont' : ''].join(' ').trim()
+                    }
                     data-testid={'message-' + message.id}
                   >
                     <span className="hz-visually-hidden">{(message.mine ? 'شما' : 'طرف مقابل') + ': '}</span>
@@ -326,14 +330,33 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
                           <time dateTime={message.createdAt.toISOString()}>{timeFa(message.createdAt)}</time>
                         </div>
                       </>
+                    ) : message.kind === 'SYSTEM' || message.kind === 'HANDOVER' ? (
+                      // DS MessageBubble SYSTEM / HANDOVER: a centred line, not a speech bubble (CMPB-112).
+                      <span className="hz-msg__system">
+                        <Icon name={message.kind === 'HANDOVER' ? 'handshake' : 'info'} size="xs" />
+                        {message.bodyFa}
+                      </span>
                     ) : (
                       <div className="hz-msg__bubble">
                         {message.bodyFa ? <p className="hz-msg__text">{message.bodyFa}</p> : null}
-                        {message.fileId ? (
-                          <Link href={'/api/files/' + message.fileId} className="hz-link inline-flex items-center gap-xs">
-                            <Icon name="paperclip" size="sm" />
-                            مشاهده پیوست
-                          </Link>
+                        {message.fileId && message.kind === 'IMAGE' ? (
+                          <a href={'/api/files/' + message.fileId} className="block" aria-label="باز کردن تصویر پیوست">
+                            {/* eslint-disable-next-line @next/next/no-img-element -- a private file streamed by the authorised route */}
+                            <img src={'/api/files/' + message.fileId} alt="تصویر پیوست پیام" className="max-h-60 rounded-md" loading="lazy" />
+                          </a>
+                        ) : message.fileId ? (
+                          <div className="hz-msg__file">
+                            <span className="hz-msg__file-icon" aria-hidden="true">
+                              <Icon name={message.kind === 'DOCUMENT' ? 'filePdf' : 'paperclip'} size="md" />
+                            </span>
+                            <span className="hz-msg__file-body">
+                              <span className="hz-msg__file-name">{message.kind === 'DOCUMENT' ? 'سند پیوست' : 'پیوست'}</span>
+                              <span className="hz-msg__file-meta">PDF</span>
+                            </span>
+                            <Link href={'/api/files/' + message.fileId} className="hz-icon-btn" aria-label="مشاهده پیوست">
+                              <Icon name="downloadSimple" size="sm" />
+                            </Link>
+                          </div>
                         ) : null}
                         {message.redactedNoteFa ? (
                           <p className="text-caption text-text-secondary" data-testid="message-redacted">
