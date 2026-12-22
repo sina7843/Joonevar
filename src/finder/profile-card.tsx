@@ -64,7 +64,9 @@ export function MatingProfileCardView({
             <Icon name="calendarBlank" size="xs" />
             <span>
               {'آخرین جفت‌گیری تأییدشده: '}
-              <span data-testid={'finder-card-last-mating-' + card.profileId}>{card.lastMatingFa}</span>
+              <span className="whitespace-nowrap" data-testid={'finder-card-last-mating-' + card.profileId}>
+                {card.lastMatingFa}
+              </span>
             </span>
           </span>
           {detail ? null : (

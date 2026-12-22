@@ -204,7 +204,8 @@ export default async function MatingFinderSearchPage({ searchParams }: { searchP
                           ).map(([title, list, key, icon]) =>
                             list.length > 0 ? (
                               <div key={key} className="mt-xs">
-                                <h3 className="text-caption text-text-secondary">{title}</h3>
+                                {/* Under the card's h3 name: the compatibility groups are h4 (CMPB-040). */}
+                                <h4 className="text-caption text-text-secondary">{title}</h4>
                                 <ul className="hz-fit__list" aria-label={title} data-testid={'finder-eval-' + key + '-' + item.profileId}>
                                   {list.map((line) => (
                                     <li key={line} className="hz-fit__item">
