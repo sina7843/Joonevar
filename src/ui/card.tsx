@@ -213,22 +213,29 @@ export function ServiceCard({
   href,
   icon,
   price,
+  heading = 'h3',
+  testId,
 }: {
   label: string;
   description: string;
   href: string;
+  /** Kept for callers; the DS ServiceCard title has no leading icon (CMPB-068). */
   icon?: IconName;
   /** Formatted fee from the managed fee table; `null` shows «تعیین‌نشده». */
   price?: string | null;
+  /** The title's level follows the page: h2 when the cards are the page's own sections. */
+  heading?: 'h2' | 'h3';
+  testId?: string;
 }) {
+  void icon;
+  const Title = heading;
   return (
-    <Link href={href} className="hz-card hz-card--interactive hz-service-card">
+    <Link href={href} className="hz-card hz-card--interactive hz-service-card h-full" data-testid={testId}>
       <div className="hz-service">
-        <h3 className="hz-service__title">
-          {icon ? <Icon name={icon} size="sm" className="text-text-brand" /> : null}
+        <Title className="hz-service__title">
           {label}
           <Icon name="arrowRight" size="sm" mirror />
-        </h3>
+        </Title>
         <p className="hz-service__desc">{description}</p>
       </div>
       {price !== undefined ? (

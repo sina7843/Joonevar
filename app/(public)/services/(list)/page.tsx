@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ServiceCard } from '../../../../src/ui/card.tsx';
 import Link from 'next/link';
 import { db } from '../../../../src/db/client.ts';
 import { serviceViews } from '../../../../src/services/service.ts';
@@ -43,21 +44,8 @@ export default async function ServicesPage() {
       <ul className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3" data-testid="service-list">
         {views.map(({ service }) => (
           <li key={service.slug}>
-            <Link
-              href={servicePath(service.slug)}
-              className="hz-card hz-card--interactive hz-service-card h-full"
-              data-testid={'service-card-' + service.slug}
-            >
-              {/* No tariff on the public list (DEC-0186): the fee appears where the payment happens. */}
-              <div className="hz-service">
-                <h2 className="hz-service__title">
-                  <Icon name="clipboardText" size="sm" className="text-text-brand" />
-                  {service.titleFa}
-                  <Icon name="arrowRight" size="sm" mirror />
-                </h2>
-                <p className="hz-service__desc">{service.summaryFa}</p>
-              </div>
-            </Link>
+            {/* No tariff on the public list (DEC-0186): the fee appears where the payment happens. */}
+            <ServiceCard heading="h2" href={servicePath(service.slug)} label={service.titleFa} description={service.summaryFa} testId={'service-card-' + service.slug} />
           </li>
         ))}
       </ul>

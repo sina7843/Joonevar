@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ServiceCard } from '../../../src/ui/card.tsx';
 import { ArticleCard } from '../../../src/ui/article-card.tsx';
 import Link from 'next/link';
 import { db } from '../../../src/db/client.ts';
@@ -84,16 +85,7 @@ export default async function GuidesPage() {
         <ul className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3" data-testid="guides-services">
           {services.map(({ service }) => (
             <li key={service.slug}>
-              <Link href={'/services/' + service.slug} className="hz-card hz-card--interactive hz-service-card h-full">
-                <div className="hz-service">
-                  <h3 className="hz-service__title">
-                    <Icon name="clipboardText" size="sm" className="text-text-brand" />
-                    {service.titleFa}
-                    <Icon name="arrowRight" size="sm" mirror />
-                  </h3>
-                  <p className="hz-service__desc">{service.summaryFa}</p>
-                </div>
-              </Link>
+              <ServiceCard href={'/services/' + service.slug} label={service.titleFa} description={service.summaryFa} />
             </li>
           ))}
         </ul>
