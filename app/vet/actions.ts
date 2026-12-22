@@ -20,7 +20,9 @@ import { recordOfficialIdentity } from '../../src/clinical/identity.ts';
 import { recordVetPregnancyResult } from '../../src/mating/pregnancy.ts';
 import type { ChipReadMethod, UnusableStatus } from '../../src/domain/microchip.ts';
 import { AppError, staleOf } from '../../src/domain/errors.ts';
-import type { VisitServiceTypeName } from '../../src/domain/referral.ts';
+import { CONTEXT_FA, SERVICE_TYPE_FA, type VisitServiceTypeName } from '../../src/domain/referral.ts';
+import { eq } from 'drizzle-orm';
+import { animals } from '../../src/db/schema/animals.ts';
 
 export interface VetFormState {
   readonly ok?: boolean;
@@ -28,6 +30,10 @@ export interface VetFormState {
   readonly tone?: 'info' | 'success' | 'error';
   /** Where to continue after a successful check-in or correction. */
   readonly requestId?: string;
+  /** K12 result card after a check-in (KUSR-035): what was just admitted. */
+  readonly checkedIn?: { readonly animalFa: string; readonly petId: string | null; readonly serviceFa: string; readonly contextFa: string };
+  /** Why a code was refused, so the desk can say what to do next. */
+  readonly rejection?: string;
 }
 
 async function requireActor(pathname: string) {
@@ -57,12 +63,24 @@ export async function checkInAction(_previous: VetFormState, form: FormData): Pr
       locationId: text(form, 'locationId'),
     });
     revalidatePath('/vet');
-    if (!outcome.ok) return { ok: false, message: outcome.messageFa, tone: 'error' };
+    if (!outcome.ok) return { ok: false, message: outcome.messageFa, tone: 'error', rejection: outcome.rejection };
+    // The code was accepted, so this vet now holds the case: its animal may be named on the desk.
+    const [animal] = await db()
+      .select({ name: animals.name, petId: animals.petId })
+      .from(animals)
+      .where(eq(animals.id, outcome.request.animalId))
+      .limit(1);
     return {
       ok: true,
       tone: 'success',
       message: 'کد پذیرفته شد. نمونه‌گیری خون برای این خدمت اجباری است.',
       requestId: outcome.request.id,
+      checkedIn: {
+        animalFa: animal?.name ?? 'بدون نام',
+        petId: animal?.petId ?? null,
+        serviceFa: SERVICE_TYPE_FA[outcome.request.serviceType],
+        contextFa: CONTEXT_FA[outcome.request.context],
+      },
     };
   } catch (error) {
     return failure(error);
