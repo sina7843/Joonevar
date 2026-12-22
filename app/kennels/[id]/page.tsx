@@ -20,6 +20,7 @@ import {
   submitReadiness,
 } from '../../../src/kennels/service.ts';
 import { formatCivilDateFa } from '../../../src/domain/calendar.ts';
+import { directoryReferenceData } from '../../../src/vets/directory.ts';
 import { KennelBreeds, KennelForm, PayKennelForm, SubmitKennelForm } from '../forms.tsx';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
 import { SectionHeader } from '../../../src/ui/section-header.tsx';
@@ -115,7 +116,7 @@ export default async function KennelPage({ params }: { params: Promise<{ id: str
           {kennel.status === 'APPROVED' ? (
             <Alert tone="success" title="نقش پرورش‌دهنده فعال است">
               <span data-testid="breeder-active-note">
-                از تغییر نقش در بالای صفحه می‌توانید به محیط پرورش‌دهنده بروید. تغییر نژادها از همین صفحه انجام می‌شود و
+                از منوی حساب (در موبایل، زبانه «پروفایل») می‌توانید به محیط پرورش‌دهنده بروید. تغییر نژادها از همین صفحه انجام می‌شود و
                 پرداخت یا بررسی دوباره ندارد.
               </span>
             </Alert>
@@ -124,6 +125,7 @@ export default async function KennelPage({ params }: { params: Promise<{ id: str
 
         {editable ? (
           <KennelForm
+            places={await directoryReferenceData(db())}
             kennel={{
               id: kennel.id,
               nameFa: kennel.nameFa,
@@ -132,8 +134,6 @@ export default async function KennelPage({ params }: { params: Promise<{ id: str
               provinceFa: kennel.provinceFa,
               cityFa: kennel.cityFa,
               addressFa: kennel.addressFa,
-              latitude: kennel.latitude,
-              longitude: kennel.longitude,
               noteFa: kennel.noteFa,
             }}
           />

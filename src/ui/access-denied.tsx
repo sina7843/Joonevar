@@ -4,6 +4,35 @@ import { Logo } from './logo.tsx';
 import { Icon } from './icon.tsx';
 import type { AppError } from '../domain/errors.ts';
 import { FocusHeading } from './focus-on-mount.tsx';
+import type { ReactNode } from 'react';
+import { db } from '../db/client.ts';
+import { currentActor } from '../authz/request-actor.ts';
+import { PublicShell } from './shell.tsx';
+
+/**
+ * DS *AccessDenied*: the state is the content area of a shell, so a signed-in
+ * person keeps the navigation and can leave (CMPA1-006). It is always their
+ * own account's shell, never the environment that was refused. Without a
+ * session there is no navigation to keep: the logo and the state alone.
+ */
+async function InShell({ children }: { children: ReactNode }) {
+  const actor = await currentActor(db()).catch(() => null);
+  if (actor !== null) {
+    return (
+      <PublicShell actor={actor} title="" pathname="" header={<></>}>
+        {children}
+      </PublicShell>
+    );
+  }
+  return (
+    <main id="main" tabIndex={-1} className="mx-auto flex min-h-dvh max-w-(--size-content-lg) flex-col items-center justify-center gap-lg p-xl">
+      <Link href="/" aria-label="همزیست — صفحه اصلی">
+        <Logo size="mobile" />
+      </Link>
+      {children}
+    </main>
+  );
+}
 
 /**
  * Denial screen — DS *AccessDenied* (`.hz-state`).
@@ -14,11 +43,7 @@ import { FocusHeading } from './focus-on-mount.tsx';
 export function AccessDenied({ error }: { error: AppError }) {
   const unauthenticated = error.code === 'UNAUTHENTICATED';
   return (
-    <main id="main" tabIndex={-1} className="mx-auto flex min-h-dvh max-w-(--size-content-lg) flex-col items-center justify-center gap-lg p-xl">
-      <Link href="/" aria-label="همزیست — صفحه اصلی">
-        <Logo size="mobile" />
-      </Link>
-      <div className="hz-card w-full">
+    <InShell>
         <div className="hz-state">
           <span className="hz-state__icon">
             <Icon name={unauthenticated ? 'signIn' : 'lockSimple'} size="lg" mirror={unauthenticated} />
@@ -51,8 +76,7 @@ export function AccessDenied({ error }: { error: AppError }) {
             </ButtonLink>
           </div>
         </div>
-      </div>
-    </main>
+    </InShell>
   );
 }
 
@@ -63,11 +87,7 @@ export function AccessDenied({ error }: { error: AppError }) {
  */
 export function RecordNotFound({ error }: { error: AppError }) {
   return (
-    <main id="main" tabIndex={-1} className="mx-auto flex min-h-dvh max-w-(--size-content-lg) flex-col items-center justify-center gap-lg p-xl">
-      <Link href="/" aria-label="همزیست — صفحه اصلی">
-        <Logo size="mobile" />
-      </Link>
-      <div className="hz-card w-full">
+    <InShell>
         <div className="hz-state">
           <span className="hz-state__icon">
             <Icon name="magnifyingGlass" size="lg" />
@@ -92,7 +112,6 @@ export function RecordNotFound({ error }: { error: AppError }) {
             </ButtonLink>
           </div>
         </div>
-      </div>
-    </main>
+    </InShell>
   );
 }

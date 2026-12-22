@@ -6,6 +6,7 @@ import { db } from '../../../src/db/client.ts';
 import { findProfile } from '../../../src/identity/account.ts';
 import { IdentityForm } from '../profile-forms.tsx';
 import { Logo } from '../../../src/ui/logo.tsx';
+import { Icon } from '../../../src/ui/icon.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,6 +44,12 @@ export default async function CompleteAccountPage({
             <Link href="/" aria-label="همزیست — صفحه اصلی">
               <Logo size="responsive" />
             </Link>
+            <div className="hz-site-header__end">
+              <Link href="/" className="hz-link hz-link--standalone">
+                <Icon name="arrowLeft" size="xs" mirror />
+                بازگشت به همزیست
+              </Link>
+            </div>
           </div>
         </div>
       </header>

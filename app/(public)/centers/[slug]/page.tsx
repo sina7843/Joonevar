@@ -244,11 +244,6 @@ export default async function CentrePage({ params }: Params) {
                         </a>
                       </p>
                     ) : null}
-                    {branch.latitude !== null && branch.longitude !== null ? (
-                      <p className="hz-caption" dir="ltr" data-testid="centre-branch-coordinates">
-                        {branch.latitude.toFixed(5) + ', ' + branch.longitude.toFixed(5)}
-                      </p>
-                    ) : null}
                     {/* Only public branches reach this page, so the map may be drawn. */}
                     <PlaceMap
                       nameFa={branch.nameFa}

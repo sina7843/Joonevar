@@ -218,7 +218,7 @@ test('an owner with approved KYC registers a G0 animal without membership or an 
 
     // Nothing about membership is required to get here.
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-    await expectText(page, 'برای ثبت حیوان، عضویت انجمن لازم نیست');
+    await page.getByTestId('step-1').waitFor();
     await page.screenshot({ path: path.join(SHOTS, 'animal-new-entry.png'), fullPage: true });
 
     const animalId = await registerAnimalThroughForm(page, { name: 'سگ نمونه', microchip: '985141000000001' });

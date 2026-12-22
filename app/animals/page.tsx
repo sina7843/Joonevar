@@ -51,7 +51,7 @@ export default async function AnimalsPage() {
           action={<ButtonLink href="/animals/new">ثبت حیوان هم‌زیست</ButtonLink>}
         />
       ) : (
-        <ul className="grid gap-lg md:grid-cols-2 lg:grid-cols-3" aria-label="حیوان‌های من">
+        <ul className="grid grid-cols-2 gap-md md:grid-cols-3 md:gap-lg lg:grid-cols-4" aria-label="حیوان‌های من">
           {animals.map((animal) => {
             const registered = animal.status === 'REGISTERED';
             const name = animal.name ?? 'بدون نام';

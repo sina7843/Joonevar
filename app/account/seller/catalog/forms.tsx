@@ -4,7 +4,8 @@ import { MoneyField } from '../../../../src/ui/money-field.tsx';
 import { useActionState } from 'react';
 import { Button } from '../../../../src/ui/button.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { FileField, SelectField, TextAreaField, TextField } from '../../../../src/ui/field.tsx';
+import { SelectField, TextAreaField, TextField } from '../../../../src/ui/field.tsx';
+import { MultiImageUploader } from '../../../../src/ui/multi-image-uploader.tsx';
 import { OFFER_CONDITIONS, OFFER_CONDITION_FA, type AttributeDefinition } from '../../../../src/commerce/catalog-model.ts';
 import {
   addProductImageAction,
@@ -121,24 +122,21 @@ export function VariantForm({
 }
 
 export function ProductImageForm({ sellerId, productId }: { sellerId: string; productId: string }) {
-  const [state, submit, pending] = useActionState(addProductImageAction, EMPTY);
   return (
-    <form action={submit} className="space-y-sm" data-testid={'product-image-form-' + productId}>
-      <input type="hidden" name="sellerId" value={sellerId} />
-      <input type="hidden" name="productId" value={productId} />
-      <Result state={state} testId={'product-image-result-' + productId} />
-      <FileField
-        label="تصویر کالا"
-        name="image"
-        accept="image/jpeg,image/png"
-        maxBytes={5 * 1024 * 1024}
-        testId={'product-image-file-' + productId}
-      />
-      <TextField label="متن جایگزین تصویر" name="alt" required data-testid={'product-image-alt-' + productId} />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'add-product-image-' + productId} loading={pending} loadingLabel="در حال بارگذاری…">
-        افزودن تصویر
-      </Button>
-    </form>
+    <MultiImageUploader
+      action={addProductImageAction}
+      fields={{ sellerId, productId }}
+      fileName="image"
+      altName="alt"
+      doneFa="تصویر کالا افزوده شد."
+      testIds={{
+        form: 'product-image-form-' + productId,
+        file: 'product-image-file-' + productId,
+        alt: 'product-image-alt-' + productId,
+        submit: 'add-product-image-' + productId,
+        result: 'product-image-result-' + productId,
+      }}
+    />
   );
 }
 

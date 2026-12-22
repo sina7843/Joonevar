@@ -69,11 +69,8 @@ export function BreedPicker({
         hint="با نام فارسی یا انگلیسی جست‌وجو کنید؛ مثلاً «رتریور» یا «retriever»."
       >
         {({ inputId, describedBy }) => (
-          <div className="relative">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 start-md flex items-center text-text-secondary"
-            >
+          <div className="hz-input-wrap hz-input-wrap--icon hz-search">
+            <span aria-hidden="true" className="hz-input-wrap__icon">
               <Icon name="magnifyingGlass" size="sm" />
             </span>
             <input
@@ -84,7 +81,8 @@ export function BreedPicker({
               aria-describedby={describedBy}
               autoComplete="off"
               placeholder="جست‌وجوی نژاد"
-              className="w-full rounded-md border border-border-control bg-bg-surface py-sm ps-[calc(var(--size-icon-sm)+var(--spacing-lg))] pe-md text-body-sm focus:border-border-brand"
+              dir="auto"
+              className="hz-input"
               data-testid={testId ? testId + '-search' : undefined}
             />
           </div>
@@ -93,7 +91,7 @@ export function BreedPicker({
 
       {chosen ? (
         <p className="text-caption text-text-secondary" data-testid={testId ? testId + '-chosen' : undefined}>
-          انتخاب‌شده: {chosen.nameFa} · {chosen.nameEn}
+          انتخاب‌شده: {chosen.nameFa}، <bdi dir="ltr">{chosen.nameEn}</bdi>
         </p>
       ) : null}
 
@@ -103,7 +101,7 @@ export function BreedPicker({
         </p>
       ) : (
         <ul
-          className="hz-rail max-h-[240px] space-y-2xs overflow-y-auto rounded-lg border border-border-default p-2xs"
+          className="hz-listbox max-h-[264px] overflow-y-auto"
           data-testid={testId ? testId + '-list' : undefined}
         >
           {matches.map((breed) => {
@@ -114,14 +112,11 @@ export function BreedPicker({
                   type="button"
                   onClick={() => setSelected(breed.id)}
                   aria-pressed={active}
-                  className={[
-                    'flex min-h-[var(--size-control-sm)] w-full items-center justify-between gap-sm rounded-md px-md text-body-sm',
-                    active ? 'bg-bg-brand-subtle text-text-brand' : 'hover:bg-bg-subtle',
-                  ].join(' ')}
+                  className={'hz-listbox__option w-full justify-between' + (active ? ' bg-bg-subtle font-bold' : '')}
                   data-testid={'breed-option-' + breed.id}
                 >
                   <span className="truncate">
-                    {breed.nameFa} · {breed.nameEn}
+                    {breed.nameFa}، <bdi dir="ltr">{breed.nameEn}</bdi>
                   </span>
                   {active ? <Icon name="check" size="sm" /> : null}
                 </button>

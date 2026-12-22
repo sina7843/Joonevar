@@ -24,7 +24,7 @@ import {
   type Disclosure,
   type ListingStatus,
 } from '../../../../src/marketplace/listing-model.ts';
-import { AddMediaForm, ListingContentForm, MoveListingForm, PromotionForm, RemoveMediaForm } from '../forms.tsx';
+import { AddImagesForm, AddVideoForm, ListingContentForm, MoveListingForm, PromotionForm, RemoveMediaForm } from '../forms.tsx';
 import { promotionPackages, promotionsOfListing } from '../../../../src/marketplace/promotions.ts';
 import { appealableReports, myAppeals } from '../../../../src/marketplace/listing-moderation.ts';
 import { AppealForm } from '../../../../src/marketplace/moderation-forms.tsx';
@@ -188,9 +188,9 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
               </ul>
             )}
             {editable ? (
-              <div className="mt-lg grid gap-lg md:grid-cols-2">
-                <AddMediaForm listingId={listing.id} kind="IMAGE" />
-                <AddMediaForm listingId={listing.id} kind="VIDEO" />
+              <div className="mt-lg space-y-xl">
+                <AddImagesForm listingId={listing.id} />
+                <AddVideoForm listingId={listing.id} />
               </div>
             ) : null}
           </Card>

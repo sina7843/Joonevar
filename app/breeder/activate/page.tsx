@@ -52,7 +52,7 @@ export default async function BreederActivatePage() {
 
           {kennel?.status === 'APPROVED' ? (
             <Alert tone="success" title="نقش پرورش‌دهنده فعال است">
-              از تغییر نقش در بالای صفحه می‌توانید به محیط پرورش‌دهنده بروید.
+              از منوی حساب (در موبایل، زبانه «پروفایل») می‌توانید به محیط پرورش‌دهنده بروید.
             </Alert>
           ) : null}
           {kennel?.reasonFa ? <p className="mt-md text-body-sm">{kennel.reasonFa}</p> : null}

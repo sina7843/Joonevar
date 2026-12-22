@@ -385,8 +385,16 @@ test('the advert is built, refuses to publish until it is complete, and then goe
       await expectText(page, 'تصویر افزوده شد.');
     };
 
-    await addPhoto(0);
-    await addPhoto(1);
+    // Two pictures chosen together: a row and a description each, one press.
+    await page.goto(listingUrl, { waitUntil: 'load' });
+    await page
+      .getByTestId('media-file-IMAGE')
+      .setInputFiles([0, 1].map((index) => ({ name: 'photo' + index + '.png', mimeType: 'image/png', buffer: PNG })));
+    await page.getByTestId('media-alt-IMAGE').fill('SYNTHETIC تصویر 1');
+    assert.equal(await page.getByTestId('upload-media-IMAGE').isDisabled(), true, 'every picture needs its description');
+    await page.getByTestId('media-alt-IMAGE-2').fill('SYNTHETIC تصویر 2');
+    await page.getByTestId('upload-media-IMAGE').click();
+    await expectText(page, '۲ تصویر افزوده شد.');
 
     // Two photos is below the managed minimum of three. The refusal appears on
     // the publish form itself, and the advert stays a draft.

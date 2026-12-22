@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { PlaceFields, type PlaceNames } from '../../src/ui/place-fields.tsx';
 import { Card } from '../../src/ui/card.tsx';
 import { Button, StickyActionBar } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
@@ -43,7 +44,9 @@ export function StartKennelForm({ label }: { label: string }) {
  */
 export function KennelForm({
   kennel,
+  places,
 }: {
+  places: PlaceNames;
   kennel: {
     id: string;
     nameFa: string | null;
@@ -52,8 +55,6 @@ export function KennelForm({
     provinceFa: string | null;
     cityFa: string | null;
     addressFa: string | null;
-    latitude: number | null;
-    longitude: number | null;
     noteFa: string | null;
   };
 }) {
@@ -82,28 +83,13 @@ export function KennelForm({
           data-testid="kennel-name-en"
         />
         <TextField label="تلفن کنل" name="phone" ltr defaultValue={kennel.phone ?? ''} data-testid="kennel-phone" />
-        <TextField label="استان" name="province" defaultValue={kennel.provinceFa ?? ''} data-testid="kennel-province" />
-        <TextField label="شهر" name="city" required defaultValue={kennel.cityFa ?? ''} data-testid="kennel-city" />
+        <PlaceFields places={places} province={kennel.provinceFa} city={kennel.cityFa} cityRequired testIdPrefix="kennel-" />
         <TextField
           label="نشانی کنل"
           name="address"
           required
           defaultValue={kennel.addressFa ?? ''}
           data-testid="kennel-address"
-        />
-        <TextField
-          label="عرض جغرافیایی (اختیاری)"
-          name="latitude"
-          ltr
-          defaultValue={kennel.latitude ?? ''}
-          data-testid="kennel-lat"
-        />
-        <TextField
-          label="طول جغرافیایی (اختیاری)"
-          name="longitude"
-          ltr
-          defaultValue={kennel.longitude ?? ''}
-          data-testid="kennel-lng"
         />
         <TextField label="توضیح (اختیاری)" name="note" defaultValue={kennel.noteFa ?? ''} data-testid="kennel-note" />
         <Button tone="secondary" type="submit" block disabled={pending} data-testid="save-kennel" loading={pending} loadingLabel="در حال ذخیره…">

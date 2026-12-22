@@ -13,6 +13,8 @@ import { EmptyState } from '../../../../src/ui/states.tsx';
 import { StatusBadge, TrustedMark } from '../../../../src/ui/status.tsx';
 import { Button, ButtonLink } from '../../../../src/ui/button.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
+import { SearchField } from '../../../../src/ui/search-field.tsx';
+import { SelectField } from '../../../../src/ui/field.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
 
 const TITLE = 'جست‌وجو';
@@ -51,10 +53,6 @@ export function generateMetadata(): Metadata {
   return buildMetadata({ title: TITLE, description: DESCRIPTION, path: '/search', noindex: true }, site());
 }
 
-const CONTROL =
-  'w-full rounded-lg border border-border-default bg-bg-surface px-md py-sm text-body-sm text-text-primary ' +
-  'min-h-[var(--size-control-md)] focus:border-border-brand';
-
 function Filter({
   id,
   label,
@@ -69,19 +67,14 @@ function Filter({
   options: ReadonlyArray<{ value: string; label: string }>;
 }) {
   return (
-    <div className="space-y-xs">
-      <label htmlFor={'search-' + id} className="block text-label-sm">
-        {label}
-      </label>
-      <select id={'search-' + id} name={id} defaultValue={value ?? ''} className={CONTROL} data-testid={'search-filter-' + id}>
-        <option value="">{all}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
+    <SelectField
+      label={label}
+      name={id}
+      defaultValue={value ?? ''}
+      options={options}
+      placeholder={all}
+      data-testid={'search-filter-' + id}
+    />
   );
 }
 
@@ -140,12 +133,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         className="grid gap-md rounded-xl border border-border-default bg-bg-surface p-lg md:grid-cols-2 lg:grid-cols-4 lg:items-end"
         data-testid="search-form"
       >
-        <div className="space-y-xs md:col-span-2">
-          <label htmlFor="search-q" className="block text-label-sm">
-            عبارت جست‌وجو
-          </label>
-          <input id="search-q" name="q" type="search" defaultValue={query.term} className={CONTROL} data-testid="search-input" />
-        </div>
+        <SearchField
+          id="search-q"
+          name="q"
+          size="lg"
+          label="عبارت جست‌وجو"
+          defaultValue={query.term}
+          maxLength={80}
+          className="md:col-span-2 lg:col-span-4"
+          data-testid="search-input"
+        />
         <Filter
           id="kind"
           label="نوع نتیجه"

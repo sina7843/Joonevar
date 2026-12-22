@@ -7,6 +7,7 @@ import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
 import { StatusBadge } from '../../../src/ui/status.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
 import { db } from '../../../src/db/client.ts';
+import { directoryReferenceData } from '../../../src/vets/directory.ts';
 import { eq } from 'drizzle-orm';
 import { accounts } from '../../../src/db/schema/core.ts';
 import { findProfile, findResidence } from '../../../src/identity/account.ts';
@@ -123,6 +124,7 @@ export default async function ProfilePage() {
         <SectionHeader size="sm" title="سکونت" />
         <div className="mt-lg">
           <ResidenceForm
+            places={await directoryReferenceData(db())}
             mapAvailable={mapKeyConfigured}
             values={{
               province: residence?.province ?? '',

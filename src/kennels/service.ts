@@ -481,7 +481,7 @@ export async function reviewKennel(
             : 'پرونده کنل رد شد',
       bodyFa:
         input.decision === 'APPROVED'
-          ? 'نقش پرورش‌دهنده شما فعال شد و از تغییر نقش در دسترس است.'
+          ? 'نقش پرورش‌دهنده شما فعال شد و از منوی حساب در دسترس است.'
           : reason,
       resume: {
         entity: { type: 'KENNEL', id: current.id },

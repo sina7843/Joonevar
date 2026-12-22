@@ -38,6 +38,7 @@ function StateBox({
   action,
   compact = false,
   role,
+  testId,
 }: {
   tone?: 'error' | 'warning' | 'waiting';
   icon: IconName;
@@ -47,6 +48,7 @@ function StateBox({
   action?: ReactNode;
   compact?: boolean;
   role?: 'alert' | 'status';
+  testId?: string;
 }) {
   return (
     <div
@@ -56,7 +58,9 @@ function StateBox({
       <div className="hz-state__icon">
         <Icon name={icon} size="lg" />
       </div>
-      <p className="hz-state__title">{title}</p>
+      <p className="hz-state__title" data-testid={testId}>
+        {title}
+      </p>
       {children ? <div className="hz-state__body">{children}</div> : null}
       {owner ? <ActionOwner owner={owner} /> : null}
       {action ? <div className="hz-state__actions">{action}</div> : null}
@@ -70,15 +74,17 @@ export function EmptyState({
   description,
   action,
   icon = 'tray',
+  testId,
 }: {
   title: string;
   description: string;
   action?: ReactNode;
   icon?: IconName;
+  testId?: string;
 }) {
   return (
     <div className="hz-card">
-      <StateBox icon={icon} title={title} action={action} compact>
+      <StateBox icon={icon} title={title} action={action} testId={testId} compact>
         {description}
       </StateBox>
     </div>

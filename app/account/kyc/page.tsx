@@ -10,6 +10,7 @@ import { ButtonLink } from '../../../src/ui/button.tsx';
 import { ActionOwner, StatusBadge } from '../../../src/ui/status.tsx';
 import { NeedsCorrectionState, WaitingState } from '../../../src/ui/states.tsx';
 import { db } from '../../../src/db/client.ts';
+import { directoryReferenceData } from '../../../src/vets/directory.ts';
 import { findProfile, findResidence } from '../../../src/identity/account.ts';
 import { findCase, type KycStatus } from '../../../src/identity/kyc.ts';
 import { KycDocumentForm, KycSubmitForm } from './kyc-forms.tsx';
@@ -155,6 +156,7 @@ export default async function KycPage() {
               </p>
               <div className="mt-lg">
                 <ResidenceForm
+                  places={await directoryReferenceData(db())}
                   values={{
                     province: residence?.province ?? '',
                     city: residence?.city ?? '',

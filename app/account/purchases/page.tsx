@@ -4,6 +4,7 @@ import { AccessDenied } from '../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../src/ui/shell.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { ButtonLink } from '../../../src/ui/button.tsx';
+import { EmptyState } from '../../../src/ui/states.tsx';
 import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
 import { ActionOwner, StatusBadge } from '../../../src/ui/status.tsx';
 import { db } from '../../../src/db/client.ts';
@@ -67,19 +68,17 @@ export default async function PurchasesPage() {
       <section className="space-y-md" aria-labelledby="my-inquiries-title">
         <SectionHeader id="my-inquiries-title" title="درخواست‌های من" count={mine.length > 0 ? fa(mine.length) : undefined} />
         {mine.length === 0 ? (
-          <div className="hz-card">
-            <div className="hz-state hz-state--compact">
-              <p className="hz-state__title" data-testid="my-inquiries-empty">
-                هنوز درخواست خریدی ثبت نکرده‌اید.
-              </p>
-              <div className="hz-state__body">از بازار حیوان، آگهی موردنظر را باز کنید و درخواست خرید بفرستید.</div>
-              <div className="hz-state__actions">
-                <ButtonLink tone="secondary" href="/animals-market">
-                  بازار حیوان
-                </ButtonLink>
-              </div>
-            </div>
-          </div>
+          <EmptyState
+            icon="chatCircleDots"
+            testId="my-inquiries-empty"
+            title="هنوز درخواست خریدی ثبت نکرده‌اید."
+            description="از بازار حیوان، آگهی موردنظر را باز کنید و درخواست خرید بفرستید."
+            action={
+              <ButtonLink tone="secondary" href="/animals-market">
+                بازار حیوان
+              </ButtonLink>
+            }
+          />
         ) : (
           <ul className="hz-cardlist" data-testid="my-inquiries">
             {mine.map((row) => (
@@ -111,14 +110,12 @@ export default async function PurchasesPage() {
           count={incoming.length > 0 ? fa(incoming.length) : undefined}
         />
         {incoming.length === 0 ? (
-          <div className="hz-card">
-            <div className="hz-state hz-state--compact">
-              <p className="hz-state__title" data-testid="incoming-inquiries-empty">
-                درخواستی برای آگهی‌های شما ثبت نشده است.
-              </p>
-              <div className="hz-state__body">درخواست‌های خریداران برای آگهی‌های منتشرشده شما اینجا می‌آید.</div>
-            </div>
-          </div>
+          <EmptyState
+            icon="chatCircleDots"
+            testId="incoming-inquiries-empty"
+            title="درخواستی برای آگهی‌های شما ثبت نشده است."
+            description="درخواست‌های خریداران برای آگهی‌های منتشرشده شما اینجا می‌آید."
+          />
         ) : (
           <ul className="hz-cardlist" data-testid="incoming-inquiries">
             {incoming.map((row) => (

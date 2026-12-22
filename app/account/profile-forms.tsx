@@ -6,6 +6,7 @@ import { Alert } from '../../src/ui/alert.tsx';
 import { ActionRow, Button } from '../../src/ui/button.tsx';
 import { LocationField, MobileField, NationalIdField, TextField } from '../../src/ui/field.tsx';
 import { useState } from 'react';
+import { PlaceFields, type PlaceNames } from '../../src/ui/place-fields.tsx';
 import {
   completeProfileAction,
   confirmMobileChangeAction,
@@ -119,8 +120,10 @@ export function IdentityForm({
 /** Residence is an optional group; an empty one blocks nothing downstream. */
 export function ResidenceForm({
   values,
+  places,
   mapAvailable = false,
 }: {
+  places: PlaceNames;
   values: { province?: string | null; city?: string | null; address?: string | null; postalCode?: string | null };
   /** True when a map key is configured; manual entry works either way. */
   mapAvailable?: boolean;
@@ -134,8 +137,7 @@ export function ResidenceForm({
       <p className="text-caption text-text-secondary">
         این بخش اختیاری است. خالی‌بودن آن، تکمیل حساب، احراز هویت و ثبت حیوان را قفل نمی‌کند.
       </p>
-      <TextField label="استان" name="province" defaultValue={values.province ?? ''} />
-      <TextField label="شهر" name="city" defaultValue={values.city ?? ''} />
+      <PlaceFields places={places} province={values.province ?? null} city={values.city ?? null} testIdPrefix="residence-" />
       <LocationField
         label="نشانی"
         mapAvailable={mapAvailable}

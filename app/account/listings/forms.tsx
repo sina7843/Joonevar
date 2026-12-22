@@ -6,6 +6,7 @@ import { ActionRow, Button } from '../../../src/ui/button.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../../../src/ui/field.tsx';
+import { MultiImageUploader } from '../../../src/ui/multi-image-uploader.tsx';
 import { startPromotionAction } from '../../market/moderation-actions.ts';
 import {
   attachListingMediaAction,
@@ -215,36 +216,45 @@ export function ListingContentForm({
   );
 }
 
-export function AddMediaForm({ listingId, kind }: { listingId: string; kind: 'IMAGE' | 'VIDEO' }) {
-  const [state, submit, pending] = useActionState(attachListingMediaAction, EMPTY);
-  const image = kind === 'IMAGE';
+/** The advert's pictures, several at once; the first one stored is the main picture. */
+export function AddImagesForm({ listingId }: { listingId: string }) {
   return (
-    <form action={submit} className="space-y-md" data-testid={'add-media-' + kind}>
+    <MultiImageUploader
+      action={attachListingMediaAction}
+      fields={{ listingId, kind: 'IMAGE' }}
+      fileName="file"
+      altName="altFa"
+      doneFa="تصویر افزوده شد."
+      hint="تصویر اول، تصویر اصلی آگهی است."
+      testIds={{ form: 'add-media-IMAGE', file: 'media-file-IMAGE', alt: 'media-alt-IMAGE', submit: 'upload-media-IMAGE', result: 'media-result-IMAGE' }}
+    />
+  );
+}
+
+/** The advert's one optional video. */
+export function AddVideoForm({ listingId }: { listingId: string }) {
+  const [state, submit, pending] = useActionState(attachListingMediaAction, EMPTY);
+  return (
+    <form action={submit} className="space-y-md" data-testid="add-media-VIDEO">
       <input type="hidden" name="listingId" value={listingId} />
-      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="kind" value="VIDEO" />
       {state.message ? (
-        <div data-testid={'media-result-' + kind}>
+        <div data-testid="media-result-VIDEO">
           <Alert tone={state.ok ? 'success' : 'error'} title={state.message} />
         </div>
       ) : null}
       <FileField
-        label={image ? 'افزودن تصویر' : 'افزودن ویدئو (اختیاری)'}
+        label="افزودن ویدئو (اختیاری)"
         name="file"
-        accept={image ? 'image/jpeg,image/png' : 'video/mp4'}
-        maxBytes={image ? 5 * 1024 * 1024 : 20 * 1024 * 1024}
-        hint={image ? 'JPG یا PNG، حداکثر ۵ مگابایت.' : 'MP4، حداکثر ۲۰ مگابایت. هر آگهی یک ویدئو می‌پذیرد.'}
+        accept="video/mp4"
+        maxBytes={20 * 1024 * 1024}
+        hint="MP4، حداکثر ۲۰ مگابایت. هر آگهی یک ویدئو می‌پذیرد."
         required
-        testId={'media-file-' + kind}
+        testId="media-file-VIDEO"
       />
-      <TextField
-        label="متن جایگزین"
-        name="altFa"
-        required
-        hint="برای کسی که تصویر را نمی‌بیند، بنویسید چه چیزی در آن است."
-        data-testid={'media-alt-' + kind}
-      />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'upload-media-' + kind}>
-        {pending ? 'در حال بارگذاری…' : image ? 'بارگذاری تصویر' : 'بارگذاری ویدئو'}
+      <TextField label="متن جایگزین" name="altFa" required hint="برای کسی که ویدئو را نمی‌بیند، بنویسید چه چیزی در آن است." data-testid="media-alt-VIDEO" />
+      <Button type="submit" tone="secondary" disabled={pending} loading={pending} loadingLabel="در حال بارگذاری…" data-testid="upload-media-VIDEO">
+        بارگذاری ویدئو
       </Button>
     </form>
   );
