@@ -10,6 +10,8 @@ import { Icon } from './icon.tsx';
 export interface StepperStep {
   readonly label: string;
   readonly href?: string;
+  /** Saved value shown under a done step in the vertical form («ژرمن شپرد، نر»). */
+  readonly summary?: string | null;
 }
 
 const fa = (n: number) => n.toLocaleString('fa-IR');
@@ -19,12 +21,15 @@ export function Stepper({
   current,
   label,
   onSelect,
+  orientation = 'horizontal',
 }: {
   steps: readonly StepperStep[];
   /** 1-based. */
   current: number;
   label: string;
   onSelect?: (step: number) => void;
+  /** `vertical` for a side column from 1024 (CMPB-100); the compact bar is the phone form either way. */
+  orientation?: 'horizontal' | 'vertical';
 }) {
   const total = steps.length;
   const now = steps[current - 1];
@@ -32,24 +37,25 @@ export function Stepper({
   return (
     <>
       <div className="hz-progress hz-hide-md">
+        <div className="hz-progress__label">
+          <span>{'مرحله ' + fa(current) + ' از ' + fa(total)}</span>
+          <b>{now?.label}</b>
+        </div>
         <div
+          className="hz-progress__track"
           role="progressbar"
           aria-valuemin={1}
           aria-valuemax={total}
           aria-valuenow={current}
           aria-valuetext={'مرحله ' + fa(current) + ' از ' + fa(total) + ': ' + (now?.label ?? '')}
-          className="hz-progress__label"
+          aria-label={label}
         >
-          <b>{now?.label}</b>
-          <span>{'مرحله ' + fa(current) + ' از ' + fa(total)}</span>
-        </div>
-        <div className="hz-progress__track">
           <div className="hz-progress__fill" style={{ width: (current / total) * 100 + '%' }} />
         </div>
         {next ? <span className="hz-progress__next">{'بعدی: ' + next.label}</span> : null}
       </div>
       <nav aria-label={label} className="hz-show-md">
-        <ol className="hz-stepper">
+        <ol className={orientation === 'vertical' ? 'hz-stepper hz-stepper--vertical' : 'hz-stepper'}>
           {steps.map((step, index) => {
             const n = index + 1;
             const done = n < current;
@@ -61,19 +67,22 @@ export function Stepper({
                 aria-current={isCurrent ? 'step' : undefined}
               >
                 <span className="hz-step__dot">{done ? <Icon name="check" size="xs" /> : fa(n)}</span>
-                {done && step.href ? (
-                  <Link className="hz-step__link" href={step.href}>
-                    {step.label}
-                    <span className="hz-visually-hidden"> (انجام‌شده)</span>
-                  </Link>
-                ) : done && onSelect ? (
-                  <button type="button" className="hz-step__link" onClick={() => onSelect(n)}>
-                    {step.label}
-                    <span className="hz-visually-hidden"> (انجام‌شده)</span>
-                  </button>
-                ) : (
-                  <span>{step.label}</span>
-                )}
+                <span className={orientation === 'vertical' ? 'hz-step__label' : 'contents'}>
+                  {done && step.href ? (
+                    <Link className="hz-step__link" href={step.href}>
+                      {step.label}
+                      <span className="hz-visually-hidden"> (انجام‌شده)</span>
+                    </Link>
+                  ) : done && onSelect ? (
+                    <button type="button" className="hz-step__link" onClick={() => onSelect(n)}>
+                      {step.label}
+                      <span className="hz-visually-hidden"> (انجام‌شده)</span>
+                    </button>
+                  ) : (
+                    <span>{step.label}</span>
+                  )}
+                  {orientation === 'vertical' && done && step.summary ? <span className="hz-step__sub">{step.summary}</span> : null}
+                </span>
               </li>
             );
           })}
