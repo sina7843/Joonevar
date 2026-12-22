@@ -1,5 +1,6 @@
 'use client';
 
+import { ConfirmAction } from '../../../src/ui/overlay.tsx';
 import { useActionState } from 'react';
 import { Button } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
@@ -258,7 +259,7 @@ export function InviteMemberForm({ sellerId }: { sellerId: string }) {
 export function MemberRowForm({ sellerId, memberId }: { sellerId: string; memberId: string }) {
   const [state, submit, pending] = useActionState(changeMemberAction, EMPTY);
   return (
-    <form action={submit} className="flex flex-wrap items-end gap-sm" data-testid={'member-form-' + memberId}>
+    <form id={'member-' + memberId} action={submit} className="flex flex-wrap items-end gap-sm" data-testid={'member-form-' + memberId}>
       <input type="hidden" name="sellerId" value={sellerId} />
       <input type="hidden" name="memberId" value={memberId} />
       <Result state={state} testId={'member-result-' + memberId} />
@@ -274,9 +275,17 @@ export function MemberRowForm({ sellerId, memberId }: { sellerId: string; member
       <Button type="submit" tone="secondary" disabled={pending} data-testid={'member-save-' + memberId}>
         ذخیره نقش
       </Button>
-      <Button type="submit" name="remove" value="YES" tone="destructive-outline" disabled={pending} data-testid={'member-remove-' + memberId}>
-        حذف از فروشگاه
-      </Button>
+      <ConfirmAction
+        label="حذف از فروشگاه"
+        title="این همکار از فروشگاه حذف شود؟"
+        consequence="دسترسی این حساب به پنل فروشگاه همین حالا بسته می‌شود. برای برگرداندن، باید دوباره دعوت شود."
+        confirmLabel="حذف از فروشگاه"
+        formId={'member-' + memberId}
+        name="remove"
+        value="YES"
+        pending={pending}
+        testId={'member-remove-' + memberId}
+      />
     </form>
   );
 }

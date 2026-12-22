@@ -1,5 +1,6 @@
 'use client';
 
+import { ConfirmAction } from '../../../src/ui/overlay.tsx';
 import { MB, PURPOSE_RULES } from '../../../src/files/signature.ts';
 import { useActionState, useEffect, useState } from 'react';
 import { MoneyField } from '../../../src/ui/money-field.tsx';
@@ -398,7 +399,7 @@ export function CancelDealForm({ inquiryId, party }: { inquiryId: string; party:
   const [state, submit, pending] = useActionState(cancelDealAction, EMPTY);
   const reasons = CANCELLATION_REASONS.filter((reason) => canGiveReason(reason, party));
   return (
-    <form action={submit} className="space-y-sm" data-testid="cancel-deal-form">
+    <form id={"cancel-deal-" + inquiryId} action={submit} className="space-y-sm" data-testid="cancel-deal-form">
       <input type="hidden" name="inquiryId" value={inquiryId} />
       <Result state={state} />
       <SelectField
@@ -415,9 +416,15 @@ export function CancelDealForm({ inquiryId, party }: { inquiryId: string; party:
         hint="برای دلیل‌هایی که ادعا درباره حیوان، آگهی یا جلسه تحویل‌اند، این شرح لازم است و داور بر اساس آن تصمیم می‌گیرد."
         data-testid="cancel-statement"
       />
-      <Button type="submit" tone="destructive-outline" disabled={pending} data-testid="cancel-deal-submit" loading={pending} loadingLabel="در حال ثبت…">
-        لغو معامله
-      </Button>
+      <ConfirmAction
+        label="لغو معامله"
+        title="این معامله لغو شود؟"
+        consequence="معامله برای هر دو طرف بسته می‌شود و تکلیف بیعانه طبق قاعدهٔ همین معامله و دلیلی که انتخاب کردید روشن می‌شود. لغو برگشت‌پذیر نیست."
+        confirmLabel="لغو معامله"
+        formId={'cancel-deal-' + inquiryId}
+        pending={pending}
+        testId="cancel-deal-submit"
+      />
     </form>
   );
 }

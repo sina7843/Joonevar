@@ -427,6 +427,7 @@ test('the buyer cancels, sees what the frozen policy cost them, and the advert r
     await page.getByTestId('cancel-reason').selectOption('BUYER_CANCELLED');
     await page.getByTestId('cancel-statement').fill('SYNTHETIC شرایطم عوض شد و منصرف شدم.');
     await page.getByTestId('cancel-deal-submit').click();
+    await page.getByTestId('cancel-deal-submit-confirm').click();
     await page.getByTestId('cancellation-facts').waitFor();
 
     await page.goto(BASE_URL + '/account/purchases/' + inquiryId, { waitUntil: 'load' });

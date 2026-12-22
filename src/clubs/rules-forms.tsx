@@ -1,5 +1,6 @@
 'use client';
 
+import { ConfirmAction } from '../ui/overlay.tsx';
 import { UnsetValue } from '../ui/unset.tsx';
 import { MoneyField } from '../ui/money-field.tsx';
 import { useActionState, useEffect } from 'react';
@@ -269,14 +270,20 @@ export function ClubFeeForm({ clubId, membershipId, amountToman }: { clubId: str
 export function ClubLeaveForm({ clubId, membershipId, version }: { clubId: string; membershipId: string; version: number }) {
   const [state, submit, pending] = useActionState(leaveClubAction, EMPTY);
   return (
-    <form onSubmit={submitWith(submit)} className="space-y-sm" data-testid="club-leave-form">
+    <form id={"club-leave-" + membershipId} onSubmit={submitWith(submit)} className="space-y-sm" data-testid="club-leave-form">
       <Hidden surface="member" clubId={clubId} />
       <input type="hidden" name="membershipId" value={membershipId} />
       <input type="hidden" name="expectedVersion" value={version} />
       <Result state={state} testId="club-leave-result" />
-      <Button type="submit" tone="destructive-outline" disabled={pending} data-testid="club-leave-submit">
-        خروج از این کلاب
-      </Button>
+      <ConfirmAction
+        label="خروج از این کلاب"
+        title="از این کلاب خارج می‌شوید؟"
+        consequence="عضویت شما در این کلاب پایان می‌یابد. برای عضویت دوباره باید از نو درخواست بدهید."
+        confirmLabel="خروج از کلاب"
+        formId={'club-leave-' + membershipId}
+        pending={pending}
+        testId="club-leave-submit"
+      />
     </form>
   );
 }
