@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { db } from '../../src/db/client.ts';
 import { guardRoute } from '../../src/authz/guard.ts';
-import { checkIn, correctService } from '../../src/vets/visits.ts';
+import { checkIn, chipLookup, correctService } from '../../src/vets/visits.ts';
 import {
   bindExistingChip,
   confirmImplant,
@@ -84,6 +84,42 @@ export async function checkInAction(_previous: VetFormState, form: FormData): Pr
     };
   } catch (error) {
     return failure(error);
+  }
+}
+
+/** What the desk keeps of one chip read (K12 «آخرین خواندن» / «خواندن قبلی»). */
+export interface ChipReadView {
+  readonly number: string;
+  readonly atFa: string;
+  readonly kind: 'ADMITTED' | 'NEEDS_CODE' | 'NOT_FOUND';
+  readonly requestId?: string;
+  readonly animalFa?: string;
+  readonly petId?: string | null;
+  readonly serviceFa?: string;
+}
+export interface ChipReadState {
+  readonly error?: string;
+  /** Newest first; the desk shows two. */
+  readonly reads: readonly ChipReadView[];
+}
+
+/** A chip read at the desk (KUSR-034): it finds the visit, it never admits. */
+export async function deskChipReadAction(previous: ChipReadState, form: FormData): Promise<ChipReadState> {
+  try {
+    const actor = await requireActor('/vet/check-in');
+    const number = text(form, 'number');
+    const found = await chipLookup(db(), actor, number);
+    const read: ChipReadView = {
+      number: number.trim(),
+      atFa: new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tehran' }).format(new Date()),
+      kind: found.kind,
+      ...(found.kind === 'ADMITTED'
+        ? { requestId: found.requestId, animalFa: found.animalName ?? 'بدون نام', petId: found.petId, serviceFa: SERVICE_TYPE_FA[found.serviceType] }
+        : {}),
+    };
+    return { reads: [read, ...previous.reads].slice(0, 2) };
+  } catch (error) {
+    return { reads: previous.reads, error: failure(error).message };
   }
 }
 

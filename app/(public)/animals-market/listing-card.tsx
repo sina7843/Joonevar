@@ -11,7 +11,7 @@ const fa = (value: number | bigint): string => value.toLocaleString('fa-IR');
 const SEX_FA: Record<string, string> = { MALE: 'نر', FEMALE: 'ماده' };
 
 /** «۴ ماهه» under a year, «۲ ساله» after; nothing without a birth date (DS ListingCard meta, CMPA2-037). */
-function ageFa(birthDate: string | null, now: Date = new Date()): string | null {
+export function ageFa(birthDate: string | null, now: Date = new Date()): string | null {
   if (!birthDate) return null;
   const born = new Date(birthDate + 'T00:00:00Z');
   const months = (now.getUTCFullYear() - born.getUTCFullYear()) * 12 + (now.getUTCMonth() - born.getUTCMonth()) - (now.getUTCDate() < born.getUTCDate() ? 1 : 0);

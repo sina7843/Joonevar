@@ -18,7 +18,7 @@ import { editAnimal, registerAnimal, saveDraft, startDraft } from '../../src/ani
 import { animals } from '../../src/db/schema/animals.ts';
 import { auditTrail } from '../../src/audit/service.ts';
 import { addLocation, upsertVetProfile } from '../../src/vets/registry.ts';
-import { checkIn, createVisitRequests } from '../../src/vets/visits.ts';
+import { checkIn, chipLookup, createVisitRequests } from '../../src/vets/visits.ts';
 import {
   bindExistingChip,
   chipOfAnimal,
@@ -295,6 +295,31 @@ test('a serial that reads differently after implantation is a recorded conflict,
     // Neither serial silently became the animal's chip.
     const rows = await ctx.testDb.db.select().from(microchips);
     assert.equal(rows.length, 0);
+  });
+});
+
+test('a chip read at the desk names only an animal this vet has admitted, and admits nobody (KUSR-034)', async () => {
+  await withCtx(async (ctx) => {
+    const visit = await openVisit(ctx, 'سگ تراشه‌خوان', 'MICROCHIP_IMPLANT');
+    await implant(ctx, visit, CHIP_A);
+
+    // Persian digits and separators are the same number.
+    const mine = await chipLookup(ctx.testDb.db, ctx.vet.actor, '۹۰۰ ۰۰۰ ۰۰۰ ۰۰۰ ۰۰۱');
+    assert.equal(mine.kind, 'ADMITTED');
+    assert.equal(mine.kind === 'ADMITTED' && mine.animalName, 'سگ تراشه‌خوان');
+
+    // Another vet's registered chip and an unknown one give the same answer, with nothing about the animal.
+    assert.deepEqual(await chipLookup(ctx.testDb.db, ctx.vetTwo.actor, CHIP_A), { kind: 'NOT_FOUND' });
+    assert.deepEqual(await chipLookup(ctx.testDb.db, ctx.vet.actor, CHIP_B), { kind: 'NOT_FOUND' });
+
+    // Booked but not admitted: the code is still required, and the animal is not named.
+    await ctx.testDb.db.update(vetVisitRequests).set({ status: 'ACTIVE' }).where(eq(vetVisitRequests.id, visit.requestId));
+    assert.deepEqual(await chipLookup(ctx.testDb.db, ctx.vet.actor, CHIP_A), { kind: 'NEEDS_CODE' });
+    const [row] = await ctx.testDb.db.select().from(vetVisitRequests).where(eq(vetVisitRequests.id, visit.requestId));
+    assert.equal(row!.status, 'ACTIVE', 'a read never admits');
+
+    await assert.rejects(() => chipLookup(ctx.testDb.db, ctx.vet.actor, '123'), /۱۵ رقم/);
+    await assert.rejects(() => chipLookup(ctx.testDb.db, ctx.owner.actor, CHIP_A));
   });
 });
 

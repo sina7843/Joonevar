@@ -19,7 +19,7 @@ import type { DbClient } from '../db/client.ts';
 import { animals } from '../db/schema/animals.ts';
 import { referenceBreeds } from '../db/schema/core.ts';
 import { cities, provinces } from '../db/schema/geography.ts';
-import { kennels } from '../db/schema/kennels.ts';
+import { kennelBreeds, kennels } from '../db/schema/kennels.ts';
 import { publisherRestrictions } from '../db/schema/moderation.ts';
 import {
   animalListingDeliveries,
@@ -285,6 +285,9 @@ export interface PublicListingDetail {
   readonly placeFa: string | null;
   readonly sellerKind: string;
   readonly kennelNameFa: string | null;
+  /** The approved kennel behind a KENNEL advert (KPUB-034); null for an owner's advert or a kennel no longer approved. */
+  readonly kennel: { readonly nameFa: string; readonly nameEn: string | null; readonly breedsFa: readonly string[] } | null;
+  readonly cityFa: string | null;
   readonly vaccinationFa: string | null;
   readonly neuterFa: string | null;
   readonly deliveryFa: readonly string[];
@@ -329,7 +332,10 @@ export async function publicListing(
       vaccinationStatus: animalListings.vaccinationStatus,
       neuterStatus: animalListings.neuterStatus,
       sellerKind: animalListings.sellerKind,
+      kennelId: kennels.id,
+      kennelStatus: kennels.status,
       kennelNameFa: kennels.nameFa,
+      kennelNameEn: kennels.nameEn,
       provinceFa: provinces.nameFa,
       cityFa: cities.nameFa,
       publishedAt: animalListings.publishedAt,
@@ -361,6 +367,22 @@ export async function publicListing(
     .from(animalListingDeliveries)
     .where(eq(animalListingDeliveries.listingId, row.id));
 
+  const kennel =
+    row.sellerKind === 'KENNEL' && row.kennelId && row.kennelStatus === 'APPROVED' && row.kennelNameFa
+      ? {
+          nameFa: row.kennelNameFa,
+          nameEn: row.kennelNameEn,
+          breedsFa: (
+            await database
+              .select({ nameFa: referenceBreeds.nameFa })
+              .from(kennelBreeds)
+              .innerJoin(referenceBreeds, eq(referenceBreeds.id, kennelBreeds.breedId))
+              .where(eq(kennelBreeds.kennelId, row.kennelId))
+              .orderBy(asc(referenceBreeds.nameFa))
+          ).map((breed) => breed.nameFa),
+        }
+      : null;
+
   const promoted = await livePromotedListingIds(database, [row.id], now);
   const minAgeDays = await readInt(database, MIN_AGE_KEY);
   const handover = handoverAge(facts.birthDate, minAgeDays, now);
@@ -378,6 +400,8 @@ export async function publicListing(
     placeFa: [row.provinceFa, row.cityFa].filter(Boolean).join('، ') || null,
     sellerKind: row.sellerKind,
     kennelNameFa: row.kennelNameFa,
+    kennel,
+    cityFa: row.cityFa,
     vaccinationFa: row.vaccinationStatus ? VACCINATION_FA[row.vaccinationStatus as Disclosure] : null,
     neuterFa: row.neuterStatus ? NEUTER_FA[row.neuterStatus as Disclosure] : null,
     deliveryFa: deliveries.map((d) => DELIVERY_METHOD_FA[d.method as DeliveryMethod]),

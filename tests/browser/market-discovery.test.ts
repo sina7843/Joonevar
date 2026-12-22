@@ -439,7 +439,8 @@ test('the public advert separates what Hamzist holds from what the seller says',
     const response = await page.goto(BASE_URL + '/animals-market/' + listingId, { waitUntil: 'load' });
     assert.equal(response?.status(), 200);
 
-    assert.equal(await page.getByTestId('listing-fact-chip').innerText(), 'ثبت‌شده');
+    // The chip number itself is never public; its last four digits are.
+    assert.match(await page.getByTestId('listing-fact-chip').innerText(), /^\*+\d{4}$/);
     const declarations = await page.getByTestId('listing-declarations').innerText();
     assert.match(declarations, /نمی‌داند/, 'an unanswered question stays a «do not know»');
     assert.match(await page.getByTestId('listing-disclaimer').innerText(), /تأیید نشده/);
