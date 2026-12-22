@@ -7,7 +7,7 @@
  * confirmation and paper signatures are not prerequisites for issuing a permit,
  * and no digital signing gate exists.
  */
-import { and, desc, eq, inArray, or } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, inArray, or } from 'drizzle-orm';
 import type { Database, DbClient } from '../db/client.ts';
 import { profiles } from '../db/schema/identity.ts';
 import { animals } from '../db/schema/animals.ts';
@@ -15,6 +15,7 @@ import { paymentBatches } from '../db/schema/billing.ts';
 import { matingPermits, permitAllocationShares } from '../db/schema/mating.ts';
 import { pedigrees } from '../db/schema/pedigree.ts';
 import { recordAudit } from '../audit/service.ts';
+import { permitFirstSentAt } from '../audit/first-sent.ts';
 import { createNotification } from '../notifications/service.ts';
 import { createBatch, findBatch, type BatchRecord } from '../billing/payments.ts';
 import { assertEligible, eligibilityFor } from '../domain/eligibility/service.ts';
@@ -518,13 +519,14 @@ function assertOperational(actor: Actor): void {
   }
 }
 
-export async function permitQueue(database: DbClient, actor: Actor): Promise<readonly PermitRecord[]> {
+/** Oldest first submission first: a resubmission does not reset the age (P09). */
+export async function permitQueue(database: DbClient, actor: Actor): Promise<readonly (PermitRecord & { readonly firstSubmittedAt: Date | null })[]> {
   assertOperational(actor);
   return database
-    .select()
+    .select({ ...getTableColumns(matingPermits), firstSubmittedAt: permitFirstSentAt })
     .from(matingPermits)
     .where(eq(matingPermits.status, 'UNDER_REVIEW'))
-    .orderBy(matingPermits.submittedAt);
+    .orderBy(asc(permitFirstSentAt));
 }
 
 export async function findPermit(database: DbClient, id: string): Promise<PermitRecord | null> {

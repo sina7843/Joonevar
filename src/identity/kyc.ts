@@ -16,6 +16,7 @@ import type { Database, DbClient } from '../db/client.ts';
 import { kycCases, profiles } from '../db/schema/identity.ts';
 import { accounts, storedFiles } from '../db/schema/core.ts';
 import { recordAudit } from '../audit/service.ts';
+import { kycFirstSentAt } from '../audit/first-sent.ts';
 import { createNotification } from '../notifications/service.ts';
 import { putPrivateFile } from '../files/storage.ts';
 import { conflict, forbidden, notFound, validation } from '../domain/errors.ts';
@@ -235,6 +236,8 @@ export interface KycQueueItem {
   readonly accountId: string;
   readonly status: KycStatus;
   readonly submittedAt: Date | null;
+  /** The first submission; a resubmission does not reset the age (P09). */
+  readonly firstSubmittedAt: Date | null;
   readonly version: number;
   readonly applicantName: string;
   readonly documentFileId: string | null;
@@ -255,13 +258,14 @@ export async function kycQueue(
   const where = q === '' ? inQueue : and(inQueue, sql`${name} ilike ${likeOf(q)}`);
   // P09: oldest submission first unless the operator picks another order (RTO-001).
   const order =
-    filter.sort === 'name' ? [asc(name), asc(kycCases.id)] : filter.sort === 'newest' ? [desc(kycCases.submittedAt), asc(kycCases.id)] : [asc(kycCases.submittedAt), asc(kycCases.id)];
+    filter.sort === 'name' ? [asc(name), asc(kycCases.id)] : filter.sort === 'newest' ? [desc(kycFirstSentAt), asc(kycCases.id)] : [asc(kycFirstSentAt), asc(kycCases.id)];
   const rows = await database
     .select({
       id: kycCases.id,
       accountId: kycCases.accountId,
       status: kycCases.status,
       submittedAt: kycCases.submittedAt,
+      firstSubmittedAt: kycFirstSentAt,
       version: kycCases.version,
       documentFileId: kycCases.documentFileId,
       firstName: profiles.firstName,
@@ -293,6 +297,7 @@ export async function kycQueue(
     accountId: row.accountId,
     status: row.status as KycStatus,
     submittedAt: row.submittedAt,
+    firstSubmittedAt: row.firstSubmittedAt,
     version: row.version,
     documentFileId: row.documentFileId,
     applicantName: row.firstName !== null ? row.firstName + ' ' + row.lastName : 'بدون اطلاعات هویتی',
@@ -307,7 +312,7 @@ export async function kycQueueIds(database: DbClient, actor: Actor): Promise<str
     .select({ id: kycCases.id })
     .from(kycCases)
     .where(eq(kycCases.status, 'UNDER_REVIEW'))
-    .orderBy(asc(kycCases.submittedAt), asc(kycCases.id));
+    .orderBy(asc(kycFirstSentAt), asc(kycCases.id));
   return rows.map((row) => row.id);
 }
 

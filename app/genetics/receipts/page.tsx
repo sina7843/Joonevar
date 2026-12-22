@@ -25,15 +25,14 @@ export default async function GeneticsReceiptsPage({
   const nameOf = (receipt: (typeof rows)[number]) =>
     'فیش ' + (receipt.submittedAt ? formatCivilDateFa(receipt.submittedAt.toISOString().slice(0, 10)) : '—');
   const query = readQueueQuery(await searchParams);
-  // Age and order by submittedAt: a resubmitted receipt has no stored first-submission time (only in the audit log).
   const page = sliceQueue(rows, query, {
     text: (receipt) => [nameOf(receipt), receipt.payerNoteFa ?? '', receipt.id].join(' '),
-    at: (receipt) => receipt.submittedAt,
+    at: (receipt) => receipt.firstSubmittedAt,
     name: nameOf,
   });
 
   return (
-    <OpsShell actor={guard.actor} title="فیش‌ها" pathname="/genetics/receipts" nav={GENETICS_NAV} meta={<QueueMeta total={rows.length} noun="فیش در صف" oldestDays={Math.max(...rows.map((receipt) => ageInDays(receipt.submittedAt) ?? 0))} />}>
+    <OpsShell actor={guard.actor} title="فیش‌ها" pathname="/genetics/receipts" nav={GENETICS_NAV} meta={<QueueMeta total={rows.length} noun="فیش در صف" oldestDays={Math.max(...rows.map((receipt) => ageInDays(receipt.firstSubmittedAt) ?? 0))} />}>
       {rows.length === 0 ? (
         <EmptyState
           title="فیشی در انتظار بررسی نیست"
@@ -63,7 +62,7 @@ export default async function GeneticsReceiptsPage({
                 href={'/genetics/receipts/' + receipt.id}
                 linkLabel="بررسی فیش"
                 linkTestId="open-receipt"
-                ageDays={ageInDays(receipt.submittedAt)}
+                ageDays={ageInDays(receipt.firstSubmittedAt)}
                 status={keyStatus(receipt.status)}
                 owner="GENETICS_CENTRE"
                 ownerIsUs

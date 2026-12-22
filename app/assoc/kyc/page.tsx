@@ -27,7 +27,7 @@ export default async function AssocKycPage({ searchParams }: { searchParams: Pro
   // P09: the server searches, orders (oldest first by default) and pages.
   const page = await kycQueue(db(), guard.actor, { page: query.page, pageSize: 20 }, undefined, query);
   const rows = page.items;
-  const oldest = query.sort === 'oldest' && query.page === 1 && query.q === '' ? ageInDays(rows[0]?.submittedAt) : null;
+  const oldest = query.sort === 'oldest' && query.page === 1 && query.q === '' ? ageInDays(rows[0]?.firstSubmittedAt) : null;
 
   return (
     <OpsShell actor={guard.actor} title="صف احراز هویت" pathname="/assoc/kyc" nav={ASSOC_NAV}>
@@ -65,7 +65,7 @@ export default async function AssocKycPage({ searchParams }: { searchParams: Pro
                 sub:
                   (item.submittedAt ? 'ارسال: ' + formatCivilDateFa(item.submittedAt.toISOString().slice(0, 10)) : 'ارسال: —') +
                   (item.version > 1 ? '، نسخه ' + item.version.toLocaleString('fa-IR') : ''),
-                ageDays: ageInDays(item.submittedAt),
+                ageDays: ageInDays(item.firstSubmittedAt),
                 status: { key: 'SUBMITTED' },
                 owner: 'ASSOCIATION' as const,
                 ownerIsUs: true,

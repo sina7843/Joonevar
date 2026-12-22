@@ -32,7 +32,7 @@ export default async function AssocForeignPedigreePage({ searchParams }: { searc
   ]);
 
   return (
-    <OpsShell actor={guard.actor} title="Export Pedigree" pathname="/assoc/foreign-pedigree" nav={ASSOC_NAV} meta={<QueueMeta total={page.all} oldestDays={query.sort === 'oldest' && query.page === 1 && query.q === '' ? ageInDays(page.items[0]?.submittedAt) : null} />}>
+    <OpsShell actor={guard.actor} title="Export Pedigree" pathname="/assoc/foreign-pedigree" nav={ASSOC_NAV} meta={<QueueMeta total={page.all} oldestDays={query.sort === 'oldest' && query.page === 1 && query.q === '' ? ageInDays(page.items[0]?.firstSubmittedAt) : null} />}>
       <div className="space-y-lg">
         {issuers.length === 0 ? (
           <Alert tone="warning" title="فهرست صادرکنندگان موردتأیید خالی است">
@@ -75,7 +75,7 @@ export default async function AssocForeignPedigreePage({ searchParams }: { searc
                       (item.issuerName ?? '—') +
                       ' · ارسال: ' +
                       (item.submittedAt ? formatCivilDateFa(item.submittedAt.toISOString().slice(0, 10)) : '—'),
-                    ageDays: ageInDays(item.submittedAt),
+                    ageDays: ageInDays(item.firstSubmittedAt),
                     status: { key: 'UNDER_REVIEW' },
                     owner: 'ASSOCIATION' as const,
                     ownerIsUs: true,

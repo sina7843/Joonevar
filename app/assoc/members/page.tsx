@@ -66,7 +66,7 @@ export default async function AssocMembersPage({
   const hidden = Math.max(0, total - rows.length);
   const queue = sliceQueue([...waiting.items, ...corrections.items], query, {
     text: (item) => item.statementFa ?? '',
-    at: (item) => new Date(item.updatedAt),
+    at: (item) => new Date(item.firstSubmittedAt),
     name: (item) => item.statementFa ?? '',
   });
   const keep = { q: term, sort: query.sort === 'oldest' ? undefined : query.sort };
@@ -123,8 +123,8 @@ export default async function AssocMembersPage({
                     key={item.id}
                     type="درخواست عضویت"
                     name={item.statementFa || 'درخواست عضویت'}
-                    sub={'آخرین تغییر: ' + formatInstantFa(new Date(item.updatedAt))}
-                    ageDays={ageInDays(new Date(item.updatedAt))}
+                    sub={'ارسال: ' + formatInstantFa(new Date(item.firstSubmittedAt))}
+                    ageDays={ageInDays(new Date(item.firstSubmittedAt))}
                     status={keyStatus('PENDING_REVIEW')}
                     owner="ASSOCIATION"
                     ownerIsUs

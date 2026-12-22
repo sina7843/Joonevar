@@ -25,10 +25,9 @@ export default async function AssocClubsPage({ searchParams }: { searchParams: P
   if (!guard.ok) return <AccessDenied error={guard.denied} />;
   const query = readQueueQuery(await searchParams);
   const queue = await clubAuthorityQueue(db(), guard.actor);
-  // No submission timestamp exists on a club; the last change is when it entered the queue.
   const page = sliceQueue(queue.waiting, query, {
     text: (club) => club.displayNameFa + ' ' + (club.publicSlug ?? ''),
-    at: (club) => club.updatedAt,
+    at: (club) => club.firstSubmittedAt,
     name: (club) => club.displayNameFa,
   });
 
@@ -67,8 +66,8 @@ export default async function AssocClubsPage({ searchParams }: { searchParams: P
                     name={club.displayNameFa}
                     href={'/assoc/clubs/' + club.id}
                     linkTestId={'club-queue-' + club.id}
-                    sub={'آخرین تغییر: ' + formatInstantFa(club.updatedAt)}
-                    ageDays={ageInDays(club.updatedAt)}
+                    sub={club.firstSubmittedAt ? 'ارسال: ' + formatInstantFa(club.firstSubmittedAt) : undefined}
+                    ageDays={ageInDays(club.firstSubmittedAt)}
                     status={keyStatus('PENDING_VERIFICATION')}
                     owner="ASSOCIATION"
                     ownerIsUs

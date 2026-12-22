@@ -6,12 +6,13 @@
  * the ones §15.2 lists — an active membership and at least one animal with a
  * registration sheet — and nothing new is invented because a role exists.
  */
-import { and, desc, eq, ilike, inArray, or } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, ilike, inArray, or } from 'drizzle-orm';
 import type { Database, DbClient } from '../db/client.ts';
 import { accountRoles, referenceBreeds } from '../db/schema/core.ts';
 import { paymentBatches } from '../db/schema/billing.ts';
 import { kennelBreeds, kennels } from '../db/schema/kennels.ts';
 import { recordAudit } from '../audit/service.ts';
+import { kennelFirstSentAt } from '../audit/first-sent.ts';
 import { createNotification } from '../notifications/service.ts';
 import { createBatch, findBatch, type BatchRecord } from '../billing/payments.ts';
 import { assertEligible, eligibilityFor } from '../domain/eligibility/service.ts';
@@ -372,13 +373,14 @@ function assertAssociation(actor: Actor): void {
   if (actor.context !== 'ASSOCIATION_OPERATOR') throw forbidden('بررسی کنل فقط در محیط انجمن انجام می‌شود.');
 }
 
-export async function kennelQueue(database: DbClient, actor: Actor): Promise<readonly KennelRecord[]> {
+/** Oldest first submission first: a resubmission does not reset the age (P09). */
+export async function kennelQueue(database: DbClient, actor: Actor): Promise<readonly (KennelRecord & { readonly firstSubmittedAt: Date | null })[]> {
   assertAssociation(actor);
   return database
-    .select()
+    .select({ ...getTableColumns(kennels), firstSubmittedAt: kennelFirstSentAt })
     .from(kennels)
     .where(eq(kennels.status, 'UNDER_REVIEW'))
-    .orderBy(kennels.submittedAt);
+    .orderBy(asc(kennelFirstSentAt));
 }
 
 export async function findKennel(database: DbClient, id: string): Promise<KennelRecord | null> {

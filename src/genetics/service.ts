@@ -7,7 +7,7 @@
  * outside its authority and no function here gives it one.
  */
 import { requireOwnedAnimal } from '../animals/service.ts';
-import { and, asc, count, desc, eq, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, getTableColumns, inArray, or, sql } from 'drizzle-orm';
 import { likeOf, type QueueQuery } from '../domain/queue-query.ts';
 import { DEFAULT_PAGE_SIZE, type Page } from '../domain/pagination.ts';
 import type { Database, DbClient } from '../db/client.ts';
@@ -16,6 +16,7 @@ import { sampleEvents as sampleEventsTable, samples } from '../db/schema/clinica
 import { registrationSheets } from '../db/schema/documents.ts';
 import { geneticsReceiptItems, geneticsReceipts, parentageResults } from '../db/schema/genetics.ts';
 import { recordAudit } from '../audit/service.ts';
+import { receiptFirstSentAt } from '../audit/first-sent.ts';
 import { createNotification } from '../notifications/service.ts';
 import { putPrivateFile } from '../files/storage.ts';
 import { readSetting } from '../settings/service.ts';
@@ -325,13 +326,14 @@ function assertCentre(actor: Actor): void {
   if (actor.context !== 'GENETICS_OPERATOR') throw forbidden('این عملیات فقط در محیط مرکز ژنتیک انجام می‌شود.');
 }
 
-export async function receiptQueue(database: DbClient, actor: Actor): Promise<readonly ReceiptRecord[]> {
+/** Oldest first submission first: a resubmission does not reset the age (P09). */
+export async function receiptQueue(database: DbClient, actor: Actor): Promise<readonly (ReceiptRecord & { readonly firstSubmittedAt: Date | null })[]> {
   assertCentre(actor);
   return database
-    .select()
+    .select({ ...getTableColumns(geneticsReceipts), firstSubmittedAt: receiptFirstSentAt })
     .from(geneticsReceipts)
     .where(inArray(geneticsReceipts.status, ['UNDER_REVIEW', 'NEEDS_CORRECTION']))
-    .orderBy(geneticsReceipts.submittedAt);
+    .orderBy(asc(receiptFirstSentAt));
 }
 
 export interface ReceiptDecision {

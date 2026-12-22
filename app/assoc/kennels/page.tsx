@@ -21,12 +21,12 @@ export default async function AssocKennelsPage({ searchParams }: { searchParams:
   const rows = await kennelQueue(db(), guard.actor);
   const page = sliceQueue(rows, query, {
     text: (kennel) => [kennel.nameFa, kennel.nameEn, kennel.provinceFa, kennel.cityFa].filter(Boolean).join(' '),
-    at: (kennel) => kennel.submittedAt,
+    at: (kennel) => kennel.firstSubmittedAt,
     name: (kennel) => kennel.nameFa ?? '',
   });
 
   return (
-    <OpsShell actor={guard.actor} title="کنل" pathname="/assoc/kennels" nav={ASSOC_NAV} meta={<QueueMeta total={rows.length} oldestDays={Math.max(...rows.map((kennel) => ageInDays(kennel.submittedAt) ?? 0))} />}>
+    <OpsShell actor={guard.actor} title="کنل" pathname="/assoc/kennels" nav={ASSOC_NAV} meta={<QueueMeta total={rows.length} oldestDays={Math.max(...rows.map((kennel) => ageInDays(kennel.firstSubmittedAt) ?? 0))} />}>
       {rows.length === 0 ? (
         <EmptyState
           title="پرونده کنلی در انتظار بررسی نیست"
@@ -59,7 +59,7 @@ export default async function AssocKennelsPage({ searchParams }: { searchParams:
                       ' · ارسال: ' +
                       (kennel.submittedAt ? formatCivilDateFa(kennel.submittedAt.toISOString().slice(0, 10)) : '—')
                     }
-                    ageDays={ageInDays(kennel.submittedAt)}
+                    ageDays={ageInDays(kennel.firstSubmittedAt)}
                     status={keyStatus(kennel.status)}
                     owner="ASSOCIATION"
                     ownerIsUs

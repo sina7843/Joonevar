@@ -13,13 +13,14 @@
  * "manager of clubs" anywhere in this file, so a role in one club can never
  * carry into another (DEC-0198).
  */
-import { and, count, desc, eq, gt, inArray, ne } from 'drizzle-orm';
+import { and, count, desc, eq, getTableColumns, gt, inArray, ne } from 'drizzle-orm';
 import type { Database, DbClient } from '../db/client.ts';
 import { accounts } from '../db/schema/core.ts';
 import { profiles } from '../db/schema/identity.ts';
 import { communities, communityManagers, communityOwnershipRequests } from '../db/schema/communities.ts';
 import { moderationReports } from '../db/schema/moderation.ts';
 import { recordAudit } from '../audit/service.ts';
+import { clubFirstSentAt } from '../audit/first-sent.ts';
 import { createNotification } from '../notifications/service.ts';
 import { AppError, conflict, forbidden, notFound, validation } from '../domain/errors.ts';
 import { DAY_MS, limitMessageFa, windowStart, withinLimit } from '../privacy/limits.ts';
@@ -819,10 +820,10 @@ export async function clubAuthorityQueue(database: DbClient, actor: Actor) {
   assertAuthority(actor, 'صف بررسی کلاب‌ها');
   const [waiting, requests] = await Promise.all([
     database
-      .select()
+      .select({ ...getTableColumns(communities), firstSubmittedAt: clubFirstSentAt })
       .from(communities)
       .where(and(eq(communities.kind, 'CLUB'), eq(communities.lifecycle, 'PENDING_VERIFICATION')))
-      .orderBy(desc(communities.updatedAt)),
+      .orderBy(desc(clubFirstSentAt)),
     database
       .select({ request: communityOwnershipRequests, club: communities })
       .from(communityOwnershipRequests)

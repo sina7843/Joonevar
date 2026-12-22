@@ -311,7 +311,7 @@ export async function membershipQueue(database: DbClient, actor: Actor, input: {
     .select()
     .from(membershipApplications)
     .where(eq(membershipApplications.status, status))
-    .orderBy(status === 'SUBMITTED' ? membershipApplications.updatedAt : desc(membershipApplications.updatedAt))
+    .orderBy(status === 'SUBMITTED' ? membershipApplications.createdAt : desc(membershipApplications.updatedAt))
     .limit(request.pageSize)
     .offset(offsetOf(request));
   const items = rows.map((row) => ({
@@ -322,6 +322,8 @@ export async function membershipQueue(database: DbClient, actor: Actor, input: {
     statementFa: row.statementFa,
     reviewNoteFa: row.reviewNoteFa,
     version: row.version,
+    /** An application row is created by its first submission, so this is when the applicant started waiting (P09). */
+    firstSubmittedAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   }));
   return pageOf(items, items.length + offsetOf(request), request);

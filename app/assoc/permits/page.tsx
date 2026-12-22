@@ -19,10 +19,10 @@ export default async function AssocPermitsPage({ searchParams }: { searchParams:
 
   const query = readQueueQuery(await searchParams);
   const rows = await permitQueue(db(), guard.actor);
-  const page = sliceQueue(rows, query, { text: (permit) => permit.id, at: (permit) => permit.submittedAt, name: (permit) => permit.id });
+  const page = sliceQueue(rows, query, { text: (permit) => permit.id, at: (permit) => permit.firstSubmittedAt, name: (permit) => permit.id });
 
   return (
-    <OpsShell actor={guard.actor} title="مجوز جفت‌گیری" pathname="/assoc/permits" nav={ASSOC_NAV} meta={<QueueMeta total={rows.length} oldestDays={ageInDays(rows[0]?.submittedAt)} />}>
+    <OpsShell actor={guard.actor} title="مجوز جفت‌گیری" pathname="/assoc/permits" nav={ASSOC_NAV} meta={<QueueMeta total={rows.length} oldestDays={ageInDays(rows[0]?.firstSubmittedAt)} />}>
       {rows.length === 0 ? (
         <EmptyState
           title="پرونده مجوزی در انتظار بررسی نیست"
@@ -51,7 +51,7 @@ export default async function AssocPermitsPage({ searchParams }: { searchParams:
                     href: '/assoc/permits/' + permit.id,
                     name: 'پرونده مجوز جفت‌گیری',
                     sub: 'ارسال: ' + (permit.submittedAt ? formatCivilDateFa(permit.submittedAt.toISOString().slice(0, 10)) : '—'),
-                    ageDays: ageInDays(permit.submittedAt),
+                    ageDays: ageInDays(permit.firstSubmittedAt),
                     status: { key: permit.status },
                     owner: 'ASSOCIATION' as const,
                     ownerIsUs: true,

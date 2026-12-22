@@ -9,7 +9,7 @@
 import { and, asc, count, desc, eq, inArray, isNull, min, or, sql } from 'drizzle-orm';
 import type { Database, DbClient } from '../db/client.ts';
 import { accounts, auditEvents, referenceBreeds } from '../db/schema/core.ts';
-import { memberships } from '../db/schema/billing.ts';
+import { membershipApplications as applicationTable, memberships } from '../db/schema/billing.ts';
 import { profiles, kycCases } from '../db/schema/identity.ts';
 import { kennels } from '../db/schema/kennels.ts';
 import { communities, communityOwnershipRequests } from '../db/schema/communities.ts';
@@ -18,6 +18,15 @@ import { foreignPedigreeCases } from '../db/schema/animals.ts';
 import { geneticsReceipts, parentageAppeals, samples } from '../db/schema/index.ts';
 import { postalRequests } from '../db/schema/pedigree.ts';
 import { vetProfessionalCases } from '../db/schema/vets.ts';
+import {
+  clubFirstSentAt,
+  foreignFirstSentAt,
+  kennelFirstSentAt,
+  kycFirstSentAt,
+  permitFirstSentAt,
+  receiptFirstSentAt,
+  vetCaseFirstSentAt,
+} from '../audit/first-sent.ts';
 import { recordAudit } from '../audit/service.ts';
 import { readSetting } from '../settings/service.ts';
 import { DETAIL_ROUTE } from '../vets/review-workbench.ts';
@@ -32,7 +41,7 @@ export interface QueueCount {
   readonly noteFa: string;
   readonly href: string;
   readonly waiting: number;
-  /** When the oldest waiting case entered (or last changed in) this queue; null when empty. */
+  /** When the oldest waiting case was first sent to this queue; null when empty. */
   readonly oldestAt: Date | null;
 }
 
@@ -85,15 +94,15 @@ export function ageState(days: number | null, clock: ReviewClock): 'late' | 'ove
   return undefined;
 }
 
-const vetAt = sql<Date | null>`min(${vetProfessionalCases.updatedAt})`;
+const vetAt = sql<Date | null>`min(${vetCaseFirstSentAt})`;
 
 /**
  * The association's real queues — §21.2, §21.5.
  *
  * The numbers are counted from the same tables the detail screens read, so a
  * queue that shows one waiting case really has one; nothing here is a
- * placeholder. The oldest time uses the same column the queue's own age column
- * reads (GAPS #23: last change where no first-submission time is stored).
+ * placeholder. The oldest time is the first submission, the same one the queue's
+ * own age column reads.
  */
 export async function associationQueues(
   database: DbClient,
@@ -125,22 +134,22 @@ export async function associationQueues(
   ] = await Promise.all([
     queueStat(
       database
-        .select({ value: count(), oldest: min(kycCases.submittedAt) })
+        .select({ value: count(), oldest: min(kycFirstSentAt) })
         .from(kycCases)
         .where(eq(kycCases.status, 'UNDER_REVIEW')),
     ),
     queueStat(
-      database.select({ value: count(), oldest: min(kennels.submittedAt) }).from(kennels).where(eq(kennels.status, 'UNDER_REVIEW')),
+      database.select({ value: count(), oldest: min(kennelFirstSentAt) }).from(kennels).where(eq(kennels.status, 'UNDER_REVIEW')),
     ),
     queueStat(
       database
-        .select({ value: count(), oldest: min(matingPermits.submittedAt) })
+        .select({ value: count(), oldest: min(permitFirstSentAt) })
         .from(matingPermits)
         .where(eq(matingPermits.status, 'UNDER_REVIEW')),
     ),
     queueStat(
       database
-        .select({ value: count(), oldest: min(foreignPedigreeCases.submittedAt) })
+        .select({ value: count(), oldest: min(foreignFirstSentAt) })
         .from(foreignPedigreeCases)
         .where(eq(foreignPedigreeCases.status, 'UNDER_REVIEW')),
     ),
@@ -162,13 +171,13 @@ export async function associationQueues(
     vetQueue('TRUSTED'),
     queueStat(
       database
-        .select({ value: count(), oldest: min(memberships.updatedAt) })
+        .select({ value: count(), oldest: sql<Date | null>`(select min(a.created_at) from ${applicationTable} a where a.status = 'SUBMITTED')` })
         .from(memberships)
         .where(eq(memberships.status, 'PENDING_REVIEW')),
     ),
     queueStat(
       database
-        .select({ value: count(), oldest: min(communities.updatedAt) })
+        .select({ value: count(), oldest: min(clubFirstSentAt) })
         .from(communities)
         .where(and(eq(communities.kind, 'CLUB'), eq(communities.lifecycle, 'PENDING_VERIFICATION'))),
     ),
@@ -419,7 +428,7 @@ export async function geneticsQueues(database: DbClient, actor: Actor): Promise<
   const [receipts, awaiting, received, processing, appeals] = await Promise.all([
     queueStat(
       database
-        .select({ value: count(), oldest: min(geneticsReceipts.submittedAt) })
+        .select({ value: count(), oldest: min(receiptFirstSentAt) })
         .from(geneticsReceipts)
         .where(eq(geneticsReceipts.status, 'UNDER_REVIEW')),
     ),

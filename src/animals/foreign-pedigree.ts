@@ -14,6 +14,7 @@ import type { Database, DbClient } from '../db/client.ts';
 import { animals, foreignPedigreeCases } from '../db/schema/animals.ts';
 import { pedigreeIssuers } from '../db/schema/core.ts';
 import { recordAudit } from '../audit/service.ts';
+import { foreignFirstSentAt } from '../audit/first-sent.ts';
 import { createNotification } from '../notifications/service.ts';
 import { putPrivateFile } from '../files/storage.ts';
 import { conflict, forbidden, notFound, validation } from '../domain/errors.ts';
@@ -326,6 +327,8 @@ export interface ForeignQueueItem {
   readonly issuerName: string | null;
   readonly documentCode: string | null;
   readonly submittedAt: Date | null;
+  /** The first submission; a resubmission does not reset the age (P09). */
+  readonly firstSubmittedAt: Date | null;
   readonly version: number;
 }
 
@@ -336,7 +339,7 @@ export async function foreignQueueIds(database: DbClient, actor: Actor): Promise
     .select({ id: foreignPedigreeCases.id })
     .from(foreignPedigreeCases)
     .where(eq(foreignPedigreeCases.status, 'UNDER_REVIEW'))
-    .orderBy(asc(foreignPedigreeCases.submittedAt), asc(foreignPedigreeCases.id));
+    .orderBy(asc(foreignFirstSentAt), asc(foreignPedigreeCases.id));
   return rows.map((row) => row.id);
 }
 
@@ -360,8 +363,8 @@ export async function foreignQueue(
     filter.sort === 'name'
       ? [asc(animals.name), asc(foreignPedigreeCases.id)]
       : filter.sort === 'newest'
-        ? [desc(foreignPedigreeCases.submittedAt), asc(foreignPedigreeCases.id)]
-        : [asc(foreignPedigreeCases.submittedAt), asc(foreignPedigreeCases.id)];
+        ? [desc(foreignFirstSentAt), asc(foreignPedigreeCases.id)]
+        : [asc(foreignFirstSentAt), asc(foreignPedigreeCases.id)];
 
   const rows = await database
     .select({
@@ -370,6 +373,7 @@ export async function foreignQueue(
       status: foreignPedigreeCases.status,
       documentCode: foreignPedigreeCases.documentCode,
       submittedAt: foreignPedigreeCases.submittedAt,
+      firstSubmittedAt: foreignFirstSentAt,
       version: foreignPedigreeCases.version,
       animalName: animals.name,
       issuerName: pedigreeIssuers.name,
@@ -404,6 +408,7 @@ export async function foreignQueue(
         issuerName: row.issuerName,
         documentCode: row.documentCode,
         submittedAt: row.submittedAt,
+        firstSubmittedAt: row.firstSubmittedAt,
         version: row.version,
       })),
       total,
