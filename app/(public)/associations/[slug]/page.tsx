@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ArticleCard } from '../../../../src/ui/article-card.tsx';
 import { RecordImage } from '../../../../src/ui/record-image.tsx';
 import Link from 'next/link';
 import { cache } from 'react';
@@ -269,20 +270,14 @@ export default async function CommunityPage({ params }: Params) {
           <ul className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3" data-testid="community-posts">
             {page.posts.map((post) => (
               <li key={post.slug}>
-                <Link href={path + '/posts/' + post.slug} className="hz-card hz-card--feature hz-card--interactive hz-article h-full" data-testid={'community-post-' + post.slug}>
-                  <div className="hz-article__body">
-                    <span className="hz-tag">نوشته {kindFa}</span>
-                    <h3 className="hz-article__title">{post.titleFa}</h3>
-                    <p className="hz-article__summary">{post.summaryFa}</p>
-                    {post.publishedAt ? (
-                      <div className="hz-meta">
-                        <time className="hz-meta__item" dateTime={post.publishedAt.toISOString()}>
-                          {formatCivilDateFa(post.publishedAt.toISOString().slice(0, 10) as never)}
-                        </time>
-                      </div>
-                    ) : null}
-                  </div>
-                </Link>
+                <ArticleCard
+                  href={path + '/posts/' + post.slug}
+                  title={post.titleFa}
+                  summary={post.summaryFa}
+                  tag={'نوشته ' + kindFa}
+                  date={post.publishedAt}
+                  testId={'community-post-' + post.slug}
+                />
               </li>
             ))}
           </ul>

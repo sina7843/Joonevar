@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ArticleCard } from '../../../../src/ui/article-card.tsx';
 import Link from 'next/link';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
@@ -191,13 +192,7 @@ export default async function ClubPage({ params }: Params) {
           <ul className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3" data-testid="club-posts">
             {page.posts.map((post) => (
               <li key={post.slug}>
-                <Link href={'/associations/' + page.slug + '/posts/' + post.slug} className="hz-card hz-card--feature hz-card--interactive hz-article h-full">
-                  <div className="hz-article__body">
-                    <span className="hz-tag">نوشته کلاب</span>
-                    <h3 className="hz-article__title">{post.titleFa}</h3>
-                    <p className="hz-article__summary">{post.summaryFa}</p>
-                  </div>
-                </Link>
+                <ArticleCard href={'/associations/' + page.slug + '/posts/' + post.slug} title={post.titleFa} summary={post.summaryFa} tag="نوشته کلاب" />
               </li>
             ))}
           </ul>

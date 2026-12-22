@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ArticleCard } from '../../../src/ui/article-card.tsx';
 import Link from 'next/link';
 import { db } from '../../../src/db/client.ts';
 import { publicContentList } from '../../../src/content/service.ts';
@@ -114,19 +115,14 @@ export default async function GuidesPage() {
           <ul className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3" data-testid="guides-tutorials">
             {tutorials.items.map((item) => (
               <li key={item.slug}>
-                <Link href={'/articles/' + item.slug} className="hz-article hz-card--interactive h-full">
-                  <RecordImage variant="3x2" fileId={item.imageFileId} altFa={item.imageAltFa} />
-                  <div className="hz-article__body">
-                    <span className="hz-tag">{item.categoryNameFa ?? 'آموزش'}</span>
-                    <h3 className="hz-article__title">{item.titleFa}</h3>
-                    <p className="hz-article__summary">{item.summaryFa}</p>
-                    <div className="hz-meta">
-                      <time className="hz-meta__item" dateTime={item.publishAt.toISOString()}>
-                        {DATE_FA.format(item.publishAt)}
-                      </time>
-                    </div>
-                  </div>
-                </Link>
+                <ArticleCard
+                  href={'/articles/' + item.slug}
+                  title={item.titleFa}
+                  summary={item.summaryFa}
+                  tag={item.categoryNameFa ?? 'آموزش'}
+                  image={{ fileId: item.imageFileId, altFa: item.imageAltFa }}
+                  date={item.publishAt}
+                />
               </li>
             ))}
           </ul>

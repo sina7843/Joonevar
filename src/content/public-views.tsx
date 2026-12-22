@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ArticleCard } from '../ui/article-card.tsx';
 import { RichText } from './rich-text.tsx';
 import { RelatedColumn } from '../public/related-column.tsx';
 import { relatedContent } from '../public/related.ts';
@@ -156,24 +157,17 @@ export async function ContentList({ kind, searchParams }: { kind: PublicKind; se
                 const lead = leadFirst && index === 0;
                 return (
                   <li key={item.slug} className={lead ? 'md:col-span-2 lg:row-span-2' : undefined}>
-                    <Link
+                    <ArticleCard
                       href={base + '/' + item.slug}
-                      className={(lead ? 'hz-article hz-article--feature' : 'hz-article') + ' hz-card--interactive h-full'}
                       title={item.titleFa}
-                      data-testid={'content-card-' + item.slug}
-                    >
-                      <RecordImage variant={lead ? 'banner' : '3x2'} fileId={item.imageFileId} altFa={item.imageAltFa} priority={index === 0} />
-                      <div className="hz-article__body">
-                        <span className="hz-tag">{item.categoryNameFa ?? KIND_FA[kind]}</span>
-                        <h3 className="hz-article__title">{item.titleFa}</h3>
-                        <p className="hz-article__summary">{item.summaryFa}</p>
-                        <div className="hz-meta">
-                          <time className="hz-meta__item" dateTime={item.publishAt.toISOString()}>
-                            {DATE_FA.format(item.publishAt)}
-                          </time>
-                        </div>
-                      </div>
-                    </Link>
+                      summary={item.summaryFa}
+                      tag={item.categoryNameFa ?? KIND_FA[kind]}
+                      image={{ fileId: item.imageFileId, altFa: item.imageAltFa }}
+                      date={item.publishAt}
+                      feature={lead}
+                      priority={index === 0}
+                      testId={'content-card-' + item.slug}
+                    />
                   </li>
                 );
               })}
