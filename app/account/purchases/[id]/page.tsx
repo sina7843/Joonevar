@@ -59,6 +59,7 @@ import {
   OfferForm,
   PayDepositForm,
   ReportMessageForm,
+  WithdrawOfferForm,
 } from '../forms.tsx';
 
 export const dynamic = 'force-dynamic';
@@ -424,6 +425,8 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
                   <div className="mt-lg space-y-lg">
                     {liveOffer !== null && canRespondToOffer(liveOffer.party as OfferParty, party) ? (
                       <OfferAnswerForm inquiryId={inquiry.id} offerId={liveOffer.id} />
+                    ) : liveOffer !== null && liveOffer.party === party ? (
+                      <WithdrawOfferForm inquiryId={inquiry.id} offerId={liveOffer.id} />
                     ) : null}
                     <OfferForm inquiryId={inquiry.id} />
                   </div>

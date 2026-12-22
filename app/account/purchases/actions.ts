@@ -18,6 +18,7 @@ import {
   proposeOffer,
   respondToHandover,
   respondToOffer,
+  withdrawOffer,
   startDepositPayment,
 } from '../../../src/marketplace/inquiries.ts';
 import { reportInquiryMessage } from '../../../src/marketplace/listing-moderation.ts';
@@ -108,6 +109,19 @@ export async function respondToOfferAction(
       ok: true,
       message: accept ? 'قیمت نهایی قفل شد و دیگر تغییر نمی‌کند.' : 'پیشنهاد رد شد.',
     };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function withdrawOfferAction(_previous: InquiryFormState, form: FormData): Promise<InquiryFormState> {
+  const inquiryId = text(form, 'inquiryId');
+  try {
+    const guard = await guardRoute('/account/purchases');
+    if (!guard.ok) throw guard.denied;
+    await withdrawOffer(db(), guard.actor, { inquiryId, offerId: text(form, 'offerId') });
+    revalidatePath(threadPath(inquiryId));
+    return { ok: true, message: 'پیشنهاد پس گرفته شد.' };
   } catch (error) {
     return failure(error);
   }

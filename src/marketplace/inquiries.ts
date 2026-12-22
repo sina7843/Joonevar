@@ -643,6 +643,37 @@ export async function acceptInquiry(
   });
 }
 
+/**
+ * Take back one's own live offer (CMPB-043). Only its author may, only while
+ * nobody has answered it, and the row stays in the ladder as WITHDRAWN.
+ */
+export async function withdrawOffer(database: Database, actor: Actor, input: { inquiryId: string; offerId: string }): Promise<void> {
+  const inquiry = await loadInquiry(database, input.inquiryId);
+  const party = partyOf(threadRole(inquiry, actor));
+  if (!isThreadWritable(inquiry.status as InquiryStatus)) throw conflict('این گفت‌وگو بسته شده است.');
+  await database.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(listingOffers)
+      .set({ status: 'WITHDRAWN', respondedAt: new Date() })
+      .where(
+        and(
+          eq(listingOffers.id, input.offerId),
+          eq(listingOffers.inquiryId, inquiry.id),
+          eq(listingOffers.party, party),
+          eq(listingOffers.status, 'PROPOSED'),
+        ),
+      )
+      .returning({ id: listingOffers.id });
+    if (!updated) throw conflict('این پیشنهاد دیگر قابل پس گرفتن نیست؛ صفحه را دوباره باز کنید.');
+    await recordAudit(tx, actor, {
+      action: 'LISTING_OFFER_WITHDRAWN',
+      targetType: 'LISTING_INQUIRY',
+      targetId: inquiry.id,
+      after: { offerId: updated.id },
+    });
+  });
+}
+
 /** Decline, withdraw: the two ordinary ways a request ends without money. */
 export async function closeInquiry(
   database: Database,

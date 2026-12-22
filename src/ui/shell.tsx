@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { vetQueueCount } from '../vets/visits.ts';
+import { ownedSpaces } from './owned-spaces.ts';
 import { ButtonLink } from './button.tsx';
 import { Fragment, type ReactNode } from 'react';
 import { cookies } from 'next/headers';
@@ -173,6 +174,17 @@ function withUnread(sections: readonly ShellNavSection[], unread: number): reado
   }));
 }
 
+/** SHL-019: the centre, club and shop the account owns or helps run join «حساب من»; the pages still check access. */
+function withSpaces(sections: readonly ShellNavSection[], spaces: { centre: boolean; club: boolean; shop: boolean } | null): readonly ShellNavSection[] {
+  const extra: NavItem[] = [
+    ...(spaces?.centre ? [{ href: '/account/centres', label: 'مرکز من', icon: 'firstAidKit' as const }] : []),
+    ...(spaces?.club ? [{ href: '/account/clubs', label: 'کلاب من', icon: 'usersThree' as const }] : []),
+    ...(spaces?.shop ? [{ href: '/account/seller', label: 'فروشگاه من', icon: 'storefront' as const }] : []),
+  ];
+  if (extra.length === 0) return sections;
+  return sections.map((section) => (section.label === 'حساب من' ? { ...section, items: [...section.items, ...extra] } : section));
+}
+
 /** SHL-019: a breeder's own spaces — kennel and mating permits — as their own group. */
 const BREEDING_SECTION: ShellNavSection = {
   label: 'پرورش',
@@ -219,11 +231,12 @@ export async function PublicShell({
   const contexts = switchableContexts(actor.activeRoles);
   const vet = actor.context === 'TRUSTED_VET';
   const tabs = vet ? VET_TABS : PUBLIC_TABS;
-  const [person, unread, latest, vetWaiting] = await Promise.all([
+  const [person, unread, latest, vetWaiting, spaces] = await Promise.all([
     who(actor),
     unreadCount === undefined ? countUnread(db(), actor) : Promise.resolve(unreadCount),
     listForActor(db(), actor, { page: 1, pageSize: 5 }),
     vet ? vetQueueCount(db(), actor) : Promise.resolve(0),
+    vet ? Promise.resolve(null) : ownedSpaces(db(), actor),
   ]);
   const bellItems: BellItem[] = latest.items.map((n) => ({
     id: n.id,
@@ -247,7 +260,7 @@ export async function PublicShell({
           </div>
           <SidebarNav
             sections={withUnread(
-              vet ? VET_SIDEBAR : actor.activeRoles.includes('BREEDER') ? [PUBLIC_SIDEBAR[0]!, BREEDING_SECTION, ...PUBLIC_SIDEBAR.slice(1)] : PUBLIC_SIDEBAR,
+              vet ? VET_SIDEBAR : withSpaces(actor.activeRoles.includes('BREEDER') ? [PUBLIC_SIDEBAR[0]!, BREEDING_SECTION, ...PUBLIC_SIDEBAR.slice(1)] : PUBLIC_SIDEBAR, spaces),
               unread,
             )}
             pathname={pathname}
@@ -264,6 +277,19 @@ export async function PublicShell({
             <Link href="/dashboard" aria-label="همزیست — پیشخوان" className="hz-topbar__logo hz-hide-lg">
               <Logo size="mobile" />
             </Link>
+            {vet ? null : (
+              <form method="get" action="/records" role="search" className="hz-show-lg hz-topbar__search" data-testid="topbar-search">
+                <label htmlFor="topbar-q" className="hz-visually-hidden">
+                  جستجو در پرونده‌ها
+                </label>
+                <span className="hz-input-wrap hz-input-wrap--icon">
+                  <span className="hz-input-wrap__icon" aria-hidden="true">
+                    <Icon name="magnifyingGlass" size="sm" />
+                  </span>
+                  <input id="topbar-q" name="q" type="search" dir="auto" className="hz-input hz-input--sm" placeholder="جستجوی حیوان، درخواست یا شناسه" maxLength={80} />
+                </span>
+              </form>
+            )}
             <span className="hz-topbar__spacer" />
             <BellPanel unread={unread} items={bellItems} />
             {primaryAction ? (

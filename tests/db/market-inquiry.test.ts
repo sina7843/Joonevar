@@ -36,6 +36,7 @@ import {
   proposeOffer,
   releaseExpiredInquiries,
   respondToOffer,
+  withdrawOffer,
   startDepositPayment,
 } from '../../src/marketplace/inquiries.ts';
 import {
@@ -208,6 +209,9 @@ test('offers supersede, a stale one cannot be answered, and only the other side 
       code('VALIDATION'),
     );
 
+    // Nobody takes back the other side's offer.
+    await assert.rejects(withdrawOffer(ctx.testDb.db, ctx.first.actor, { inquiryId: inquiry.id, offerId: firstOffer!.id }), code('CONFLICT'));
+
     // The seller counters; the first offer is superseded, not edited away.
     const counter = await proposeOffer(ctx.testDb.db, ctx.first.actor, {
       inquiryId: inquiry.id,
@@ -230,9 +234,17 @@ test('offers supersede, a stale one cannot be answered, and only the other side 
       code('CONFLICT'),
     );
 
+    // The seller takes the counter back: it can no longer be accepted, and a new one can follow (CMPB-043).
+    await withdrawOffer(ctx.testDb.db, ctx.first.actor, { inquiryId: inquiry.id, offerId: counter.id });
+    await assert.rejects(
+      respondToOffer(ctx.testDb.db, ctx.second.actor, { inquiryId: inquiry.id, offerId: counter.id, accept: true }),
+      code('CONFLICT'),
+    );
+    const again = await proposeOffer(ctx.testDb.db, ctx.first.actor, { inquiryId: inquiry.id, amountToman: 18_000_000n });
+
     const locked = await respondToOffer(ctx.testDb.db, ctx.second.actor, {
       inquiryId: inquiry.id,
-      offerId: counter.id,
+      offerId: again.id,
       accept: true,
     });
     assert.equal(locked.finalPriceToman, 18_000_000n);

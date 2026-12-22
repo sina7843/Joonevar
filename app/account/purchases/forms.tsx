@@ -43,6 +43,7 @@ import {
   reportMessageAction,
   respondToHandoverAction,
   respondToOfferAction,
+  withdrawOfferAction,
   type InquiryFormState,
 } from './actions.ts';
 
@@ -97,6 +98,21 @@ export function OfferForm({ inquiryId }: { inquiryId: string }) {
       <MoneyField label="پیشنهاد قیمت" name="amountToman" required testId="offer-amount" />
       <Button type="submit" tone="secondary" disabled={pending} data-testid="offer-submit" loading={pending} loadingLabel="در حال ثبت…">
         ثبت پیشنهاد
+      </Button>
+    </form>
+  );
+}
+
+/** The author of the live offer may take it back until it is answered (DS *OfferCard*, CMPB-043). */
+export function WithdrawOfferForm({ inquiryId, offerId }: { inquiryId: string; offerId: string }) {
+  const [state, submit, pending] = useActionState(withdrawOfferAction, EMPTY);
+  return (
+    <form action={submit} className="space-y-sm" data-testid="offer-withdraw-form">
+      <input type="hidden" name="inquiryId" value={inquiryId} />
+      <input type="hidden" name="offerId" value={offerId} />
+      <Result state={state} />
+      <Button type="submit" tone="ghost" disabled={pending} data-testid="offer-withdraw" loading={pending} loadingLabel="در حال ثبت…">
+        پس گرفتن پیشنهاد
       </Button>
     </form>
   );
