@@ -12,7 +12,6 @@ import { Alert } from '../../../../src/ui/alert.tsx';
 import { Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { animals } from '../../../../src/db/schema/animals.ts';
 import { referenceBreeds } from '../../../../src/db/schema/core.ts';
@@ -118,14 +117,12 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
       pathname={'/documents/pedigree/' + id}
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'خانه', href: '/dashboard' },
               { name: 'حیوان‌های من', href: '/animals' },
               { name: 'شجره‌نامه ' + name },
             ]}
-          />
-          <PageHeader
             title={'شجره‌نامه ' + name}
             back={{ href: '/pedigree/' + document.animalId }}
             aside={<StatusBadge status="ISSUED" />}

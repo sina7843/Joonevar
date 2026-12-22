@@ -7,7 +7,6 @@ import { guardRoute } from '../../../../src/authz/guard.ts';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { ActionOwner, StatusBadge } from '../../../../src/ui/status.tsx';
 import { AppError } from '../../../../src/domain/errors.ts';
@@ -77,8 +76,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       pathname="/account/orders"
       header={
         <div>
-          <PageCrumbs items={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/orders', name: 'سفارش‌ها' }, { name: order.reference }]} />
           <PageHeader
+            crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/orders', name: 'سفارش‌ها' }, { name: order.reference }]}
             title={
               <span data-testid="order-reference">
                 سفارش <bdi dir="ltr">{order.reference}</bdi>

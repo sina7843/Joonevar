@@ -28,7 +28,6 @@ import {
   StateForm,
 } from '../../../../../src/finder/profile-forms.tsx';
 import { PageHeader, SectionHeader } from '../../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../../src/ui/page-crumbs.tsx';
 import { Icon } from '../../../../../src/ui/icon.tsx';
 
 const FINDER_KEY: Partial<Record<string, string>> = { READY: 'FINDER_READY', INVITE_ONLY: 'FINDER_INVITE_ONLY', TEMPORARILY_UNAVAILABLE: 'FINDER_UNAVAILABLE' };
@@ -67,14 +66,12 @@ export default async function FinderProfilePage({ params }: { params: Promise<{ 
       pathname="/account/mating-finder"
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'جفت‌یابی', href: '/account/mating-finder' },
               { name: 'پروفایل‌ها', href: '/account/mating-finder/profiles' },
               { name: animal.name ?? 'بدون نام' },
             ]}
-          />
-          <PageHeader
             title={animal.name ?? 'بدون نام'}
             back={{ href: '/account/mating-finder/profiles' }}
             aside={

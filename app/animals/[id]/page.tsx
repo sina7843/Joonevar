@@ -7,7 +7,6 @@ import { AppError } from '../../../src/domain/errors.ts';
 import { PublicShell } from '../../../src/ui/shell.tsx';
 import { Card, LockedServiceCard } from '../../../src/ui/card.tsx';
 import { SectionHeader, PageHeader } from '../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../src/ui/page-crumbs.tsx';
 import { KeyValueList } from '../../../src/ui/key-value.tsx';
 import { ButtonLink, StickyActionBar } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
@@ -154,10 +153,8 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
       pathname={'/animals/' + id}
       header={
         <div>
-          <PageCrumbs
-            items={[{ name: 'خانه', href: '/dashboard' }, { name: 'حیوان‌های من', href: '/animals' }, { name }]}
-          />
           <PageHeader
+            crumbs={[{ name: 'خانه', href: '/dashboard' }, { name: 'حیوان‌های من', href: '/animals' }, { name }]}
             title={name}
             back={{ href: '/animals' }}
             aside={

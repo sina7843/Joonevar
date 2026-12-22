@@ -6,7 +6,6 @@ import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { ActionOwner, StatusBadge } from '../../../../src/ui/status.tsx';
@@ -87,8 +86,8 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
       pathname="/account/listings"
       header={
         <div>
-          <PageCrumbs items={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/listings', name: 'آگهی‌های من' }, { name }]} />
           <PageHeader
+            crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/listings', name: 'آگهی‌های من' }, { name }]}
             title={'آگهی فروش · ' + name}
             back={{ href: '/account/listings', label: 'آگهی‌های من' }}
             aside={

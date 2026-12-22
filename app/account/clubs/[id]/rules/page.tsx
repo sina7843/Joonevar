@@ -6,7 +6,6 @@ import { Alert } from '../../../../../src/ui/alert.tsx';
 import { StatusBadge } from '../../../../../src/ui/status.tsx';
 import { ButtonLink } from '../../../../../src/ui/button.tsx';
 import { PageHeader, SectionHeader } from '../../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../../src/ui/page-crumbs.tsx';
 import { EmptyState } from '../../../../../src/ui/states.tsx';
 import { db } from '../../../../../src/db/client.ts';
 import { clubReevaluationHistory, clubRuleWorkbench, previewClubRules } from '../../../../../src/clubs/enrollment.ts';
@@ -122,15 +121,13 @@ export default async function ClubRulesPage({ params }: { params: Promise<{ id: 
       pathname="/account/clubs"
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { href: '/dashboard', name: 'خانه' },
               { href: '/account/clubs', name: 'کلاب من' },
               { href: '/account/clubs/' + id, name: workbench.club.displayNameFa },
               { name: 'شرایط عضویت' },
             ]}
-          />
-          <PageHeader
             title={title}
             back={{ href: '/account/clubs/' + id, label: workbench.club.displayNameFa }}
             aside={

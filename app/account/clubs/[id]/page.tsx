@@ -5,7 +5,6 @@ import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card, CardHeader } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { EmptyState } from '../../../../src/ui/states.tsx';
 import { ActionOwner, StatusBadge } from '../../../../src/ui/status.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
@@ -85,8 +84,8 @@ export default async function AccountClubPage({ params }: { params: Promise<{ id
       pathname="/account/clubs"
       header={
         <div>
-          <PageCrumbs items={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/clubs', name: 'کلاب من' }, { name: club.displayNameFa }]} />
           <PageHeader
+            crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/clubs', name: 'کلاب من' }, { name: club.displayNameFa }]}
             title={club.displayNameFa}
             back={{ href: '/account/clubs', label: 'کلاب من' }}
             aside={<StatusBadge status={lifecycle} />}

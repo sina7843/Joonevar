@@ -7,7 +7,6 @@ import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { OfferCard } from '../../../../src/ui/conversation.tsx';
@@ -149,8 +148,8 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
       pathname="/account/purchases"
       header={
         <div>
-          <PageCrumbs items={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/purchases', name: 'درخواست‌های خرید' }, { name: thread.listingTitleFa }]} />
           <PageHeader
+            crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/purchases', name: 'درخواست‌های خرید' }, { name: thread.listingTitleFa }]}
             title="گفت‌وگوی خرید"
             back={{ href: '/account/purchases', label: 'درخواست‌های خرید' }}
             meta={[thread.listingTitleFa, roleFa]}

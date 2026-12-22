@@ -5,7 +5,6 @@ import { Card, LockedServiceCard } from '../../../src/ui/card.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { Button } from '../../../src/ui/button.tsx';
 import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../src/ui/page-crumbs.tsx';
 import { Stepper } from '../../../src/ui/stepper.tsx';
 import { db } from '../../../src/db/client.ts';
 import { eligibilityFor } from '../../../src/domain/eligibility/service.ts';
@@ -39,14 +38,12 @@ export default async function NewAnimalPage({ searchParams }: { searchParams: Pr
       pathname="/animals/new"
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'خانه', href: '/dashboard' },
               { name: 'حیوان‌های من', href: '/animals' },
               { name: 'ثبت حیوان هم‌زیست' },
             ]}
-          />
-          <PageHeader
             title="ثبت حیوان هم‌زیست"
             back={{ href: '/animals' }}
             meta={['هر مرحله جدا ذخیره می‌شود؛ هر وقت برگردید از همان مرحله ادامه می‌دهید.']}

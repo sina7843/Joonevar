@@ -3,7 +3,6 @@ import { guardRoute } from '../../../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../../src/ui/shell.tsx';
 import { PageHeader } from '../../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../../src/ui/page-crumbs.tsx';
 import { Card } from '../../../../../src/ui/card.tsx';
 import { ButtonLink } from '../../../../../src/ui/button.tsx';
 import { WaitingState } from '../../../../../src/ui/states.tsx';
@@ -36,8 +35,8 @@ export default async function ClaimCentrePage({ params }: { params: Promise<{ sl
       pathname="/account/centres"
       header={
         <div>
-          <PageCrumbs items={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/centres', name: 'مراکز من' }, { name: 'درخواست مدیریت مرکز' }]} />
           <PageHeader
+            crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/centres', name: 'مراکز من' }, { name: 'درخواست مدیریت مرکز' }]}
             title="درخواست مدیریت مرکز"
             back={{ href: '/account/centres' }}
             meta={[centre.displayNameFa, (centre.cityNameFa ? centre.cityNameFa + ' · ' : '') + 'مرکز بدون مالک']}

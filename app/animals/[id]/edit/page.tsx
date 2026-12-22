@@ -6,7 +6,6 @@ import { db } from '../../../../src/db/client.ts';
 import { breedOptions, draftOf, requireOwnedAnimal } from '../../../../src/animals/service.ts';
 import { AnimalWizard } from './wizard.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { StatusBadge } from '../../../../src/ui/status.tsx';
 
 export const dynamic = 'force-dynamic';
@@ -47,14 +46,12 @@ export default async function EditAnimalPage({
       pathname={'/animals/' + id + '/edit'}
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'خانه', href: '/dashboard' },
               { name: 'حیوان‌های من', href: '/animals' },
               { name: 'ثبت حیوان هم‌زیست' },
             ]}
-          />
-          <PageHeader
             title={'ثبت حیوان هم‌زیست' + (animal.name ? ' · ' + animal.name : '')}
             back={{ href: '/animals' }}
             aside={<StatusBadge status={animal.status} />}

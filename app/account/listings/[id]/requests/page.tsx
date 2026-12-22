@@ -4,7 +4,6 @@ import { PublicShell } from '../../../../../src/ui/shell.tsx';
 import { Alert } from '../../../../../src/ui/alert.tsx';
 import { ButtonLink } from '../../../../../src/ui/button.tsx';
 import { PageHeader } from '../../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../../src/ui/page-crumbs.tsx';
 import { EmptyState } from '../../../../../src/ui/states.tsx';
 import { ActionOwner, StatusBadge } from '../../../../../src/ui/status.tsx';
 import { ConversationList } from '../../../../../src/ui/conversation.tsx';
@@ -60,15 +59,13 @@ export default async function ListingRequestsPage({ params }: { params: Promise<
       pathname="/account/listings"
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { href: '/dashboard', name: 'خانه' },
               { href: '/account/listings', name: 'آگهی‌های من' },
               { href: '/account/listings/' + id, name: title },
               { name: 'درخواست‌ها' },
             ]}
-          />
-          <PageHeader
             title="درخواست‌های آگهی"
             back={{ href: '/account/listings/' + id, label: 'بازگشت به آگهی' }}
             meta={

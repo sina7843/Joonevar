@@ -6,7 +6,6 @@ import { PublicShell } from '../../../src/ui/shell.tsx';
 import { Card } from '../../../src/ui/card.tsx';
 import { StatusBadge } from '../../../src/ui/status.tsx';
 import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../src/ui/page-crumbs.tsx';
 import { KeyValueList } from '../../../src/ui/key-value.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { ButtonLink } from '../../../src/ui/button.tsx';
@@ -54,14 +53,12 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       pathname="/payments"
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'خانه', href: '/dashboard' },
               { name: 'پرداخت‌ها', href: '/payments' },
               { name: receipt.serviceFa },
             ]}
-          />
-          <PageHeader
             title={receipt.serviceFa}
             back={{ href: '/payments' }}
             aside={<StatusBadge status={receipt.status} />}

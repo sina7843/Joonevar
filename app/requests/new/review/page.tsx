@@ -17,7 +17,6 @@ import {
 } from '../../../../src/domain/referral.ts';
 import { parseSelection } from '../../selection.ts';
 import { ConfirmVisitForm } from './confirm-form.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { Stepper } from '../../../../src/ui/stepper.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
@@ -69,14 +68,12 @@ export default async function ReviewVisitPage({
 
   const header = (
     <div>
-      <PageCrumbs
-        items={[
+      <PageHeader
+            crumbs={[
           { name: 'خانه', href: '/dashboard' },
           { name: 'درخواست‌ها', href: '/requests' },
           { name: 'مرور درخواست مراجعه' },
-        ]}
-      />
-      <PageHeader title="مرور درخواست مراجعه" back={{ href: '/requests/new?context=' + context }} />
+        ]} title="مرور درخواست مراجعه" back={{ href: '/requests/new?context=' + context }} />
     </div>
   );
 

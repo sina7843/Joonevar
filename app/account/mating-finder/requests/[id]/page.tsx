@@ -41,7 +41,6 @@ import {
 } from '../../../../../src/finder/request-forms.tsx';
 import { ActionOwner } from '../../../../../src/ui/status.tsx';
 import { PageHeader, SectionHeader } from '../../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../../src/ui/page-crumbs.tsx';
 import { KeyValueList } from '../../../../../src/ui/key-value.tsx';
 import { CaseHistory } from '../../../../../src/ui/desk.tsx';
 import { Icon } from '../../../../../src/ui/icon.tsx';
@@ -106,14 +105,12 @@ export default async function FinderRequestPage({ params }: { params: Promise<{ 
       pathname="/account/mating-finder"
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'جفت‌یابی', href: '/account/mating-finder' },
               { name: 'درخواست‌ها', href: '/account/mating-finder/requests' },
               { name: title },
             ]}
-          />
-          <PageHeader
             title={title}
             back={{ href: '/account/mating-finder/requests' }}
             aside={

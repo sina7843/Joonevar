@@ -4,7 +4,6 @@ import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { eq } from 'drizzle-orm';
 import { accounts } from '../../../../src/db/schema/core.ts';
@@ -29,8 +28,8 @@ export default async function MobileChangePage() {
       pathname="/account/profile/mobile"
       header={
         <div>
-          <PageCrumbs items={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/profile', name: 'پروفایل' }, { name: 'تغییر شماره موبایل' }]} />
-          <PageHeader title="تغییر شماره موبایل" back={{ href: '/account/profile', label: 'پروفایل' }} />
+          <PageHeader
+            crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/profile', name: 'پروفایل' }, { name: 'تغییر شماره موبایل' }]} title="تغییر شماره موبایل" back={{ href: '/account/profile', label: 'پروفایل' }} />
         </div>
       }
     >
