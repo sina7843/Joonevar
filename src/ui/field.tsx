@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import { Icon } from './icon.tsx';
+import type { IconName } from './icon-paths.ts';
 import { isValidNationalId, MOBILE_PATTERN, normalizeMobile, toLatinDigits } from '../domain/identity.ts';
 import { formatJalaliInput, parseDateInput } from '../domain/jalali.ts';
 
@@ -80,6 +81,9 @@ export function TextField({
   required,
   ltr = false,
   suffix,
+  size = 'md',
+  iconStart,
+  end,
   className = '',
   ...rest
 }: {
@@ -91,7 +95,13 @@ export function TextField({
   ltr?: boolean;
   /** A unit at the end: «تومان»، «کیلوگرم». */
   suffix?: string;
-} & React.InputHTMLAttributes<HTMLInputElement>) {
+  /** `sm` (40px) for filter bars and table toolbars (CMPB-012). */
+  size?: 'md' | 'sm';
+  /** A leading icon inside the field (DS `.hz-input-wrap--icon`). */
+  iconStart?: IconName;
+  /** One action at the inline end (an IconButton), DS `.hz-input-wrap--action`. */
+  end?: ReactNode;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'>) {
   // Every date field speaks the Persian calendar (CMPA2-034); the stored value stays ISO.
   if (rest.type === 'date') {
     return (
@@ -117,10 +127,23 @@ export function TextField({
             aria-describedby={describedBy}
             aria-required={required || undefined}
             dir={ltr ? 'ltr' : undefined}
-            className={['hz-input', ltr ? 'hz-input--ltr' : '', className].join(' ').trim()}
+            className={['hz-input', ltr ? 'hz-input--ltr' : '', size === 'sm' ? 'hz-input--sm' : '', className].filter(Boolean).join(' ')}
             {...rest}
           />
         );
+        if (iconStart || end) {
+          return (
+            <span className={['hz-input-wrap', iconStart ? 'hz-input-wrap--icon' : '', end ? 'hz-input-wrap--action' : ''].filter(Boolean).join(' ')}>
+              {iconStart ? (
+                <span className="hz-input-wrap__icon" aria-hidden="true">
+                  <Icon name={iconStart} size="sm" />
+                </span>
+              ) : null}
+              {input}
+              {end ? <span className="hz-input-wrap__action">{end}</span> : null}
+            </span>
+          );
+        }
         return suffix ? (
           <span className="hz-input-wrap hz-input-wrap--suffix">
             {input}
@@ -194,7 +217,10 @@ export function SelectField({
   error,
   required,
   options,
+  groups,
   placeholder = 'انتخاب کنید',
+  size = 'md',
+  loading = false,
   className = '',
   ...rest
 }: {
@@ -203,8 +229,13 @@ export function SelectField({
   error?: string;
   required?: boolean;
   options: ReadonlyArray<{ value: string; label: string }>;
+  /** Options under `<optgroup>` labels, after the ungrouped `options` (CMPB-009). */
+  groups?: ReadonlyArray<{ label: string; options: ReadonlyArray<{ value: string; label: string }> }>;
   placeholder?: string;
-} & React.SelectHTMLAttributes<HTMLSelectElement>) {
+  size?: 'md' | 'sm';
+  /** Options still being fetched: disabled, «در حال بارگذاری…», aria-busy. */
+  loading?: boolean;
+} & Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'size'>) {
   return (
     <Field label={label} hint={hint} error={error} required={required}>
       {({ inputId, describedBy, invalid }) => (
@@ -214,18 +245,29 @@ export function SelectField({
             aria-invalid={invalid || undefined}
             aria-describedby={describedBy}
             aria-required={required || undefined}
-            className={['hz-select', className].join(' ').trim()}
+            className={['hz-select', size === 'sm' ? 'hz-select--sm' : '', className].filter(Boolean).join(' ')}
             {...(rest.value === undefined && rest.defaultValue === undefined ? { defaultValue: '' } : {})}
             {...rest}
+            disabled={loading || rest.disabled}
+            aria-busy={loading || undefined}
           >
             {/* A required choice cannot be put back to «انتخاب کنید» (CMPB-008). */}
             <option value="" disabled={required}>
-              {placeholder}
+              {loading ? 'در حال بارگذاری…' : placeholder}
             </option>
             {options.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
+            ))}
+            {groups?.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </span>
