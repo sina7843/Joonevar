@@ -236,11 +236,14 @@ body {
 
 /*
  * Focus: 2px focus-ring with a 2px offset on every control. Text fields are the
- * exception and draw it with their own border (bundle.css `.hz-input`).
+ * exception and draw it with their own border (bundle.css `.hz-input`). In the
+ * base layer, so the components layer (fields, buttons, tabs) wins (FND-002).
  */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 /* Identifiers and numbers stay left-to-right inside Persian text (§24.3). */
