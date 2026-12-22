@@ -1,5 +1,6 @@
 'use client';
 
+import { IconButton } from '../ui/icon-button.tsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -209,9 +210,7 @@ export function MobileMenu({
               <Link className="hz-logo hz-logo--mobile" href="/" aria-label="همزیست — صفحه اصلی">
                 <img src={LOCKUP_FA.path} alt="همزیست" width={LOCKUP_FA.width} height={LOCKUP_FA.height} />
               </Link>
-              <button type="button" className="hz-icon-btn" aria-label="بستن منو" onClick={close}>
-                <Icon name="x" size="md" />
-              </button>
+              <IconButton icon="x" size="md" label="بستن منو" onClick={close} />
             </div>
             <nav className="hz-mobile-menu__body" aria-label="منوی سایت">
               <Link className="hz-accordion-row" href="/" aria-current={pathname === '/' ? 'page' : undefined}>

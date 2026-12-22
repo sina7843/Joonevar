@@ -1,5 +1,6 @@
 'use client';
 
+import { IconButton } from '../../src/ui/icon-button.tsx';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../src/ui/icon.tsx';
@@ -114,9 +115,7 @@ export function FilterPanel({
               فیلترها
             </h2>
             {open ? (
-              <button type="button" className="hz-icon-btn" aria-label="بستن فیلترها" onClick={() => setOpen(false)}>
-                <Icon name="x" size="md" />
-              </button>
+              <IconButton icon="x" size="md" label="بستن فیلترها" onClick={() => setOpen(false)} />
             ) : null}
           </div>
           <div className="mt-md flex flex-col gap-md">{children}</div>

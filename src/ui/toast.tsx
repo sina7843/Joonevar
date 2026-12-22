@@ -1,5 +1,6 @@
 'use client';
 
+import { IconButton } from './icon-button.tsx';
 import { useEffect, useState } from 'react';
 import { Icon } from './icon.tsx';
 
@@ -47,9 +48,7 @@ export function ToastRegion({ aboveBar = false }: { aboveBar?: boolean }) {
           <Icon name={item.tone === 'error' ? 'warningCircle' : item.tone === 'info' ? 'info' : 'checkCircle'} size="sm" />
           <p className="hz-toast__text">{item.text}</p>
           <div className="hz-toast__actions">
-            <button type="button" className="hz-icon-btn" aria-label="بستن" onClick={() => setItems((current) => current.filter((t) => t.id !== item.id))}>
-              <Icon name="x" size="sm" />
-            </button>
+            <IconButton icon="x" size="sm" label="بستن" onClick={() => setItems((current) => current.filter((t) => t.id !== item.id))} />
           </div>
         </div>
       ))}

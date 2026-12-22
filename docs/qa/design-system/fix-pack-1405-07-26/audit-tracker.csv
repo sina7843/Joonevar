@@ -406,7 +406,7 @@ CMPA1-037,T22,3,low,code,CMPA1,,حالت loading دکمه‌ها بیشتر دس
 CMPA1-038,T22,3,low,code,CMPA1,,ButtonLink: پراپ `external` و حالت غیرفعال نیست؛ ۲۲ مورد markup خام `hz-btn`,ButtonLink,,,
 CMPA1-039,T22,3,low,code,CMPA1,,Card: گونه interactive، CardFooter/CardSection و سطح سرتیتر در API نیست؛ ۱۱۵ مورد markup خام,Card / CardHeader,,,
 CMPA1-057,T22,3,low,code,CMPA1,,CtaBand پراپ ندارد، در `app/` است و دو بار دستی تکرار شده,CtaBand,,,
-CMPA2-030,T22,3,low,code,CMPA2,,IconButton: کامپوننت React ندارد؛ ۱۴ استفاده‌ی دستی و یک SVG دستی در دکمه‌ی بستن overlay,IconButton,,,
+CMPA2-030,T22,3,low,code,CMPA2,,IconButton: کامپوننت React ندارد؛ ۱۴ استفاده‌ی دستی و یک SVG دستی در دکمه‌ی بستن overlay,IconButton,PARTIAL,,"IconButton (src/ui/icon-button.tsx, required Persian label); overlay close (no more hand-drawn SVG), toast, filter panel and both nav drawers' close buttons use it; steppers, copy and search clear keep inline markup"
 CMPA2-039,T22,3,low,code,CMPA2,,LockedServiceCard: `aria-disabled` روی کارت، کل دلیل Bold، و نبود حالت «بدون اقدام» و ردیف تعرفه,LockedServiceCard,,,
 CMPB-058,T22,3,low,code,CMPB,,ProductCard · کامپوننت در `src/ui` نیست و سطح سرفصل نام با طراحی فرق دارد,کاشی محصول,,,
 CMPB-068,T22,3,low,code,CMPB,,ServiceCard · سه صفحه markup محلی دارند و آیکون ابتدای عنوان در طراحی نیست,خانه، فهرست خدمات، راهنماها، و داشبورد,,,

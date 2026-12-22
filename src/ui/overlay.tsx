@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { ICON_PATHS } from './icon-paths.ts';
+import { IconButton } from './icon-button.tsx';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -87,11 +87,7 @@ export interface OverlayProps {
 }
 
 const CloseButton = ({ onClose, label, disabled }: { onClose: () => void; label: string; disabled: boolean }) => (
-  <button type="button" className="hz-icon-btn" aria-label={label} onClick={onClose} disabled={disabled}>
-    <svg className="hz-icon hz-icon--md" viewBox="0 0 256 256" aria-hidden="true" focusable="false">
-      <path d={ICON_PATHS.x.regular} />
-    </svg>
-  </button>
+  <IconButton icon="x" label={label} onClick={onClose} disabled={disabled} />
 );
 
 /**

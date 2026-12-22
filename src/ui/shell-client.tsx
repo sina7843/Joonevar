@@ -1,5 +1,6 @@
 'use client';
 
+import { IconButton } from './icon-button.tsx';
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useMenuKeys } from './menu-keys.ts';
@@ -271,9 +272,7 @@ export function NavDrawer({
           <div ref={panel} id="ops-drawer" className="hz-drawer hz-drawer--start hz-drawer--nav" role="dialog" aria-modal="true" aria-label={label}>
             <div className="hz-nav-drawer__head">
               <div className="hz-nav-drawer__brand">{brand}</div>
-              <button type="button" className="hz-icon-btn" aria-label="بستن منو" onClick={() => setOpen(false)}>
-                <Icon name="x" size="md" />
-              </button>
+              <IconButton icon="x" size="md" label="بستن منو" onClick={() => setOpen(false)} />
             </div>
             <div className="hz-sidebar">{children}</div>
             {foot ? <div className="hz-nav-drawer__foot">{foot}</div> : null}
