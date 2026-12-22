@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { UnsetValue } from './unset.tsx';
 import type { ReactNode } from 'react';
 import { ButtonLink } from './button.tsx';
 import { ActionOwner, Identifier, StatusBadge, type ActionOwnerKind, type StatusTone } from './status.tsx';
@@ -169,23 +170,38 @@ export function LockedServiceCard({
   serviceLabel,
   lock,
   icon,
+  price,
+  actionable = true,
 }: {
   serviceLabel: string;
   lock: LockDetail;
   icon?: IconName;
+  /** The managed fee once unlocked: formatted, `null` = «تعیین‌نشده», omitted = no fee row. */
+  price?: string | null;
+  /** False when nothing the viewer can do unlocks it (someone else acts): no button (CMPA2-039). */
+  actionable?: boolean;
 }) {
+  // Not interactive as a whole, so no aria-disabled on the card; only its button acts.
   return (
-    <article className="hz-locked" aria-disabled="true">
+    <article className="hz-locked">
       <h3 className="hz-locked__title">
         <Icon name={icon ?? 'lockSimple'} size="sm" />
         {serviceLabel}
       </h3>
       <p className="hz-locked__why">
-        <b>{lock.reason}</b> {lock.nextPrerequisite}
+        {lock.reason} <b>{lock.nextPrerequisite}</b>
       </p>
-      <ButtonLink tone="secondary" size="sm" href={lock.cta.href} className="hz-locked__unlock">
-        {lock.cta.label}
-      </ButtonLink>
+      {price !== undefined ? (
+        <p className="hz-locked__why">
+          {'تعرفه: '}
+          {price === null ? <UnsetValue /> : price}
+        </p>
+      ) : null}
+      {actionable ? (
+        <ButtonLink tone="secondary" size="sm" href={lock.cta.href} className="hz-locked__unlock">
+          {lock.cta.label}
+        </ButtonLink>
+      ) : null}
     </article>
   );
 }
