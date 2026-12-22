@@ -195,7 +195,7 @@ test('the management environments stay closed to an ordinary account', async () 
   await as('user', DESKTOP, async (page) => {
     for (const route of ['/admin/communities', '/review/communities']) {
       await page.goto(BASE_URL + route, { waitUntil: 'load' });
-      await expectText(page, 'دسترسی');
+      await expectText(page, 'این بخش با نقش فعلی شما باز نیست');
       assert.equal(await page.getByTestId('community-create-form').count(), 0);
     }
     await page.screenshot({ path: path.join(SHOTS, 'forbidden.png'), fullPage: true });

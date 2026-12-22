@@ -588,7 +588,7 @@ test('the assigned vet records an independent result and a difference stays neut
   await dam.goto(BASE_URL + '/mating/permits/' + permitId + '/pregnancy', { waitUntil: 'load' });
   await expectText(dam, 'مغایرت با اعلام مالک');
   const values = await dam.getByTestId('mismatch-values').innerText();
-  assert.ok(values.includes('5') && values.includes('2'), 'both numbers stay visible');
+  assert.ok(values.includes('۵') && values.includes('۲'), 'both numbers stay visible');
   await expectText(dam, 'اختلاف حقوقی نیست');
   const identity = await dam.getByTestId('vet-result-identity').innerText();
   assert.ok(identity.includes('SYNTH-VET-BROWSER') && identity.includes(LOCATION_NAME));

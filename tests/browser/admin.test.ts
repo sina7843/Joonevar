@@ -139,7 +139,7 @@ test('an ordinary account reaches neither the console nor the merge screen', asy
   await as('user', async (page) => {
     for (const route of ['/admin', '/admin/merge']) {
       await page.goto(BASE_URL + route, { waitUntil: 'load' });
-      await expectText(page, 'دسترسی');
+      await expectText(page, 'این بخش با نقش فعلی شما باز نیست');
       assert.equal(await page.getByTestId('merge-form').count(), 0, route);
       assert.equal(await page.getByTestId('queue-board').count(), 0, route);
     }

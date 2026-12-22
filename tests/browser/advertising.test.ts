@@ -150,7 +150,7 @@ test('the superadmin sees the purchase in the catalogue and an ordinary account 
 
   await as('user', DESKTOP, async (page) => {
     await page.goto(BASE_URL + '/admin/packages', { waitUntil: 'load' });
-    await expectText(page, 'دسترسی');
+    await expectText(page, 'این بخش با نقش فعلی شما باز نیست');
     assert.equal(await page.locator('[data-testid^="plan-form-"]').count(), 0);
     await page.screenshot({ path: path.join(SHOTS, 'forbidden.png'), fullPage: true });
   });
