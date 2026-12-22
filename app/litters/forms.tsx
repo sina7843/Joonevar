@@ -148,7 +148,7 @@ export function CardCheckoutForm({
             </label>
           ))}
         </fieldset>
-        <StickyActionBar label="پرداخت" context="صدور کارت توله">
+        <StickyActionBar label="پرداخت" context="صدور کارت توله" note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید.">
           <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-cards" loading={pending} loadingLabel="در حال انتقال به درگاه…">
             پرداخت و ادامه
           </Button>

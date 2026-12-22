@@ -208,9 +208,10 @@ export function PayIssuanceForm({ batchId, total }: { batchId: string; /** Froze
         context="صدور شجره‌نامه"
         total={total === undefined ? undefined : (total ?? 'تعیین‌نشده')}
         totalUnset={total === null}
+        note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید."
       >
         <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-issuance" loading={pending} loadingLabel="در حال انتقال به درگاه…">
-          پرداخت صدور
+          {total ? 'پرداخت ' + total : 'پرداخت صدور'}
         </Button>
       </StickyActionBar>
     </form>

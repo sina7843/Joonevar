@@ -18,9 +18,10 @@ export function PaySheetBatchForm({ batchId, total }: { batchId: string; /** Fro
         context="برگه ثبتی"
         total={total === undefined ? undefined : (total ?? 'تعیین‌نشده')}
         totalUnset={total === null}
+        note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید."
       >
         <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-sheet-batch" loading={pending} loadingLabel="در حال انتقال به درگاه…">
-          پرداخت گروهی
+          {total ? 'پرداخت ' + total : 'پرداخت گروهی'}
         </Button>
       </StickyActionBar>
     </form>

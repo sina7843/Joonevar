@@ -486,7 +486,7 @@ CMPB-094,T30,3,medium,code,CMPB,,Pagination · حالت «نمایش بیشتر�
 KUSR-047,T30,3,medium,needs decision,KUSR,,`/payments`: ستون «کد پیگیری درگاه» به‌جای «شناسه پرداخت» HZP، بدون «پرداخت دوباره» و بدون کپی,P05 · `/payments` · PaymentRow,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
 KUSR-048,T30,3,medium,code,KUSR,,کارت‌های موبایل فهرست‌ها با CSS محلی از جدول ساخته شده‌اند و کل کارت لینک است,P05 موبایل · `/requests`، `/payments`، `/account/orders`,,,
 KUSR-050,T30,3,medium,needs decision,KUSR,,`/requests`: فقط درخواست‌های مراجعه، حالت خالی بدون «ثبت حیوان»، و برچسب‌های دستی,P05 · `/requests`,,,Ask first (DECISIONS-NEEDED.md). Build only the UI part that needs no new data. approved per proposal (DEC-0235)
-KUSR-051,T30,3,medium,code,KUSR,,دکمه‌های پرداخت P08 مبلغ را نام نمی‌برند و یادداشت انتقال به درگاه ندارند,P08 · صفحه‌های خلاصه/پرداخت (عضویت، صدور شجره‌نامه، برگه ثبتی گروهی، کنل، مجوز جفت‌گیری),,,
+KUSR-051,T30,3,medium,code,KUSR,,دکمه‌های پرداخت P08 مبلغ را نام نمی‌برند و یادداشت انتقال به درگاه ندارند,P08 · صفحه‌های خلاصه/پرداخت (عضویت، صدور شجره‌نامه، برگه ثبتی گروهی، کنل، مجوز جفت‌گیری),FIXED,,"kennel, permit, pedigree issuance and registration pay buttons say «پرداخت <مبلغ> تومان» when the amount is known; every pay bar carries «به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید.» (puppy-card form has no frozen total, so note only)"
 RTU-006,T30,3,medium,needs decision,RTU,,صفحه‌های بازگشت از درگاه (P08) ناقص‌اند,"
   - گروه الف (با `PageHeader` و `Identifier`):
     - `/membership/return`

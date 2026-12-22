@@ -223,9 +223,9 @@ export function PayKennelForm({
       <form action={submit} className="mt-lg space-y-lg" data-testid="pay-kennel-form">
         <input type="hidden" name="kennelId" value={kennelId} />
         <Result state={state} />
-        <StickyActionBar label="پرداخت" context={context} total={total}>
+        <StickyActionBar label="پرداخت" context={context} total={total} note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید.">
           <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-kennel" loading={pending} loadingLabel="در حال انتقال به درگاه…">
-            پرداخت ثبت کنل
+            {total ? 'پرداخت ' + total : 'پرداخت ثبت کنل'}
           </Button>
         </StickyActionBar>
       </form>

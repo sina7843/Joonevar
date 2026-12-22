@@ -248,9 +248,9 @@ export function PayPermitForm({ permitId, batchId, total }: { permitId: string; 
       <form action={submit} data-testid="pay-permit-form">
         <input type="hidden" name="permitId" value={permitId} />
         <Result state={state} />
-        <StickyActionBar label="پرداخت" context="مجوز جفت‌گیری" total={total}>
+        <StickyActionBar label="پرداخت" context="مجوز جفت‌گیری" total={total} note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید.">
           <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-permit" loading={pending} loadingLabel="در حال انتقال به درگاه…">
-            پرداخت هزینه مجوز
+            {total ? 'پرداخت ' + total : 'پرداخت هزینه مجوز'}
           </Button>
         </StickyActionBar>
       </form>
