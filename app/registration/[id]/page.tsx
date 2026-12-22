@@ -8,7 +8,7 @@ import { notFound as notFoundError } from '../../../src/domain/errors.ts';
 import { PublicShell } from '../../../src/ui/shell.tsx';
 import { Card } from '../../../src/ui/card.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
-import { Identifier, StatusBadge } from '../../../src/ui/status.tsx';
+import { ActionOwner, Identifier, StatusBadge } from '../../../src/ui/status.tsx';
 import { statusOf } from '../../../src/ui/status-dictionary.ts';
 import { db } from '../../../src/db/client.ts';
 import { animals } from '../../../src/db/schema/animals.ts';
@@ -95,6 +95,12 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
               <StatusBadge status={batch.status} />
             </span>
           </div>
+          {/* Until it is paid the next move is the owner's (RTU-011). */}
+          {batch.status !== 'PAID' ? (
+            <div className="mt-lg" data-testid="batch-owner">
+              <ActionOwner owner="USER" />
+            </div>
+          ) : null}
 
           {/*
            * The breakdown is built from the priced money lines, because before

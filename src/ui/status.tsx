@@ -2,6 +2,7 @@ import { CopyButton } from './copy-button.tsx';
 import type { ReactNode } from 'react';
 import { statusOf } from './status-dictionary.ts';
 import { Icon } from './icon.tsx';
+import { countdownText } from '../domain/countdown.ts';
 
 export type StatusTone = 'neutral' | 'info' | 'success' | 'warning' | 'error';
 
@@ -78,6 +79,7 @@ export function ActionOwner({
   stack = false,
   label,
   you,
+  deadline,
 }: {
   owner: ActionOwnerKind;
   /** Deadline, amount or a short note at the inline end. */
@@ -87,7 +89,24 @@ export function ActionOwner({
   label?: string;
   /** The viewer is the one who acts (warning strip); defaults to `owner === 'USER'`. */
   you?: boolean;
+  /**
+   * The step's deadline. Before it: «n روز مانده، تا …»; after it the DS overdue
+   * state «مهلت: …، n روز گذشته» in `.hz-age--overdue` (CMPA1-015). Replaces `extra`.
+   */
+  deadline?: Date | null;
 }) {
+  if (deadline) {
+    const left = countdownText(deadline);
+    extra =
+      left.tone === 'over' ? (
+        <span className="hz-age hz-age--overdue">
+          <Icon name="clock" size="xs" />
+          {left.date.replace('مهلت ', 'مهلت: ') + '، ' + left.value}
+        </span>
+      ) : (
+        left.value + '، ' + left.date
+      );
+  }
   return (
     <div className={['hz-owner', (you ?? owner === 'USER') ? 'hz-owner--you' : '', stack ? 'hz-owner--stack' : ''].join(' ').trim()}>
       <span>

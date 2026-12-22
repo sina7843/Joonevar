@@ -7,7 +7,7 @@ import { AppError } from '../../../../src/domain/errors.ts';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { StatusBadge, Identifier } from '../../../../src/ui/status.tsx';
+import { ActionOwner, Identifier, StatusBadge, type ActionOwnerKind } from '../../../../src/ui/status.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { readMoney } from '../../../../src/settings/service.ts';
 import { formatTomanFa } from '../../../../src/domain/money.ts';
@@ -70,6 +70,18 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
   const feeLabel = formatTomanFa(fee);
 
   const isInitiator = permit.initiatorAccountId === guard.actor.accountId;
+  const permitOwner: ActionOwnerKind | null =
+    permit.status === 'UNDER_REVIEW'
+      ? 'ASSOCIATION'
+      : permit.status === 'AWAITING_COUNTERPARTY'
+        ? isInitiator
+          ? 'COUNTERPARTY'
+          : 'USER'
+        : permit.status === 'ISSUED' || permit.status === 'REJECTED'
+          ? null
+          : isInitiator
+            ? 'USER'
+            : 'COUNTERPARTY';
   const awaitingMyConfirmation =
     permit.status === 'AWAITING_COUNTERPARTY' && permit.counterpartyAccountId === guard.actor.accountId;
   const shareOf = (side: AllocationSide) => view.shares.find((row) => row.side === side) ?? null;
@@ -101,6 +113,12 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
             </span>
           </div>
 
+          {/* P06: who moves next, from the case state (RTU-011); a closed case names nobody. */}
+          {permitOwner ? (
+            <div className="mt-lg" data-testid="permit-owner">
+              <ActionOwner owner={permitOwner} />
+            </div>
+          ) : null}
           {permit.permitNo ? (
             <div className="mt-lg" data-testid="permit-no">
               <Identifier label="شماره مجوز" value={permit.permitNo} />

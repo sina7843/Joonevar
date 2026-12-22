@@ -6,7 +6,7 @@ import { AppError } from '../../../src/domain/errors.ts';
 import { PublicShell } from '../../../src/ui/shell.tsx';
 import { Card } from '../../../src/ui/card.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
-import { StatusBadge } from '../../../src/ui/status.tsx';
+import { ActionOwner, StatusBadge } from '../../../src/ui/status.tsx';
 import { db } from '../../../src/db/client.ts';
 import { readMoney } from '../../../src/settings/service.ts';
 import { formatTomanFa } from '../../../src/domain/money.ts';
@@ -89,6 +89,11 @@ export default async function KennelPage({ params }: { params: Promise<{ id: str
             </span>
           </div>
 
+          {kennel.status === 'UNDER_REVIEW' || editable || kennel.status === 'READY_TO_SUBMIT' ? (
+            <div className="mt-lg" data-testid="kennel-owner">
+              <ActionOwner owner={kennel.status === 'UNDER_REVIEW' ? 'ASSOCIATION' : 'USER'} />
+            </div>
+          ) : null}
           {kennel.reasonFa ? (
             <p className="mt-lg text-body-sm" data-testid="kennel-reason">
               {kennel.reasonFa}
