@@ -31,7 +31,7 @@ function useCountdown(seconds: number | undefined, key: string) {
   return remaining;
 }
 
-export function LoginForm({ next }: { next: string | null }) {
+export function LoginForm({ next, supportHoursFa = null }: { next: string | null; supportHoursFa?: string | null }) {
   const [mobileState, submitMobile, mobilePending] = useActionState(requestCodeAction, INITIAL);
   const [codeState, submitCode, codePending] = useActionState(verifyCodeAction, INITIAL);
 
@@ -162,9 +162,12 @@ export function LoginForm({ next }: { next: string | null }) {
         <div className="hz-container">
           <div className="hz-site-footer__bottom !mt-0 !border-0 !pt-0">
             <span>© ۱۴۰۵ همزیست</span>
-            <Link className="hz-link" href="/contact">
-              تماس با ما
-            </Link>
+            <span>
+              {supportHoursFa ? 'پشتیبانی: ' + supportHoursFa + '، ' : null}
+              <Link className="hz-link" href="/contact">
+                تماس با ما
+              </Link>
+            </span>
           </div>
         </div>
       </footer>
