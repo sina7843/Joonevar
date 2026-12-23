@@ -1,4 +1,4 @@
-# K03-kyc-desk-D — K3 `/assoc/kyc/efffc279-a481-49c9-9ae2-4b213a251ffb` @1440
+# K03-kyc-desk-D — K3 `/assoc/kyc/868654a2-3170-46ce-a755-cd7fefe5a24d` @1440
 
 Reference: `key-screens/html/K03-kyc-desk-D.html` → `K03-kyc-desk-D.ref.png` · App → `K03-kyc-desk-D.app.png`
 

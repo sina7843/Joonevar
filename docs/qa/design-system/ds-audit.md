@@ -1,6 +1,6 @@
 # Design system audit — v1.0.4
 
-App: `D:\CLaude\Hamzist-Prompt-Driven-Project-v1.0-20-prompts` · package: `docs/design-system` · 2026-12-22T20:22:11.191Z
+App: `D:\CLaude\Hamzist-Prompt-Driven-Project-v1.0-20-prompts` · package: `docs/design-system` · 2026-12-23T08:42:35.568Z
 
 **FAIL 0 · REVIEW 3 · OK 9**
 
@@ -24,7 +24,6 @@ Module-level status label maps still in use (GAPS #4): map each to a dictionary 
 - app/assoc/kennels/[id]/page.tsx
 - app/content/reports/page.tsx
 - app/content/reports/[contentId]/page.tsx
-- app/dashboard/page.tsx
 - app/documents/puppy-card/[id]/page.tsx
 - app/genetics/appeals/page.tsx
 - app/genetics/appeals/[id]/page.tsx
@@ -109,14 +108,14 @@ Module-level status label maps still in use (GAPS #4): map each to a dictionary 
 
 ## REVIEW · Components
 
-90 of 129 components have classes (variants, parts, states) the app never renders. Implement each one the pages need, from its README + preview.html.
+89 of 129 components have classes (variants, parts, states) the app never renders. Implement each one the pages need, from its README + preview.html.
 
 - A4DocumentTemplate (97% of its classes used) — unused: hz-a4__qr-box
-- Accordion (83% of its classes used) — unused: hz-accordion--sm hz-accordion__heading hz-accordion__icon hz-accordion__meta
+- Accordion (92% of its classes used) — unused: hz-accordion__heading hz-accordion__meta
 - AccountMenu (100% of its classes used) — files named in its README not found: src/ui/account-menu.tsx
 - Alert (89% of its classes used) — unused: hz-alert--neutral hz-alert--success
 - ArticleCard (94% of its classes used) — unused: hz-article--compact
-- AuditRow (90% of its classes used) — files named in its README not found: src/ops/audit-row.tsx — unused: hz-audit-card__head hz-audit-card__label hz-audit-card__reason hz-audit-change--open hz-audit-change__clamp hz-audit-change__toggle hz-audit-target__name
+- AuditRow (93% of its classes used) — files named in its README not found: src/ops/audit-row.tsx — unused: hz-audit-card__head hz-audit-card__label hz-audit-card__reason hz-audit-change__block--after hz-audit-change__block--before
 - Avatar (54% of its classes used) — unused: hz-avatar--empty hz-avatar--lg hz-avatar--logo hz-avatar--xl hz-avatar--xs hz-person
 - Breadcrumbs (94% of its classes used) — unused: hz-breadcrumbs__more
 - BreedCard (96% of its classes used) — files named in its README not found: src/breeds/profile.tsx — unused: hz-breed-profile__title
@@ -163,7 +162,7 @@ Module-level status label maps still in use (GAPS #4): map each to a dictionary 
 - PageHeader (97% of its classes used) — unused: hz-age--late
 - Pagination (93% of its classes used) — unused: hz-pagination__more
 - PaymentResult (100% of its classes used) — files named in its README not found: src/billing/payment-result.tsx
-- PaymentRow (98% of its classes used) — files named in its README not found: src/billing/payment-row.tsx — unused: hz-payment__action
+- PaymentRow (96% of its classes used) — files named in its README not found: src/billing/payment-row.tsx — unused: hz-payment__action hz-payment__id
 - PedigreeTree (77% of its classes used) — unused: hz-ped--collapsed-parents hz-ped--g1 hz-ped--g2 hz-ped--g3 hz-ped--rest2
 - PlaceMap (57% of its classes used) — unused: hz-map--fill hz-map-split hz-map__area hz-map__attrib hz-map__canvas hz-map__card hz-map__controls hz-map__pin hz-map__pin--place hz-map__pin-head hz-map__road hz-map__road-casing hz-map__state hz-map__state-body hz-map__state-title hz-map__street hz-map__water hz-place hz-place-list hz-place__body hz-place__meta hz-place__name hz-place__num
 - PopoverMenu (93% of its classes used) — files named in its README not found: src/ui/menu.tsx — unused: hz-avatar-initials hz-menu--align-start hz-menu__action--destructive
@@ -179,7 +178,6 @@ Module-level status label maps still in use (GAPS #4): map each to a dictionary 
 - RecordImage (93% of its classes used) — unused: hz-avatar-initials
 - RelatedColumn (93% of its classes used) — unused: hz-article--compact hz-related__skeleton
 - ReportCard (95% of its classes used) — files named in its README not found: src/ops/report-card.tsx — unused: hz-age--late hz-report__note
-- RequestCard (97% of its classes used) — unused: hz-request__note
 - SearchField (71% of its classes used) — unused: hz-listbox__empty hz-listbox__footer hz-listbox__group hz-listbox__icon hz-listbox__list hz-listbox__meta hz-listbox__primary hz-listbox__text
 - SensitiveConfirm (82% of its classes used) — unused: hz-alert--neutral hz-confirm hz-confirm__code hz-confirm__list hz-confirm__mark hz-confirm__match hz-confirm__title hz-modal__lead
 - SettingsPanel (100% of its classes used) — files named in its README not found: src/admin/settings-panel.tsx
@@ -208,7 +206,7 @@ Classes used by the key-screen markup that appear nowhere in the app — each is
 
 - K1 / @1440 (K01-home-D.html): hz-grid hz-site-footer__trust hz-site-footer__trust-note hz-site-footer__trust-row
 - K1 / @390 (K01-home-M.html): hz-grid hz-site-footer--stacked hz-site-footer__trust hz-site-footer__trust-note hz-site-footer__trust-row
-- K2 /dashboard @1440 (K02-dashboard-D.html): hz-avatar--lg hz-payment__action
+- K2 /dashboard @1440 (K02-dashboard-D.html): hz-avatar--lg hz-payment__action hz-payment__id
 - K2 /dashboard @390 (K02-dashboard-M.html): hz-avatar--lg
 - K2 /dashboard @390 (K02-dashboard-new-M.html): hz-avatar--empty hz-avatar--lg
 - K2 /dashboard @1440 (K02-dashboard-ops-D.html): hz-avatar--lg
@@ -220,8 +218,8 @@ Classes used by the key-screen markup that appear nowhere in the app — each is
 - K5 /veterinarians @390 (K05-vets-M.html): hz-filterbar--bleed hz-filterbar__btn hz-pagination__more hz-site-footer--stacked hz-site-footer__trust hz-site-footer__trust-note hz-site-footer__trust-row
 - K6 /animals-market/[id] @1440 (K06-listing-D.html): hz-grid hz-price__note hz-site-footer__trust
 - K6 /animals-market/[id] @390 (K06-listing-M.html): hz-grid hz-has-sticky-bar hz-price__note hz-site-footer__trust
-- K7 /shop/[slug] @1440 (K07-product-D.html): hz-accordion__icon hz-grid hz-person hz-price--muted hz-site-footer__trust
-- K7 /shop/[slug] @390 (K07-product-M.html): hz-accordion__icon hz-grid hz-has-sticky-bar hz-person hz-price--muted hz-qty-field__row hz-site-footer__trust hz-variant-picker--compact
+- K7 /shop/[slug] @1440 (K07-product-D.html): hz-grid hz-person hz-price--muted hz-site-footer__trust
+- K7 /shop/[slug] @390 (K07-product-M.html): hz-grid hz-has-sticky-bar hz-person hz-price--muted hz-qty-field__row hz-site-footer__trust hz-variant-picker--compact
 - K8 /login @1440 (K08-login-D.html): hz-otp-field__resend
 - K8 /login @390 (K08-login-M.html): hz-otp-field__resend
 - K9 /animals/[id] @390 (K09-animal-M.html): hz-has-sticky-bar
@@ -229,13 +227,13 @@ Classes used by the key-screen markup that appear nowhere in the app — each is
 - K10 /animals/new @390 (K10-animal-new-M.html): hz-check__desc hz-has-sticky-bar
 - K11 /requests/[id] @1440 (K11-request-D.html): hz-avatar-initials hz-grid hz-upload--doc hz-upload__file-icon
 - K11 /requests/[id] @390 (K11-request-M.html): hz-has-sticky-bar hz-upload--doc hz-upload__file-icon
-- K12 /vet/check-in @1440 (K12-vet-checkin-D.html): hz-grid hz-person hz-request__note
-- K12 /vet/check-in @390 (K12-vet-checkin-M.html): hz-has-sticky-bar hz-person hz-request__note hz-segmented--block
+- K12 /vet/check-in @1440 (K12-vet-checkin-D.html): hz-grid hz-person
+- K12 /vet/check-in @390 (K12-vet-checkin-M.html): hz-has-sticky-bar hz-person hz-segmented--block
 - K13 /assoc @1440 (K13-assoc-home-D.html): hz-age--late
 - K13 /assoc @390 (K13-assoc-home-M.html): hz-age--late
 - K14 /market/listings @1440 (K14-market-listings-D.html): hz-age--late hz-avatar--empty hz-filterbar__btn hz-filterbar__end hz-price--sm hz-queue__title
 - K14 /market/listings @390 (K14-market-listings-M.html): hz-age--late hz-bulkbar--bottom hz-bulkbar__row hz-cardlist__body hz-cardlist__item--select hz-cardlist__item--selected hz-filterbar--bleed hz-filterbar__btn hz-pagination__more hz-price--sm hz-queue__title
-- K15 /admin/settings @390 (K15-settings-M.html): hz-accordion__heading hz-accordion__icon hz-accordion__meta
+- K15 /admin/settings @390 (K15-settings-M.html): hz-accordion__heading hz-accordion__meta
 - K16 /content/reports/[id] @1440 (K16-content-report-D.html): hz-avatar-initials hz-report__note
 - K16 /content/reports/[id] @390 (K16-content-report-M.html): hz-report__note
 - K17 /account/listings/[id]/requests @1440 (K17-listing-chat-D.html): hz-appt hz-appt__head hz-appt__item hz-appt__list hz-appt__title hz-convo--unread hz-msg--failed hz-msg__bubble--media hz-msg__caption hz-msg__failed hz-msg__retry hz-offer__meta
