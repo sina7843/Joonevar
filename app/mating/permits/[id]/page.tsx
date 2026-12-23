@@ -206,7 +206,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
               <dt className="hz-kv__key">تأیید طرف مقابل</dt>
               <dd className="hz-kv__value" data-testid="counterparty-confirmed">
                 {permit.counterpartyConfirmedAt
-                  ? formatCivilDateFa(permit.counterpartyConfirmedAt.toISOString().slice(0, 10))
+                  ? formatCivilDateFa(permit.counterpartyConfirmedAt)
                   : 'ثبت نشده'}
               </dd>
             </div>

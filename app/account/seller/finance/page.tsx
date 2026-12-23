@@ -94,7 +94,7 @@ export default async function SellerFinancePage({
           <SectionHeader size="sm" title="تسویه" />
           <p className="mt-2xs text-body-sm" data-testid="settlement-preview">
             دوره فعلی: {CADENCE_FA[view.preview.cadence as Cadence]} — پایان دوره جاری{' '}
-            {view.preview.periodEnd.toLocaleDateString('fa-IR')} — قابل واریز {fa(view.preview.payoutToman)} تومان
+            {view.preview.periodEnd.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' })} — قابل واریز {fa(view.preview.payoutToman)} تومان
           </p>
           {view.preview.blockers.length > 0 ? (
             <Alert tone="info" title="در حال حاضر تسویه انجام نمی‌شود">
@@ -197,7 +197,7 @@ export default async function SellerFinancePage({
                 rowTestId={(entry) => 'ledger-entry-' + entry.id}
                 columns={[
                   { key: 'kind', header: 'رویداد', lead: true, cell: (entry) => LEDGER_KIND_FA[entry.kind as LedgerKind] },
-                  { key: 'date', header: 'تاریخ', cell: (entry) => entry.createdAt.toLocaleDateString('fa-IR') },
+                  { key: 'date', header: 'تاریخ', cell: (entry) => entry.createdAt.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) },
                   { key: 'bucket', header: 'موجودی', cell: (entry) => LEDGER_BUCKET_FA[entry.bucket as LedgerBucket] },
                   { key: 'amount', header: 'مبلغ', numeric: true, cell: (entry) => fa(entry.amountToman) + ' تومان' },
                   { key: 'text', header: 'شرح', cell: (entry) => entry.descriptionFa },

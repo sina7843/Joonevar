@@ -48,6 +48,7 @@ import {
 } from './model.ts';
 import { isVetPublicStatus, type VetPublicStatus } from '../vets/directory-model.ts';
 import type { Actor, ActorContextName } from '../authz/actor.ts';
+import { todayCivil } from '../domain/calendar.ts';
 
 export type CommunityRow = typeof communities.$inferSelect;
 export type CommunityEventRow = typeof communityEvents.$inferSelect;
@@ -914,7 +915,7 @@ export interface CommunityCard {
 export async function publishedCommunities(
   database: DbClient,
   query: CommunityQuery,
-  today: string = new Date().toISOString().slice(0, 10),
+  today: string = todayCivil(),
 ): Promise<Page<CommunityCard> & { publishedTotal: number }> {
   const facts = await publishedRows(database).then((rows) => loadFacts(database, rows));
   const term = normalizeForSearch(query.term ?? '').trim();
@@ -1018,7 +1019,7 @@ export interface CommunityPublicPage {
 export async function communityPageBySlug(
   database: DbClient,
   slug: string,
-  today: string = new Date().toISOString().slice(0, 10),
+  today: string = todayCivil(),
   now: Date = new Date(),
 ): Promise<CommunityPublicPage | null> {
   if (!SLUG.test(slug)) return null;

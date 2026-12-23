@@ -90,7 +90,7 @@ export default async function PostalRequestPage({ params }: { params: Promise<{ 
             </div>
             <div className="hz-kv__row">
               <dt className="hz-kv__key">زمان ثبت</dt>
-              <dd className="hz-kv__value">{formatCivilDateFa(request.createdAt.toISOString().slice(0, 10))}</dd>
+              <dd className="hz-kv__value">{formatCivilDateFa(request.createdAt)}</dd>
             </div>
           </dl>
           <p className="mt-lg text-body-sm">

@@ -77,7 +77,7 @@ export default async function MarketOrdersPage() {
                   </Link>
                 ),
               },
-              { key: 'date', header: 'تاریخ', hideBelow: 'lg', cell: (row) => row.order.createdAt.toLocaleDateString('fa-IR') },
+              { key: 'date', header: 'تاریخ', hideBelow: 'lg', cell: (row) => row.order.createdAt.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) },
               { key: 'shops', header: 'فروشگاه‌ها', numeric: true, cell: (row) => fa(Number(row.subOrders)) },
               { key: 'total', header: 'مبلغ', numeric: true, cell: (row) => fa(row.order.grandTotalToman) + ' تومان' },
               {

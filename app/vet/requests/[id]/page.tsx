@@ -158,7 +158,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
                 <dt className="text-text-secondary">کد مراجعه</dt>
                 <dd>{view.referral ? <Identifier value={view.referral.code} copy /> : '—'}</dd>
                 <dt className="text-text-secondary">زمان پذیرش</dt>
-                <dd>{request.checkedInAt ? formatCivilDateFa(request.checkedInAt.toISOString().slice(0, 10)) : '—'}</dd>
+                <dd>{request.checkedInAt ? formatCivilDateFa(request.checkedInAt) : '—'}</dd>
               </dl>
             </div>
           ) : (
@@ -248,7 +248,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
                     <SampleStatusBadge status={sample.status} />
                   </div>
                   <p className="mt-sm text-caption text-text-secondary">
-                    زمان نمونه‌گیری: {formatCivilDateFa(sample.collectedAt.toISOString().slice(0, 10))} · نگهدارنده:{' '}
+                    زمان نمونه‌گیری: {formatCivilDateFa(sample.collectedAt)} · نگهدارنده:{' '}
                     {vet?.displayNameFa ?? '—'}
                   </p>
                   {sample.unusableReasonFa ? (
@@ -266,7 +266,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
                 {events.map((event) => (
                   <li key={event.id}>
                     {EVENT_FA[event.kind] ?? event.kind} —{' '}
-                    {formatCivilDateFa(event.occurredAt.toISOString().slice(0, 10))}
+                    {formatCivilDateFa(event.occurredAt)}
                     {event.noteFa ? ' · ' + event.noteFa : ''}
                   </li>
                 ))}
@@ -316,7 +316,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">زمان انجام خدمت</dt>
                 <dd className="hz-kv__value">
-                  {latest ? formatCivilDateFa(latest.collectedAt.toISOString().slice(0, 10)) : '—'}
+                  {latest ? formatCivilDateFa(latest.collectedAt) : '—'}
                 </dd>
               </div>
               <div className="hz-kv__row">

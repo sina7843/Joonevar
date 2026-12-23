@@ -76,7 +76,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
                         <Link className="hz-case__name" href={'/account/orders/' + order.id} data-testid={'order-link-' + order.id}>
                           <bdi dir="ltr">{order.reference}</bdi>
                         </Link>
-                        <span className="hz-case__sub">{order.createdAt.toLocaleDateString('fa-IR-u-ca-persian')}</span>
+                        <span className="hz-case__sub">{order.createdAt.toLocaleDateString('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran' })}</span>
                       </div>
                     ),
                   },

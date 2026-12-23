@@ -16,6 +16,7 @@ import { FINDER_SETTING_KEYS } from '../../../../src/finder/model.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { ButtonLink } from '../../../../src/ui/button.tsx';
+import { todayCivil } from '../../../../src/domain/calendar.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,7 +50,7 @@ export default async function PublicMatingProfilePage({ params }: { params: Prom
     : [];
   const ownProfile = mine.some((m) => m.id === card.animalId);
   const maxDays = await readInt(db(), FINDER_SETTING_KEYS.requestExpiryDays).catch(() => 7);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayCivil();
 
   const loginHref = '/login?next=' + encodeURIComponent('/mating-finder/' + card.profileId);
 

@@ -281,9 +281,9 @@ export default async function MembershipPage() {
                       ' · ' +
                       formatTomanFa({ configured: true, toman: toman(period.amountToman) }) +
                       ' · از ' +
-                      formatCivilDateFa(period.startsAt!.toISOString().slice(0, 10)) +
+                      formatCivilDateFa(period.startsAt!) +
                       ' تا ' +
-                      formatCivilDateFa(period.endsAt!.toISOString().slice(0, 10))}
+                      formatCivilDateFa(period.endsAt!)}
                   </li>
                 ))}
               </ol>

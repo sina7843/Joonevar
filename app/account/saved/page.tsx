@@ -164,7 +164,7 @@ export default async function SavedPage() {
                   data-testid={'viewed-' + (row.productId ?? row.listingId)}
                 >
                   <span className="text-label-sm">{row.productNameFa ?? 'آگهی حیوان'}</span>
-                  <span className="hz-caption">{row.viewedAt.toLocaleDateString('fa-IR')}</span>
+                  <span className="hz-caption">{row.viewedAt.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' })}</span>
                 </li>
               ))}
             </ul>

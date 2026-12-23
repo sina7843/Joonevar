@@ -164,7 +164,7 @@ export default async function GeneticsResultsPage({
                   key={result.id}
                   type={generationLabel(animal?.generation ?? 0)}
                   name={animal?.name ?? 'بدون نام'}
-                  sub={'نسخه ' + result.resultVersion.toLocaleString('fa-IR') + '، ' + formatCivilDateFa(result.createdAt.toISOString().slice(0, 10))}
+                  sub={'نسخه ' + result.resultVersion.toLocaleString('fa-IR') + '، ' + formatCivilDateFa(result.createdAt)}
                   ageDays={ageInDays(result.createdAt)}
                   status={{ ...keyStatus(result.status), testId: 'result-status-' + result.animalId }}
                   owner="GENETICS_CENTRE"

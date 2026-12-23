@@ -126,7 +126,7 @@ export async function requestCadenceAction(
     revalidatePath('/account/seller/finance');
     return {
       ok: true,
-      message: 'از ' + from.toLocaleDateString('fa-IR') + ' دوره تسویه شما تغییر می‌کند.',
+      message: 'از ' + from.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) + ' دوره تسویه شما تغییر می‌کند.',
     };
   } catch (error) {
     return failure(error);

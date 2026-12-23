@@ -169,7 +169,7 @@ export async function assertWithinLimit(
     'RATE_LIMITED',
     RATE_LIMIT_FA[input.action] +
       ' بیش از حد مجاز تکرار شده است؛ پس از ' +
-      (outcome.retryAfter?.toLocaleTimeString('fa-IR') ?? 'مدتی') +
+      (outcome.retryAfter?.toLocaleTimeString('fa-IR', { timeZone: 'Asia/Tehran' }) ?? 'مدتی') +
       ' دوباره تلاش کنید.',
     { detail: { action: input.action, ceiling: outcome.ceiling, count: outcome.count } },
   );

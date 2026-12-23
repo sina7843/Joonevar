@@ -48,7 +48,7 @@ export function IdentityPanel({
       <Card>
         <SectionHeader title="مشخصات رسمی حیوان" size="sm" as="h3" />
         <p className="mt-md text-caption text-text-secondary" data-testid="identity-locked">
-          این مشخصات در {verified.at.toLocaleDateString('fa-IR')} ثبت شده‌اند و تغییر نمی‌کنند. اصلاح آن‌ها از همان
+          این مشخصات در {verified.at.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' })} ثبت شده‌اند و تغییر نمی‌کنند. اصلاح آن‌ها از همان
           مسیری انجام می‌شود که آن‌ها را ساخته است.
         </p>
         <dl className="hz-kv mt-lg" data-testid="identity-summary">

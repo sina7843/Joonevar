@@ -22,7 +22,7 @@ import {
 } from './forms.tsx';
 
 const fa = (value: number): string => value.toLocaleString('fa-IR');
-const dateFa = (value: Date): string => formatCivilDateFa(value.toISOString().slice(0, 10));
+const dateFa = (value: Date): string => formatCivilDateFa(value);
 
 /** Team-member values that differ from the status-dictionary key; the rest are the key. */
 const memberKey = (status: string): string => (status === 'INVITED' ? 'PROPOSED' : status);

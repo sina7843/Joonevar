@@ -218,7 +218,7 @@ export function orderPaidEffects(): PaidEffects {
             subOrder.reference +
             (dueAt === null
               ? ' در انتظار پذیرش شماست.'
-              : ' تا ' + dueAt.toLocaleDateString('fa-IR') + ' باید پذیرفته شود.'),
+              : ' تا ' + dueAt.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) + ' باید پذیرفته شود.'),
           subOrderId: subOrder.id,
         });
       }

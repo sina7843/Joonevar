@@ -75,7 +75,7 @@ export default async function AssocForeignPedigreePage({ searchParams }: { searc
                       'صادرکننده: ' +
                       (item.issuerName ?? '—') +
                       ' · ارسال: ' +
-                      (item.submittedAt ? formatCivilDateFa(item.submittedAt.toISOString().slice(0, 10)) : '—'),
+                      (item.submittedAt ? formatCivilDateFa(item.submittedAt) : '—'),
                     ageDays: ageInDays(item.firstSubmittedAt),
                     status: { key: 'UNDER_REVIEW' },
                     owner: 'ASSOCIATION' as const,

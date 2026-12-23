@@ -21,7 +21,7 @@ export const dynamic = 'force-dynamic';
 const FOOTER =
   'این خروجی، چاپ داده‌های ثبت‌شده در هم‌زیست است و قالب رسمی چاپی انجمن نیست. اعتبار سند از پرونده همان حیوان در سامانه بررسی می‌شود.';
 
-const day = (value: Date) => formatCivilDateFa(value.toISOString().slice(0, 10));
+const day = (value: Date) => formatCivilDateFa(value);
 
 const SEX_FA: Record<string, string> = { MALE: 'نر', FEMALE: 'ماده' };
 

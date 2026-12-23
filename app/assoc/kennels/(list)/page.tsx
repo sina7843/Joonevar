@@ -58,7 +58,7 @@ export default async function AssocKennelsPage({ searchParams }: { searchParams:
                     sub={
                       [kennel.provinceFa, kennel.cityFa].filter(Boolean).join('، ') +
                       ' · ارسال: ' +
-                      (kennel.submittedAt ? formatCivilDateFa(kennel.submittedAt.toISOString().slice(0, 10)) : '—')
+                      (kennel.submittedAt ? formatCivilDateFa(kennel.submittedAt) : '—')
                     }
                     ageDays={ageInDays(kennel.firstSubmittedAt)}
                     status={keyStatus(kennel.status)}

@@ -77,7 +77,7 @@ export default async function GeneticsAppealsPage({
                 href={'/genetics/appeals/' + appeal.id}
                 linkLabel="بررسی اعتراض"
                 linkTestId="open-appeal"
-                sub={'ثبت: ' + formatCivilDateFa(appeal.createdAt.toISOString().slice(0, 10))}
+                sub={'ثبت: ' + formatCivilDateFa(appeal.createdAt)}
                 ageDays={ageInDays(appeal.createdAt)}
                 // GAPS #4: no dictionary key for ANSWERED — module label kept.
                 status={keyStatus(appeal.status, { tone: 'success', label: APPEAL_STATUS_FA[appeal.status] ?? appeal.status })}

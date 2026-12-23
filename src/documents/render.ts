@@ -209,7 +209,7 @@ export function documentHtml(spec: DocumentSpec, extras: { qrSvg?: string | null
         '<div class="seal">مهر انجمن</div></div>'
       : '';
 
-  const printedFa = formatCivilDateFa(spec.printedOn ?? new Date().toISOString().slice(0, 10));
+  const printedFa = formatCivilDateFa(spec.printedOn ?? new Date());
   const pages = extras.pages ?? 1;
   const verify = spec.verifyUrl
     ? 'برای استعلام اصالت، شماره <b>' + bdi(spec.identifier) + '</b> را در «استعلام اصالت» همزیست وارد کنید' + (extras.qrSvg ? ' یا کد QR را اسکن کنید' : '') + '.'

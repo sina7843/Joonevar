@@ -58,8 +58,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
     : [];
 
   const name = animal?.name ?? 'بدون نام';
-  const issuedFa = formatCivilDateFa(sheet.issuedAt.toISOString().slice(0, 10));
-  const printedFa = formatCivilDateFa(new Date().toISOString().slice(0, 10));
+  const issuedFa = formatCivilDateFa(sheet.issuedAt);
+  const printedFa = formatCivilDateFa(new Date());
   const verifyUrl = site().origin + '/verify?code=' + encodeURIComponent(sheet.sheetNo);
   const qrSrc = 'data:image/svg+xml;utf8,' + encodeURIComponent(await QRCode.toString(verifyUrl, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }));
   const row = (key: string, value: React.ReactNode, testId?: string) => (
@@ -211,7 +211,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
               {postal.map((row) => (
                 <li key={row.id}>
                   <Link href={'/documents/postal/' + row.id} className="hz-link">
-                    درخواست {formatCivilDateFa(row.createdAt.toISOString().slice(0, 10))} — {row.recipientNameFa}
+                    درخواست {formatCivilDateFa(row.createdAt)} — {row.recipientNameFa}
                   </Link>
                 </li>
               ))}

@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 const moneyFa = (value: bigint | null) => (value === null ? '—' : value.toLocaleString('fa-IR'));
 const percentFa = (bp: number) => (bp / 100).toLocaleString('fa-IR') + '٪';
 const when = (value: Date | null) =>
-  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(value);
+  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(value);
 
 /**
  * The commission formula, by species and seller kind — PROMPT-006.

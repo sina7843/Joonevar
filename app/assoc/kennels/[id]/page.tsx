@@ -105,7 +105,7 @@ export default async function AssocKennelPage({ params }: { params: Promise<{ id
                 },
                 {
                   key: 'زمان ارسال',
-                  value: kennel.submittedAt ? formatCivilDateFa(kennel.submittedAt.toISOString().slice(0, 10)) : null,
+                  value: kennel.submittedAt ? formatCivilDateFa(kennel.submittedAt) : null,
                 },
               ]}
             />

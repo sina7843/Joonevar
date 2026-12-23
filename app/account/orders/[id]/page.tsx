@@ -113,7 +113,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             }
             meta={[
               parts.length.toLocaleString('fa-IR') + ' فروشگاه',
-              'ثبت ' + order.createdAt.toLocaleDateString('fa-IR'),
+              'ثبت ' + order.createdAt.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }),
             ]}
             actions={
               <a href="/account/orders" className="hz-link hz-link--standalone hz-show-md" data-testid="back-to-orders">
@@ -143,7 +143,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   <ActionOwner owner="USER" />
                   <Alert tone="warning" title="این سفارش هنوز پرداخت نشده است">
                     <p className="text-body-sm" data-testid="order-hold-note">
-                      کالاها تا {order.holdsExpireAt.toLocaleString('fa-IR')} برای شما نگه داشته شده‌اند.
+                      کالاها تا {order.holdsExpireAt.toLocaleString('fa-IR', { timeZone: 'Asia/Tehran' })} برای شما نگه داشته شده‌اند.
                     </p>
                   </Alert>
                   <OrderActionForm

@@ -73,7 +73,7 @@ export default async function PuppyCardPage({ params }: { params: Promise<{ id: 
             </div>
             <div className="hz-kv__row">
               <dt className="hz-kv__key">تاریخ صدور</dt>
-              <dd className="hz-kv__value">{formatCivilDateFa(view.card.issuedAt.toISOString().slice(0, 10))}</dd>
+              <dd className="hz-kv__value">{formatCivilDateFa(view.card.issuedAt)}</dd>
             </div>
           </dl>
           <Alert tone="info" title="این سند چه چیزی نیست">

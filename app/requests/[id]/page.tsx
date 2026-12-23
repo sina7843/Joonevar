@@ -75,7 +75,7 @@ export default async function RequestPage({
   const usable = referral !== null && referral.status === 'ACTIVE' && !expired;
 
   const title = SERVICE_TYPE_FA[request.serviceType] + ' · ' + (view.animalName ?? 'بدون نام');
-  const expiryFa = referral ? formatCivilDateFa(referral.expiresAt.toISOString().slice(0, 10)) : null;
+  const expiryFa = referral ? formatCivilDateFa(referral.expiresAt) : null;
 
   return (
     <PublicShell

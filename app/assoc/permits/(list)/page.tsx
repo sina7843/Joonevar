@@ -51,7 +51,7 @@ export default async function AssocPermitsPage({ searchParams }: { searchParams:
                     id: permit.id,
                     href: '/assoc/permits/' + permit.id,
                     name: 'پرونده مجوز جفت‌گیری',
-                    sub: 'ارسال: ' + (permit.submittedAt ? formatCivilDateFa(permit.submittedAt.toISOString().slice(0, 10)) : '—'),
+                    sub: 'ارسال: ' + (permit.submittedAt ? formatCivilDateFa(permit.submittedAt) : '—'),
                     ageDays: ageInDays(permit.firstSubmittedAt),
                     status: { key: permit.status },
                     owner: 'ASSOCIATION' as const,

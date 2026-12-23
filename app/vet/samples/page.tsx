@@ -67,7 +67,7 @@ export default async function VetSamplesPage({ searchParams }: { searchParams: P
                         </span>
                       </div>
                       <p className="mt-sm text-caption text-text-secondary">
-                        زمان نمونه‌گیری: {formatCivilDateFa(sample.collectedAt.toISOString().slice(0, 10))}
+                        زمان نمونه‌گیری: {formatCivilDateFa(sample.collectedAt)}
                       </p>
                       {ownerOf(sample) ? (
                         <div className="mt-sm">

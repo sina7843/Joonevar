@@ -192,7 +192,7 @@ export default async function AssocMembersPage({
                     <bdi dir="ltr">{row.mobileTail}</bdi>
                     {' · '}
                     {row.membershipNo ? 'شماره عضویت صادرشده' : NUMBER_FA[row.numberStatus] ?? row.numberStatus}
-                    {row.activatedAt ? '، فعال از ' + formatCivilDateFa(row.activatedAt.toISOString().slice(0, 10)) : ''}
+                    {row.activatedAt ? '، فعال از ' + formatCivilDateFa(row.activatedAt) : ''}
                   </>
                 }
                 status={{ ...keyStatus(MEMBERSHIP_KEY[row.status] ?? row.status), testId: 'member-status-' + row.accountId }}

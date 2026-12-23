@@ -131,7 +131,7 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
   const name = animal.name ?? 'بدون نام';
   const sexFa = animal.sex === 'MALE' ? 'نر' : animal.sex === 'FEMALE' ? 'ماده' : null;
   const registered = animal.status === 'REGISTERED';
-  const dateFa = (value: Date) => formatCivilDateFa(value.toISOString().slice(0, 10));
+  const dateFa = (value: Date) => formatCivilDateFa(value);
   // P06 hard case: an approximate date reads «حدود …», not a date with a footnote (KUSR-020).
   const birthFa = animal.birthDate
     ? (animal.birthDateApproximate ? 'حدود ' : '') + formatCivilDateFa(animal.birthDate)

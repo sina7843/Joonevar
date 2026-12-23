@@ -69,7 +69,7 @@ export default async function AppealPage({ params }: { params: Promise<{ id: str
             {appeal.messageFa}
           </p>
           <p className="mt-2xs text-caption text-text-secondary">
-            ثبت‌شده در {formatCivilDateFa(appeal.createdAt.toISOString().slice(0, 10))}
+            ثبت‌شده در {formatCivilDateFa(appeal.createdAt)}
           </p>
         </Card>
 

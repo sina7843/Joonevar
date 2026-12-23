@@ -129,7 +129,7 @@ export default async function PedigreePage({ searchParams }: { searchParams: Pro
                           lead: true,
                           cell: (receipt) => (
                             <Link href={'/pedigree/receipts/' + receipt.id} className="hz-case__name">
-                              فیش {formatCivilDateFa(receipt.createdAt.toISOString().slice(0, 10))}
+                              فیش {formatCivilDateFa(receipt.createdAt)}
                             </Link>
                           ),
                         },

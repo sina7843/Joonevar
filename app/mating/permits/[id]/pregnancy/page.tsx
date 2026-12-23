@@ -150,7 +150,7 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
                     {row.expectedCount !== null ? '، تعداد تخمینی ' + row.expectedCount.toLocaleString('fa-IR') : ''}
                   </p>
                   <p className="mt-2xs text-caption text-text-secondary">
-                    {formatCivilDateFa(row.declaredAt.toISOString().slice(0, 10))} · UNVERIFIED
+                    {formatCivilDateFa(row.declaredAt)} · UNVERIFIED
                   </p>
                   {row.reasonFa ? <p className="mt-sm text-body-sm">علت اصلاح: {row.reasonFa}</p> : null}
                   {row.noteFa ? <p className="mt-sm text-body-sm">{row.noteFa}</p> : null}
@@ -164,7 +164,7 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
           permitId={permit.id}
           requests={openRequests.map((row) => ({
             id: row.id,
-            label: 'مراجعه ' + formatCivilDateFa(row.createdAt.toISOString().slice(0, 10)),
+            label: 'مراجعه ' + formatCivilDateFa(row.createdAt),
           }))}
         />
 
@@ -194,7 +194,7 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
                       </p>
                       <p className="mt-2xs text-caption text-text-secondary" data-testid="vet-result-identity">
                         {latest.vetNameFa} · کد نظام {latest.councilCode} · {locationNameFa ?? '—'} ·{' '}
-                        {formatCivilDateFa(latest.examinedAt.toISOString().slice(0, 10))} · VERIFIED_BY_VET
+                        {formatCivilDateFa(latest.examinedAt)} · VERIFIED_BY_VET
                       </p>
                       {records.declaration &&
                       (records.declaration.pregnant !== latest.pregnant ||

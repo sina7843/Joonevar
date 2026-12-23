@@ -45,7 +45,7 @@ export function DateHistory({
                   </p>
                   <p className="mt-2xs text-caption text-text-secondary">
                     اعلام‌کننده: {names[row.declaredByAccountId] ?? '—'} ·{' '}
-                    {formatCivilDateFa(row.declaredAt.toISOString().slice(0, 10))}
+                    {formatCivilDateFa(row.declaredAt)}
                   </p>
                   {row.replacesVersion !== null ? (
                     <p className="mt-2xs text-caption text-text-secondary">

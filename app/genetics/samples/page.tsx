@@ -98,7 +98,7 @@ export default async function GeneticsSamplesPage({
                 code={sample.trackingCode}
                 sub={
                   <>
-                    {'زمان نمونه‌گیری: ' + formatCivilDateFa(sample.collectedAt.toISOString().slice(0, 10))}
+                    {'زمان نمونه‌گیری: ' + formatCivilDateFa(sample.collectedAt)}
                     {waitingOn.map((wait) => (
                       <span key={wait.roleFa} className="block" data-testid={'sample-waits-' + animalId}>
                         {'منتظر: '}

@@ -57,7 +57,7 @@ export default async function RewardsPage() {
                 <li key={index} className="hz-inline-msg hz-inline-msg--warning">
                   <Icon name="hourglassMedium" size="xs" />
                   <span className="hz-inline-msg__text">
-                    {fa(lot.points)} امتیاز تا {lot.expiresAt.toLocaleDateString('fa-IR')}
+                    {fa(lot.points)} امتیاز تا {lot.expiresAt.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' })}
                   </span>
                 </li>
               ))}
@@ -77,7 +77,7 @@ export default async function RewardsPage() {
                 <li key={entry.id} className="flex flex-wrap items-baseline justify-between gap-sm py-sm" data-testid={'loyalty-entry-' + entry.id}>
                   <span className="min-w-0">
                     <span className="block text-label-sm">{LOYALTY_KIND_FA[entry.kind] + ' — ' + entry.descriptionFa}</span>
-                    <span className="hz-caption">{entry.createdAt.toLocaleDateString('fa-IR')}</span>
+                    <span className="hz-caption">{entry.createdAt.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' })}</span>
                   </span>
                   <span className="text-label-lg">{fa(entry.points)}</span>
                 </li>

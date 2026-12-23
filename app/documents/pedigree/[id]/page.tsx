@@ -70,8 +70,8 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
   ]);
 
   const name = animal?.name ?? 'بدون نام';
-  const issuedFa = formatCivilDateFa(document.issuedAt.toISOString().slice(0, 10));
-  const printedFa = formatCivilDateFa(new Date().toISOString().slice(0, 10));
+  const issuedFa = formatCivilDateFa(document.issuedAt);
+  const printedFa = formatCivilDateFa(new Date());
   const pedBody = (node: PedigreeNode, testId?: string) => (
     <>
       <span className="hz-ped__role">
@@ -352,7 +352,7 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
               {postal.map((row) => (
                 <li key={row.id}>
                   <Link href={'/documents/postal/' + row.id} className="hz-link">
-                    درخواست {formatCivilDateFa(row.createdAt.toISOString().slice(0, 10))} — {row.recipientNameFa}
+                    درخواست {formatCivilDateFa(row.createdAt)} — {row.recipientNameFa}
                   </Link>
                 </li>
               ))}

@@ -54,7 +54,7 @@ export default async function DevSmsPage() {
                 <div className="flex flex-row items-baseline justify-between gap-md">
                   <bdi className="hz-id" dir="ltr">{row.toMobile}</bdi>
                   <span className="text-caption text-text-secondary">
-                    {row.createdAt.toLocaleString('fa-IR')}
+                    {row.createdAt.toLocaleString('fa-IR', { timeZone: 'Asia/Tehran' })}
                   </span>
                 </div>
                 <p className="mt-sm text-body-sm" data-testid="dev-sms-body">

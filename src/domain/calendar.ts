@@ -105,9 +105,12 @@ const FA_DATE = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-arabext', {
   timeZone: 'UTC',
 });
 
-/** Display only. The stored value never changes shape. */
-export function formatCivilDateFa(date: CivilDate): string {
-  const { year, month, day } = parseCivilDate(date);
+/**
+ * Display only. The stored value never changes shape. A moment (`Date`) shows its
+ * day in Iran; cutting its ISO text gave the UTC day, "yesterday" until 03:30 (DEC-0285).
+ */
+export function formatCivilDateFa(date: CivilDate | Date): string {
+  const { year, month, day } = parseCivilDate(typeof date === 'string' ? date : todayCivil(date));
   return FA_DATE.format(new Date(Date.UTC(year, month - 1, day)));
 }
 

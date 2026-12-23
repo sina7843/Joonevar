@@ -23,7 +23,7 @@ export default async function GeneticsReceiptsPage({
 
   const rows = await receiptQueue(db(), guard.actor);
   const nameOf = (receipt: (typeof rows)[number]) =>
-    'فیش ' + (receipt.submittedAt ? formatCivilDateFa(receipt.submittedAt.toISOString().slice(0, 10)) : '—');
+    'فیش ' + (receipt.submittedAt ? formatCivilDateFa(receipt.submittedAt) : '—');
   const query = readQueueQuery(await searchParams);
   const page = sliceQueue(rows, query, {
     text: (receipt) => [nameOf(receipt), receipt.payerNoteFa ?? '', receipt.id].join(' '),

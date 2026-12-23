@@ -70,7 +70,7 @@ export default async function VetPage() {
                       <p className="mt-2xs text-caption text-text-secondary">{row.locationNameFa}</p>
                       {row.referral ? (
                         <p className="mt-2xs text-caption text-text-secondary">
-                          مهلت مراجعه تا {formatCivilDateFa(row.referral.expiresAt.toISOString().slice(0, 10))}
+                          مهلت مراجعه تا {formatCivilDateFa(row.referral.expiresAt)}
                         </p>
                       ) : null}
                     </div>

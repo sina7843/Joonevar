@@ -225,7 +225,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
                 >
                   <p className="text-label-sm">{'نسخه ' + row.version.toLocaleString('fa-IR') + '، ' + ALLOCATION_STATUS_FA[row.status]}</p>
                   <p className="mt-2xs text-caption text-text-secondary">
-                    {formatCivilDateFa(row.proposedAt.toISOString().slice(0, 10))} ·{' '}
+                    {formatCivilDateFa(row.proposedAt)} ·{' '}
                     {view.partyNames[row.proposedByAccountId] ?? '—'}
                   </p>
                 </li>

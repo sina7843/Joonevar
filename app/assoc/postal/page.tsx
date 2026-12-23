@@ -70,7 +70,7 @@ export default async function AssocPostalPage({ searchParams }: { searchParams: 
                     key={row.id}
                     type={DOCUMENT_FA[row.documentType] ?? row.documentType}
                     name={row.recipientNameFa}
-                    sub={(row.cityFa ?? '—') + '، ' + formatCivilDateFa(row.createdAt.toISOString().slice(0, 10))}
+                    sub={(row.cityFa ?? '—') + '، ' + formatCivilDateFa(row.createdAt)}
                     ageDays={ageInDays(row.createdAt)}
                   />
                 ))}

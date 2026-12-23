@@ -21,6 +21,7 @@ import { deactivateProfileOf, lifeStatusOf } from './profiles.ts';
 import { expireDueRequests, loadForParty, notifyFinder } from './requests.ts';
 import { finderCapacity } from './subscriptions.ts';
 import { CATEGORY_FA, type FinderReportCategory } from './reports-model.ts';
+import { todayCivil } from '../domain/calendar.ts';
 
 // ── confidential feedback ────────────────────────────────────────────────────
 
@@ -94,7 +95,7 @@ export async function sendReminders(db: Database, now: Date = new Date()): Promi
     }
   }
   if (windowDays) {
-    const until = new Date(now.getTime() + windowDays * 86_400_000).toISOString().slice(0, 10);
+    const until = todayCivil(new Date(now.getTime() + windowDays * 86_400_000));
     const rows = await db
       .select()
       .from(matingRequests)

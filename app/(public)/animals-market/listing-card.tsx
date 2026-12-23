@@ -5,6 +5,7 @@ import { Price } from '../../../src/ui/price.tsx';
 import { StatusBadge } from '../../../src/ui/status.tsx';
 import type { PublicListingCard } from '../../../src/marketplace/public-listings.ts';
 import { PROMOTED_LABEL_FA } from '../../../src/marketplace/discovery-model.ts';
+import { todayCivil } from '../../../src/domain/calendar.ts';
 
 const fa = (value: number | bigint): string => value.toLocaleString('fa-IR');
 const SEX_FA: Record<string, string> = { MALE: 'نر', FEMALE: 'ماده' };
@@ -13,7 +14,8 @@ const SEX_FA: Record<string, string> = { MALE: 'نر', FEMALE: 'ماده' };
 export function ageFa(birthDate: string | null, now: Date = new Date()): string | null {
   if (!birthDate) return null;
   const born = new Date(birthDate + 'T00:00:00Z');
-  const months = (now.getUTCFullYear() - born.getUTCFullYear()) * 12 + (now.getUTCMonth() - born.getUTCMonth()) - (now.getUTCDate() < born.getUTCDate() ? 1 : 0);
+  const today = new Date(todayCivil(now) + 'T00:00:00Z');
+  const months = (today.getUTCFullYear() - born.getUTCFullYear()) * 12 + (today.getUTCMonth() - born.getUTCMonth()) - (today.getUTCDate() < born.getUTCDate() ? 1 : 0);
   if (months < 0) return null;
   if (months < 1) return 'زیر یک ماه';
   return months < 12 ? fa(months) + ' ماهه' : fa(Math.floor(months / 12)) + ' ساله';

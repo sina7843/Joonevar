@@ -251,7 +251,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
                     {'نسخه ' + row.version.toLocaleString('fa-IR') + '، ' + row.liveCount.toLocaleString('fa-IR') + ' زنده، ' + row.deadCount.toLocaleString('fa-IR') + ' مرده، ' + (row.kind === 'INITIAL' ? 'گزارش اولیه' : 'اصلاح')}
                   </p>
                   <p className="mt-2xs text-caption text-text-secondary">
-                    {formatCivilDateFa(row.declaredAt.toISOString().slice(0, 10))}
+                    {formatCivilDateFa(row.declaredAt)}
                   </p>
                   {row.reasonFa ? <p className="mt-sm text-body-sm">علت: {row.reasonFa}</p> : null}
                   {row.noteFa ? <p className="mt-sm text-body-sm">{row.noteFa}</p> : null}

@@ -148,7 +148,7 @@ export default async function SellerOrdersPage({
 
                   {row.subOrder.acceptanceDueAt && row.subOrder.status === 'PAID' ? (
                     <p className="text-caption text-status-error-text" data-testid={'seller-due-' + row.subOrder.id}>
-                      مهلت پذیرش: {row.subOrder.acceptanceDueAt.toLocaleString('fa-IR')} — پس از آن این زیرسفارش
+                      مهلت پذیرش: {row.subOrder.acceptanceDueAt.toLocaleString('fa-IR', { timeZone: 'Asia/Tehran' })} — پس از آن این زیرسفارش
                       به‌صورت خودکار لغو و مبلغش بازگردانده می‌شود.
                     </p>
                   ) : null}

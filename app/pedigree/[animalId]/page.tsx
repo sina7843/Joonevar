@@ -85,7 +85,7 @@ export default async function AnimalPedigreePage({ params }: { params: Promise<{
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">زمان پردازش</dt>
                 <dd className="hz-kv__value">
-                  {result.processedAt ? formatCivilDateFa(result.processedAt.toISOString().slice(0, 10)) : '—'}
+                  {result.processedAt ? formatCivilDateFa(result.processedAt) : '—'}
                 </dd>
               </div>
               <div className="hz-kv__row">
@@ -143,7 +143,7 @@ export default async function AnimalPedigreePage({ params }: { params: Promise<{
               {appeals.map((appeal) => (
                 <li key={appeal.id} className="flex items-center justify-between gap-md">
                   <Link href={'/pedigree/appeals/' + appeal.id} className="hz-link">
-                    اعتراض {formatCivilDateFa(appeal.createdAt.toISOString().slice(0, 10))}
+                    اعتراض {formatCivilDateFa(appeal.createdAt)}
                   </Link>
                   <span className="text-text-secondary">{APPEAL_STATUS_FA[appeal.status]}</span>
                 </li>

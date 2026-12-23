@@ -82,7 +82,7 @@ export default async function KennelPage({ params }: { params: Promise<{ id: str
               </p>
               {kennel.approvedAt ? (
                 <p className="mt-2xs text-caption text-text-secondary">
-                  تأیید در {formatCivilDateFa(kennel.approvedAt.toISOString().slice(0, 10))}
+                  تأیید در {formatCivilDateFa(kennel.approvedAt)}
                 </p>
               ) : null}
             </div>

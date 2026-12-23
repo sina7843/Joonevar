@@ -250,7 +250,7 @@ export default async function DashboardPage() {
         ),
   );
   const SEX_FA: Record<string, string> = { MALE: 'نر', FEMALE: 'ماده' };
-  const today = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+  const today = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date());
 
   /*
    * K2 (P04 user dashboard): greeting header, alerts, operational environments,
@@ -436,7 +436,7 @@ export default async function DashboardPage() {
                 {membership.activatedAt ? (
                   <div className="hz-kv__row">
                     <dt className="hz-kv__key">از تاریخ</dt>
-                    <dd className="hz-kv__value">{formatCivilDateFa(membership.activatedAt.toISOString().slice(0, 10))}</dd>
+                    <dd className="hz-kv__value">{formatCivilDateFa(membership.activatedAt)}</dd>
                   </div>
                 ) : null}
               </dl>

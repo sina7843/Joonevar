@@ -16,7 +16,7 @@ import {
 } from './directory-forms.tsx';
 
 const fa = (value: number): string => value.toLocaleString('fa-IR');
-const dateFa = (value: Date): string => formatCivilDateFa(value.toISOString().slice(0, 10));
+const dateFa = (value: Date): string => formatCivilDateFa(value);
 
 /** `status`: a status-dictionary key, or — only for a value with no key (GAPS #4) — tone + value. */
 function Axis({

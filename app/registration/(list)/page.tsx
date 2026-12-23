@@ -17,7 +17,7 @@ import { formatCivilDateFa } from '../../../src/domain/calendar.ts';
 
 export const dynamic = 'force-dynamic';
 
-const dateFa = (at: Date) => formatCivilDateFa(at.toISOString().slice(0, 10));
+const dateFa = (at: Date) => formatCivilDateFa(at);
 
 /** Registration sheets (P05): the requests in flight and the documents already issued. */
 export default async function RegistrationPage({ searchParams }: { searchParams: Promise<RawSearch> }) {

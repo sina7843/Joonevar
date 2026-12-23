@@ -123,7 +123,7 @@ export function VerificationResult({ answer }: { answer: VerificationAnswer }) {
           rows={[
             {
               key: 'تاریخ صدور',
-              value: answer.issuedAt ? formatCivilDateFa(answer.issuedAt.toISOString().slice(0, 10) as never) : null,
+              value: answer.issuedAt ? formatCivilDateFa(answer.issuedAt) : null,
               testId: 'verify-issued-at',
             },
             ...(answer.animal?.speciesFa ? [{ key: 'گونه', value: answer.animal.speciesFa }] : []),

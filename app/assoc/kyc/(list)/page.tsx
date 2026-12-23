@@ -65,7 +65,7 @@ export default async function AssocKycPage({ searchParams }: { searchParams: Pro
                 href: '/assoc/kyc/' + item.id,
                 name: item.applicantName,
                 sub:
-                  (item.submittedAt ? 'ارسال: ' + formatCivilDateFa(item.submittedAt.toISOString().slice(0, 10)) : 'ارسال: —') +
+                  (item.submittedAt ? 'ارسال: ' + formatCivilDateFa(item.submittedAt) : 'ارسال: —') +
                   (item.version > 1 ? '، نسخه ' + item.version.toLocaleString('fa-IR') : ''),
                 ageDays: ageInDays(item.firstSubmittedAt),
                 status: { key: 'SUBMITTED' },

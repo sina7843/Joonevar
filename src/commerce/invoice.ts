@@ -73,7 +73,7 @@ export async function invoiceSpec(
 
   const discounts = await redemptionsOfOrder(database, order.id);
   const fields = [
-    { labelFa: 'تاریخ سفارش', value: order.createdAt.toLocaleDateString('fa-IR') },
+    { labelFa: 'تاریخ سفارش', value: order.createdAt.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) },
     { labelFa: 'وضعیت', value: order.status === 'PAID' ? 'پرداخت‌شده' : 'بازپرداخت‌شده' },
     { labelFa: 'گیرنده', value: order.recipientNameFa },
     { labelFa: 'شماره تماس', value: order.recipientPhone },
@@ -112,7 +112,7 @@ export async function invoiceSpec(
     },
     footerFa:
       'صادرشده از همزیست در ' +
-      new Date().toLocaleDateString('fa-IR') +
+      new Date().toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) +
       '. مبلغ‌ها به تومان و بر اساس همان چیزی است که هنگام خرید ثبت شده است.',
   };
 }
