@@ -4,6 +4,7 @@ import { OpsShell, ADMIN_NAV } from '../../../src/ui/shell.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
+import { DataTable } from '../../../src/ui/data-table.tsx';
 import { ViewChips, whenFa } from '../../../src/ui/desk.tsx';
 import { CONTEXT_LABEL_FA } from '../../../src/ui/role-switcher.tsx';
 import { db } from '../../../src/db/client.ts';
@@ -129,72 +130,90 @@ export default async function AdminAuditPage({
           }
         />
       ) : (
-        <div className="hz-table-wrap">
-          <table className="hz-table hz-table--stack" data-testid="audit-list">
-            <caption className="hz-visually-hidden">تاریخچه تغییرات، تازه‌ترین در بالا</caption>
-            <thead>
-              <tr>
-                <th scope="col">زمان</th>
-                <th scope="col">انجام‌دهنده</th>
-                <th scope="col">کنش</th>
-                <th scope="col">موضوع</th>
-                <th scope="col">قبل ← بعد</th>
-                <th scope="col">دلیل</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => {
-                const system = row.actorType === 'SYSTEM';
-                const role = row.actorContext
-                  ? (CONTEXT_LABEL_FA[row.actorContext as keyof typeof CONTEXT_LABEL_FA] ?? row.actorContext)
-                  : 'کاربر';
-                return (
-                  <tr key={row.id} className="hz-audit-row">
-                    <td data-label="زمان">
-                      <div className="hz-audit-when">
-                        <span>{whenFa(row.occurredAt, false)}</span>
-                        <span className="hz-audit-when__time">{FA_TIME.format(row.occurredAt)}</span>
-                      </div>
-                    </td>
-                    <td data-label="انجام‌دهنده">
-                      <div className={system ? 'hz-audit-who hz-audit-who--system' : 'hz-audit-who'}>
-                        <span className="hz-audit-who__name">{system ? 'سامانه' : role}</span>
-                        <span className="hz-audit-who__role">{system ? 'کنش خودکار' : 'کاربر سامانه'}</span>
-                      </div>
-                    </td>
-                    <td className="hz-table__lead">
-                      <bdi className="hz-id [overflow-wrap:anywhere]" dir="ltr" data-testid="audit-action">
-                        {row.action}
-                      </bdi>
-                    </td>
-                    <td data-label="موضوع">
-                      <div className="hz-audit-target">
-                        <bdi className="hz-audit-target__key" dir="ltr">
-                          {row.targetType}
-                        </bdi>
-                        <bdi className="hz-audit-target__key [overflow-wrap:anywhere]" dir="ltr">
-                          {row.targetId}
-                        </bdi>
-                        {row.targetVersion !== null ? (
-                          <span className="hz-audit-target__meta">{'نسخه ' + row.targetVersion.toLocaleString('fa-IR')}</span>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td data-label="قبل ← بعد" className="max-w-md">
-                      <Change before={row.before} after={row.after} />
-                    </td>
-                    <td data-label="دلیل" className="min-w-48">
-                      {row.reason ? (
-                        <p className="hz-audit-reason">{'دلیل: ' + row.reason}</p>
-                      ) : (
-                        <p className="hz-audit-reason hz-audit-reason--none">— بدون دلیل ثبت‌شده</p>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div data-testid="audit-list">
+          <DataTable
+            label="تاریخچه تغییرات، تازه‌ترین در بالا"
+            rows={rows}
+            rowKey={(row) => row.id}
+            rowClassName="hz-audit-row"
+            columns={[
+              {
+                key: 'when',
+                header: 'زمان',
+                cell: (row) => (
+                  <div className="hz-audit-when">
+                    <span>{whenFa(row.occurredAt, false)}</span>
+                    <span className="hz-audit-when__time">{FA_TIME.format(row.occurredAt)}</span>
+                  </div>
+                ),
+              },
+              {
+                key: 'who',
+                header: 'انجام‌دهنده',
+                cell: (row) => {
+                  const system = row.actorType === 'SYSTEM';
+                  const role = row.actorContext
+                    ? (CONTEXT_LABEL_FA[row.actorContext as keyof typeof CONTEXT_LABEL_FA] ?? row.actorContext)
+                    : 'کاربر';
+                  return (
+                    <div className={system ? 'hz-audit-who hz-audit-who--system' : 'hz-audit-who'}>
+                      <span className="hz-audit-who__name">{system ? 'سامانه' : role}</span>
+                      <span className="hz-audit-who__role">{system ? 'کنش خودکار' : 'کاربر سامانه'}</span>
+                    </div>
+                  );
+                },
+              },
+              {
+                key: 'action',
+                header: 'کنش',
+                lead: true,
+                cell: (row) => (
+                  <bdi className="hz-id [overflow-wrap:anywhere]" dir="ltr" data-testid="audit-action">
+                    {row.action}
+                  </bdi>
+                ),
+              },
+              {
+                key: 'target',
+                header: 'موضوع',
+                cell: (row) => (
+                  <div className="hz-audit-target">
+                    <bdi className="hz-audit-target__key" dir="ltr">
+                      {row.targetType}
+                    </bdi>
+                    <bdi className="hz-audit-target__key [overflow-wrap:anywhere]" dir="ltr">
+                      {row.targetId}
+                    </bdi>
+                    {row.targetVersion !== null ? (
+                      <span className="hz-audit-target__meta">{'نسخه ' + row.targetVersion.toLocaleString('fa-IR')}</span>
+                    ) : null}
+                  </div>
+                ),
+              },
+              {
+                key: 'change',
+                header: 'قبل ← بعد',
+                cell: (row) => (
+                  <div className="max-w-md">
+                    <Change before={row.before} after={row.after} />
+                  </div>
+                ),
+              },
+              {
+                key: 'reason',
+                header: 'دلیل',
+                cell: (row) => (
+                  <div className="min-w-48">
+                    {row.reason ? (
+                      <p className="hz-audit-reason">{'دلیل: ' + row.reason}</p>
+                    ) : (
+                      <p className="hz-audit-reason hz-audit-reason--none">— بدون دلیل ثبت‌شده</p>
+                    )}
+                  </div>
+                ),
+              },
+            ]}
+          />
         </div>
       )}
     </OpsShell>

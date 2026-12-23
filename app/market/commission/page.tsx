@@ -5,6 +5,7 @@ import { Panel } from '../../../src/ui/desk.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { StatusBadge } from '../../../src/ui/status.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
+import { DataTable } from '../../../src/ui/data-table.tsx';
 import { db } from '../../../src/db/client.ts';
 import { AppError } from '../../../src/domain/errors.ts';
 import { commissionRuleHistory } from '../../../src/marketplace/commission-rules.ts';
@@ -82,44 +83,52 @@ export default async function CommissionRulesPage() {
             />
           </div>
         ) : (
-          <div className="hz-table-wrap">
-            <table className="hz-table hz-table--dense hz-table--stack">
-              <caption className="hz-visually-hidden">تاریخچه نسخه‌های قاعده کارمزد</caption>
-              <thead>
-                <tr>
-                  <th scope="col">گونه و فروشنده</th>
-                  <th scope="col">وضعیت</th>
-                  <th scope="col">فرمول</th>
-                  <th scope="col">کف / سقف</th>
-                  <th scope="col">انتشار</th>
-                </tr>
-              </thead>
-              <tbody data-testid="commission-history">
-                {rules.map((rule) => (
-                  <tr key={rule.id} data-testid={'rule-' + rule.id}>
-                    <td className="hz-table__lead">
-                      <div className="hz-case">
-                        <span className="hz-case__name">
-                          <bdi dir="ltr">{rule.speciesCode}</bdi>
-                          {rule.sellerKind === null ? ' — همه فروشندگان' : rule.sellerKind === 'OWNER' ? ' — مالک' : ' — کنل'}
-                        </span>
-                        <span className="hz-case__sub">نسخه {rule.version.toLocaleString('fa-IR')}</span>
-                      </div>
-                    </td>
-                    <td data-label="وضعیت">
-                      <StatusBadge status={rule.status} size="sm" />
-                    </td>
-                    <td data-label="فرمول" className="hz-num">
+          <div data-testid="commission-history">
+            <DataTable
+              label="تاریخچه نسخه‌های قاعده کارمزد"
+              dense
+              rows={rules}
+              rowKey={(rule) => rule.id}
+              rowTestId={(rule) => 'rule-' + rule.id}
+              columns={[
+                {
+                  key: 'scope',
+                  header: 'گونه و فروشنده',
+                  lead: true,
+                  cell: (rule) => (
+                    <div className="hz-case">
+                      <span className="hz-case__name">
+                        <bdi dir="ltr">{rule.speciesCode}</bdi>
+                        {rule.sellerKind === null ? ' — همه فروشندگان' : rule.sellerKind === 'OWNER' ? ' — مالک' : ' — کنل'}
+                      </span>
+                      <span className="hz-case__sub">نسخه {rule.version.toLocaleString('fa-IR')}</span>
+                    </div>
+                  ),
+                },
+                { key: 'status', header: 'وضعیت', cell: (rule) => <StatusBadge status={rule.status} size="sm" /> },
+                {
+                  key: 'formula',
+                  header: 'فرمول',
+                  numeric: true,
+                  cell: (rule) => (
+                    <>
                       {moneyFa(rule.fixedToman)} تومان + {percentFa(rule.percentBp)}
-                    </td>
-                    <td data-label="کف / سقف" className="hz-num">
+                    </>
+                  ),
+                },
+                {
+                  key: 'bounds',
+                  header: 'کف / سقف',
+                  numeric: true,
+                  cell: (rule) => (
+                    <>
                       کف {moneyFa(rule.minToman)} / سقف {moneyFa(rule.maxToman)}
-                    </td>
-                    <td data-label="انتشار">{when(rule.publishedAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </>
+                  ),
+                },
+                { key: 'published', header: 'انتشار', hideBelow: 'lg', cell: (rule) => when(rule.publishedAt) },
+              ]}
+            />
           </div>
         )}
       </Panel>

@@ -5,6 +5,7 @@ import { ADMIN_NAV, OpsShell } from '../../../../src/ui/shell.tsx';
 import { Panel } from '../../../../src/ui/desk.tsx';
 import { EmptyState } from '../../../../src/ui/states.tsx';
 import { StatusBadge } from '../../../../src/ui/status.tsx';
+import { DataTable } from '../../../../src/ui/data-table.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { centreReferenceData, manageableCentres } from '../../../../src/centres/service.ts';
 import { CentreCreateForm } from '../../../../src/centres/forms.tsx';
@@ -33,49 +34,44 @@ export default async function AdminCentresPage() {
         {centres.length === 0 ? (
           <EmptyState title="هنوز مرکزی ثبت نشده است" description="با فرم بالا اولین مرکز را ثبت کنید." />
         ) : (
-          <div className="hz-table-wrap">
-            <table className="hz-table hz-table--dense hz-table--stack">
-              <caption className="hz-visually-hidden">مراکز ثبت‌شده</caption>
-              <thead>
-                <tr>
-                  <th scope="col">مرکز</th>
-                  <th scope="col">وضعیت صفحه</th>
-                  <th scope="col">مجوز</th>
-                  <th scope="col">مالک</th>
-                </tr>
-              </thead>
-              <tbody data-testid="centre-list">
-                {centres.map((row) => (
-                  <tr key={row.centre.id}>
-                    <td className="hz-table__lead">
-                      <div className="hz-case">
-                        <Link href={'/admin/centres/' + row.centre.id} className="hz-case__name" data-testid={'centre-row-' + row.centre.id}>
-                          {row.centre.displayNameFa}
-                        </Link>
-                        <span className="hz-case__sub">
-                          {[row.typeNameFa, row.cityNameFa, row.branchCount > 0 ? row.branchCount.toLocaleString('fa-IR') + ' شعبه' : 'بدون شعبه']
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </span>
-                      </div>
-                    </td>
-                    <td data-label="وضعیت صفحه">
-                      <StatusBadge status={row.centre.publicStatus} size="sm" />
-                    </td>
-                    <td data-label="مجوز">
-                      <StatusBadge status={row.centre.licenceStatus} size="sm" />
-                    </td>
-                    <td data-label="مالک">
-                      {row.centre.ownerAccountId ? (
-                        <span className="text-body-sm text-text-secondary">دارای مالک</span>
-                      ) : (
-                        <span className="hz-tag hz-tag--neutral">بدون مالک</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div data-testid="centre-list">
+            <DataTable
+              label="مراکز ثبت‌شده"
+              dense
+              rows={centres}
+              rowKey={(row) => row.centre.id}
+              columns={[
+                {
+                  key: 'centre',
+                  header: 'مرکز',
+                  lead: true,
+                  cell: (row) => (
+                    <div className="hz-case">
+                      <Link href={'/admin/centres/' + row.centre.id} className="hz-case__name" data-testid={'centre-row-' + row.centre.id}>
+                        {row.centre.displayNameFa}
+                      </Link>
+                      <span className="hz-case__sub">
+                        {[row.typeNameFa, row.cityNameFa, row.branchCount > 0 ? row.branchCount.toLocaleString('fa-IR') + ' شعبه' : 'بدون شعبه']
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </div>
+                  ),
+                },
+                { key: 'public', header: 'وضعیت صفحه', cell: (row) => <StatusBadge status={row.centre.publicStatus} size="sm" /> },
+                { key: 'licence', header: 'مجوز', cell: (row) => <StatusBadge status={row.centre.licenceStatus} size="sm" /> },
+                {
+                  key: 'owner',
+                  header: 'مالک',
+                  cell: (row) =>
+                    row.centre.ownerAccountId ? (
+                      <span className="text-body-sm text-text-secondary">دارای مالک</span>
+                    ) : (
+                      <span className="hz-tag hz-tag--neutral">بدون مالک</span>
+                    ),
+                },
+              ]}
+            />
           </div>
         )}
       </Panel>

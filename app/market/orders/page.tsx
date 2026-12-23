@@ -5,6 +5,7 @@ import { guardRoute } from '../../../src/authz/guard.ts';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { StatusBadge } from '../../../src/ui/status.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
+import { DataTable } from '../../../src/ui/data-table.tsx';
 import { QueueMeta } from '../../../src/ui/desk.tsx';
 import { operatorOrders, expireUnacceptedSubOrders } from '../../../src/commerce/orders.ts';
 
@@ -48,46 +49,42 @@ export default async function MarketOrdersPage() {
           <EmptyState title="هنوز سفارشی ثبت نشده است" description="هر سفارشی که پس از پرداخت ثبت شود، اینجا می‌آید." />
         </div>
       ) : (
-        <div className="hz-table-wrap">
-          <table className="hz-table hz-table--dense hz-table--stack">
-            <caption className="hz-visually-hidden">سفارش‌های فروشگاه کالا</caption>
-            <thead>
-              <tr>
-                <th scope="col">کد سفارش</th>
-                <th scope="col">تاریخ</th>
-                <th scope="col">فروشگاه‌ها</th>
-                <th scope="col" className="text-end">
-                  مبلغ
-                </th>
-                <th scope="col">وضعیت</th>
-              </tr>
-            </thead>
-            <tbody data-testid="market-orders">
-              {rows.map((row) => (
-                <tr key={row.order.id} data-testid={'market-order-' + row.order.id}>
-                  <td className="hz-table__lead">
-                    <Link
-                      href={'/account/orders/' + row.order.id}
-                      className="hz-case__name"
-                      data-testid={'market-order-link-' + row.order.id}
-                    >
-                      <bdi dir="ltr">{row.order.reference}</bdi>
-                    </Link>
-                  </td>
-                  <td data-label="تاریخ">{row.order.createdAt.toLocaleDateString('fa-IR')}</td>
-                  <td data-label="فروشگاه‌ها">{fa(Number(row.subOrders))}</td>
-                  <td data-label="مبلغ" className="hz-num text-end">
-                    {fa(row.order.grandTotalToman)} تومان
-                  </td>
-                  <td data-label="وضعیت">
-                    <span data-testid={'market-order-status-' + row.order.id} data-status={row.order.status}>
-                      <StatusBadge status={row.order.status} size="sm" />
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div data-testid="market-orders">
+          <DataTable
+            label="سفارش‌های فروشگاه کالا"
+            dense
+            rows={rows}
+            rowKey={(row) => row.order.id}
+            rowTestId={(row) => 'market-order-' + row.order.id}
+            columns={[
+              {
+                key: 'reference',
+                header: 'کد سفارش',
+                lead: true,
+                cell: (row) => (
+                  <Link
+                    href={'/account/orders/' + row.order.id}
+                    className="hz-case__name"
+                    data-testid={'market-order-link-' + row.order.id}
+                  >
+                    <bdi dir="ltr">{row.order.reference}</bdi>
+                  </Link>
+                ),
+              },
+              { key: 'date', header: 'تاریخ', hideBelow: 'lg', cell: (row) => row.order.createdAt.toLocaleDateString('fa-IR') },
+              { key: 'shops', header: 'فروشگاه‌ها', numeric: true, cell: (row) => fa(Number(row.subOrders)) },
+              { key: 'total', header: 'مبلغ', numeric: true, cell: (row) => fa(row.order.grandTotalToman) + ' تومان' },
+              {
+                key: 'status',
+                header: 'وضعیت',
+                cell: (row) => (
+                  <span data-testid={'market-order-status-' + row.order.id} data-status={row.order.status}>
+                    <StatusBadge status={row.order.status} size="sm" />
+                  </span>
+                ),
+              },
+            ]}
+          />
         </div>
       )}
     </OpsShell>

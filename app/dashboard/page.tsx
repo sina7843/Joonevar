@@ -8,6 +8,7 @@ import { Icon } from '../../src/ui/icon.tsx';
 import { ButtonLink } from '../../src/ui/button.tsx';
 import { Identifier, StatusBadge } from '../../src/ui/status.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
+import { DataTable } from '../../src/ui/data-table.tsx';
 import { db } from '../../src/db/client.ts';
 import { readMoney } from '../../src/settings/service.ts';
 import { unreadCount } from '../../src/notifications/service.ts';
@@ -373,31 +374,26 @@ export default async function DashboardPage() {
               : 'آخرین پرداخت‌های شما، با وضعیتی که سرور تأیید کرده است.'}
           </p>
           {payments.items.length > 0 ? (
-            <div className="hz-table-wrap mt-md">
-              <table className="hz-table" data-testid="dashboard-payments">
-                <thead>
-                  <tr>
-                    <th scope="col">خدمت</th>
-                    <th scope="col" className="hz-num">
-                      مبلغ (تومان)
-                    </th>
-                    <th scope="col">وضعیت</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payments.items.map((line) => (
-                    <tr key={line.batchId}>
-                      <td>
-                        <Link href={'/payments/' + line.batchId} className="hz-link">
-                          {line.serviceFa}
-                        </Link>
-                      </td>
-                      <td className="hz-num">{line.totalToman.toLocaleString('fa-IR')}</td>
-                      <td>{line.statusFa}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="mt-md" data-testid="dashboard-payments">
+              <DataTable
+                label="آخرین پرداخت‌ها"
+                rows={payments.items}
+                rowKey={(line) => line.batchId}
+                columns={[
+                  {
+                    key: 'service',
+                    header: 'خدمت',
+                    lead: true,
+                    cell: (line) => (
+                      <Link href={'/payments/' + line.batchId} className="hz-link">
+                        {line.serviceFa}
+                      </Link>
+                    ),
+                  },
+                  { key: 'amount', header: 'مبلغ (تومان)', numeric: true, cell: (line) => line.totalToman.toLocaleString('fa-IR') },
+                  { key: 'status', header: 'وضعیت', cell: (line) => line.statusFa },
+                ]}
+              />
             </div>
           ) : null}
         </section>
