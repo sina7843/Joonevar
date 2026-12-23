@@ -26,6 +26,21 @@ export function toast(text: string, tone: Tone = 'success') {
 }
 
 /**
+ * A form action that also says its success in a toast. For a form inside a list
+ * row: a saved row can move to a later page, or offer no further move, and take
+ * the form and its own message with it.
+ */
+export function announced<S extends { readonly ok?: boolean; readonly message?: string }>(
+  action: (previous: S, form: FormData) => Promise<S>,
+): (previous: S, form: FormData) => Promise<S> {
+  return async (previous, form) => {
+    const result = await action(previous, form);
+    if (result.ok && result.message) toast(result.message);
+    return result;
+  };
+}
+
+/**
  * The page's one toast region: at most three, newest nearest the edge, each
  * dismissed after 5 s (errors stay until closed). `aboveBar` lifts it over the
  * PublicShell tab bar below 1024.

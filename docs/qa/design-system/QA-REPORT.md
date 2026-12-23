@@ -121,4 +121,4 @@ See `docs/qa/design-system/ds-audit.md` for the file lists.
 
 ## Gaps and decisions
 
-Gaps: `docs/design-system/GAPS.md` (33 rows). Decisions of the fix pack: DEC-0234 to DEC-0283 in `DECISIONS.md`.
+Gaps: `docs/design-system/GAPS.md` (33 rows). Decisions of the fix pack: DEC-0234 to DEC-0284 in `DECISIONS.md`.

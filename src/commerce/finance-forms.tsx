@@ -4,6 +4,7 @@ import { MoneyField } from '../ui/money-field.tsx';
 import { useActionState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
+import { announced } from '../ui/toast.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { CADENCES, CADENCE_FA, RETURNED_CONDITIONS, RETURNED_CONDITION_FA, RETURN_STATUS_FA, type ReturnStatus } from './fulfilment-model.ts';
 
@@ -115,7 +116,7 @@ export function ReturnMoveForm({
   moves: readonly ReturnStatus[];
   testPrefix: string;
 }) {
-  const [state, submit, pending] = useActionState(action, EMPTY);
+  const [state, submit, pending] = useActionState(announced(action), EMPTY);
   if (moves.length === 0) return null;
   return (
     <form action={submit} className="space-y-sm" data-testid={testPrefix + '-form-' + returnId}>

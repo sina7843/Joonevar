@@ -520,7 +520,8 @@ test('the sample code appears only after the sampling is recorded, and custody f
     await page.goto(BASE_URL + '/vet/samples', { waitUntil: 'load' });
     await page.getByTestId('shipment-reference').first().fill('پست پیشتاز ' + RUN);
     await page.getByTestId('submit-shipment').first().click();
-    await expectText(page, 'ارسال روی همین کد رهگیری ثبت شد');
+    // The row itself may move to a later page once it is shipped; the toast always says so.
+    await page.getByTestId('toast').filter({ hasText: 'ارسال نمونه روی همان کد رهگیری ثبت شد' }).waitFor();
     await page.screenshot({ path: path.join(SHOTS, 'sample-shipped.png'), fullPage: true });
   } finally {
     await owner.context.close();

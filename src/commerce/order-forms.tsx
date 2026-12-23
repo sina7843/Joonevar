@@ -7,6 +7,7 @@ import { Icon } from '../ui/icon.tsx';
 import { SectionHeader } from '../ui/section-header.tsx';
 import { QuantityStepper } from '../ui/quantity-stepper.tsx';
 import { Alert } from '../ui/alert.tsx';
+import { announced } from '../ui/toast.tsx';
 import { MobileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { SUB_ORDER_STATUS_FA, type SubOrderStatus } from './order-model.ts';
 import { SHIPPING_METHOD_KINDS, SHIPPING_METHOD_KIND_FA } from './fulfilment-model.ts';
@@ -234,7 +235,7 @@ export function SubOrderMoveForm({
   moves: readonly SubOrderStatus[];
   testPrefix: string;
 }) {
-  const [state, submit, pending] = useActionState(action, EMPTY);
+  const [state, submit, pending] = useActionState(announced(action), EMPTY);
   if (moves.length === 0) return null;
   return (
     <form action={submit} className="space-y-sm" data-testid={testPrefix + '-form-' + subOrderId}>
