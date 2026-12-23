@@ -12,7 +12,7 @@ HEAD 52b412c (branch `design-system-v1`)
 | `node --test tests/db/*.test.ts` (79 files, throwaway Postgres 16) | 644/644 (backup-restore on the local Postgres) |
 | `node --test tests/domain/*.test.ts` | 469/469 |
 | `node --test tests/ui/*.test.ts` | 35/35 |
-| `node --test tests/config/*.test.ts` | 19/20. The failing test reads `prompts/prompt-manifest.json`, which commit `74f75a8` removed; not changed here |
+| `node --test tests/config/*.test.ts` | 20/20 (the phase 1 gate list moved to a test fixture, DEC-0283) |
 | `node tools/qa-key-screens.mjs` (+ kept cross-flow DB for K11, K18) | 41 screens compared, evidence refreshed |
 | `node docs/design-system/qa/ds-audit.mjs` | FAIL 0 · REVIEW 3 · OK 9 |
 
@@ -121,4 +121,4 @@ See `docs/qa/design-system/ds-audit.md` for the file lists.
 
 ## Gaps and decisions
 
-Gaps: `docs/design-system/GAPS.md` (33 rows). Decisions of the fix pack: DEC-0234 to DEC-0282 in `DECISIONS.md`.
+Gaps: `docs/design-system/GAPS.md` (33 rows). Decisions of the fix pack: DEC-0234 to DEC-0283 in `DECISIONS.md`.

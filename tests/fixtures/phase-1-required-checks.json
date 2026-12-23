@@ -1,0 +1,22 @@
+[
+  {"id": "PROMPT-001", "requiredChecks": ["source-and-architecture-review"]},
+  {"id": "PROMPT-002", "requiredChecks": ["foundation-integration"]},
+  {"id": "PROMPT-003", "requiredChecks": ["shell-permissions", "rtl-browser-review"]},
+  {"id": "PROMPT-004", "requiredChecks": ["identity-integration", "identity-browser"]},
+  {"id": "PROMPT-005", "requiredChecks": ["payment-idempotency", "membership-eligibility"]},
+  {"id": "PROMPT-006", "requiredChecks": ["animal-lineage-integration", "animal-registration-browser"]},
+  {"id": "PROMPT-007", "requiredChecks": ["referral-concurrency", "finder-browser"]},
+  {"id": "PROMPT-008", "requiredChecks": ["chip-sample-integrity", "vet-service-browser"]},
+  {"id": "PROMPT-009", "requiredChecks": ["registration-batch-integration", "registration-browser"]},
+  {"id": "PROMPT-010", "requiredChecks": ["genetics-workflow", "genetics-browser"]},
+  {"id": "PROMPT-011", "requiredChecks": ["pedigree-appeal-integration", "pedigree-browser"]},
+  {"id": "PROMPT-012", "requiredChecks": ["kennel-workflow", "kennel-browser"]},
+  {"id": "PROMPT-013", "requiredChecks": ["permit-workflow", "permit-browser"]},
+  {"id": "PROMPT-014", "requiredChecks": ["dates-version-concurrency", "cooldown-boundaries"]},
+  {"id": "PROMPT-015", "requiredChecks": ["birth-history-integrity", "pregnancy-browser"]},
+  {"id": "PROMPT-016", "requiredChecks": ["allocation-version-integrity", "puppy-card-browser"]},
+  {"id": "PROMPT-017", "requiredChecks": ["personal-declaration-isolation", "personal-browser"]},
+  {"id": "PROMPT-018", "requiredChecks": ["operations-rbac", "operations-browser"]},
+  {"id": "PROMPT-019", "requiredChecks": ["domain-regression", "cross-flow-browser", "security-review", "visual-reference-review"]},
+  {"id": "PROMPT-020", "requiredChecks": ["reproducible-startup", "backup-restore", "release-readiness-review"]}
+]
