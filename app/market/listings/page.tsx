@@ -108,8 +108,22 @@ export default async function ListingModerationPage({ searchParams }: { searchPa
     />
   );
 
+  const since = view === 'appeals' ? appeals.map((appeal) => appeal.createdAt) : queue.map((entry) => entry.firstReportedAt);
+
   return (
-    <OpsShell actor={actor} title="صف آگهی‌ها" pathname={PATH} nav={marketNav(actor)}>
+    <OpsShell
+      actor={actor}
+      title="صف آگهی‌ها"
+      pathname={PATH}
+      nav={marketNav(actor)}
+      meta={
+        <QueueMeta
+          total={since.length}
+          noun={view === 'appeals' ? 'اعتراض باز' : 'پرونده باز'}
+          oldestDays={since.length > 0 ? Math.max(...since.map((at) => ageInDays(at) ?? 0)) : null}
+        />
+      }
+    >
       {view === 'appeals' ? (
         <AppealsView appeals={appeals} views={views} page={param(search.page)} />
       ) : (
@@ -175,11 +189,6 @@ async function ListingsView({
 
   return (
     <>
-      <QueueMeta
-        total={queue.length}
-        noun="پرونده باز"
-        oldestDays={queue.length > 0 ? Math.max(...queue.map((entry) => ageInDays(entry.firstReportedAt) ?? 0)) : null}
-      />
       {views}
       <QueueHead
         total={queue.length}
@@ -360,11 +369,6 @@ function AppealsView({ appeals, views, page }: { appeals: readonly AppealView[];
   const shown = pageSlice(appeals, page);
   return (
     <>
-      <QueueMeta
-        total={appeals.length}
-        noun="اعتراض باز"
-        oldestDays={appeals.length > 0 ? Math.max(...appeals.map((appeal) => ageInDays(appeal.createdAt) ?? 0)) : null}
-      />
       {views}
       <p className="text-caption text-text-secondary">
         پذیرفتن اعتراض تصمیم قبلی را بازنویسی نمی‌کند؛ هر دو در تاریخچه می‌مانند و آگهی از همان مسیری که متوقف شد برمی‌گردد.

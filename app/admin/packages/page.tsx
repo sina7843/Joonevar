@@ -117,7 +117,7 @@ export default async function AdminPackagesPage() {
                           row.endsAt ? 'تا ' + formatInstantFa(row.endsAt) : null,
                         ]
                           .filter(Boolean)
-                          .join(' · ')}
+                          .join('، ')}
                       </span>
                       {row.cancelReasonFa ? <span className="hz-case__sub">{'دلیل لغو: ' + row.cancelReasonFa}</span> : null}
                     </div>

@@ -357,6 +357,12 @@ body {
   .hz-table--stack .hz-case__sub { max-width: 100%; white-space: normal; }
   /* DS CardList keeps each value's name: the column header becomes a muted prefix (CMPA2-002). */
   .hz-table--stack td[data-label]::before { content: attr(data-label) " a0"; color: var(--text-secondary); font-size: 12px; }
+  /* AuditRow card: subject, time, change, action, person, reason under a hairline (CMPA1-025). */
+  .hz-table--stack tr.hz-audit-row { padding-inline-end: 14px; align-items: flex-start; }
+  .hz-table--stack .hz-audit-row td { padding-block: 0; }
+  .hz-table--stack .hz-audit-row td:has(> .hz-audit-when) { order: -1; }
+  .hz-table--stack .hz-audit-row td[data-label]:has(.hz-audit-change, .hz-audit-reason) { flex: 1 0 100%; }
+  .hz-table--stack .hz-audit-row td:has(> .hz-audit-reason) { order: 1; padding-block-start: 8px; border-block-start: 1px solid var(--border-subtle); }
   .hz-table--stack td.hz-table__check { order: -2; }
   .hz-table--stack tr[aria-selected="true"] { background: var(--bg-brand-subtle); border-color: var(--border-brand); }
 }

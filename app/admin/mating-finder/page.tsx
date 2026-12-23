@@ -176,8 +176,8 @@ export default async function AdminMatingFinderPage() {
                       </h3>
                       {current ? (
                         <span className="hz-setting__hint">
-                          {current.titleFa + ' · ' + price(current.priceToman) + ' · ظرفیت ' + fa(current.activeAnimalCapacity) + '، ' + SUSPENSION_POLICY_FA[current.suspensionPolicy]}
-                          {slot.problemFa ? ' · ' + slot.problemFa : ''}
+                          {current.titleFa + '، ' + price(current.priceToman) + '، ظرفیت ' + fa(current.activeAnimalCapacity) + '، ' + SUSPENSION_POLICY_FA[current.suspensionPolicy]}
+                          {slot.problemFa ? '، ' + slot.problemFa : ''}
                         </span>
                       ) : (
                         <span className="hz-setting__hint">تا انتشار، این طرح خریدنی نیست.</span>
@@ -283,7 +283,7 @@ export default async function AdminMatingFinderPage() {
                 <li key={rule.id} className="hz-setting" data-testid={'finder-rule-' + rule.id}>
                   <div className="hz-setting__label">
                     <h3 className="hz-setting__name">
-                      {(rule.breedNameFa ?? 'پیش‌فرض گونه') + ' · ' + (rule.sex === 'MALE' ? 'نر' : 'ماده') + ' · نسخه ' + fa(rule.version)}
+                      {(rule.breedNameFa ?? 'پیش‌فرض گونه') + '، ' + (rule.sex === 'MALE' ? 'نر' : 'ماده') + '، نسخه ' + fa(rule.version)}
                     </h3>
                     <bdi className="hz-setting__key" dir="ltr">
                       {rule.speciesCode}

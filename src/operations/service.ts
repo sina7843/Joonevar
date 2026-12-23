@@ -27,7 +27,8 @@ import {
   receiptFirstSentAt,
   vetCaseFirstSentAt,
 } from '../audit/first-sent.ts';
-import { recordAudit } from '../audit/service.ts';
+import { recordAudit, searchAudit, type AuditEntry, type AuditSearch } from '../audit/service.ts';
+import type { Page } from '../domain/pagination.ts';
 import { readSetting } from '../settings/service.ts';
 import { DETAIL_ROUTE } from '../vets/review-workbench.ts';
 import { allocateSlug, duplicateCandidates } from '../breeds/service.ts';
@@ -622,6 +623,19 @@ export async function auditHistory(database: DbClient, actor: Actor, filter: Aud
     .where(conditions.length > 0 ? and(...conditions) : sql`true`)
     .orderBy(desc(auditEvents.occurredAt))
     .limit(limit);
+}
+
+/** The history page: 50 a page with the actor's name and every filter (DEC-0280). */
+export async function auditHistoryPage(database: DbClient, actor: Actor, filter: AuditSearch, page: number): Promise<Page<AuditEntry>> {
+  assertContext(actor, 'SUPERADMIN', 'تاریخچه عملیاتی فقط در محیط سوپرادمین باز می‌شود.');
+  return searchAudit(database, filter, { page, pageSize: 50 });
+}
+
+/** The actions that actually appear in the log, for the filter control. */
+export async function auditActions(database: DbClient, actor: Actor): Promise<readonly string[]> {
+  assertContext(actor, 'SUPERADMIN', 'تاریخچه عملیاتی فقط در محیط سوپرادمین باز می‌شود.');
+  const rows = await database.selectDistinct({ action: auditEvents.action }).from(auditEvents).orderBy(auditEvents.action);
+  return rows.map((row) => row.action);
 }
 
 /** The target types that actually appear in the log, for the filter control. */

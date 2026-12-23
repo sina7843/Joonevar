@@ -80,12 +80,19 @@ export default async function AdminRolesPage() {
   ]);
 
   return (
-    <OpsShell actor={guard.actor} title="نقش‌های محتوا" pathname="/admin/roles" nav={ADMIN_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{holders.length.toLocaleString('fa-IR') + ' نقش محتوا'}</span>
-        <span className="hz-page-header__meta-item">{marketHolders.length.toLocaleString('fa-IR') + ' نقش بازار'}</span>
-        <span className="hz-page-header__meta-item">هر تغییر با دلیل در تاریخچه می‌ماند</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="نقش‌های محتوا"
+      pathname="/admin/roles"
+      nav={ADMIN_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{holders.length.toLocaleString('fa-IR') + ' نقش محتوا'}</span>
+          <span className="hz-page-header__meta-item">{marketHolders.length.toLocaleString('fa-IR') + ' نقش بازار'}</span>
+          <span className="hz-page-header__meta-item">هر تغییر با دلیل در تاریخچه می‌ماند</span>
+        </p>
+      }
+    >
       <div className="grid items-start gap-lg lg:grid-cols-2">
         <ContentRoleForm />
         <Panel title="نویسندگان و ادمین‌های محتوا" count={holders.length.toLocaleString('fa-IR')}>

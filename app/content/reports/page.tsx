@@ -122,11 +122,11 @@ export default async function ContentReportsPage({ searchParams }: { searchParam
                 REASON_FA[report.reason] +
                 ' ← ' +
                 DECISION_FA[report.decision] +
-                ' · ' +
+                '، ' +
                 (report.decisionReason ?? '') +
-                ' · ' +
+                '، ' +
                 (report.decidedByName ?? 'ادمین محتوا') +
-                ' · ' +
+                '، ' +
                 formatInstantFa(report.decidedAt)
               }
               status={{ tone: report.status === 'DISMISSED' ? 'neutral' : 'success', label: REPORT_STATUS_FA[report.status] }}

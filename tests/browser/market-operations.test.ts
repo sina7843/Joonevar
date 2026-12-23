@@ -139,8 +139,9 @@ test('a kill switch really opens and closes, and its history reads back as a dif
 
     await page.goto(BASE_URL + '/market/settings/' + encodeURIComponent(key), { waitUntil: 'load' });
     const history = await page.getByTestId('setting-history').innerText();
-    assert.match(history, /false/);
-    assert.match(history, /true/);
+    // The same words as the settings panel, not the raw JSON (DEC-0280).
+    assert.match(history, /غیرفعال/);
+    assert.match(history, /(^|\s)فعال/);
     assert.match(history, new RegExp(RUN));
     await page.screenshot({ path: path.join(SHOTS, 'flag-history-desktop.png'), fullPage: true });
 

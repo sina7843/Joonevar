@@ -95,7 +95,7 @@ export default async function AssocClubsPage({ searchParams }: { searchParams: P
                 key={row.request.id}
                 name={row.club.displayNameFa}
                 type={CLUB_OWNERSHIP_KIND_FA[row.request.kind as ClubOwnershipKind]}
-                sub={(row.request.reasonFa ? row.request.reasonFa + ' · ' : '') + 'ثبت: ' + formatInstantFa(row.request.createdAt)}
+                sub={(row.request.reasonFa ? row.request.reasonFa + '، ' : '') + 'ثبت: ' + formatInstantFa(row.request.createdAt)}
                 ageDays={ageInDays(row.request.createdAt)}
                 status={keyStatus('SUBMITTED')}
                 owner="ASSOCIATION"

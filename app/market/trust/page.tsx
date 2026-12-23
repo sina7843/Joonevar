@@ -109,7 +109,7 @@ export default async function MarketTrustPage({ searchParams }: { searchParams: 
                   <div className="hz-case min-w-0">
                     <span className="hz-case__name">{view.sellerNameFa ?? 'معامله حیوان'}</span>
                     <span className="hz-case__sub">
-                      {view.dimensionsFa[0]}: {fa(view.row.scoreOne)} · {view.dimensionsFa[1]}: {fa(view.row.scoreTwo)} ·{' '}
+                      {view.dimensionsFa[0]}: {fa(view.row.scoreOne)}، {view.dimensionsFa[1]}: {fa(view.row.scoreTwo)}،{' '}
                       {view.dimensionsFa[2]}: {fa(view.row.scoreThree)}
                     </span>
                   </div>

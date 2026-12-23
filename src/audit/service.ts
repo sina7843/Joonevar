@@ -5,9 +5,10 @@
  * describe. Writing them afterwards would allow a committed change with no
  * trace, which is exactly what the audit requirement exists to prevent.
  */
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, ilike, lt, sql, type SQL } from 'drizzle-orm';
 import type { Database, DbClient } from '../db/client.ts';
 import { auditEvents } from '../db/schema/core.ts';
+import { profiles } from '../db/schema/identity.ts';
 import type { Actor } from '../authz/actor.ts';
 import { offsetOf, pageOf, type Page, type PageRequest } from '../domain/pagination.ts';
 
@@ -86,4 +87,69 @@ export async function auditTrail(
     .offset(offsetOf(request));
   const [counted] = await database.select({ total: sql<string>`count(*)` }).from(auditEvents).where(where);
   return pageOf(rows as AuditRow[], Number(counted?.total ?? 0), request);
+}
+
+/** An audit row with the actor's name. For operations screens only: a member's page must not learn who handled a record. */
+export interface AuditEntry extends AuditRow {
+  readonly actorNameFa: string | null;
+}
+
+export interface AuditSearch {
+  readonly targetType?: string | null;
+  readonly targetId?: string | null;
+  readonly action?: string | null;
+  /** Part of the actor's first and last name. */
+  readonly person?: string | null;
+  /** Part of the subject's key or id. */
+  readonly subject?: string | null;
+  /** ISO civil days in Tehran, both inclusive; anything else is ignored. */
+  readonly from?: string | null;
+  readonly to?: string | null;
+}
+
+/** Midnight in Tehran at the start of an ISO day (`plus` days later), or null for a day that does not exist. */
+function tehranDay(iso: string | null | undefined, plus = 0): Date | null {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const utc = new Date(iso + 'T00:00:00Z');
+  if (Number.isNaN(utc.getTime()) || utc.toISOString().slice(0, 10) !== iso) return null;
+  // ponytail: Iran has kept +03:30 all year since 1401; earlier summers are an hour off, before this log began.
+  return new Date(utc.getTime() + plus * 86_400_000 - 12_600_000);
+}
+
+const contains = (text: string) => '%' + text.trim().replace(/[\\%_]/g, '\\$&') + '%';
+
+/** One page of the log with actor names, newest first; a page past the end is the last one. Callers check who may read it. */
+export async function searchAudit(database: DbClient, filter: AuditSearch, request: PageRequest): Promise<Page<AuditEntry>> {
+  const from = tehranDay(filter.from);
+  const before = tehranDay(filter.to, 1);
+  const conditions: SQL[] = [];
+  if (filter.targetType) conditions.push(eq(auditEvents.targetType, filter.targetType));
+  if (filter.targetId) conditions.push(eq(auditEvents.targetId, filter.targetId));
+  if (filter.action) conditions.push(eq(auditEvents.action, filter.action));
+  if (filter.person?.trim()) conditions.push(ilike(sql`${profiles.firstName} || ' ' || ${profiles.lastName}`, contains(filter.person)));
+  if (filter.subject?.trim()) conditions.push(ilike(auditEvents.targetId, contains(filter.subject)));
+  if (from) conditions.push(gte(auditEvents.occurredAt, from));
+  if (before) conditions.push(lt(auditEvents.occurredAt, before));
+  const where = and(...conditions);
+
+  const [counted] = await database
+    .select({ total: sql<string>`count(*)` })
+    .from(auditEvents)
+    .leftJoin(profiles, eq(profiles.accountId, auditEvents.actorAccountId))
+    .where(where);
+  const total = Number(counted?.total ?? 0);
+  const page = { ...request, page: Math.min(request.page, Math.max(Math.ceil(total / request.pageSize), 1)) };
+  const rows = await database
+    .select({ event: auditEvents, firstName: profiles.firstName, lastName: profiles.lastName })
+    .from(auditEvents)
+    .leftJoin(profiles, eq(profiles.accountId, auditEvents.actorAccountId))
+    .where(where)
+    .orderBy(desc(auditEvents.occurredAt), desc(auditEvents.id))
+    .limit(page.pageSize)
+    .offset(offsetOf(page));
+  return pageOf(
+    rows.map(({ event, firstName, lastName }) => ({ ...event, actorNameFa: firstName ? firstName + ' ' + lastName : null })),
+    total,
+    page,
+  );
 }

@@ -92,7 +92,7 @@ export default async function ReviewSuggestionsPage({ searchParams }: { searchPa
               name={item.displayNameFa}
               href={'/review/suggestions/' + item.id}
               linkTestId={'suggestion-item-' + item.id}
-              sub={[item.cityNameFa, 'منبع: ' + item.sourceFa, 'ثبت: ' + formatInstantFa(item.createdAt)].filter(Boolean).join(' · ')}
+              sub={[item.cityNameFa, 'منبع: ' + item.sourceFa, 'ثبت: ' + formatInstantFa(item.createdAt)].filter(Boolean).join('، ')}
               ageDays={item.status === 'SUBMITTED' ? ageInDays(item.createdAt) : undefined}
               status={{
                 ...keyStatus(item.status),

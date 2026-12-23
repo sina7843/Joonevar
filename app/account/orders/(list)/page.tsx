@@ -7,10 +7,15 @@ import { ButtonLink } from '../../../../src/ui/button.tsx';
 import { EmptyState } from '../../../../src/ui/states.tsx';
 import { DataTable } from '../../../../src/ui/data-table.tsx';
 import { StatusBadge } from '../../../../src/ui/status.tsx';
+import { OwnerCell, RecordList, type RawSearch } from '../../../../src/ui/record-list.tsx';
+import { familyOfRow } from '../../../../src/ui/record-list-model.ts';
 import { myOrders } from '../../../../src/commerce/cart.ts';
 import { type OrderStatus } from '../../../../src/commerce/order-model.ts';
 
 export const dynamic = 'force-dynamic';
+
+/** Only an unpaid order waits for its buyer. The seller's side lives on each sub-order, so the list names nobody else. */
+const ownerOf = (status: string) => (status === 'PENDING_PAYMENT' ? 'USER' : undefined);
 
 const fa = (value: number | bigint): string => value.toLocaleString('fa-IR');
 
@@ -19,10 +24,11 @@ const fa = (value: number | bigint): string => value.toLocaleString('fa-IR');
  * DataTable that restacks as the card list below 768 (same row markup, so a
  * row and its link exist once).
  */
-export default async function MyOrdersPage() {
+export default async function MyOrdersPage({ searchParams }: { searchParams: Promise<RawSearch> }) {
   const guard = await guardRoute('/account/orders');
   if (!guard.ok) throw guard.denied;
   const orders = await myOrders(db(), guard.actor);
+  const search = await searchParams;
 
   return (
     <PublicShell
@@ -52,50 +58,47 @@ export default async function MyOrdersPage() {
         </div>
       ) : (
         <div data-testid="orders-list">
-          <DataTable
-            label="سفارش‌های فروشگاه"
-            rows={orders}
-            rowKey={(order) => order.id}
-            rowTestId={(order) => 'order-row-' + order.id}
-            open
-            columns={[
-              {
-                key: 'order',
-                header: 'سفارش',
-                lead: true,
-                cell: (order) => (
-                  <div className="hz-case">
-                    <Link className="hz-case__name" href={'/account/orders/' + order.id} data-testid={'order-link-' + order.id}>
-                      <bdi dir="ltr">{order.reference}</bdi>
-                    </Link>
-                    <span className="hz-case__sub">{order.createdAt.toLocaleDateString('fa-IR-u-ca-persian')}</span>
-                  </div>
-                ),
-              },
-              {
-                key: 'status',
-                header: 'وضعیت',
-                cell: (order) => (
-                  <span data-testid={'order-status-' + order.id}>
-                    <StatusBadge status={order.status as OrderStatus} size="sm" />
-                  </span>
-                ),
-              },
-              {
-                key: 'owner',
-                header: 'اقدام بعدی با',
-                cell: (order) =>
-                  (order.status as OrderStatus) === 'PENDING_PAYMENT' ? (
-                    <span className="hz-owner hz-owner--inline hz-owner--you">
-                      <span className="hz-owner__who">شما</span>
-                    </span>
-                  ) : (
-                    '—'
-                  ),
-              },
-              { key: 'total', header: 'مبلغ', numeric: true, cell: (order) => fa(order.grandTotalToman) + ' تومان' },
-            ]}
-          />
+          <RecordList path="/account/orders" search={search} label="سفارش‌های فروشگاه" rows={orders} familyOf={(order) => familyOfRow(order.status, ownerOf(order.status))}>
+            {(items) => (
+              <DataTable
+                label="سفارش‌های فروشگاه"
+                rows={items}
+                rowKey={(order) => order.id}
+                rowTestId={(order) => 'order-row-' + order.id}
+                open
+                columns={[
+                  {
+                    key: 'order',
+                    header: 'سفارش',
+                    lead: true,
+                    cell: (order) => (
+                      <div className="hz-case">
+                        <Link className="hz-case__name" href={'/account/orders/' + order.id} data-testid={'order-link-' + order.id}>
+                          <bdi dir="ltr">{order.reference}</bdi>
+                        </Link>
+                        <span className="hz-case__sub">{order.createdAt.toLocaleDateString('fa-IR-u-ca-persian')}</span>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: 'status',
+                    header: 'وضعیت',
+                    cell: (order) => (
+                      <span data-testid={'order-status-' + order.id}>
+                        <StatusBadge status={order.status as OrderStatus} size="sm" />
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'owner',
+                    header: 'اقدام بعدی با',
+                    cell: (order) => <OwnerCell owner={ownerOf(order.status) ?? null} />,
+                  },
+                  { key: 'total', header: 'مبلغ', numeric: true, cell: (order) => fa(order.grandTotalToman) + ' تومان' },
+                ]}
+              />
+            )}
+          </RecordList>
         </div>
       )}
     </PublicShell>

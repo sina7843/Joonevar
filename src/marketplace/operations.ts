@@ -17,7 +17,7 @@ import {
 } from '../authz/policy.ts';
 import { listSettingsForActor, updateSetting, type SettingRecord } from '../settings/service.ts';
 import { SETTING_BY_KEY } from '../settings/keys.ts';
-import { auditTrail, type AuditRow } from '../audit/service.ts';
+import { searchAudit, type AuditEntry } from '../audit/service.ts';
 import { notFound, validation } from '../domain/errors.ts';
 import type { Page } from '../domain/pagination.ts';
 import { assertMarketplaceCapability } from './model.ts';
@@ -109,7 +109,7 @@ export async function updateMarketSetting(
   });
 }
 
-export interface SettingChange extends AuditRow {
+export interface SettingChange extends AuditEntry {
   /** The two values put side by side, so the page does not have to unpick the JSON. */
   readonly beforeValue: string;
   readonly afterValue: string;
@@ -137,7 +137,7 @@ export async function settingHistory(
   if (!definition) throw notFound('این تنظیم وجود ندارد.');
   assertCanReadSettingGroup(actor, definition.group);
 
-  const trail = await auditTrail(database, { targetType: 'PRODUCT_SETTING', targetId: key }, request);
+  const trail = await searchAudit(database, { targetType: 'PRODUCT_SETTING', targetId: key }, request);
   return {
     ...trail,
     items: trail.items.map((row) => ({

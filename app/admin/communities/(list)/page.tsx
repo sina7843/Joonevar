@@ -23,10 +23,17 @@ export default async function AdminCommunitiesPage() {
   const rows = await manageableCommunities(db(), guard.actor);
 
   return (
-    <OpsShell actor={guard.actor} title="انجمن و کلاب" pathname="/admin/communities" nav={ADMIN_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{rows.length.toLocaleString('fa-IR') + ' انجمن و کلاب'}</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="انجمن و کلاب"
+      pathname="/admin/communities"
+      nav={ADMIN_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{rows.length.toLocaleString('fa-IR') + ' انجمن و کلاب'}</span>
+        </p>
+      }
+    >
       <CommunityCreateForm surface="admin" />
 
       <Panel title="انجمن‌ها و کلاب‌ها" count={rows.length.toLocaleString('fa-IR')}>

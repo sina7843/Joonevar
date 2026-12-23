@@ -33,9 +33,15 @@ export default async function MarketOrdersPage() {
   const expired = await expireUnacceptedSubOrders(db());
 
   return (
-    <OpsShell actor={guard.actor} title="سفارش‌های فروشگاه کالا" nav={marketNav(guard.actor)} pathname="/market/orders">
-      <QueueMeta total={rows.length} noun="سفارش" />
-
+    <OpsShell
+      actor={guard.actor}
+      title="سفارش‌های فروشگاه کالا"
+      nav={marketNav(guard.actor)}
+      pathname="/market/orders"
+      meta={
+        <QueueMeta total={rows.length} noun="سفارش" />
+      }
+    >
       {expired > 0 ? (
         <Alert tone="info" title="زیرسفارش‌های بی‌پاسخ لغو شدند">
           <span data-testid="orders-expired-note">

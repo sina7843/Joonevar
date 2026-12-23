@@ -96,7 +96,7 @@ export default async function ReviewCentreClaimsPage({ searchParams }: { searchP
               }
               href={'/review/centres/claims/' + item.id}
               linkTestId={'claim-item-' + item.id}
-              sub={[item.roleFa, 'ارسال: ' + formatInstantFa(item.submittedAt)].filter(Boolean).join(' · ')}
+              sub={[item.roleFa, 'ارسال: ' + formatInstantFa(item.submittedAt)].filter(Boolean).join('، ')}
               ageDays={item.status === 'SUBMITTED' ? ageInDays(item.createdAt) : undefined}
               status={{
                 ...keyStatus(item.status),

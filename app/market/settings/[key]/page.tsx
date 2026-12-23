@@ -3,10 +3,9 @@ import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
 import { marketNav, OpsShell } from '../../../../src/ui/shell.tsx';
 import { Panel } from '../../../../src/ui/desk.tsx';
-import { Icon } from '../../../../src/ui/icon.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { EmptyState } from '../../../../src/ui/states.tsx';
-import { DataTable } from '../../../../src/ui/data-table.tsx';
+import { AuditTable } from '../../../../src/ui/audit-row.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { AppError } from '../../../../src/domain/errors.ts';
@@ -21,9 +20,6 @@ import { SettingRow } from '../../../../src/ui/setting-row.tsx';
 import { updateMarketSettingAction } from '../../actions.ts';
 
 export const dynamic = 'force-dynamic';
-
-const formatted = (value: Date) =>
-  new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
 
 /**
  * The history of one managed value — Phase 3, PROMPT-002.
@@ -59,62 +55,7 @@ export default async function MarketSettingHistoryPage({
       ) : (
         <>
           <div data-testid="setting-history">
-            <DataTable
-              label="تاریخچه تغییرات، تازه‌ترین در بالا"
-              rows={history.items}
-              rowKey={(row) => row.id}
-              rowTestId={(row) => 'history-' + row.id}
-              rowClassName="hz-audit-row"
-              columns={[
-                {
-                  key: 'when',
-                  header: 'زمان',
-                  lead: true,
-                  cell: (row) => <span className="hz-audit-when">{formatted(row.occurredAt)}</span>,
-                },
-                {
-                  key: 'who',
-                  header: 'انجام‌دهنده',
-                  cell: (row) => (
-                    <span className={row.actorContext ? 'hz-audit-who' : 'hz-audit-who hz-audit-who--system'}>
-                      <span className="hz-audit-who__name">
-                        <bdi dir="auto">{row.actorContext ?? 'سیستم'}</bdi>
-                      </span>
-                    </span>
-                  ),
-                },
-                {
-                  key: 'change',
-                  header: 'قبل ← بعد',
-                  cell: (row) => (
-                    <div className="hz-audit-change max-w-md">
-                      <span className="hz-visually-hidden">از</span>
-                      <bdi className="hz-audit-change__before [overflow-wrap:anywhere]" dir="ltr" data-testid={'history-before-' + row.id}>
-                        {row.beforeValue}
-                      </bdi>
-                      <Icon name="arrowRight" size="xs" mirror className="hz-audit-change__arrow" />
-                      <span className="hz-visually-hidden">به</span>
-                      <bdi className="hz-audit-change__after [overflow-wrap:anywhere]" dir="ltr" data-testid={'history-after-' + row.id}>
-                        {row.afterValue}
-                      </bdi>
-                    </div>
-                  ),
-                },
-                {
-                  key: 'reason',
-                  header: 'دلیل',
-                  cell: (row) => (
-                    <div className="min-w-48">
-                      {row.reason ? (
-                        <p className="hz-audit-reason">دلیل: {row.reason}</p>
-                      ) : (
-                        <p className="hz-audit-reason hz-audit-reason--none">— بدون دلیل ثبت‌شده</p>
-                      )}
-                    </div>
-                  ),
-                },
-              ]}
-            />
+            <AuditTable entries={history.items} rowTestId={(row) => 'history-' + row.id} subject={false} />
           </div>
           <Pagination
             page={history.page}

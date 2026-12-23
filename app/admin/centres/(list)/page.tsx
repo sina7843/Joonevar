@@ -23,11 +23,18 @@ export default async function AdminCentresPage() {
 
   const published = centres.filter((row) => row.centre.publicStatus === 'PUBLISHED').length;
   return (
-    <OpsShell actor={guard.actor} title="مراکز دامپزشکی" pathname="/admin/centres" nav={ADMIN_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{centres.length.toLocaleString('fa-IR') + ' مرکز ثبت‌شده'}</span>
-        <span className="hz-page-header__meta-item">{published.toLocaleString('fa-IR') + ' منتشرشده'}</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="مراکز دامپزشکی"
+      pathname="/admin/centres"
+      nav={ADMIN_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{centres.length.toLocaleString('fa-IR') + ' مرکز ثبت‌شده'}</span>
+          <span className="hz-page-header__meta-item">{published.toLocaleString('fa-IR') + ' منتشرشده'}</span>
+        </p>
+      }
+    >
       <CentreCreateForm surface="admin" types={reference.types} provinces={reference.provinces} cities={reference.cities} />
 
       <Panel title="مراکز ثبت‌شده" count={centres.length.toLocaleString('fa-IR')}>

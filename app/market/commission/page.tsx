@@ -51,11 +51,18 @@ export default async function CommissionRulesPage() {
 
   const live = rules.filter((rule) => rule.status === 'PUBLISHED').length;
   return (
-    <OpsShell actor={guard.actor} title="قاعده کارمزد حیوان" nav={marketNav(guard.actor)} pathname="/market/commission">
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{live.toLocaleString('fa-IR') + ' قاعده منتشرشده'}</span>
-        <span className="hz-page-header__meta-item">هر انتشار نسخه تازه می‌سازد و نسخه قبلی بایگانی می‌شود</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="قاعده کارمزد حیوان"
+      nav={marketNav(guard.actor)}
+      pathname="/market/commission"
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{live.toLocaleString('fa-IR') + ' قاعده منتشرشده'}</span>
+          <span className="hz-page-header__meta-item">هر انتشار نسخه تازه می‌سازد و نسخه قبلی بایگانی می‌شود</span>
+        </p>
+      }
+    >
       <Alert tone="info" title="بیعانه هر معامله دقیقاً همین کارمزد است">
         <span data-testid="commission-note">
           فرمول = مبلغ ثابت + درصدی از قیمت نهایی، با کف و سقف اختیاری. تا وقتی برای یک گونه قاعده‌ای

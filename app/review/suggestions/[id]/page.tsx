@@ -103,9 +103,9 @@ export default async function ReviewSuggestionPage({ params }: { params: Promise
                 {similar.map((row) => (
                   <li key={row.kind + row.nameFa + (row.slug ?? '')}>
                     {row.nameFa +
-                      ' · ' +
+                      '، ' +
                       SUGGESTION_KIND_FA[row.kind] +
-                      ' · ' +
+                      '، ' +
                       (row.owned ? 'دارای مالک' : 'بدون مالک') +
                       (row.published ? '' : ' · منتشرنشده')}
                   </li>
