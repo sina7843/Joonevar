@@ -51,9 +51,14 @@ export function KycSubmitForm({ disabled }: { disabled: boolean }) {
     <form action={submit} className="space-y-lg" data-testid="kyc-submit-form">
       <Result state={state} />
       {/* Disabled until the case is complete, so it is not the view's primary yet. */}
-      <Button type="submit" size="lg" block tone={disabled ? 'secondary' : 'primary'} loading={pending} disabled={disabled || pending} data-testid="submit-kyc">
-        ارسال برای بررسی
-      </Button>
+      <ActionRow
+        sticky={!disabled}
+        primary={
+          <Button type="submit" size="lg" tone={disabled ? 'secondary' : 'primary'} loading={pending} disabled={disabled || pending} data-testid="submit-kyc">
+            ارسال برای بررسی
+          </Button>
+        }
+      />
     </form>
   );
 }

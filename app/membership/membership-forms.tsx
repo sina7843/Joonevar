@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { Alert } from '../../src/ui/alert.tsx';
-import { Button, StickyActionBar } from '../../src/ui/button.tsx';
+import { ActionRow, Button, StickyActionBar } from '../../src/ui/button.tsx';
 import { TextAreaField } from '../../src/ui/field.tsx';
 import {
   applyForMembershipAction,
@@ -37,9 +37,14 @@ export function ApplyForMembershipForm() {
         data-testid="membership-statement"
       />
       <Result state={state} testId="membership-application-result" />
-      <Button type="submit" block disabled={pending} data-testid="submit-membership-application" loading={pending} loadingLabel="در حال ثبت…">
-        ثبت درخواست عضویت
-      </Button>
+      <ActionRow
+        sticky
+        primary={
+          <Button type="submit" disabled={pending} data-testid="submit-membership-application" loading={pending} loadingLabel="در حال ثبت…">
+            ثبت درخواست عضویت
+          </Button>
+        }
+      />
     </form>
   );
 }

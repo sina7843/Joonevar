@@ -39,6 +39,29 @@ export const isCentreStatus = (value: unknown): value is CentreStatus =>
 export const isLicenceStatus = (value: unknown): value is LicenceStatusName =>
   typeof value === 'string' && (LICENCE_STATUSES as readonly string[]).includes(value);
 
+export interface HoursLine {
+  readonly daysFa: string;
+  readonly hoursFa: string;
+}
+
+/**
+ * Announced hours as short lines (DS *CenterCard*): days next to each other with
+ * the same hours are one line, «شنبه تا چهارشنبه ۹ تا ۲۱». A day left out is not announced.
+ */
+export function hoursLinesFa(rows: ReadonlyArray<{ weekday: number; opensAt: string; closesAt: string }>): HoursLine[] {
+  const clock = (value: string) => value.replace(/^0/, '').replace(/:00$/, '').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]!);
+  const runs: { from: number; to: number; opensAt: string; closesAt: string }[] = [];
+  for (const row of [...rows].sort((a, b) => a.weekday - b.weekday)) {
+    const last = runs.at(-1);
+    if (last && last.to === row.weekday - 1 && last.opensAt === row.opensAt && last.closesAt === row.closesAt) last.to = row.weekday;
+    else runs.push({ from: row.weekday, to: row.weekday, opensAt: row.opensAt, closesAt: row.closesAt });
+  }
+  return runs.map((run) => ({
+    daysFa: WEEKDAYS_FA[run.from]! + (run.to === run.from ? '' : (run.to === run.from + 1 ? ' و ' : ' تا ') + WEEKDAYS_FA[run.to]!),
+    hoursFa: clock(run.opensAt) + ' تا ' + clock(run.closesAt),
+  }));
+}
+
 const HHMM = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 
 /** An announced opening time, or null when the field is left empty. */

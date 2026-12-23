@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {
   centreCompleteness,
   centrePublishBlockers,
+  hoursLinesFa,
   hoursProblem,
   isCentreStatus,
   isLicenceStatus,
@@ -85,4 +86,14 @@ test('a licence is shown only as it was recorded', () => {
   for (const value of ['DRAFT', 'PUBLISHED', 'HIDDEN']) assert.ok(isCentreStatus(value));
   for (const value of ['ARCHIVED', '', null]) assert.ok(!isCentreStatus(value));
   assert.ok(isLicenceStatus('EXPIRED') && !isLicenceStatus('MAYBE'));
+});
+
+test('announced hours read as runs of days, and a gap starts a new line', () => {
+  const day = (weekday: number, opensAt = '09:00', closesAt = '21:00') => ({ weekday, opensAt, closesAt });
+  assert.deepEqual(hoursLinesFa([day(1), day(0), day(2), day(3), day(4), day(5, '09:30', '14:00')]), [
+    { daysFa: 'شنبه تا چهارشنبه', hoursFa: '۹ تا ۲۱' },
+    { daysFa: 'پنج‌شنبه', hoursFa: '۹:۳۰ تا ۱۴' },
+  ]);
+  assert.deepEqual(hoursLinesFa([day(0), day(1), day(3)]).map((line) => line.daysFa), ['شنبه و یک‌شنبه', 'سه‌شنبه']);
+  assert.deepEqual(hoursLinesFa([]), []);
 });

@@ -158,7 +158,8 @@ async function payMembership(page: Page): Promise<void> {
 async function registerAnimal(page: Page, name: string): Promise<string> {
   await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
   await page.getByTestId('animal-name').fill(name);
-  await page.getByTestId('animal-breed-list').locator('button').first().click();
+  await page.getByTestId('animal-breed-search').click();
+  await page.getByTestId('animal-breed-list').getByRole('option').first().click();
   await page.getByTestId('step-1-continue').click();
   await page.waitForURL('**/animals/**/edit**');
   const animalId = new URL(page.url()).pathname.split('/')[2]!;
@@ -513,6 +514,7 @@ test('the animal is now the buyer’s, and its previous owner stays in the recor
     assert.ok(hrefs.length > 0, 'the animal is listed under the buyer’s own account: ' + JSON.stringify(hrefs));
 
     await page.goto(BASE_URL + hrefs[0]!, { waitUntil: 'load' });
+    await page.getByTestId('tab-history').click();
     await page.getByTestId('ownership-history').waitFor();
     assert.match(await page.getByTestId('ownership-history').innerText(), /فروش در بازار همزیست/);
     await page.screenshot({ path: path.join(SHOTS, 'ownership-history-desktop.png'), fullPage: true });

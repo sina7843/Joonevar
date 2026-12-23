@@ -142,7 +142,7 @@ test('request, acceptance, a masked message, a two-sided contract confirmed with
       await page.getByTestId('finder-contract-otp').waitFor();
       await page.getByTestId('finder-contract-otp').fill(await lastCodeFor(mobile));
       await page.getByTestId('finder-contract-approve').click();
-      await expectText(page, 'تأیید شما: بله');
+      await page.locator('.hz-party--you.hz-party--confirmed').waitFor();
     }
     await a.reload({ waitUntil: 'load' });
     assert.match(await a.getByTestId('finder-request-status').innerText(), /وجود توافق تأیید شد/);

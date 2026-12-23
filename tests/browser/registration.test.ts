@@ -257,7 +257,8 @@ async function registerAnimal(page: Page, name: string): Promise<string> {
   await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
   await page.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
-  await page.getByTestId('animal-breed-list').locator('button').first().click();
+  await page.getByTestId('animal-breed-search').click();
+  await page.getByTestId('animal-breed-list').getByRole('option').first().click();
   await page.getByTestId('step-1-continue').click();
   await page.waitForURL('**/animals/**/edit**');
   const animalId = new URL(page.url()).pathname.split('/')[2]!;
@@ -455,6 +456,7 @@ test('two animals share one payment, and each one is issued or blocked on its ow
 
     // The animal now carries its Pet ID and links to its sheet.
     await owner.page.goto(BASE_URL + '/animals/' + first, { waitUntil: 'load' });
+    await owner.page.getByTestId('tab-documents').click();
     assert.match((await owner.page.getByTestId('pet-id').textContent()) ?? '', new RegExp(petId));
     await expectText(owner.page, 'نمونه خون دریافت شده؛ آزمایش Parentage هنوز انجام نشده است.');
     await owner.page.screenshot({ path: path.join(SHOTS, 'animal-with-sheet.png'), fullPage: true });

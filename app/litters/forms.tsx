@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Card } from '../../src/ui/card.tsx';
-import { Button, StickyActionBar } from '../../src/ui/button.tsx';
+import { ActionRow, Button, StickyActionBar } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { SelectField, TextField } from '../../src/ui/field.tsx';
 import { SectionHeader } from '../../src/ui/section-header.tsx';
@@ -60,9 +60,14 @@ export function ProposeAllocationForm({
           />
         ))}
         <TextField label="توضیح (اختیاری)" name="note" data-testid="allocation-note" />
-        <Button type="submit" block disabled={pending} data-testid="submit-allocation">
-          {pending ? 'در حال ثبت…' : isRevision ? 'ثبت نسخه جدید' : 'ثبت پیشنهاد تخصیص'}
-        </Button>
+        <ActionRow
+          sticky
+          primary={
+            <Button type="submit" disabled={pending} data-testid="submit-allocation">
+              {pending ? 'در حال ثبت…' : isRevision ? 'ثبت نسخه جدید' : 'ثبت پیشنهاد تخصیص'}
+            </Button>
+          }
+        />
       </form>
     </Card>
   );

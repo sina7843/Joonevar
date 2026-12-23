@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Card } from '../../src/ui/card.tsx';
-import { Button } from '../../src/ui/button.tsx';
+import { ActionRow, Button } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { SelectField, TextField } from '../../src/ui/field.tsx';
 import { SectionHeader } from '../../src/ui/section-header.tsx';
@@ -66,9 +66,14 @@ export function DeclarePregnancyForm({
         />
         <TextField label="توضیح (اختیاری)" name="note" data-testid="pregnancy-note" />
         {isCorrection ? <TextField label="علت اصلاح" name="reason" required data-testid="pregnancy-reason" /> : null}
-        <Button type="submit" block disabled={pending} data-testid="submit-pregnancy">
-          {pending ? 'در حال ثبت…' : isCorrection ? 'ثبت نسخه اصلاحی' : 'ثبت اعلام'}
-        </Button>
+        <ActionRow
+          sticky
+          primary={
+            <Button type="submit" disabled={pending} data-testid="submit-pregnancy">
+              {pending ? 'در حال ثبت…' : isCorrection ? 'ثبت نسخه اصلاحی' : 'ثبت اعلام'}
+            </Button>
+          }
+        />
       </form>
     </Card>
   );
@@ -134,9 +139,14 @@ export function RecordBirthForm({ permitId }: { permitId: string }) {
         <TextField label="تعداد توله زنده" name="liveCount" ltr required data-testid="live-count" />
         <TextField label="تعداد توله مرده" name="deadCount" ltr required data-testid="dead-count" />
         <TextField label="توضیح (اختیاری)" name="note" data-testid="birth-note" />
-        <Button type="submit" block disabled={pending} data-testid="submit-birth" loading={pending} loadingLabel="در حال ثبت…">
-          ثبت نتیجه زایمان
-        </Button>
+        <ActionRow
+          sticky
+          primary={
+            <Button type="submit" disabled={pending} data-testid="submit-birth" loading={pending} loadingLabel="در حال ثبت…">
+              ثبت نتیجه زایمان
+            </Button>
+          }
+        />
       </form>
     </Card>
   );

@@ -253,7 +253,8 @@ async function animalWithSheet(owner: Page, vet: Page, name: string) {
   await owner.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
   await owner.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
-  await owner.getByTestId('animal-breed-list').locator('button').first().click();
+  await owner.getByTestId('animal-breed-search').click();
+  await owner.getByTestId('animal-breed-list').getByRole('option').first().click();
   await owner.getByTestId('step-1-continue').click();
   await owner.waitForURL('**/animals/**/edit**');
   const animalId = new URL(owner.url()).pathname.split('/')[2]!;

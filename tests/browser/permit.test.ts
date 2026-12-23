@@ -204,7 +204,8 @@ async function pedigreedAnimal(
   await owner.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
   await owner.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
-  await owner.getByTestId('animal-breed-list').locator('button').first().click();
+  await owner.getByTestId('animal-breed-search').click();
+  await owner.getByTestId('animal-breed-list').getByRole('option').first().click();
   await owner.getByTestId('step-1-continue').click();
   await owner.waitForURL('**/animals/**/edit**');
   const animalId = new URL(owner.url()).pathname.split('/')[2]!;
@@ -679,6 +680,7 @@ test('both sides declare, correct, disagree and confirm a date on the real scree
   await owner.goto(BASE_URL + '/mating/permits/' + permitId, { waitUntil: 'load' });
   assert.equal(await owner.getByTestId('cooldown-warning').count(), 1);
   await owner.goto(BASE_URL + '/animals/' + pair.first.animalId, { waitUntil: 'load' });
+  await owner.getByTestId('tab-cases').click();
   await expectText(owner, 'تاریخ‌های جفت‌گیری');
   assert.ok((await owner.getByTestId('animal-mating-dates').innerText()).includes(day(-4)));
   await owner.screenshot({ path: path.join(DATE_SHOTS, 'animal-mating-dates.png'), fullPage: true });

@@ -55,9 +55,10 @@ export function VetCard({ vet, testId }: { vet: VetCardData; testId?: string }) 
 }
 
 /**
- * DS *CenterCard* (`.hz-centre`, CMPA1-045): 16:9 photo, type, name, city, up
- * to three service tags (+ «N خدمت دیگر»), «شبانه‌روزی» with the clock, and the
- * licence foot. One card for /centers and the home page.
+ * DS *CenterCard* (`.hz-centre`, CMPA1-045): 16:9 photo, type, name, city,
+ * announced hours («شبانه‌روزی», one line per run of days, or «ساعت کار: —»), up
+ * to three service tags (+ «N خدمت دیگر»), facilities and the licence foot. One
+ * card for /centers and the home page.
  */
 export function CentreCard({ centre, testId }: { centre: CentreCardData; testId?: string }) {
   const shown = centre.servicesFa.slice(0, 3);
@@ -74,6 +75,18 @@ export function CentreCard({ centre, testId }: { centre: CentreCardData; testId?
             {centre.placesFa.join('، ')}
           </span>
         ) : null}
+        <span className="hz-entity__line">
+          <Icon name="clock" size="xs" />
+          <span className="hz-centre__hours">
+            {centre.open24h ? (
+              <span>شبانه‌روزی</span>
+            ) : centre.hoursFa.length > 0 ? (
+              centre.hoursFa.map((line) => <span key={line.daysFa}>{line.daysFa + ' ' + line.hoursFa}</span>)
+            ) : (
+              <span>ساعت کار: —</span>
+            )}
+          </span>
+        </span>
         {shown.length > 0 ? (
           <ul className="hz-tag-list" aria-label="خدمات">
             {shown.map((service) => (
@@ -84,8 +97,9 @@ export function CentreCard({ centre, testId }: { centre: CentreCardData; testId?
             {more > 0 ? <li className="hz-tag hz-tag--neutral">{fa(more) + ' خدمت دیگر'}</li> : null}
           </ul>
         ) : null}
-        {/* Hours as the one fact the data has («شبانه‌روزی»); ownership and a live package have their own labels. */}
-        {centre.promoted || !centre.owned || centre.open24h || centre.serves ? (
+        {centre.facilitiesFa.length > 0 ? <p className="hz-centre__facilities">{'امکانات: ' + centre.facilitiesFa.join('، ')}</p> : null}
+        {/* Ownership and a live package have their own labels. */}
+        {centre.promoted || !centre.owned || centre.serves ? (
           <span className="flex flex-wrap gap-xs">
             {centre.promoted ? (
               <span data-testid={'promoted-' + centre.slug}>
@@ -100,12 +114,6 @@ export function CentreCard({ centre, testId }: { centre: CentreCardData; testId?
                 بدون مالک
               </StatusBadge>
             )}
-            {centre.open24h ? (
-              <span className="hz-entity__line">
-                <Icon name="clock" size="xs" />
-                شبانه‌روزی
-              </span>
-            ) : null}
             {centre.serves ? <span className="hz-tag hz-tag--neutral">همکار خدمات همزیست</span> : null}
           </span>
         ) : null}

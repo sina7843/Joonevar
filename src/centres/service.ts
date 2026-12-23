@@ -43,7 +43,9 @@ import { directoryReferenceData } from '../vets/directory.ts';
 import {
   centreCompleteness,
   centrePublishBlockers,
+  hoursLinesFa,
   hoursProblem,
+  type HoursLine,
   isCentreStatus,
   isLicenceStatus,
   parseClock,
@@ -1063,6 +1065,9 @@ export interface CentreCard {
   readonly owned: boolean;
   readonly verified: boolean;
   readonly open24h: boolean;
+  /** Announced hours of the first public branch that has any. */
+  readonly hoursFa: readonly HoursLine[];
+  readonly facilitiesFa: readonly string[];
   readonly serves: boolean;
   readonly complete: boolean;
   /** A live advertising package, shown with its own label and nothing implied. */
@@ -1070,9 +1075,10 @@ export interface CentreCard {
 }
 
 export async function publishedCentres(database: DbClient, query: CentreQuery): Promise<Page<CentreCard> & { publishedTotal: number }> {
-  const [facts, serviceRows] = await Promise.all([
+  const [facts, serviceRows, facilityRows] = await Promise.all([
     publishedCentreRows(database).then((rows) => loadFacts(database, rows)),
     database.select().from(centreServices),
+    database.select().from(centreFacilities).orderBy(asc(centreFacilities.sortOrder)),
   ]);
   const serviceName = new Map(serviceRows.map((row) => [row.code, row.nameFa]));
   const term = normalizeForSearch(query.term ?? '').trim();
@@ -1117,6 +1123,8 @@ export async function publishedCentres(database: DbClient, query: CentreQuery): 
     owned: entry.centre.ownerAccountId !== null,
     verified: entry.centre.licenceStatus === 'VALID',
     open24h: placesOf(entry).some((place) => place.isOpen24h),
+    hoursFa: hoursLinesFa(publicBranchesOf(entry).find((branch) => branch.hours.length > 0)?.hours ?? []),
+    facilitiesFa: facilityRows.filter((row) => entry.facilityCodes.includes(row.code)).map((row) => row.nameFa),
     serves: servesHamzist(entry),
     complete: centreCompleteness(completenessInputOf(entry)).complete,
     promoted: promotedWhenRelevant(promoted.has(entry.centre.id), true),
