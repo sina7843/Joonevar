@@ -10,6 +10,8 @@ export interface DataColumn<T> {
   readonly numeric?: boolean;
   /** The row's title cell: first on the phone card, carries the one link. */
   readonly lead?: boolean;
+  /** The row's own step: its header is for screen readers only, and the phone card prints no name before it. */
+  readonly action?: boolean;
   /** Hidden below 1024 (fewer columns on tablets). */
   readonly hideBelow?: 'lg';
 }
@@ -82,7 +84,7 @@ export function DataTable<T>({
                       <Icon name={active ? (sort!.dir === 'asc' ? 'arrowUp' : 'arrowDown') : 'caretUpDown'} size="xs" />
                     </Link>
                   ) : (
-                    column.header
+                    column.action ? <span className="hz-visually-hidden">{column.header}</span> : column.header
                   )}
                 </th>
               );
@@ -114,9 +116,9 @@ export function DataTable<T>({
               {columns.map((column) => (
                 <td
                   key={column.key}
-                  data-label={column.lead ? undefined : column.header}
+                  data-label={column.lead || column.action ? undefined : column.header}
                   className={
-                    [column.lead ? 'hz-table__lead' : '', column.numeric ? 'hz-num' : '', column.hideBelow ? 'max-lg:md:hidden' : '']
+                    [column.lead ? 'hz-table__lead' : '', column.numeric ? 'hz-num' : '', column.action ? 'hz-table__action' : '', column.hideBelow ? 'max-lg:md:hidden' : '']
                       .join(' ')
                       .trim() || undefined
                   }

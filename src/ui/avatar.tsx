@@ -10,9 +10,9 @@ export function initialsOf(name: string): string {
  * assistive technology. The photo is private and read through `/api/files`,
  * which serves it to its own account only (DEC-0265).
  */
-export function Avatar({ initial, fileId = null, size = 'md' }: { initial: string; fileId?: string | null; size?: 'sm' | 'md' }) {
+export function Avatar({ initial, fileId = null, size = 'md' }: { initial: string; fileId?: string | null; size?: 'sm' | 'md' | 'lg' }) {
   return (
-    <span className={size === 'sm' ? 'hz-avatar hz-avatar--sm' : 'hz-avatar'} aria-hidden="true">
+    <span className={size === 'md' ? 'hz-avatar' : 'hz-avatar hz-avatar--' + size} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- a private file, never optimised */}
       {fileId ? <img src={'/api/files/' + fileId} alt="" width={40} height={40} /> : initial}
     </span>

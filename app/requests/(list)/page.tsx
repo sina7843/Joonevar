@@ -6,27 +6,29 @@ import { EmptyState } from '../../../src/ui/states.tsx';
 import { ButtonLink } from '../../../src/ui/button.tsx';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
 import { DataTable } from '../../../src/ui/data-table.tsx';
+import { Countdown } from '../../../src/ui/countdown.tsx';
+import { OwnerCell, RecordList, type RawSearch } from '../../../src/ui/record-list.tsx';
+import { familyOfRow } from '../../../src/ui/record-list-model.ts';
 import { RequestStatusBadge } from '../status-badges.tsx';
 import { db } from '../../../src/db/client.ts';
-import { listOwnerRequests } from '../../../src/vets/visits.ts';
-import { SERVICE_TYPE_FA } from '../../../src/domain/referral.ts';
-import { formatCivilDateFa } from '../../../src/domain/calendar.ts';
+import { myCases } from '../../../src/cases/mine.ts';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * Active requests (§8, §11.2) — P05 DataTable, restacked as cards below 768.
+ * Every case of this account (§8, §11.2) — P05: status chips, one DataTable
+ * restacked as cards below 768, and pages. Visits, sheet and pedigree orders,
+ * genetics receipts, permits, the kennel, foreign pedigrees and appeals, the
+ * person's own moves first and then the nearest deadline (KUSR-050).
  *
- * Each row carries its own status, animal, deadline and a link that reopens the
- * same case — the group the animals were created in never becomes the unit of
- * action. One link per row (the title), so a row is never two destinations.
+ * One link per row (the title) reopens the same case on its own route.
  */
-export default async function RequestsPage() {
+export default async function RequestsPage({ searchParams }: { searchParams: Promise<RawSearch> }) {
   const guard = await guardRoute('/requests');
   if (!guard.ok) return <AccessDenied error={guard.denied} />;
 
-  const rows = await listOwnerRequests(db(), guard.actor);
-  const yours = rows.filter((row) => row.request.status === 'ACTIVE').length;
+  const [rows, search] = await Promise.all([myCases(db(), guard.actor), searchParams]);
+  const yours = rows.filter((row) => row.owner === 'USER').length;
 
   return (
     <PublicShell
@@ -40,7 +42,7 @@ export default async function RequestsPage() {
             rows.length > 0
               ? [
                   rows.length.toLocaleString('fa-IR') + ' درخواست',
-                  yours > 0 ? yours.toLocaleString('fa-IR') + ' منتظر مراجعه شما' : null,
+                  yours > 0 ? yours.toLocaleString('fa-IR') + ' منتظر اقدام شما' : null,
                 ].filter(Boolean)
               : undefined
           }
@@ -54,69 +56,57 @@ export default async function RequestsPage() {
     >
       {rows.length === 0 ? (
         <EmptyState
-          title="درخواستی ثبت نشده است"
-          description="درخواست مراجعه، صدور سند و بررسی‌ها پس از ایجاد، همراه وضعیت و مهلت معتبر در این فهرست دیده می‌شوند."
+          icon="clipboardText"
+          title="هنوز درخواستی ثبت نکرده‌اید"
+          description="هر درخواست برای یک حیوان است. پس از ثبت حیوان، درخواست‌های مراجعه، برگه ثبتی، شجره‌نامه و مجوز اینجا دیده می‌شوند."
+          action={
+            <ButtonLink tone="secondary" href="/animals/new" iconStart="plus">
+              ثبت حیوان
+            </ButtonLink>
+          }
         />
       ) : (
-        <div data-testid="request-list">
-          <DataTable
-            label="درخواست‌های من"
-            rows={rows}
-            rowKey={(row) => row.request.id}
-            columns={[
-              {
-                key: 'request',
-                header: 'درخواست',
-                lead: true,
-                cell: (row) => (
-                  <div className="hz-case">
-                    <Link className="hz-case__name" href={'/requests/' + row.request.id}>
-                      {SERVICE_TYPE_FA[row.request.serviceType]}
-                    </Link>
-                    <span className="hz-case__sub">حیوان: {row.animalName ?? 'بدون نام'}</span>
-                  </div>
-                ),
-              },
-              {
-                key: 'code',
-                header: 'کد مراجعه',
-                cell: (row) =>
-                  row.referral ? (
-                    <bdi className="hz-id" dir="ltr" data-testid="identifier">
-                      {row.referral.code}
-                    </bdi>
-                  ) : (
-                    '—'
-                  ),
-              },
-              {
-                key: 'status',
-                header: 'وضعیت',
-                cell: (row) => <RequestStatusBadge size="sm" status={row.expired ? 'EXPIRED' : row.request.status} />,
-              },
-              {
-                key: 'owner',
-                header: 'اقدام بعدی با',
-                cell: (row) => {
-                  const owner = row.request.status === 'ACTIVE' ? 'USER' : 'VET';
-                  return (
-                    <span
-                      className={owner === 'USER' ? 'hz-owner hz-owner--inline hz-owner--you' : 'hz-owner hz-owner--inline'}
-                    >
-                      <span className="hz-owner__who">{owner === 'USER' ? 'شما' : 'دامپزشک معتمد'}</span>
-                    </span>
-                  );
-                },
-              },
-              {
-                key: 'deadline',
-                header: 'مهلت مراجعه',
-                cell: (row) =>
-                  row.referral ? formatCivilDateFa(row.referral.expiresAt.toISOString().slice(0, 10)) : '—',
-              },
-            ]}
-          />
-        </div>
+        <RecordList path="/requests" search={search} label="درخواست‌ها" rows={rows} familyOf={(row) => familyOfRow(row.status, row.owner)}>
+          {(items) => (
+            <div data-testid="request-list">
+              <DataTable
+                label="درخواست‌های من"
+                rows={items}
+                rowKey={(row) => row.key}
+                columns={[
+                  {
+                    key: 'request',
+                    header: 'درخواست',
+                    lead: true,
+                    cell: (row) => (
+                      <div className="hz-case">
+                        <Link className="hz-case__name" href={row.href}>
+                          {row.titleFa}
+                        </Link>
+                        <span className="hz-case__sub">{row.subjectFa}</span>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: 'code',
+                    header: 'کد پیگیری',
+                    cell: (row) =>
+                      row.code ? (
+                        <bdi className="hz-id" dir="ltr" data-testid="identifier">
+                          {row.code}
+                        </bdi>
+                      ) : (
+                        '—'
+                      ),
+                  },
+                  { key: 'status', header: 'وضعیت', cell: (row) => <RequestStatusBadge size="sm" status={row.status} /> },
+                  { key: 'owner', header: 'اقدام بعدی با', cell: (row) => <OwnerCell owner={row.owner} /> },
+                  { key: 'deadline', header: 'مهلت', cell: (row) => (row.deadline ? <Countdown deadline={row.deadline} /> : '—') },
+                ]}
+              />
+            </div>
+          )}
+        </RecordList>
       )}
     </PublicShell>
   );

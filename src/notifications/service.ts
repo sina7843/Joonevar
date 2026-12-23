@@ -189,6 +189,17 @@ export async function unreadCount(database: DbClient, actor: Actor): Promise<num
   return Number(row?.total ?? 0);
 }
 
+/** The latest unread titles, for the dashboard's summary (K2 alert, KUSR-010). */
+export async function unreadTitles(database: DbClient, actor: Actor, limit = 2): Promise<readonly string[]> {
+  const rows = await database
+    .select({ titleFa: notifications.titleFa })
+    .from(notifications)
+    .where(and(eq(notifications.recipientAccountId, actor.accountId), isNull(notifications.readAt)))
+    .orderBy(desc(notifications.createdAt))
+    .limit(limit);
+  return rows.map((row) => row.titleFa);
+}
+
 /**
  * Opening a notification re-authorizes on the server (§8). Recipient-only is
  * the minimum; the target record still runs its own check when it loads.

@@ -62,6 +62,8 @@ export interface ReceiptLine {
   /** Where the flow this payment belongs to continues. */
   readonly originRoute: string;
   readonly providerRef: string | null;
+  /** The `HZP-` id of the attempt that settled it, or of the latest one; null before the first attempt. */
+  readonly reference: string | null;
   readonly paidAt: Date | null;
 }
 
@@ -105,6 +107,7 @@ export async function myPayments(database: DbClient, actor: Actor, request: Page
       createdAt: batch.createdAt,
       originRoute: typeof resume.originRoute === 'string' ? resume.originRoute : '/dashboard',
       providerRef: verified?.providerRef ?? null,
+      reference: (verified ?? attempts.find((attempt) => attempt.batchId === batch.id))?.reference ?? null,
       paidAt: verified?.settledAt ?? null,
     };
   });
@@ -144,6 +147,7 @@ export async function myReceipt(database: DbClient, actor: Actor, batchId: strin
     createdAt: batch.createdAt,
     originRoute: typeof resume.originRoute === 'string' ? resume.originRoute : '/dashboard',
     providerRef: verified?.providerRef ?? null,
+    reference: (verified ?? attempts[0])?.reference ?? null,
     paidAt: verified?.settledAt ?? null,
     lines: items.map((item) => ({
       targetType: item.targetType,

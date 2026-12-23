@@ -34,7 +34,7 @@ import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { CaseHistory } from '../../../../src/ui/desk.tsx';
 import { historyFromAudit, memberSteps } from '../../../assoc/audit-history.ts';
-import { permitOwner } from '../owner.ts';
+import { permitOwner } from '../../../../src/mating/owner.ts';
 
 export const dynamic = 'force-dynamic';
 

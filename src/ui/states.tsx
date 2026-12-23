@@ -29,7 +29,7 @@ export function LoadingState({ rows = 3, label = 'در حال بارگذاری' 
   );
 }
 
-function StateBox({
+export function StateBox({
   tone,
   icon,
   title,

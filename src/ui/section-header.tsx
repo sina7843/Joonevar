@@ -13,6 +13,7 @@ export function SectionHeader({
   title,
   count,
   link,
+  end,
   size = 'md',
   as: Tag = 'h2',
   id,
@@ -20,6 +21,8 @@ export function SectionHeader({
   title: ReactNode;
   count?: string;
   link?: { href: string; label?: ReactNode; hiddenSuffix?: string };
+  /** A badge at the inline end, in place of the link (K2 «عضویت انجمن»). */
+  end?: ReactNode;
   size?: 'md' | 'sm';
   as?: 'h2' | 'h3';
   id?: string;
@@ -34,6 +37,7 @@ export function SectionHeader({
           {count && count !== '۰' && count !== '0' ? <span className="hz-section-header__count"> {count}</span> : null}
         </span>
       </Tag>
+      {end}
       {link ? (
         <Link className="hz-link hz-link--standalone hz-section-header__link" href={link.href}>
           {link.label ?? 'مشاهده همه'}
@@ -66,8 +70,11 @@ export function PageHeader({
   level = 'h1',
   size = 'h1',
   crumbs,
+  avatar,
 }: {
   title: ReactNode;
+  /** K2: the person's large avatar before the greeting. */
+  avatar?: ReactNode;
   /**
    * The trail inside the header (CMPB-091): shown from 768; below it the
    * mobile «بازگشت» is built from the last linked crumb unless `back` is given.
@@ -87,34 +94,44 @@ export function PageHeader({
   const Tag = level;
   const parent = crumbs ? [...crumbs].reverse().find((crumb) => crumb.href) : undefined;
   if (!back && parent?.href) back = { href: parent.href, label: parent.name };
+  const text = (
+        <div className="hz-page-header__text">
+      {crumbs ? (
+        <span className="hz-show-md">
+          <PageCrumbs items={crumbs} />
+        </span>
+      ) : null}
+      {back ? (
+        <Link className="hz-page-header__back hz-page-header__back--mobile" href={back.href}>
+          <Icon name="arrowLeft" size="sm" mirror />
+          {back.label ?? 'بازگشت'}
+        </Link>
+      ) : null}
+      <div className="hz-page-header__title-row">
+        <Tag className={'hz-' + size}>{title}</Tag>
+        {aside}
+      </div>
+      {meta && meta.length > 0 ? (
+        <div className="hz-page-header__meta">
+          {meta.map((item, index) => (
+            <span key={index} className="hz-page-header__meta-item">
+              {item}
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
   return (
     <header className="hz-page-header">
-      <div className="hz-page-header__text">
-        {crumbs ? (
-          <span className="hz-show-md">
-            <PageCrumbs items={crumbs} />
-          </span>
-        ) : null}
-        {back ? (
-          <Link className="hz-page-header__back hz-page-header__back--mobile" href={back.href}>
-            <Icon name="arrowLeft" size="sm" mirror />
-            {back.label ?? 'بازگشت'}
-          </Link>
-        ) : null}
-        <div className="hz-page-header__title-row">
-          <Tag className={'hz-' + size}>{title}</Tag>
-          {aside}
+      {avatar ? (
+        <div className="flex min-w-0 items-center gap-md">
+          {avatar}
+          {text}
         </div>
-        {meta && meta.length > 0 ? (
-          <div className="hz-page-header__meta">
-            {meta.map((item, index) => (
-              <span key={index} className="hz-page-header__meta-item">
-                {item}
-              </span>
-            ))}
-          </div>
-        ) : null}
-      </div>
+      ) : (
+        text
+      )}
       {actions || primaryAction ? (
         <div className="hz-page-header__actions">
           {primaryAction ? <span className="hz-show-md">{primaryAction}</span> : null}

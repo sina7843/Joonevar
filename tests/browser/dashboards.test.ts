@@ -82,7 +82,7 @@ async function as<T>(who: Who, viewport: { width: number; height: number }, run:
 test('the dashboard shows this account’s own payments and links to the receipts', async () => {
   await as('user', MOBILE, async (page) => {
     await page.goto(BASE_URL + '/dashboard', { waitUntil: 'load' });
-    await expectText(page, 'پرداخت‌ها و رسیدها');
+    await expectText(page, 'پرداخت‌ها');
     assert.ok((await page.locator('a[href="/payments"]').count()) > 0, 'the dashboard links to the payment list');
     await page.screenshot({ path: path.join(SHOTS, 'dashboard-mobile.png'), fullPage: true });
   });
@@ -92,7 +92,7 @@ test('the payments page answers for this account and refuses an id that is not i
   await as('user', DESKTOP, async (page) => {
     const response = await page.goto(BASE_URL + '/payments', { waitUntil: 'load' });
     assert.equal(response?.status(), 200);
-    await expectText(page, 'پرداخت‌ها و رسیدها');
+    await expectText(page, 'پرداخت‌ها');
     // Nothing on this page prints a tariff from the settings catalogue; the only
     // figures are the ones frozen on a real payment.
     const body = await page.locator('body').innerText();

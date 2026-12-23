@@ -8,7 +8,7 @@ import { EmptyState } from '../../../src/ui/states.tsx';
 import { ActionOwner, StatusBadge } from '../../../src/ui/status.tsx';
 import { RecordList, type RawSearch } from '../../../src/ui/record-list.tsx';
 import { familyOfRow } from '../../../src/ui/record-list-model.ts';
-import { permitOwner } from './owner.ts';
+import { permitOwner } from '../../../src/mating/owner.ts';
 import { db } from '../../../src/db/client.ts';
 import { permitEntry } from '../../../src/mating/permits.ts';
 import { PageHeader } from '../../../src/ui/section-header.tsx';

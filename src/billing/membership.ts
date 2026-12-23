@@ -153,6 +153,7 @@ export interface MembershipStanding {
   readonly daysLeft: number | null;
   readonly inGrace: boolean;
   readonly membershipNo: string | null;
+  readonly activatedAt: Date | null;
   readonly numberStatus: 'PENDING' | 'ISSUED';
   readonly statusReasonFa: string | null;
   readonly canApply: boolean;
@@ -193,6 +194,7 @@ export async function membershipStanding(database: Database, accountId: string, 
     daysLeft: period?.endsAt ? daysLeft(period.endsAt, now) : null,
     inGrace: standingOfPeriod === 'GRACE',
     membershipNo: row?.membershipNo ?? null,
+    activatedAt: row?.activatedAt ?? null,
     numberStatus: (row?.numberStatus ?? 'PENDING') as 'PENDING' | 'ISSUED',
     statusReasonFa: row?.statusReasonFa ?? null,
     canApply: application === null && APPLICABLE_MEMBERSHIP_STATUSES.includes(status) && !lifetime,

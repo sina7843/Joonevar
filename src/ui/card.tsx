@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { ButtonLink } from './button.tsx';
 import { ActionOwner, Identifier, StatusBadge, type ActionOwnerKind, type StatusTone } from './status.tsx';
 import type { LockDetail } from '../domain/errors.ts';
+import { countdownText } from '../domain/countdown.ts';
 import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
 
@@ -60,6 +61,8 @@ export function CardFooter({ children, className = '' }: { children: ReactNode; 
  * A status-dictionary key, or — only for a value the dictionary has no key for
  * (GAPS #4) — an explicit tone and label.
  */
+const UPDATED_FA = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran', day: 'numeric', month: 'long', year: 'numeric' });
+
 export type CardStatus = string | { tone: StatusTone; label: string };
 
 function CardStatusBadge({ status }: { status: CardStatus }) {
@@ -144,44 +147,75 @@ export function AnimalCard({
 }
 
 /**
- * Active request — DS *RequestCard* (`.hz-request`): title, case code, animal,
- * status, the owner of the next action, a deadline when one exists, and a
- * «پیگیری» link back to the same case and step (§8).
+ * Active request — DS *RequestCard* (`.hz-request`): title, case code, subject,
+ * deadline or last change, status, the reviewer's note while a correction is
+ * asked for, the owner of the next action (with the amount to pay), and a
+ * «پیگیری» link back to the same case (§8). A passed deadline is its own line;
+ * the status stays what the dictionary says (CMPB-120).
  */
 export function RequestCard({
   title,
   requestCode,
-  animalName,
+  subject,
   status,
+  badge,
   owner,
-  deadlineFa,
+  deadline,
+  updatedAt,
+  note,
+  amountToman,
   resumeHref,
 }: {
   title: string;
-  requestCode: string;
-  animalName: string;
-  status: CardStatus;
+  requestCode?: string | null;
+  /** «حیوان: تارا» or «رعد × لونا». */
+  subject: string;
+  status?: CardStatus;
+  /** A ready badge, where the dictionary has no key for the status. */
+  badge?: ReactNode;
   owner: ActionOwnerKind;
-  deadlineFa?: string;
+  deadline?: Date | null;
+  updatedAt?: Date;
+  note?: string | null;
+  amountToman?: bigint | null;
   resumeHref: string;
 }) {
+  const left = deadline ? countdownText(deadline) : null;
   return (
     <article className="hz-request">
       <div className="hz-request__head">
         <div className="min-w-0">
-          <div className="hz-request__title">{title}</div>
+          <h3 className="hz-request__title">{title}</h3>
           <div className="hz-request__meta">
-            <bdi className="hz-id" dir="ltr" data-testid="identifier">
-              {requestCode}
-            </bdi>
-            <span>حیوان: {animalName}</span>
+            {requestCode ? (
+              <bdi className="hz-id" dir="ltr" data-testid="identifier">
+                {requestCode}
+              </bdi>
+            ) : null}
+            <span>{subject}</span>
+            {left ? (
+              left.tone === 'over' ? (
+                <span className="hz-age hz-age--overdue">
+                  <Icon name="warning" size="xs" />
+                  {left.date.replace('مهلت ', 'مهلت: ') + '، ' + left.value}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-2xs">
+                  <Icon name="calendarBlank" size="xs" />
+                  {'مهلت: ' + left.date + '، ' + left.value}
+                </span>
+              )
+            ) : updatedAt ? (
+              <span>{'به‌روزرسانی: ' + UPDATED_FA.format(updatedAt)}</span>
+            ) : null}
           </div>
         </div>
-        <CardStatusBadge status={status} />
+        {badge ?? (status ? <CardStatusBadge status={status} /> : null)}
       </div>
+      {note ? <p className="hz-request__note">{note}</p> : null}
       <div className="hz-request__foot">
-        <ActionOwner owner={owner} extra={deadlineFa ? 'مهلت مراجعه تا ' + deadlineFa : undefined} />
-        <ButtonLink tone="secondary" href={resumeHref}>
+        <ActionOwner owner={owner} extra={amountToman ? 'مبلغ: ' + amountToman.toLocaleString('fa-IR') + ' تومان' : undefined} />
+        <ButtonLink tone="secondary" href={resumeHref} aria-label={'پیگیری ' + title + '، ' + (requestCode ? 'کد ' + requestCode : subject)}>
           پیگیری
           <Icon name="arrowRight" size="sm" mirror />
         </ButtonLink>

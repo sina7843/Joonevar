@@ -146,10 +146,10 @@ export function PatternGallery() {
         <RequestCard
           title="کاشت یا تأیید میکروچیپ"
           requestCode="REQ-000123"
-          animalName="نمونه ساختگی — حیوان آزمایشی"
+          subject="حیوان: نمونه ساختگی — حیوان آزمایشی"
           status="UNDER_REVIEW"
           owner="VET"
-          deadlineFa="۲۶ شهریور ۱۴۰۵"
+          updatedAt={new Date('2026-09-17T08:00:00Z')}
           resumeHref="/dev/patterns"
         />
       </section>
