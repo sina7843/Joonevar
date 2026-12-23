@@ -40,6 +40,8 @@ import {
   ProposeTermsForm,
 } from '../../../../../src/finder/request-forms.tsx';
 import { ActionOwner } from '../../../../../src/ui/status.tsx';
+import { ClosedComposer } from '../../../../../src/ui/conversation.tsx';
+import { Disclosure } from '../../../../../src/ui/accordion.tsx';
 import { PageHeader, SectionHeader } from '../../../../../src/ui/section-header.tsx';
 import { KeyValueList } from '../../../../../src/ui/key-value.tsx';
 import { CaseHistory } from '../../../../../src/ui/desk.tsx';
@@ -193,8 +195,7 @@ export default async function FinderRequestPage({ params }: { params: Promise<{ 
             {contract.content.financialDetailsFa ? <p className="mt-sm text-body-sm">{'جزئیات مالی: ' + contract.content.financialDetailsFa}</p> : null}
             {contract.contract.status === 'DRAFTING' ? (
               <>
-                <details className="mt-md">
-                  <summary className="cursor-pointer text-label-sm text-text-brand">ویرایش (نسخه تازه می‌سازد)</summary>
+                <Disclosure className="mt-md" title="ویرایش (نسخه تازه می‌سازد)">
                   <EditContractForm
                     requestId={id}
                     contractId={contract.contract.id}
@@ -205,7 +206,7 @@ export default async function FinderRequestPage({ params }: { params: Promise<{ 
                       return { key: o.key, titleFa: o.titleFa, bodyFa: o.bodyFa, chosen: Boolean(chosen), fillFa: chosen?.fillFa ?? null };
                     })}
                   />
-                </details>
+                </Disclosure>
                 {!contract.approvedByMe ? (
                   <ConfirmContractForm requestId={id} contractId={contract.contract.id} number={contract.current.number} contentHash={contract.current.contentHash} />
                 ) : null}
@@ -333,7 +334,7 @@ export default async function FinderRequestPage({ params }: { params: Promise<{ 
                 </li>
               ))}
             </ul>
-            {CHAT_STATUSES.includes(status) ? <MessageForm requestId={id} /> : null}
+            {CHAT_STATUSES.includes(status) ? <MessageForm requestId={id} /> : <ClosedComposer>درخواست پایان یافته است؛ پیام‌ها همین‌جا می‌مانند.</ClosedComposer>}
             {!chat.iBlocked ? (
               <div className="mt-sm">
                 <CommandForm action="block" requestId={id} version={request.version} label="بستن پیام‌های طرف مقابل" tone="ghost" testId="finder-block" />
@@ -364,14 +365,12 @@ export default async function FinderRequestPage({ params }: { params: Promise<{ 
             گزارش را مدیریت بررسی می‌کند و مدرک شما خصوصی می‌ماند. با مسدودکردن، درخواست‌های باز میان شما بسته می‌شود و
             دیگر پروفایل‌ها و پیام‌های یکدیگر را نمی‌بینید؛ به طرف مقابل گفته نمی‌شود چه کسی مسدود کرده است.
           </p>
-          <details className="mt-sm">
-            <summary className="cursor-pointer text-label-sm">گزارش این درخواست</summary>
+          <Disclosure title="گزارش این درخواست">
             <FinderReportForm target="REQUEST" id={id} testId="finder-report-request" />
-          </details>
-          <details className="mt-sm">
-            <summary className="cursor-pointer text-label-sm">گزارش کاربر مقابل</summary>
+          </Disclosure>
+          <Disclosure title="گزارش کاربر مقابل">
             <FinderReportForm target="ACCOUNT" id={id} testId="finder-report-account" />
-          </details>
+          </Disclosure>
           <div className="mt-md">
             <BlockPersonForm requestId={id} />
           </div>
@@ -412,10 +411,9 @@ export default async function FinderRequestPage({ params }: { params: Promise<{ 
             ) : null}
             {can('START_CONTRACT') ? <CommandForm action="start-contract" requestId={id} version={request.version} label="تنظیم قرارداد" tone="primary" testId="finder-start-contract" /> : null}
             {can('PROPOSE_TERMS') ? (
-              <details>
-                <summary className="cursor-pointer text-label-sm text-text-brand">پیشنهاد شرایط تازه</summary>
+              <Disclosure title="پیشنهاد شرایط تازه">
                 <ProposeTermsForm requestId={id} version={request.version} defaults={defaults} />
-              </details>
+              </Disclosure>
             ) : null}
             {can('CANCEL') && status !== 'CONTRACT_DRAFTING' ? <CommandForm action="cancel" requestId={id} version={request.version} label="لغو درخواست" reason tone="ghost" testId="finder-cancel" /> : null}
             {can('MARK_NOT_COMPLETED') ? <CommandForm action="not-completed" requestId={id} version={request.version} label="جفت‌گیری انجام نشد" reason tone="ghost" testId="finder-not-completed" /> : null}

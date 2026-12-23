@@ -7,7 +7,7 @@ import { ageInDays } from './queue.tsx';
 import type { IconName } from './icon-paths.ts';
 import { SectionHeader } from './section-header.tsx';
 import { DocumentPreview } from './document-preview.tsx';
-import { ActionOwner, StatusBadge, type ActionOwnerKind, type StatusTone } from './status.tsx';
+import { ActionOwner, OwnerInline, StatusBadge, type ActionOwnerKind, type StatusTone } from './status.tsx';
 
 /**
  * DS *DecisionDesk* (P10), *StatTile* and *DocumentPreview*
@@ -421,15 +421,6 @@ export function whenFa(value: Date | null | undefined, withTime = true): string 
   return (withTime ? FA_WHEN : FA_DAY).format(value);
 }
 
-export const OWNER_FA: Record<ActionOwnerKind, string> = {
-  USER: 'متقاضی',
-  VET: 'دامپزشک معتمد',
-  ASSOCIATION: 'انجمن',
-  GENETICS_CENTRE: 'مرکز ژنتیک',
-  COUNTERPARTY: 'طرف مقابل',
-  SYSTEM: 'همزیست',
-};
-
 /** Which CaseQueue columns a list shows: only facts some row has (P09). */
 interface CaseCols {
   readonly age: boolean;
@@ -529,13 +520,7 @@ export function CaseItem({
       {cols.status ? <td data-label="وضعیت">{status ? <DeskStatusBadge status={status} size="sm" /> : '—'}</td> : null}
       {cols.owner ? (
         <td data-label="اقدام بعدی با">
-          {owner ? (
-            <span className={['hz-owner', 'hz-owner--inline', ownerIsUs && owner !== 'USER' && owner !== 'COUNTERPARTY' ? 'hz-owner--you' : ''].join(' ').trim()}>
-              <span className="hz-owner__who">{ownerLabel ?? OWNER_FA[owner]}</span>
-            </span>
-          ) : (
-            '—'
-          )}
+          <OwnerInline owner={owner} you={ownerIsUs === true && owner !== 'USER' && owner !== 'COUNTERPARTY'} label={ownerLabel} />
         </td>
       ) : null}
       {cols.action ? (

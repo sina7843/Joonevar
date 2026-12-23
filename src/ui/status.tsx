@@ -129,3 +129,17 @@ export function TrustedMark() {
     </span>
   );
 }
+
+/**
+ * ActionOwner inside a table cell; «—» when nobody has a move. `you` marks the
+ * viewer's own side, which keeps its role name in operations (K13, K19); a
+ * member seen by an operator is «متقاضی», never «شما».
+ */
+export function OwnerInline({ owner, you = owner === 'USER', label }: { owner: ActionOwnerKind | null | undefined; you?: boolean; label?: string }) {
+  if (!owner) return <>—</>;
+  return (
+    <span className={you ? 'hz-owner hz-owner--inline hz-owner--you' : 'hz-owner hz-owner--inline'}>
+      <span className="hz-owner__who">{label ?? (owner === 'USER' && !you ? 'متقاضی' : OWNER_FA[owner])}</span>
+    </span>
+  );
+}

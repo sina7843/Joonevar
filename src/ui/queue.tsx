@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon } from './icon.tsx';
 import { CaseAge } from './case-age.tsx';
-import { StatusBadge, type ActionOwnerKind, type StatusTone } from './status.tsx';
+import { OwnerInline, StatusBadge, type ActionOwnerKind, type StatusTone } from './status.tsx';
 import { statusOf } from './status-dictionary.ts';
 
 /** A queue/desk status: a status-dictionary key (preferred) or a legacy tone + label pair. */
@@ -45,15 +45,6 @@ export interface QueueRow {
   readonly testId?: string;
   readonly extra?: ReactNode;
 }
-
-const OWNER_FA: Record<ActionOwnerKind, string> = {
-  USER: 'متقاضی',
-  VET: 'دامپزشک معتمد',
-  ASSOCIATION: 'انجمن',
-  GENETICS_CENTRE: 'مرکز ژنتیک',
-  COUNTERPARTY: 'طرف مقابل',
-  SYSTEM: 'همزیست',
-};
 
 export function CaseQueue({
   label,
@@ -142,13 +133,7 @@ export function CaseQueue({
               ) : null}
               {showOwner ? (
                 <td data-label="اقدام بعدی با">
-                  {row.owner ? (
-                    <span className={['hz-owner', 'hz-owner--inline', row.ownerIsUs ? 'hz-owner--you' : ''].join(' ').trim()}>
-                      <span className="hz-owner__who">{OWNER_FA[row.owner]}</span>
-                    </span>
-                  ) : (
-                    '—'
-                  )}
+                  <OwnerInline owner={row.owner} you={row.ownerIsUs === true} />
                 </td>
               ) : null}
               {extraLabel ? <td data-label={extraLabel}>{row.extra ?? '—'}</td> : null}

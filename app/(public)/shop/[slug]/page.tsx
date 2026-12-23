@@ -29,6 +29,7 @@ import { questionsOfProduct } from '../../../../src/commerce/questions.ts';
 import { isSaved, recordView } from '../../../../src/commerce/saved.ts';
 import { AskQuestionForm, SaveForm } from '../../../../src/commerce/trust-forms.tsx';
 import { askQuestionAction, toggleSavedAction } from '../../../account/orders/trust-actions.ts';
+import { AccordionItem } from '../../../../src/ui/accordion.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -224,22 +225,16 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
             {/* DS Accordion `--boxed` (K7): description and specifications, both open. */}
             <div className="hz-accordion hz-accordion--boxed">
               {product.descriptionFa ? (
-                <details className="hz-accordion__item" open>
-                  <summary className="hz-accordion__trigger">
-                    <span className="hz-accordion__title">توضیحات</span>
-                  </summary>
-                  <div className="hz-accordion__panel">
+                <AccordionItem title="توضیحات" open>
+                  <div>
                     <p className="hz-body m-0" data-testid="product-description">
                       {product.descriptionFa}
                     </p>
                   </div>
-                </details>
+                </AccordionItem>
               ) : null}
-              <details className="hz-accordion__item" open>
-                <summary className="hz-accordion__trigger">
-                  <span className="hz-accordion__title">مشخصات</span>
-                </summary>
-                <div className="hz-accordion__panel space-y-xs">
+              <AccordionItem title="مشخصات" open>
+                  <div className="space-y-xs">
                   {Object.keys(product.specifications).length === 0 ? (
                     <p className="hz-caption">مشخصه‌ای ثبت نشده است.</p>
                   ) : (
@@ -256,7 +251,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
                     مناسب برای: {product.speciesCodes.join('، ') || 'اعلام نشده'}
                   </p>
                 </div>
-              </details>
+              </AccordionItem>
             </div>
           </section>
 

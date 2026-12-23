@@ -22,6 +22,7 @@ import { requestReturnAction } from '../finance-actions.ts';
 import { RETURN_RULE_FA, type ReturnRule } from '../../../../src/commerce/fulfilment-model.ts';
 import { CaseHistory, whenFa } from '../../../../src/ui/desk.tsx';
 import { historyFromAudit, memberSteps } from '../../../assoc/audit-history.ts';
+import { Disclosure } from '../../../../src/ui/accordion.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -265,9 +266,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </div>
 
               {part.subOrder.status === 'DELIVERED' ? (
-                <details className="hz-accordion__item" data-testid={'return-open-' + part.subOrder.id}>
-                  <summary className="hz-link hz-link--standalone cursor-pointer">مرجوع کردن کالا</summary>
-                  <div className="mt-sm">
+                <Disclosure title="مرجوع کردن کالا" testId={'return-open-' + part.subOrder.id}>
                     <ReturnRequestForm
                       action={requestReturnAction}
                       subOrderId={part.subOrder.id}
@@ -283,12 +282,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                             : null,
                       }))}
                     />
-                  </div>
-                </details>
+                </Disclosure>
               ) : null}
 
-              <details className="hz-accordion__item">
-                <summary className="hz-link hz-link--standalone cursor-pointer text-text-secondary">سابقه این زیرسفارش</summary>
+              <Disclosure title="سابقه این زیرسفارش">
                 <div className="mt-md" data-testid={'suborder-history-' + part.subOrder.id}>
                   <CaseHistory
                     label="سابقه این زیرسفارش"
@@ -301,7 +298,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                     }))}
                   />
                 </div>
-              </details>
+              </Disclosure>
             </article>
           ))}
           </div>

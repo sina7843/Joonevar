@@ -4,7 +4,6 @@ import { Pagination } from './pagination.tsx';
 import { hrefWith, param } from './queue-head.tsx';
 import { FAMILY_FA, recordView } from './record-list-model.ts';
 import type { StatusFamily } from './status-dictionary.ts';
-import { OWNER_FA, type ActionOwnerKind } from './status.tsx';
 
 export type RawSearch = Readonly<Record<string, string | string[] | undefined>>;
 
@@ -72,12 +71,4 @@ export function RecordList<T>({
   );
 }
 
-/** «اقدام بعدی با» inside a table cell; «—» when nobody has a move. */
-export function OwnerCell({ owner, label }: { owner: ActionOwnerKind | null; label?: string }) {
-  if (owner === null) return <>—</>;
-  return (
-    <span className={owner === 'USER' ? 'hz-owner hz-owner--inline hz-owner--you' : 'hz-owner hz-owner--inline'}>
-      <span className="hz-owner__who">{label ?? OWNER_FA[owner]}</span>
-    </span>
-  );
-}
+export { OwnerInline as OwnerCell } from './status.tsx';

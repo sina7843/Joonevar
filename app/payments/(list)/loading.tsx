@@ -6,7 +6,7 @@ export default function PaymentsLoading() {
   return (
     <div className="space-y-lg">
       <PageHeaderSkeleton />
-      <LoadingState rows={4} label="در حال بارگذاری پرداخت‌ها" />
+      <LoadingState variant="table" rows={4} label="در حال بارگذاری پرداخت‌ها" />
     </div>
   );
 }

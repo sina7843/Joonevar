@@ -1,15 +1,15 @@
 import Link from 'next/link';
-import { guardRoute } from '../../src/authz/guard.ts';
-import { AccessDenied } from '../../src/ui/access-denied.tsx';
-import { PublicShell } from '../../src/ui/shell.tsx';
-import { EmptyState } from '../../src/ui/states.tsx';
-import { PageHeader } from '../../src/ui/section-header.tsx';
-import { Pagination } from '../../src/ui/pagination.tsx';
-import { param } from '../../src/ui/queue-head.tsx';
-import type { RawSearch } from '../../src/ui/record-list.tsx';
-import { db } from '../../src/db/client.ts';
-import { listForActor, unreadCount } from '../../src/notifications/service.ts';
-import { formatCivilDateFa, todayCivil } from '../../src/domain/calendar.ts';
+import { guardRoute } from '../../../src/authz/guard.ts';
+import { AccessDenied } from '../../../src/ui/access-denied.tsx';
+import { PublicShell } from '../../../src/ui/shell.tsx';
+import { EmptyState } from '../../../src/ui/states.tsx';
+import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { Pagination } from '../../../src/ui/pagination.tsx';
+import { param } from '../../../src/ui/queue-head.tsx';
+import type { RawSearch } from '../../../src/ui/record-list.tsx';
+import { db } from '../../../src/db/client.ts';
+import { listForActor, unreadCount } from '../../../src/notifications/service.ts';
+import { formatCivilDateFa, todayCivil } from '../../../src/domain/calendar.ts';
 
 export const dynamic = 'force-dynamic';
 

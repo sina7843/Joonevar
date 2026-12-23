@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Avatar, initialsOf } from './avatar.tsx';
 import { StatusBadge } from './status.tsx';
+import { Icon } from './icon.tsx';
 
 /**
  * DS *Messaging* (P12): ConversationList and OfferCard. Server components; the
@@ -153,5 +154,30 @@ export function OfferCard({
       {note}
       {actions ? <div className="hz-offer__actions">{actions}</div> : null}
     </article>
+  );
+}
+
+/** DS *MessageComposer* «closed»: the reason first, then the same row with every control disabled (KUSR-040, CMPB-114). */
+export function ClosedComposer({ children }: { children: ReactNode }) {
+  return (
+    <div className="hz-composer mt-md" role="group" aria-label="نوشتن پیام">
+      <p className="hz-composer__closed" data-testid="composer-closed">
+        <Icon name="lockSimple" size="sm" />
+        <span>
+          <b>این گفتگو بسته شده است.</b> {children}
+        </span>
+      </p>
+      <div className="hz-composer__row">
+        <button type="button" className="hz-icon-btn" disabled aria-label="پیوست تصویر یا سند">
+          <Icon name="paperclip" size="md" />
+        </button>
+        <div className="hz-composer__field">
+          <textarea className="hz-composer__input" rows={1} disabled placeholder="ارسال پیام ممکن نیست" aria-label="پیام" />
+        </div>
+        <button type="button" className="hz-composer__send" disabled aria-label="ارسال پیام">
+          <Icon name="paperPlaneRight" size="md" mirror />
+        </button>
+      </div>
+    </div>
   );
 }

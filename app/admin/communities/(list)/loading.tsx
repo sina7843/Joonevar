@@ -6,7 +6,7 @@ export default function AdminCommunitiesLoading() {
   return (
     <div className="space-y-lg">
       <PageHeaderSkeleton />
-      <LoadingState rows={4} label="در حال بارگذاری انجمن‌ها و کلاب‌ها" />
+      <LoadingState variant="table" rows={4} label="در حال بارگذاری انجمن‌ها و کلاب‌ها" />
     </div>
   );
 }

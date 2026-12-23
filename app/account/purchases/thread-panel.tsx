@@ -7,6 +7,7 @@ import { ActionOwner, type ActionOwnerKind } from '../../../src/ui/status.tsx';
 import { CONTACT_BLOCKED_FA, canRespondToOffer, type OfferParty } from '../../../src/marketplace/inquiry-model.ts';
 import type { ThreadView } from '../../../src/marketplace/inquiries.ts';
 import { MessageForm } from './forms.tsx';
+import { ClosedComposer } from '../../../src/ui/conversation.tsx';
 
 const dayFa = (value: Date) => new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(value);
 const timeFa = (value: Date) => new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
@@ -175,26 +176,7 @@ export function ThreadPanel({
         {thread.writable ? (
           <MessageForm inquiryId={inquiry.id} />
         ) : (
-          // DS MessageComposer «closed»: the reason first, then the same row with every control disabled (KUSR-040).
-          <div className="hz-composer" aria-label="نوشتن پیام">
-            <p className="hz-composer__closed" data-testid="composer-closed">
-              <Icon name="lockSimple" size="sm" />
-              <span>
-                <b>این گفتگو بسته شده است.</b> آنچه گفته شده در همین صفحه می‌ماند.
-              </span>
-            </p>
-            <div className="hz-composer__row">
-              <button type="button" className="hz-icon-btn" disabled aria-label="پیوست تصویر یا سند">
-                <Icon name="paperclip" size="md" />
-              </button>
-              <div className="hz-composer__field">
-                <textarea className="hz-composer__input" rows={1} disabled placeholder="ارسال پیام ممکن نیست" aria-label="پیام" />
-              </div>
-              <button type="button" className="hz-composer__send" disabled aria-label="ارسال پیام">
-                <Icon name="paperPlaneRight" size="md" mirror />
-              </button>
-            </div>
-          </div>
+          <ClosedComposer>آنچه گفته شده در همین صفحه می‌ماند.</ClosedComposer>
         )}
       </div>
     </section>

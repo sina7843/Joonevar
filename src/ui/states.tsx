@@ -12,7 +12,31 @@ import { ActionOwner, type ActionOwnerKind } from './status.tsx';
  * names the owner of the next action.
  */
 
-export function LoadingState({ rows = 3, label = 'در حال بارگذاری' }: { rows?: number; label?: string }) {
+/** Skeleton in the shape of what it stands for: a card list, or the rows of a DataTable / CaseQueue (CMPB-081). */
+export function LoadingState({ rows = 3, label = 'در حال بارگذاری', variant = 'cards' }: { rows?: number; label?: string; variant?: 'cards' | 'table' }) {
+  if (variant === 'table') {
+    return (
+      <div role="status" aria-busy="true" aria-label={label} className="hz-table-wrap">
+        <table className="hz-table hz-table--stack" aria-hidden="true">
+          <tbody>
+            {Array.from({ length: rows }).map((_, index) => (
+              <tr key={index}>
+                <td className="hz-table__lead w-1/2">
+                  <span className="hz-skeleton hz-skeleton--title" />
+                </td>
+                <td>
+                  <span className="hz-skeleton hz-skeleton--pill" />
+                </td>
+                <td className="w-1/4">
+                  <span className="hz-skeleton hz-skeleton--text" />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
   return (
     <div role="status" aria-busy="true" aria-label={label} className="space-y-md">
       {Array.from({ length: rows }).map((_, index) => (

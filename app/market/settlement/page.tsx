@@ -19,6 +19,7 @@ import { BatchMoveForm, LedgerEntryForm, OpenBatchForm } from '../../../src/comm
 import { ledgerEntryAction, moveBatchAction, openBatchAction } from '../../account/orders/finance-actions.ts';
 import { QueueFrame } from '../../../src/ui/queue-head.tsx';
 import { readQueueQuery, sliceQueue } from '../../../src/domain/queue-query.ts';
+import { Disclosure } from '../../../src/ui/accordion.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -160,12 +161,9 @@ export default async function SettlementPage({ searchParams }: { searchParams: P
                         </div>
                       )}
 
-                      <details>
-                        <summary className="hz-link hz-link--standalone cursor-pointer">ثبت دستی در دفتر این فروشگاه</summary>
-                        <div className="mt-sm">
-                          <LedgerEntryForm action={ledgerEntryAction} sellerId={row.sellerId} />
-                        </div>
-                      </details>
+                      <Disclosure title="ثبت دستی در دفتر این فروشگاه">
+                        <LedgerEntryForm action={ledgerEntryAction} sellerId={row.sellerId} />
+                      </Disclosure>
                     </Panel>
                   </CaseDrawer>
                 </CaseItem>

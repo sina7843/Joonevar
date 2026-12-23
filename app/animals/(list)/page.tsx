@@ -1,17 +1,17 @@
 import Link from 'next/link';
-import { guardRoute } from '../../src/authz/guard.ts';
-import { AccessDenied } from '../../src/ui/access-denied.tsx';
-import { PublicShell } from '../../src/ui/shell.tsx';
-import { EmptyState } from '../../src/ui/states.tsx';
-import { ButtonLink, StickyActionBar } from '../../src/ui/button.tsx';
-import { PageHeader } from '../../src/ui/section-header.tsx';
-import { Identifier, StatusBadge } from '../../src/ui/status.tsx';
-import { RecordList, type RawSearch } from '../../src/ui/record-list.tsx';
-import { familyOfRow } from '../../src/ui/record-list-model.ts';
-import { RecordImage } from '../../src/ui/record-image.tsx';
-import { db } from '../../src/db/client.ts';
-import { listAnimals } from '../../src/animals/service.ts';
-import { referenceBreeds } from '../../src/db/schema/core.ts';
+import { guardRoute } from '../../../src/authz/guard.ts';
+import { AccessDenied } from '../../../src/ui/access-denied.tsx';
+import { PublicShell } from '../../../src/ui/shell.tsx';
+import { EmptyState } from '../../../src/ui/states.tsx';
+import { ButtonLink, StickyActionBar } from '../../../src/ui/button.tsx';
+import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { Identifier, StatusBadge } from '../../../src/ui/status.tsx';
+import { RecordList, type RawSearch } from '../../../src/ui/record-list.tsx';
+import { familyOfRow } from '../../../src/ui/record-list-model.ts';
+import { RecordImage } from '../../../src/ui/record-image.tsx';
+import { db } from '../../../src/db/client.ts';
+import { listAnimals } from '../../../src/animals/service.ts';
+import { referenceBreeds } from '../../../src/db/schema/core.ts';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { DataTable, type DataColumn } from './data-table.tsx';
-import { DeskStatusBadge, OWNER_FA, type DeskStatus } from './desk.tsx';
+import { DeskStatusBadge, type DeskStatus } from './desk.tsx';
 import { Icon } from './icon.tsx';
-import type { ActionOwnerKind } from './status.tsx';
+import { OwnerInline, type ActionOwnerKind } from './status.tsx';
 
 /** One P09 case: the same facts a `CaseItem` card carries, as a table row. */
 export interface CaseRow {
@@ -109,18 +109,7 @@ export function CaseTable({
     all.push({
       key: 'owner',
       header: 'اقدام بعدی با',
-      cell: (row) =>
-        row.owner ? (
-          <span
-            className={['hz-owner', 'hz-owner--inline', row.ownerIsUs && row.owner !== 'USER' && row.owner !== 'COUNTERPARTY' ? 'hz-owner--you' : '']
-              .join(' ')
-              .trim()}
-          >
-            <span className="hz-owner__who">{row.ownerLabel ?? OWNER_FA[row.owner]}</span>
-          </span>
-        ) : (
-          '—'
-        ),
+      cell: (row) => <OwnerInline owner={row.owner} you={row.ownerIsUs === true && row.owner !== 'USER' && row.owner !== 'COUNTERPARTY'} label={row.ownerLabel} />,
     });
   if (has((row) => row.action)) all.push({ key: 'action', header: 'اقدام', cell: (row) => row.action ?? null });
 

@@ -6,7 +6,7 @@ export default function CommissionLoading() {
   return (
     <div className="space-y-lg">
       <PageHeaderSkeleton />
-      <LoadingState rows={4} label="در حال بارگذاری قاعده‌های کارمزد" />
+      <LoadingState variant="table" rows={4} label="در حال بارگذاری قاعده‌های کارمزد" />
     </div>
   );
 }

@@ -6,7 +6,7 @@ export default function AdminAuditLoading() {
   return (
     <div className="space-y-lg">
       <PageHeaderSkeleton />
-      <LoadingState rows={4} label="در حال بارگذاری تاریخچه" />
+      <LoadingState variant="table" rows={4} label="در حال بارگذاری تاریخچه" />
     </div>
   );
 }

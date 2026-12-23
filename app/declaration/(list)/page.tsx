@@ -1,22 +1,22 @@
 import Link from 'next/link';
-import { guardRoute } from '../../src/authz/guard.ts';
-import { AccessDenied } from '../../src/ui/access-denied.tsx';
-import { PublicShell } from '../../src/ui/shell.tsx';
-import { Card, LockedServiceCard } from '../../src/ui/card.tsx';
-import { ButtonLink } from '../../src/ui/button.tsx';
-import { EmptyState } from '../../src/ui/states.tsx';
-import { ActionOwner, StatusBadge } from '../../src/ui/status.tsx';
-import { RecordList, type RawSearch } from '../../src/ui/record-list.tsx';
-import { familyOfRow } from '../../src/ui/record-list-model.ts';
-import { db } from '../../src/db/client.ts';
-import { eligibilityFor } from '../../src/domain/eligibility/service.ts';
+import { guardRoute } from '../../../src/authz/guard.ts';
+import { AccessDenied } from '../../../src/ui/access-denied.tsx';
+import { PublicShell } from '../../../src/ui/shell.tsx';
+import { Card, LockedServiceCard } from '../../../src/ui/card.tsx';
+import { ButtonLink } from '../../../src/ui/button.tsx';
+import { EmptyState } from '../../../src/ui/states.tsx';
+import { ActionOwner, StatusBadge } from '../../../src/ui/status.tsx';
+import { RecordList, type RawSearch } from '../../../src/ui/record-list.tsx';
+import { familyOfRow } from '../../../src/ui/record-list-model.ts';
+import { db } from '../../../src/db/client.ts';
+import { eligibilityFor } from '../../../src/domain/eligibility/service.ts';
 import {
   declarationsOfActor,
   NO_OFFICIAL_EFFECT_NOTE_FA,
   SCOPE_NOTE_FA,
-} from '../../src/mating/declaration.ts';
-import { PageHeader } from '../../src/ui/section-header.tsx';
-import { SectionHeader } from '../../src/ui/section-header.tsx';
+} from '../../../src/mating/declaration.ts';
+import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 

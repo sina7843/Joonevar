@@ -6,7 +6,7 @@ export default function AdminCentresLoading() {
   return (
     <div className="space-y-lg">
       <PageHeaderSkeleton />
-      <LoadingState rows={4} label="در حال بارگذاری مراکز" />
+      <LoadingState variant="table" rows={4} label="در حال بارگذاری مراکز" />
     </div>
   );
 }
