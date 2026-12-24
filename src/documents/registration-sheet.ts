@@ -21,6 +21,7 @@ import { conflict, notFound, validation } from '../domain/errors.ts';
 import { newPetId, newRegistrationSheetNo } from '../domain/ids.ts';
 import { isUnusable } from '../domain/microchip.ts';
 import type { Actor } from '../authz/actor.ts';
+import { chipVetNameFa } from './signers.ts';
 
 export const REGISTRATION_SHEET_FEE_KEY = 'fee.registration_sheet_toman';
 
@@ -329,6 +330,7 @@ export async function issueForBatch(tx: DbClient, batch: BatchRecord): Promise<v
         petId,
         microchipNumber: readiness.microchipNumber,
         sampleTrackingCode: readiness.sampleTrackingCode,
+        vetNameFa: await chipVetNameFa(tx, item.animalId),
       })
       .returning();
     if (!sheet) throw conflict('صدور برگه ثبتی انجام نشد.');

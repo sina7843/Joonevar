@@ -89,6 +89,7 @@ export default async function BreedPageView({ params }: Params) {
   const { origin } = site();
   const crumbs = [
     { name: 'خانه', path: '/' },
+    { name: 'راهنمای دامپزشکی', path: '/vet-guide' },
     { name: 'نژادهای سگ', path: '/breeds' },
     { name: breed.nameFa, path: '/breeds/' + breed.slug },
   ];

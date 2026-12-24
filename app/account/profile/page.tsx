@@ -13,7 +13,8 @@ import { accounts } from '../../../src/db/schema/core.ts';
 import { findProfile, findResidence } from '../../../src/identity/account.ts';
 import { findCase } from '../../../src/identity/kyc.ts';
 import { mapApiKey } from '../../../src/adapters/integration-settings.ts';
-import { IdentityForm, ResidenceForm } from '../profile-forms.tsx';
+import { initialsOf } from '../../../src/ui/avatar.tsx';
+import { AvatarForm, IdentityForm, ResidenceForm } from '../profile-forms.tsx';
 import { signOutAction } from '../../../src/identity/sign-out-action.ts';
 import { Button, ButtonLink } from '../../../src/ui/button.tsx';
 import { RoleSwitcher, hasRoleChoice } from '../../../src/ui/role-switcher.tsx';
@@ -98,6 +99,19 @@ export default async function ProfilePage() {
           <SectionHeader size="sm" title="نقش‌ها و محیط‌ها" />
           <div className="mt-sm">
             <RoleSwitcher activeRoles={actor.activeRoles} active={actor.context} idBase="profile" />
+          </div>
+        </Card>
+      ) : null}
+
+      {profile ? (
+        <Card>
+          <SectionHeader size="sm" title="عکس پروفایل" />
+          <div className="mt-lg">
+            <AvatarForm
+              initial={initialsOf(profile.firstName + ' ' + profile.lastName)}
+              fileId={profile.avatarFileId}
+              shared={profile.avatarShared}
+            />
           </div>
         </Card>
       ) : null}

@@ -81,6 +81,8 @@ export const pedigrees = pgTable(
     sireAnimalId: uuid('sire_animal_id'),
     damAnimalId: uuid('dam_animal_id'),
     generationAtIssue: integer('generation_at_issue').notNull(),
+    /** The vet who bound the microchip, as named on the day of issue; null on documents issued before DEC-0288. */
+    vetNameFa: text('vet_name_fa'),
     /** Set when a later corrected result exists; the document itself stays. */
     correctionNoticeFa: text('correction_notice_fa'),
     noticedAt: timestamp('noticed_at', { withTimezone: true }),

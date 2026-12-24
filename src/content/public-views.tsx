@@ -82,6 +82,7 @@ export async function ContentList({ kind, searchParams }: { kind: PublicKind; se
   const base = pathOf(kind);
   const crumbs = [
     { name: 'خانه', path: '/' },
+    { name: 'مجله', path: '/magazine' },
     { name: KIND_PLURAL_FA[kind], path: base },
   ];
   const hrefFor = (target: number, category: string | null = categorySlug) => {
@@ -295,6 +296,7 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
   const path = pathOf(kind) + '/' + item.slug;
   const crumbs = [
     { name: 'خانه', path: '/' },
+    { name: 'مجله', path: '/magazine' },
     { name: KIND_PLURAL_FA[kind], path: pathOf(kind) },
     { name: item.titleFa, path },
   ];

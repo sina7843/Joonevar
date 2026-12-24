@@ -34,6 +34,7 @@ import {
   type ShareInput,
 } from '../domain/allocation.ts';
 import type { Actor } from '../authz/actor.ts';
+import { personNameFa } from '../documents/signers.ts';
 
 export const PERMIT_FEE_KEY = 'fee.mating_permit_toman';
 
@@ -574,6 +575,7 @@ export async function reviewPermit(
         // Issued exactly once: an already numbered permit keeps its number.
         permitNo: input.decision === 'ISSUED' ? (permit.permitNo ?? newPermitNo()) : permit.permitNo,
         issuedAt: input.decision === 'ISSUED' ? (permit.issuedAt ?? new Date()) : permit.issuedAt,
+        issuerNameFa: input.decision === 'ISSUED' ? (permit.issuerNameFa ?? (await personNameFa(tx, actor.accountId))) : permit.issuerNameFa,
         version: permit.version + 1,
         updatedAt: new Date(),
       })

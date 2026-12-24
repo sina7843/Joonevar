@@ -203,13 +203,20 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
               </div>
             </section>
 
-            <article className="hz-card hz-seller" aria-labelledby="listing-seller" data-testid="listing-seller">
+            <article className="hz-card hz-seller relative" aria-labelledby="listing-seller" data-testid="listing-seller">
               <p className="hz-caption">فروشنده</p>
               <div className="hz-entity">
                 <RecordImage variant="thumb-lg" fileId={null} altFa={null} />
                 <div className="hz-entity__body">
                   <h2 className="hz-entity__name" id="listing-seller">
-                    {listing.kennelNameFa ?? SELLER_KIND_FA[listing.sellerKind as 'OWNER' | 'KENNEL']}
+                    {listing.kennel ? (
+                      // Below 768 the whole card is the link (DS SellerCard).
+                      <Link href={listing.kennel.path} className="hz-link max-md:after:absolute max-md:after:inset-0" data-testid="listing-kennel-link">
+                        {listing.kennel.nameFa}
+                      </Link>
+                    ) : (
+                      (listing.kennelNameFa ?? SELLER_KIND_FA[listing.sellerKind as 'OWNER' | 'KENNEL'])
+                    )}
                   </h2>
                   {/* An owner's advert names only the kind and the city, never the person (KPUB-034). */}
                   <span className="hz-entity__meta">

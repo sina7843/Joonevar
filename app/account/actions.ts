@@ -11,6 +11,7 @@ import { requestOtp, OTP_MESSAGE_FA } from '../../src/identity/otp.ts';
 import {
   assertMobileAvailable,
   confirmMobileChange,
+  saveAvatar,
   saveProfile,
   saveResidence,
 } from '../../src/identity/account.ts';
@@ -52,6 +53,25 @@ export async function saveProfileAction(_previous: FormState, form: FormData): P
     });
     revalidatePath('/account/profile');
     return { ok: true, message: 'اطلاعات هویتی ذخیره شد.', tone: 'success' };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function saveAvatarAction(_previous: FormState, form: FormData): Promise<FormState> {
+  try {
+    const actor = await requireActor('/account/profile');
+    const file = form.get('avatar');
+    const chosen = file instanceof File && file.size > 0 ? file : null;
+    const remove = form.get('remove') === '1';
+    await saveAvatar(db(), env().PRIVATE_STORAGE_DIR, actor, {
+      bytes: chosen ? new Uint8Array(await chosen.arrayBuffer()) : null,
+      originalName: chosen?.name ?? null,
+      remove,
+      shared: form.get('avatarShared') === 'on',
+    });
+    revalidatePath('/', 'layout');
+    return { ok: true, message: remove ? 'عکس پروفایل حذف شد.' : 'عکس پروفایل ذخیره شد.', tone: 'success' };
   } catch (error) {
     return failure(error);
   }

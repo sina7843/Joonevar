@@ -1,3 +1,4 @@
+import { sharedAvatarOf } from '../../../../src/identity/account.ts';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
 import { OpsShell, ASSOC_NAV } from '../../../../src/ui/shell.tsx';
@@ -52,6 +53,7 @@ export default async function AssocVetTrustedCasePage({ params }: { params: Prom
     <OpsShell actor={guard.actor} title="بررسی درخواست دامپزشک معتمد" pathname="/assoc/vet-trusted" nav={ASSOC_NAV} headingInPage crumb={detail.applicantNameFa ?? undefined}>
       <DeskHead level={1}
         title={'دامپزشک معتمد · ' + (detail.applicantNameFa ?? '—')}
+        person={{ name: detail.applicantNameFa ?? '—', fileId: await sharedAvatarOf(db(), detail.case.accountId) }}
         status={{ ...keyStatus(vetCaseKey(detail.case.status)), testId: 'trusted-case-status' }}
         position={deskPosition(queueIds, detail.case.id, (caseId) => '/assoc/vet-trusted/' + caseId)}
         meta={[waiting && firstSubmittedAt ? <CaseAge since={firstSubmittedAt} /> : null, 'نسخه ' + detail.case.currentSubmissionVersion.toLocaleString('fa-IR')]}

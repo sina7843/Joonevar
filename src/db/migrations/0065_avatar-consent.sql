@@ -1,0 +1,1 @@
+ALTER TABLE "profile" ADD COLUMN "avatar_shared" boolean DEFAULT false NOT NULL;

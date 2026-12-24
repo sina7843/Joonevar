@@ -129,6 +129,13 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
           {permit.permitNo ? (
             <div className="mt-lg" data-testid="permit-no">
               <Identifier label="شماره مجوز" value={permit.permitNo} />
+              {permit.status === 'ISSUED' ? (
+                <p className="mt-sm text-body-sm">
+                  <a href={'/api/documents/mating-permit/' + permit.id + '/pdf'} className="hz-link" data-testid="download-pdf">
+                    دریافت نسخه PDF این مجوز
+                  </a>
+                </p>
+              ) : null}
             </div>
           ) : null}
           {permit.status === 'NEEDS_CORRECTION' ? (
@@ -179,9 +186,9 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
               <dd className="hz-kv__value" data-testid="permit-sire">
                 <Link href={'/animals/' + view.sire.id} className="hz-link">
                   {view.sire.name ?? 'بدون نام'}
-                </Link>
+                </Link>{' '}
                 {view.sire.pedigreeCode ? (
-                  <bdi dir="ltr" className="ms-sm hz-id text-caption">
+                  <bdi dir="ltr" className="hz-id text-caption whitespace-nowrap">
                     {view.sire.pedigreeCode}
                   </bdi>
                 ) : null}
@@ -193,9 +200,9 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
               <dd className="hz-kv__value" data-testid="permit-dam">
                 <Link href={'/animals/' + view.dam.id} className="hz-link">
                   {view.dam.name ?? 'بدون نام'}
-                </Link>
+                </Link>{' '}
                 {view.dam.pedigreeCode ? (
-                  <bdi dir="ltr" className="ms-sm hz-id text-caption">
+                  <bdi dir="ltr" className="hz-id text-caption whitespace-nowrap">
                     {view.dam.pedigreeCode}
                   </bdi>
                 ) : null}

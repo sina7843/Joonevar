@@ -15,6 +15,7 @@ import { and, eq, inArray, isNull, or } from 'drizzle-orm';
 import type { DbClient } from '../db/client.ts';
 import { storedFiles } from '../db/schema/core.ts';
 import { animals } from '../db/schema/animals.ts';
+import { profiles } from '../db/schema/identity.ts';
 import { vetProfessionalCases, vetProfessionalDocuments, vetVisitRequests } from '../db/schema/vets.ts';
 import { inquiryMessages, listingInquiries } from '../db/schema/inquiry.ts';
 import { dealDisputes, disputeEvidence } from '../db/schema/deals.ts';
@@ -129,6 +130,17 @@ export async function findFile(tx: DbClient, fileId: string): Promise<StoredFile
  * The schema is imported, not the visits service, so the file module keeps no
  * dependency on the clinical flow beyond this single question.
  */
+/** A profile photo its holder agreed to show: any signed-in person may see it, until the consent is withdrawn (DEC-0289). */
+async function holderSharesAvatar(tx: DbClient, record: StoredFileRecord): Promise<boolean> {
+  if (record.purpose !== 'ACCOUNT_AVATAR') return false;
+  const rows = await tx
+    .select({ id: profiles.accountId })
+    .from(profiles)
+    .where(and(eq(profiles.avatarFileId, record.id), eq(profiles.avatarShared, true)))
+    .limit(1);
+  return rows.length > 0;
+}
+
 async function vetMaySeeAnimalPhoto(
   tx: DbClient,
   actor: Actor,
@@ -229,6 +241,7 @@ export async function readPrivateFile(
     if (
       !(await vetMaySeeAnimalPhoto(tx, actor, record)) &&
       !(await partyMaySeeAttachment(tx, actor, record)) &&
+      !(await holderSharesAvatar(tx, record)) &&
       !(await partyMaySeeDisputeEvidence(tx, actor, record))
     ) {
       assertCanReadFile(actor, { ownerAccountId: record.ownerAccountId, purpose: record.purpose });

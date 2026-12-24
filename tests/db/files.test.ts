@@ -7,6 +7,8 @@ import { createTestAccount, createTestDb } from '../helpers/db.ts';
 import { deletePrivateFile, findFile, putPrivateFile, readPrivateFile, resolveWithinRoot } from '../../src/files/storage.ts';
 import { detectMime, MB } from '../../src/files/signature.ts';
 import { auditTrail } from '../../src/audit/service.ts';
+import { profiles } from '../../src/db/schema/identity.ts';
+import { findProfile, saveAvatar, sharedAvatarOf } from '../../src/identity/account.ts';
 import type { Actor } from '../../src/authz/actor.ts';
 import type { AccountId } from '../../src/domain/ids.ts';
 
@@ -245,6 +247,44 @@ test('an account photo is read by its holder only, whatever the other role (DEC-
       for (const context of ['USER', 'ASSOCIATION_OPERATOR', 'SUPERADMIN'] as const) {
         await assert.rejects(() => readPrivateFile(testDb.db, root, actor(otherId, context), photo.id), /Not permitted/);
       }
+    } finally {
+      await testDb.drop();
+    }
+  });
+});
+
+test('an account photo is shown to others only while its holder agrees, and carries no location (DEC-0289)', async () => {
+  const testDb = await createTestDb();
+  await withStorage(async (root) => {
+    try {
+      const ownerId = await createTestAccount(testDb.db, '09990001093');
+      const otherId = await createTestAccount(testDb.db, '09990001094');
+      await testDb.db.insert(profiles).values({ accountId: ownerId, firstName: 'نمونه', lastName: 'آزمایشی', nationalId: '0000000000', birthDate: '1990-01-01' });
+      // SOI, an APP1 segment holding «GPS!», an APP0 segment, then EOI.
+      const picture = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x06, 0x47, 0x50, 0x53, 0x21, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, 0xff, 0xd9]);
+      const owner = actor(ownerId);
+      const readAs = (id: string, fileId: string) => readPrivateFile(testDb.db, root, actor(id), fileId);
+
+      await assert.rejects(() => saveAvatar(testDb.db, root, owner, { shared: true }), /ابتدا عکسی انتخاب کنید/);
+      await saveAvatar(testDb.db, root, owner, { bytes: picture, shared: false });
+      const first = (await findProfile(testDb.db, ownerId))!.avatarFileId!;
+      assert.ok(!Buffer.from((await readAs(ownerId, first)).bytes).includes('GPS!'), 'the stored copy has no EXIF');
+      assert.equal(await sharedAvatarOf(testDb.db, ownerId), null);
+      await assert.rejects(() => readAs(otherId, first), /Not permitted/);
+
+      // Consent alone keeps the photo; withdrawing it closes the file at once.
+      await saveAvatar(testDb.db, root, owner, { shared: true });
+      assert.equal(await sharedAvatarOf(testDb.db, ownerId), first);
+      assert.equal((await readAs(otherId, first)).record.id, first);
+      await saveAvatar(testDb.db, root, owner, { shared: false });
+      await assert.rejects(() => readAs(otherId, first), /Not permitted/);
+
+      // A replacement deletes the old file; removing the photo withdraws the consent with it.
+      await saveAvatar(testDb.db, root, owner, { bytes: picture, shared: true });
+      await assert.rejects(() => findFile(testDb.db, first));
+      await saveAvatar(testDb.db, root, owner, { remove: true, shared: true });
+      const after = (await findProfile(testDb.db, ownerId))!;
+      assert.deepEqual([after.avatarFileId, after.avatarShared], [null, false]);
     } finally {
       await testDb.drop();
     }

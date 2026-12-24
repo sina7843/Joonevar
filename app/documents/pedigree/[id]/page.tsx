@@ -316,7 +316,7 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
           <div className="hz-a4__sign-slot">
             <span className="hz-a4__sign-line" />
             <span className="hz-a4__sign-role">تأیید هویت و میکروچیپ — دامپزشک معتمد</span>
-            <span className="hz-a4__sign-name">—</span>
+            <span className="hz-a4__sign-name" data-testid="signer-vet">{document.vetNameFa ?? '—'}</span>
           </div>
           <span className="hz-a4__seal">مهر انجمن</span>
         </div>

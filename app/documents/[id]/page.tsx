@@ -166,7 +166,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
             {row('کد رهگیری نمونه', <Identifier value={sheet.sampleTrackingCode} />)}
           </dl>
         </section>
-        {/* The issuance record names no signer (GAPS), so the slots stay open for the printed copy. */}
+        {/* Issuance is automatic after payment, so no operator is named; the vet is the one kept on the document (DEC-0288). */}
         <div className="hz-a4__sign max-md:grid-cols-1">
           <div className="hz-a4__sign-slot">
             <span className="hz-a4__sign-line" />
@@ -176,7 +176,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
           <div className="hz-a4__sign-slot">
             <span className="hz-a4__sign-line" />
             <span className="hz-a4__sign-role">تأیید هویت و میکروچیپ — دامپزشک معتمد</span>
-            <span className="hz-a4__sign-name">—</span>
+            <span className="hz-a4__sign-name" data-testid="signer-vet">{sheet.vetNameFa ?? '—'}</span>
           </div>
           <span className="hz-a4__seal">مهر انجمن</span>
         </div>

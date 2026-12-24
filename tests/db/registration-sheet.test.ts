@@ -423,6 +423,7 @@ test('a repeated callback and a repeated issuance produce exactly one document',
     // The sheet states what was true at issuance.
     assert.equal(sheets[0]!.microchipNumber, ready.number);
     assert.equal(sheets[0]!.sampleTrackingCode, ready.sample!.trackingCode);
+    assert.equal(sheets[0]!.vetNameFa, 'دامپزشک نمونه', 'the vet who bound the chip is kept on the document');
   });
 });
 

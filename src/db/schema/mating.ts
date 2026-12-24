@@ -68,6 +68,8 @@ export const matingPermits = pgTable(
     /** Issued once, on approval, and never reissued for the same permit. */
     permitNo: text('permit_no'),
     issuedAt: timestamp('issued_at', { withTimezone: true }),
+    /** The operator who issued it, as named on that day; null on permits issued before DEC-0288. */
+    issuerNameFa: text('issuer_name_fa'),
     version: integer('version').notNull().default(1),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().default(now),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().default(now),

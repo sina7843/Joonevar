@@ -21,6 +21,7 @@ const DESCRIPTION =
   'فهرست دامپزشکان همزیست با تخصص، گونه‌هایی که می‌پذیرند، استان و شهر محل کار و وضعیت تأیید کد نظام دامپزشکی.';
 const CRUMBS = [
   { name: 'خانه', path: '/' },
+  { name: 'راهنمای دامپزشکی', path: '/vet-guide' },
   { name: TITLE, path: '/veterinarians' },
 ];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -773,6 +773,15 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     noteFa: 'مقرراتی که انجمن منتشر می‌کند. تا ثبت متن واقعی، صفحه خالی نمی‌ماند بلکه می‌گوید هنوز منتشر نشده است.',
     seedValue: null,
   },
+  {
+    key: 'guide_text.terms_of_use',
+    group: 'GUIDE_TEXT',
+    kind: 'TEXT',
+    source: 'OPERATIONAL_DATA',
+    labelFa: 'شرایط استفاده از همزیست (متن عمومی)',
+    noteFa: 'متن صفحه «شرایط استفاده». جمله پذیرش شرایط در صفحه ورود فقط پس از ثبت این متن دیده می‌شود.',
+    seedValue: null,
+  },
   // ── Notification channel policy (Phase 2.5, PROMPT-015) ───────────────
   // Whether a message may leave the product, and how hard the outbox tries.
   // SMS starts OFF: no real provider is configured, and a channel that silently

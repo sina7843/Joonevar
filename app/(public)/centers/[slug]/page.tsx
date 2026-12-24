@@ -74,6 +74,7 @@ export default async function CentrePage({ params }: Params) {
   const path = '/centers/' + page.slug;
   const crumbs = [
     { name: 'خانه', path: '/' },
+    { name: 'راهنمای دامپزشکی', path: '/vet-guide' },
     { name: 'مراکز دامپزشکی', path: '/centers' },
     { name: page.nameFa, path },
   ];
