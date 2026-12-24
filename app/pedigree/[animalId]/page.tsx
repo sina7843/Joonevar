@@ -11,13 +11,14 @@ import { Alert } from '../../../src/ui/alert.tsx';
 import { StatusBadge } from '../../../src/ui/status.tsx';
 import { db } from '../../../src/db/client.ts';
 import { animals } from '../../../src/db/schema/animals.ts';
-import { ownerResult, parentResultCheck, RESULT_STATUS_FA } from '../../../src/genetics/service.ts';
+import { ownerResult, parentResultCheck } from '../../../src/genetics/service.ts';
 import { appealsOfAnimal, APPEAL_STATUS_FA } from '../../../src/genetics/appeals.ts';
 import { pedigreeOfAnimal } from '../../../src/documents/pedigree.ts';
 import { AppealForm } from '../forms.tsx';
 import { formatCivilDateFa } from '../../../src/domain/calendar.ts';
 import { generationLabel } from '../../../src/domain/lineage.ts';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,26 +52,21 @@ export default async function AnimalPedigreePage({ params }: { params: Promise<{
       actor={guard.actor}
       title="نتیجه Parentage"
       pathname={'/pedigree/' + animalId}
-      header={<PageHeader title={'نتیجه Parentage'} back={{ href: '/pedigree' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/pedigree', name: 'شجره‌نامه' }, { name: 'نتیجه Parentage' }]} title={'نتیجه Parentage'} back={{ href: '/pedigree' }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>{animal?.name ?? 'بدون نام'}</span>
-                </h2>
-              </div>
+              <SectionHeader title={animal?.name ?? 'بدون نام'} size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 {animal ? generationLabel(animal.generation) : '—'}
               </p>
             </div>
             {result ? (
-              <StatusBadge tone={result.status === 'FINAL' ? 'success' : 'info'}>
-                <span data-testid="result-status">{RESULT_STATUS_FA[result.status]}</span>
-              </StatusBadge>
+              <span data-testid="result-status">
+                <StatusBadge status={result.status} />
+              </span>
             ) : null}
           </div>
 
@@ -89,7 +85,7 @@ export default async function AnimalPedigreePage({ params }: { params: Promise<{
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">زمان پردازش</dt>
                 <dd className="hz-kv__value">
-                  {result.processedAt ? formatCivilDateFa(result.processedAt.toISOString().slice(0, 10)) : '—'}
+                  {result.processedAt ? formatCivilDateFa(result.processedAt) : '—'}
                 </dd>
               </div>
               <div className="hz-kv__row">
@@ -119,12 +115,7 @@ export default async function AnimalPedigreePage({ params }: { params: Promise<{
 
         {pedigree ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>شجره‌نامه صادرشده</span>
-              </h3>
-            </div>
+            <SectionHeader title="شجره‌نامه صادرشده" size="sm" as="h3" />
             <p className="mt-md text-body-sm">
               <Link href={'/documents/pedigree/' + pedigree.id} className="hz-link" data-testid="animal-pedigree-link">
                 مشاهده شجره‌نامه {pedigree.pedigreeCode}
@@ -133,12 +124,7 @@ export default async function AnimalPedigreePage({ params }: { params: Promise<{
           </Card>
         ) : result?.status === 'FINAL' ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>صدور شجره‌نامه</span>
-              </h3>
-            </div>
+            <SectionHeader title="صدور شجره‌نامه" size="sm" as="h3" />
             <p className="mt-md text-caption text-text-secondary">
               نتیجه نهایی است؛ برای صدور سند، پرداخت صدور در هم‌زیست لازم است.
             </p>
@@ -152,17 +138,12 @@ export default async function AnimalPedigreePage({ params }: { params: Promise<{
 
         {appeals.length > 0 ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>اعتراض‌های ثبت‌شده</span>
-              </h3>
-            </div>
+            <SectionHeader title="اعتراض‌های ثبت‌شده" size="sm" as="h3" />
             <ul className="mt-md space-y-sm text-body-sm" data-testid="animal-appeals">
               {appeals.map((appeal) => (
                 <li key={appeal.id} className="flex items-center justify-between gap-md">
                   <Link href={'/pedigree/appeals/' + appeal.id} className="hz-link">
-                    اعتراض {formatCivilDateFa(appeal.createdAt.toISOString().slice(0, 10))}
+                    اعتراض {formatCivilDateFa(appeal.createdAt)}
                   </Link>
                   <span className="text-text-secondary">{APPEAL_STATUS_FA[appeal.status]}</span>
                 </li>

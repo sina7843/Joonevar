@@ -136,6 +136,10 @@ jobs:
       - name: Seed the baseline
         run: npm run db:seed
 
+      # The contract suite renders its PDF, and that needs a real browser.
+      - name: Install the browser that renders documents
+        run: npx playwright install --with-deps chromium
+
       # Each database suite creates and drops its own database, so this proves
       # the migrations apply from nothing dozens of times over.
       - name: Database tests

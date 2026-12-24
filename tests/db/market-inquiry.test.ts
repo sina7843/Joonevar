@@ -36,6 +36,7 @@ import {
   proposeOffer,
   releaseExpiredInquiries,
   respondToOffer,
+  withdrawOffer,
   startDepositPayment,
 } from '../../src/marketplace/inquiries.ts';
 import {
@@ -85,7 +86,8 @@ async function publishedListing(ctx: MatingCtx, nameFa: string, priceMode: 'EXAC
     listingId: listing.id,
     expectedVersion: listing.version,
     priceMode,
-    priceToman: priceMode === 'EXACT' ? String(PRICE) : '',
+    // Decision 7g: every advert has an amount; the mode posted is stored as negotiable.
+    priceToman: String(PRICE),
     descriptionFa: 'SYNTHETIC توضیح آگهی آزمایشی برای آزمون درخواست خرید و مذاکره و رزرو.',
     reasonForSaleFa: 'SYNTHETIC دلیل فروش آزمایشی',
     provinceCode: city!.provinceCode,
@@ -207,6 +209,9 @@ test('offers supersede, a stale one cannot be answered, and only the other side 
       code('VALIDATION'),
     );
 
+    // Nobody takes back the other side's offer.
+    await assert.rejects(withdrawOffer(ctx.testDb.db, ctx.first.actor, { inquiryId: inquiry.id, offerId: firstOffer!.id }), code('CONFLICT'));
+
     // The seller counters; the first offer is superseded, not edited away.
     const counter = await proposeOffer(ctx.testDb.db, ctx.first.actor, {
       inquiryId: inquiry.id,
@@ -229,9 +234,17 @@ test('offers supersede, a stale one cannot be answered, and only the other side 
       code('CONFLICT'),
     );
 
+    // The seller takes the counter back: it can no longer be accepted, and a new one can follow (CMPB-043).
+    await withdrawOffer(ctx.testDb.db, ctx.first.actor, { inquiryId: inquiry.id, offerId: counter.id });
+    await assert.rejects(
+      respondToOffer(ctx.testDb.db, ctx.second.actor, { inquiryId: inquiry.id, offerId: counter.id, accept: true }),
+      code('CONFLICT'),
+    );
+    const again = await proposeOffer(ctx.testDb.db, ctx.first.actor, { inquiryId: inquiry.id, amountToman: 18_000_000n });
+
     const locked = await respondToOffer(ctx.testDb.db, ctx.second.actor, {
       inquiryId: inquiry.id,
-      offerId: counter.id,
+      offerId: again.id,
       accept: true,
     });
     assert.equal(locked.finalPriceToman, 18_000_000n);

@@ -6,9 +6,10 @@ import { Card, LockedServiceCard } from '../../src/ui/card.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { StatusBadge } from '../../src/ui/status.tsx';
 import { db } from '../../src/db/client.ts';
-import { kennelEntry, KENNEL_STATUS_FA } from '../../src/kennels/service.ts';
+import { kennelEntry } from '../../src/kennels/service.ts';
 import { StartKennelForm } from './forms.tsx';
 import { PageHeader } from '../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,27 +44,14 @@ export default async function KennelsPage({ searchParams }: { searchParams: Prom
           <Card>
             <div className="flex items-start justify-between gap-md">
               <div className="min-w-0">
-                <div className="hz-section-header hz-section-header--sm">
-                  <h2 className="hz-section-header__title">
-                    <span className="hz-section-header__bar" aria-hidden="true" />
-                    <span>{kennel.nameFa ?? 'کنل بدون نام'}</span>
-                  </h2>
-                </div>
+                <SectionHeader title={kennel.nameFa ?? 'کنل بدون نام'} size="sm" />
                 <p className="mt-2xs text-caption text-text-secondary">
                   {[kennel.provinceFa, kennel.cityFa].filter(Boolean).join(' · ') || 'نشانی ثبت نشده'}
                 </p>
               </div>
-              <StatusBadge
-                tone={
-                  kennel.status === 'APPROVED'
-                    ? 'success'
-                    : kennel.status === 'NEEDS_CORRECTION' || kennel.status === 'REJECTED'
-                      ? 'warning'
-                      : 'info'
-                }
-              >
-                <span data-testid="kennel-entry-status">{KENNEL_STATUS_FA[kennel.status]}</span>
-              </StatusBadge>
+              <span data-testid="kennel-entry-status">
+                <StatusBadge status={kennel.status} />
+              </span>
             </div>
             <p className="mt-lg text-body-sm">
               <Link href={'/kennels/' + kennel.id} className="hz-link" data-testid="open-kennel">
@@ -73,12 +61,7 @@ export default async function KennelsPage({ searchParams }: { searchParams: Prom
           </Card>
         ) : eligibility.allowed ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>ثبت کنل</span>
-              </h2>
-            </div>
+            <SectionHeader title="ثبت کنل" size="sm" />
             <p className="mt-md text-caption text-text-secondary">
               مسیر: تکمیل فرم و انتخاب نژادها → مرور → پرداخت → ارسال → بررسی انجمن. مدرک اضافه‌ای خواسته نمی‌شود و
               پرداخت جداگانه‌ای برای «فعال‌سازی نقش» وجود ندارد.

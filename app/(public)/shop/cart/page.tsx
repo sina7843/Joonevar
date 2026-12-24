@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ShippingChoice } from './shipping-choice.tsx';
 import Link from 'next/link';
 import { db } from '../../../../src/db/client.ts';
 import { guardRoute } from '../../../../src/authz/guard.ts';
@@ -89,6 +90,8 @@ export default async function CartPage({
 
   const itemCount = cart.groups.reduce((sum, group) => sum + group.lines.reduce((n, line) => n + line.quantity, 0), 0);
 
+  const totalKnown = cart.groups.every((group) => group.shippingToman !== null);
+
   return (
     <div className="space-y-xl">
       <div className="space-y-md">
@@ -145,14 +148,15 @@ export default async function CartPage({
                 >
                   <header className="flex flex-wrap items-center justify-between gap-sm">
                     <SectionHeader id={'cart-group-title-' + group.sellerId} title={group.sellerNameFa} size="sm" />
-                    {group.sellerTrading ? null : <StatusBadge tone="neutral">فروش غیرفعال</StatusBadge>}
+                    {group.sellerTrading ? null : <StatusBadge status="INACTIVE" />}
                   </header>
 
                   <ul className="hz-cart-list">
                     {group.lines.map((line) => (
                       <li
                         key={line.skuId}
-                        className={line.reasonFa ? 'hz-cart-row hz-cart-row--stacked hz-cart-row--unavailable' : 'hz-cart-row hz-cart-row--stacked'}
+                        // One row from 1024 (DS CartRow); stacked only below it, which the grid does on its own (CMPA1-041).
+                        className={line.reasonFa ? 'hz-cart-row hz-cart-row--unavailable' : 'hz-cart-row'}
                         data-testid={'cart-line-' + line.skuId}
                       >
                         <RecordImage fileId={line.imageFileId} altFa={line.productNameFa} variant="thumb-lg" />
@@ -171,18 +175,23 @@ export default async function CartPage({
                             </p>
                           ) : null}
                         </div>
+                        {/* An item that can no longer be bought offers only «حذف»: no quantity, no line total. */}
                         <div className="hz-cart-row__fix flex flex-wrap items-end gap-sm">
-                          <CartLineForm action={setCartLineAction} skuId={line.skuId} quantity={line.quantity} max={line.available} />
+                          {line.available > 0 ? (
+                            <CartLineForm action={setCartLineAction} skuId={line.skuId} quantity={line.quantity} max={line.available} />
+                          ) : null}
                           <RemoveLineForm action={setCartLineAction} skuId={line.skuId} />
                         </div>
-                        <div className="hz-cart-row__total" data-testid={'cart-price-' + line.skuId}>
-                          <span className="hz-cart-row__amount">
-                            {fa(line.lineTotalToman)} <small>تومان</small>
-                          </span>
-                          <span className="hz-cart-row__math">
-                            {fa(line.quantity)} × {fa(line.unitPriceToman)}
-                          </span>
-                        </div>
+                        {line.available > 0 ? (
+                          <div className="hz-cart-row__total" data-testid={'cart-price-' + line.skuId}>
+                            <span className="hz-cart-row__amount">
+                              {fa(line.lineTotalToman)} <small>تومان</small>
+                            </span>
+                            <span className="hz-cart-row__math">
+                              {fa(line.quantity)} × {fa(line.unitPriceToman)}
+                            </span>
+                          </div>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
@@ -201,27 +210,19 @@ export default async function CartPage({
                           return (
                             <li key={offer.methodId} className="min-w-0">
                               {offer.problem === null ? (
-                                <Link
+                                <ShippingChoice
+                                  name={'method-' + group.sellerId}
                                   href={withMethod(group.sellerId, offer.methodId)}
-                                  aria-current={chosen ? 'true' : undefined}
-                                  className={
-                                    'hz-option h-full w-full min-w-0 text-text-primary no-underline' + (chosen ? ' border-border-brand bg-bg-brand-subtle' : '')
-                                  }
-                                  data-testid={'cart-method-' + offer.methodId}
-                                >
-                                  <Icon name={chosen ? 'checkCircle' : 'truck'} size="sm" className={chosen ? 'text-text-brand' : 'text-text-secondary'} />
-                                  <span className="min-w-0">
-                                    <span className="block text-label-md">{offer.labelFa}</span>
-                                    <span className="hz-caption block">
-                                      {(offer.waived ? 'رایگان' : fa(offer.toman!) + ' تومان') + ' · آماده‌سازی ' + fa(offer.preparationDays) + ' روز'}
-                                    </span>
-                                  </span>
-                                </Link>
+                                  checked={chosen}
+                                  labelFa={offer.labelFa}
+                                  detailFa={(offer.waived ? 'رایگان' : fa(offer.toman!) + ' تومان') + '، آماده‌سازی ' + fa(offer.preparationDays) + ' روز'}
+                                  testId={'cart-method-' + offer.methodId}
+                                />
                               ) : (
                                 <span className="hz-option h-full cursor-default bg-bg-subtle" data-testid={'cart-method-blocked-' + offer.methodId}>
                                   <Icon name="prohibit" size="sm" className="text-text-secondary" />
                                   <span className="min-w-0">
-                                    <span className="block text-label-md text-text-secondary">{offer.labelFa}</span>
+                                    <span className="block text-label-sm text-text-secondary">{offer.labelFa}</span>
                                     <span className="hz-caption block">{offer.problemFa}</span>
                                   </span>
                                 </span>
@@ -252,7 +253,8 @@ export default async function CartPage({
                     </div>
                     <div className="hz-summary__row">
                       <dt className="font-bold text-text-primary">جمع این فروشگاه</dt>
-                      <dd>{fa(group.buyerTotalToman)} تومان</dd>
+                      {/* An unknown shipping cost makes the total unknown too, never a smaller number (CMPB-045). */}
+                      <dd>{group.shippingToman === null ? <span className="hz-unset">پس از اعلام هزینه ارسال</span> : fa(group.buyerTotalToman) + ' تومان'}</dd>
                     </div>
                   </dl>
                 </section>
@@ -260,33 +262,9 @@ export default async function CartPage({
             </div>
           </div>
 
-          <aside aria-labelledby="cart-summary-title" className="min-w-0 lg:sticky lg:top-[calc(var(--header-site)+24px)]">
-            <section className="hz-card hz-summary">
-              <h2 className="hz-summary__title" id="cart-summary-title">
-                تحویل و پرداخت
-              </h2>
-              <dl className="hz-summary__list">
-                <div className="hz-summary__row">
-                  <dt>{'جمع کالاها (' + fa(itemCount) + ' عدد)'}</dt>
-                  <dd>{fa(cart.itemsTotalToman)} تومان</dd>
-                </div>
-                <div className="hz-summary__row">
-                  <dt>جمع هزینه ارسال</dt>
-                  <dd>{fa(cart.shippingTotalToman)} تومان</dd>
-                </div>
-                {cart.discountTotalToman > 0n ? (
-                  <div className="hz-summary__row" data-testid="cart-discount">
-                    <dt>تخفیف</dt>
-                    <dd>{'−' + fa(cart.discountTotalToman) + ' تومان'}</dd>
-                  </div>
-                ) : null}
-                {cart.loyaltyToman > 0n ? (
-                  <div className="hz-summary__row" data-testid="cart-loyalty">
-                    <dt>امتیاز خرج‌شده</dt>
-                    <dd>{fa(cart.loyaltyPoints) + ' امتیاز — ' + fa(cart.loyaltyToman) + ' تومان'}</dd>
-                  </div>
-                ) : null}
-              </dl>
+          <aside aria-label="تحویل و پرداخت" className="min-w-0 space-y-lg">
+            <section className="hz-card space-y-md" aria-labelledby="cart-discount-title">
+              <SectionHeader id="cart-discount-title" title="کد تخفیف و امتیاز" size="sm" />
               <BasketDiscountForm
                 action={applyBasketDiscountAction}
                 code={code}
@@ -306,6 +284,79 @@ export default async function CartPage({
                   ))}
                 </ul>
               ) : null}
+            </section>
+            <CheckoutForm
+              action={checkoutAction}
+              totalToman={cart.grandTotalToman}
+              totalKnown={totalKnown}
+              defaults={{ ...defaults, provinceFa: provinceFa ?? defaults.provinceFa }}
+              blocked={cart.blocked || !checkoutOpen}
+              code={code}
+              redeemPoints={cart.loyaltyPoints}
+              chosenMethods={Object.fromEntries(
+                cart.groups
+                  .filter((group) => group.chosenMethodId !== null)
+                  .map((group) => [group.sellerId, group.chosenMethodId!]),
+              )}
+            >
+              <dl className="hz-summary__list">
+                <div className="hz-summary__row">
+                  <dt>{'جمع کالاها (' + fa(itemCount) + ' عدد)'}</dt>
+                  <dd>{fa(cart.itemsTotalToman)} تومان</dd>
+                </div>
+                <div className="hz-summary__row">
+                  <dt>جمع هزینه ارسال</dt>
+                  <dd>
+                    {cart.groups.some((group) => group.shippingToman === null) ? (
+                      <span className="hz-unset">اعلام نشده</span>
+                    ) : (
+                      fa(cart.shippingTotalToman) + ' تومان'
+                    )}
+                  </dd>
+                </div>
+                {/* One sub-row per shop when the basket spans several (CMPB-046). */}
+                {cart.groups.length > 1
+                  ? cart.groups.map((group) => (
+                      <div key={group.sellerId} className="hz-summary__row hz-summary__row--sub">
+                        <dt>{group.sellerNameFa}</dt>
+                        <dd>
+                          {group.shippingToman === null ? (
+                            <span className="hz-unset">اعلام نشده</span>
+                          ) : group.shippingToman === 0n ? (
+                            'رایگان'
+                          ) : (
+                            fa(group.shippingToman) + ' تومان'
+                          )}
+                        </dd>
+                      </div>
+                    ))
+                  : null}
+                {cart.discountTotalToman > 0n ? (
+                  <div className="hz-summary__row" data-testid="cart-discount">
+                    <dt>تخفیف</dt>
+                    <dd>{'−' + fa(cart.discountTotalToman) + ' تومان'}</dd>
+                  </div>
+                ) : null}
+                {cart.loyaltyToman > 0n ? (
+                  <div className="hz-summary__row" data-testid="cart-loyalty">
+                    <dt>امتیاز خرج‌شده</dt>
+                    <dd>{fa(cart.loyaltyPoints) + ' امتیاز — ' + fa(cart.loyaltyToman) + ' تومان'}</dd>
+                  </div>
+                ) : null}
+                <div className="hz-summary__row hz-summary__row--total">
+                  <dt>مبلغ قابل پرداخت</dt>
+                  {/* Announced when it changes; an unknown shipping cost leaves it unknown (CMPB-044, CMPB-047). */}
+                  <dd aria-live="polite" data-testid="checkout-total">
+                    {totalKnown ? (
+                      <>
+                        {fa(cart.grandTotalToman)} <small>تومان</small>
+                      </>
+                    ) : (
+                      <span className="hz-unset">پس از اعلام هزینه ارسال</span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
               <p className="hz-summary__note" data-testid="cart-split-note">
                 این سبد از {fa(cart.groups.length)} فروشگاه است. پرداخت یک‌بار انجام می‌شود و هر فروشگاه سفارش خودش را
                 جداگانه آماده و ارسال می‌کند.
@@ -315,20 +366,7 @@ export default async function CartPage({
                   <span data-testid="cart-blocked">قلم‌هایی که قابل خرید نیستند را از سبد بردارید یا تعدادشان را کم کنید.</span>
                 </Alert>
               ) : null}
-              <CheckoutForm
-                action={checkoutAction}
-                totalToman={cart.grandTotalToman}
-                defaults={{ ...defaults, provinceFa: provinceFa ?? defaults.provinceFa }}
-                blocked={cart.blocked || !checkoutOpen}
-                code={code}
-                redeemPoints={cart.loyaltyPoints}
-                chosenMethods={Object.fromEntries(
-                  cart.groups
-                    .filter((group) => group.chosenMethodId !== null)
-                    .map((group) => [group.sellerId, group.chosenMethodId!]),
-                )}
-              />
-            </section>
+            </CheckoutForm>
           </aside>
         </div>
       )}

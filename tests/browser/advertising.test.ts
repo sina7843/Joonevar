@@ -120,7 +120,7 @@ test('a manager buys a package through the real checkout and it is active only a
   await as('user', MOBILE, async (page) => {
     await page.goto(BASE_URL + '/account/packages', { waitUntil: 'load' });
     await expectText(page, CLUB);
-    await expectText(page, 'بسته فعالی ندارد');
+    await expectText(page, 'ثبت‌نشده');
     await expectText(page, '۵۰۰٬۰۰۰ تومان');
     await page.screenshot({ path: path.join(SHOTS, 'packages-mobile.png'), fullPage: true });
 
@@ -150,7 +150,7 @@ test('the superadmin sees the purchase in the catalogue and an ordinary account 
 
   await as('user', DESKTOP, async (page) => {
     await page.goto(BASE_URL + '/admin/packages', { waitUntil: 'load' });
-    await expectText(page, 'دسترسی');
+    await expectText(page, 'این بخش با نقش فعلی شما باز نیست');
     assert.equal(await page.locator('[data-testid^="plan-form-"]').count(), 0);
     await page.screenshot({ path: path.join(SHOTS, 'forbidden.png'), fullPage: true });
   });

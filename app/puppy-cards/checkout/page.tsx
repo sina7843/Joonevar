@@ -22,6 +22,7 @@ import {
 } from '../../../src/mating/allocation.ts';
 import { CardCheckoutForm } from '../../litters/forms.tsx';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,12 +56,7 @@ export default async function CardCheckoutPage({ searchParams }: { searchParams:
         <div className="space-y-lg">
           {eligibility.allowed ? null : <LockedServiceCard serviceLabel="کارت توله" lock={eligibility.lock} />}
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>کارت‌های صادرشده شما</span>
-              </h2>
-            </div>
+            <SectionHeader title="کارت‌های صادرشده شما" size="sm" />
             {myCards.length === 0 ? (
               <div className="mt-lg">
                 <EmptyState
@@ -116,12 +112,7 @@ export default async function CardCheckoutPage({ searchParams }: { searchParams:
     >
       <div className="space-y-lg">
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>کارت توله</span>
-            </h2>
-          </div>
+          <SectionHeader title="کارت توله" size="sm" />
           <p className="mt-md text-caption text-text-secondary" data-testid="card-distinction-note">
             {CARD_DISTINCTION_NOTE_FA}
           </p>
@@ -138,12 +129,7 @@ export default async function CardCheckoutPage({ searchParams }: { searchParams:
         </Card>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>وضعیت هر توله</span>
-            </h2>
-          </div>
+          <SectionHeader title="وضعیت هر توله" size="sm" />
           <ul className="mt-lg space-y-md" data-testid="card-eligibility">
             {rows.map((row) => (
               <li
@@ -151,7 +137,7 @@ export default async function CardCheckoutPage({ searchParams }: { searchParams:
                 className="rounded-lg border border-border-default p-lg"
                 data-testid={'card-row-' + row.tempCode}
               >
-                <p className="text-label-md">
+                <p className="text-label-sm">
                   <Identifier value={row.tempCode} />
                 </p>
                 <p className="mt-2xs text-caption text-text-secondary">{row.nameFa ?? 'بدون نام'}</p>
@@ -189,12 +175,7 @@ export default async function CardCheckoutPage({ searchParams }: { searchParams:
           </Alert>
         ) : (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>انتخاب و پرداخت</span>
-              </h2>
-            </div>
+            <SectionHeader title="انتخاب و پرداخت" size="sm" />
             <p className="mt-md text-caption text-text-secondary">
               می‌توانید یک یا چند توله را انتخاب کنید؛ هزینه هر توله جدا محاسبه و در یک پرداخت جمع می‌شود و کارت هر توله
               مستقل صادر می‌شود.

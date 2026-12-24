@@ -14,6 +14,15 @@ import { ICON_PATHS, type IconName } from './icon-paths.ts';
  */
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg';
 
+/**
+ * 04-iconography › Fill weight: only these 13 (plus `user` on the SiteShell
+ * account button) ever fill; any other icon asked to fill stays regular (FND-020).
+ */
+const FILL_ALLOWED: ReadonlySet<string> = new Set([
+  'bell', 'fileText', 'flag', 'gearSix', 'house', 'identificationCard', 'megaphoneSimple',
+  'pawPrint', 'qrCode', 'squaresFour', 'star', 'testTube', 'tray', 'user',
+]);
+
 export function Icon({
   name,
   size = 'md',
@@ -39,7 +48,7 @@ export function Icon({
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
-      <path d={ICON_PATHS[name][weight]} />
+      <path d={ICON_PATHS[name][weight === 'fill' && FILL_ALLOWED.has(name) ? 'fill' : 'regular']} />
     </svg>
   );
 }

@@ -8,7 +8,6 @@ import { buildMetadata } from '../../../../src/seo/metadata.ts';
 import { site } from '../../../../src/public/request.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { EmptyState } from '../../../../src/ui/states.tsx';
-import { StatusBadge } from '../../../../src/ui/status.tsx';
 import { Button, ButtonLink } from '../../../../src/ui/button.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
@@ -17,6 +16,8 @@ import { FilterChips } from '../../../../src/ui/filter-bar.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
 import { FilterPanel, FilterSelect } from '../../public-ui.tsx';
 import { RecordImage } from '../../../../src/ui/record-image.tsx';
+import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
+import { Card } from '../../../../src/ui/card.tsx';
 
 const TITLE = 'کلاب‌ها';
 const DESCRIPTION = 'کلاب‌های تأییدشده حیوانات خانگی با حوزه فعالیت، نژاد، استان، راه عضویت و رویدادهای اعلام‌شده.';
@@ -86,11 +87,7 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
           <FilterPanel
             clearHref="/clubs"
             active={filtered}
-            footer={
-              <Button type="submit" tone="secondary" size="sm" form={FORM}>
-                اعمال فیلترها
-              </Button>
-            }
+            formId={FORM}
           >
             <FilterSelect id="club-scope" form={FORM} name="scope" label="حوزه" all="همه حوزه‌ها" value={query.scope} testId="club-filter-scope"
               options={COMMUNITY_SCOPES.map((scope) => ({ value: scope, label: COMMUNITY_SCOPE_FA[scope] }))} />
@@ -138,10 +135,10 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
               <h2 id="club-results-title" className="hz-body-sm text-text-secondary" aria-live="polite" data-testid="club-count">
                 {fa(result.total) + ' کلاب' + (filtered ? ' با این فیلترها' : '')}
               </h2>
-              <ul className="grid gap-s20 md:grid-cols-2 xl:grid-cols-3" data-testid="club-results">
+              <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="club-results">
                 {result.items.map((club) => (
                   <li key={club.slug}>
-                    <Link href={'/clubs/' + club.slug} className="hz-card hz-card--interactive hz-community h-full" data-testid={'club-card-' + club.slug}>
+                    <Card href={'/clubs/' + club.slug} className="hz-community h-full" testId={'club-card-' + club.slug}>
                       <div className="hz-entity">
                         <RecordImage variant="avatar" fileId={club.imageFileId} altFa={club.imageAltFa} />
                         <div className="hz-entity__body">
@@ -154,22 +151,25 @@ export default async function ClubsPage({ searchParams }: { searchParams: Promis
                               {club.placeFa}
                             </span>
                           ) : null}
-                          <span className="mt-xs">
-                            <StatusBadge tone="success" size="sm">
-                              تأییدشده
-                            </StatusBadge>
-                          </span>
                         </div>
                       </div>
-                      {club.upcomingEvents > 0 ? (
+                      {club.memberCount !== null && club.memberCount > 0 ? (
+                        <span className="hz-entity__meta">{fa(club.memberCount) + ' عضو'}</span>
+                      ) : null}
+                      {/* DS ClubCard: the next event itself, not only a count (CMPA1-048). */}
+                      {club.nextEvent ? (
                         <div className="hz-community__event">
                           <Icon name="calendarBlank" size="sm" />
                           <span className="hz-community__event-text">
-                            <span className="hz-community__event-title">{fa(club.upcomingEvents) + ' رویداد پیش‌رو'}</span>
+                            <span className="hz-community__event-title">{club.nextEvent.titleFa}</span>
+                            <span className="hz-community__event-when">
+                              {formatCivilDateFa(club.nextEvent.startsOn) + (club.nextEvent.placeFa ? '، ' + club.nextEvent.placeFa : '')}
+                              {club.upcomingEvents > 1 ? '، ' + fa(club.upcomingEvents - 1) + ' رویداد دیگر' : ''}
+                            </span>
                           </span>
                         </div>
                       ) : null}
-                    </Link>
+                    </Card>
                   </li>
                 ))}
               </ul>

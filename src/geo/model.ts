@@ -74,10 +74,6 @@ export function mapState(input: {
   return 'VISIBLE';
 }
 
-export const MAP_STATE_FA: Record<Exclude<MapState, 'VISIBLE' | 'NOT_PUBLIC'>, string> = {
-  NO_PROVIDER: 'نقشه هنوز پیکربندی نشده است؛ نشانی اعلام‌شده در متن آمده است.',
-  NO_COORDINATES: 'مختصاتی برای این محل ثبت نشده است.',
-};
 
 /**
  * Fill an operator-supplied embed template.

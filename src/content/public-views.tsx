@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
+import { StoryHero } from '../ui/story-hero.tsx';
+import { ArticleCard } from '../ui/article-card.tsx';
 import { RichText } from './rich-text.tsx';
 import { RelatedColumn } from '../public/related-column.tsx';
-import { relatedContent, similarCentres } from '../public/related.ts';
+import { relatedContent } from '../public/related.ts';
 import Link from 'next/link';
 import { cache } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { db } from '../db/client.ts';
 import { publicContentBySlug, publicContentList } from './service.ts';
-import { KIND_FA, KIND_PATH, KIND_PLURAL_FA, TEAM_BYLINE } from './model.ts';
+import { KIND_FA, KIND_PATH, KIND_PLURAL_FA, TEAM_BYLINE, readMinutes } from './model.ts';
 import { EXTERNAL_BODY_NOTICE_FA, isExternalBodyCategory } from './taxonomy.ts';
 import { formatCivilDateFa } from '../domain/calendar.ts';
 import { buildMetadata } from '../seo/metadata.ts';
@@ -18,8 +20,11 @@ import { Breadcrumbs } from '../ui/breadcrumbs.tsx';
 import { EmptyState } from '../ui/states.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { Button, ButtonLink } from '../ui/button.tsx';
+import { objectPosition } from '../media/focus.ts';
+import { focusOf } from '../media/focus-reader.ts';
+import { Avatar, initialsOf } from '../ui/avatar.tsx';
 import { Icon } from '../ui/icon.tsx';
-import { PageHeader } from '../ui/section-header.tsx';
+import { PageHeader, SectionHeader } from '../ui/section-header.tsx';
 import { RecordImage } from '../ui/record-image.tsx';
 import { SearchField } from '../ui/search-field.tsx';
 import { FilterChips } from '../ui/filter-bar.tsx';
@@ -88,7 +93,14 @@ export async function ContentList({ kind, searchParams }: { kind: PublicKind; se
     return base + (encoded ? '?' + encoded : '');
   };
   // P01 landing: the newest item leads as the feature card on the unfiltered first page.
-  const leadFirst = result.page === 1 && !term && categorySlug === null;
+  const landing = result.page === 1 && !term && categorySlug === null;
+  // DS story row (CMPA2-021, DEC-0235): the four newest turn in the hero, the next four stand beside it. With too
+  // few items for both, the newest leads the grid as before.
+  const storyRow = landing && result.items.length >= 6;
+  const stories = storyRow ? result.items.slice(0, 4) : [];
+  const featured = storyRow ? result.items.slice(4, 8) : [];
+  const gridItems = storyRow ? result.items.slice(8) : result.items;
+  const leadFirst = landing && !storyRow;
 
   return (
     <div className="space-y-s48 lg:space-y-s64">
@@ -151,33 +163,69 @@ export async function ContentList({ kind, searchParams }: { kind: PublicKind; se
             <h2 id="content-results-title" className="hz-visually-hidden">
               {fa(result.total) + ' مطلب'}
             </h2>
+            {storyRow ? (
+              <div className="hz-story-row">
+                <StoryHero
+                  label={'تازه‌ترین ' + KIND_PLURAL_FA[kind]}
+                  stories={await Promise.all(stories.map(async (item) => ({
+                    href: base + '/' + item.slug,
+                    titleFa: item.titleFa,
+                    summaryFa: item.summaryFa,
+                    kindFa: KIND_FA[kind],
+                    readMinutes: item.readMinutes,
+                    imageFileId: item.imageFileId,
+                    imageAltFa: item.imageAltFa,
+                    imageFocus: await focusOf(item.imageFileId),
+                    testId: 'content-card-' + item.slug,
+                  })))}
+                />
+                {featured.length > 1 ? (
+                  <section className="hz-card hz-featured" aria-labelledby="featured-title" data-testid="featured-list">
+                    <SectionHeader size="sm" id="featured-title" title="منتخب همزیست" />
+                    <ul className="hz-featured__list mt-md">
+                      {featured.map((item) => (
+                        <li key={item.slug}>
+                          <ArticleCard
+                            horizontal
+                            href={base + '/' + item.slug}
+                            title={item.titleFa}
+                            tag={KIND_FA[kind]}
+                            image={{ fileId: item.imageFileId, altFa: item.imageAltFa }}
+                            date={item.publishAt}
+                            readMinutes={item.readMinutes}
+                            testId={'content-card-' + item.slug}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
+              </div>
+            ) : null}
+            {gridItems.length > 0 ? (
             <ul className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3" data-testid="content-results">
-              {result.items.map((item, index) => {
+              {gridItems.map((item, index) => {
                 const lead = leadFirst && index === 0;
                 return (
                   <li key={item.slug} className={lead ? 'md:col-span-2 lg:row-span-2' : undefined}>
-                    <Link
+                    <ArticleCard
                       href={base + '/' + item.slug}
-                      className={(lead ? 'hz-article hz-article--feature' : 'hz-article') + ' hz-card--interactive h-full'}
                       title={item.titleFa}
-                      data-testid={'content-card-' + item.slug}
-                    >
-                      <RecordImage variant={lead ? 'banner' : '3x2'} fileId={item.imageFileId} altFa={item.imageAltFa} priority={index === 0} />
-                      <div className="hz-article__body">
-                        <span className="hz-tag">{item.categoryNameFa ?? KIND_FA[kind]}</span>
-                        <h3 className="hz-article__title">{item.titleFa}</h3>
-                        <p className="hz-article__summary">{item.summaryFa}</p>
-                        <div className="hz-meta">
-                          <time className="hz-meta__item" dateTime={item.publishAt.toISOString()}>
-                            {DATE_FA.format(item.publishAt)}
-                          </time>
-                        </div>
-                      </div>
-                    </Link>
+                      summary={item.summaryFa}
+                      tag={KIND_FA[kind]}
+                      category={item.categoryNameFa}
+                      image={{ fileId: item.imageFileId, altFa: item.imageAltFa }}
+                      date={item.publishAt}
+                      readMinutes={item.readMinutes}
+                      feature={lead}
+                      priority={index === 0}
+                      testId={'content-card-' + item.slug}
+                    />
                   </li>
                 );
               })}
             </ul>
+            ) : null}
             <Pagination
               page={result.page}
               pageSize={result.pageSize}
@@ -242,11 +290,8 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
 
   const { item, state, byline, categoryNameFa, categorySlug, breed } = page;
   const { origin } = site();
-  // The column beside the article: other reading, and centres to look at.
-  const [moreReading, centres] = await Promise.all([
-    relatedContent(db(), { excludeId: item.id, limit: 4 }),
-    similarCentres(db(), { limit: 3 }),
-  ]);
+  // The column beside the article: other reading only (KPUB-019 — no centres group on K4).
+  const moreReading = await relatedContent(db(), { excludeId: item.id, limit: 4 });
   const path = pathOf(kind) + '/' + item.slug;
   const crumbs = [
     { name: 'خانه', path: '/' },
@@ -255,6 +300,7 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
   ];
   const tagLabel = KIND_FA[kind] + (categoryNameFa ? ' · ' + categoryNameFa : '');
 
+  const imageFocus = await focusOf(item.imageFileId);
   return (
     <div className="hz-reading">
       <article className="hz-reading__main hz-content-detail space-y-xl" aria-labelledby="content-title" data-testid="content-page">
@@ -300,18 +346,20 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
           <p className="hz-content-detail__lead">{item.summaryFa}</p>
           <div className="hz-content-detail__byline" data-testid="content-meta">
             <span className="hz-content-detail__author">
-              <span className="hz-avatar-initials" aria-hidden="true">
-                {byline.trim().charAt(0)}
-              </span>
+              <Avatar size="sm" initial={initialsOf(byline)} />
               <span>
                 {byline}
                 <span className="hz-content-detail__author-role">{byline === TEAM_BYLINE ? 'ناشر' : 'نویسنده'}</span>
               </span>
             </span>
+            {/* DS ContentDetail meta: «۶ دقیقه مطالعه · ۵ مهر ۱۴۰۵» (ReadTime from the body, KPUB-017). */}
             <div className="hz-meta">
+              <span className="hz-meta__item" data-testid="read-time">
+                <Icon name="clock" size="xs" />
+                {readMinutes(item.bodyFa ?? '').toLocaleString('fa-IR') + ' دقیقه مطالعه'}
+              </span>
               <time className="hz-meta__item" dateTime={item.publishAt!.toISOString()}>
-                <Icon name="calendarBlank" size="xs" />
-                {'انتشار: ' + DATE_FA.format(item.publishAt!)}
+                {DATE_FA.format(item.publishAt!)}
               </time>
             </div>
           </div>
@@ -332,9 +380,16 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
                 fetchPriority="high"
                 width={1200}
                 height={675}
+                style={imageFocus ? { objectPosition: objectPosition(imageFocus) } : undefined}
                 data-testid="content-image"
               />
             </div>
+            {item.imageCaptionFa || item.imageCreditFa ? (
+              <figcaption className="hz-figure__caption" data-testid="content-image-caption">
+                {item.imageCaptionFa ? <span>{item.imageCaptionFa}</span> : null}
+                {item.imageCreditFa ? <span className="hz-figure__credit">{'عکس: ' + item.imageCreditFa}</span> : null}
+              </figcaption>
+            ) : null}
           </figure>
         ) : null}
 
@@ -342,7 +397,7 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
           <RichText source={item.bodyFa} />
           {item.sources.length > 0 ? (
             <div className="hz-prose__source mt-s32 border-t border-border-subtle pt-lg" data-testid="content-sources">
-              <h2 id="content-sources-title" className="text-label-md text-text-secondary">
+              <h2 id="content-sources-title" className="text-label-sm text-text-secondary">
                 منابع
               </h2>
               <ol className="mt-xs list-decimal space-y-2xs ps-xl" aria-labelledby="content-sources-title">
@@ -351,6 +406,7 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
                     {source.url ? (
                       <a href={source.url} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
                         {source.title}
+                        <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                       </a>
                     ) : (
                       source.title
@@ -365,9 +421,12 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
         <footer className="hz-content-detail__foot">
           {item.tags.length > 0 ? (
             <ul aria-label="برچسب‌ها" className="hz-tag-list">
+              {/* KPUB-020: each tag leads to the site search for it (there is no per-tag listing). */}
               {item.tags.map((tag) => (
-                <li key={tag} className="hz-tag hz-tag--neutral">
-                  {tag}
+                <li key={tag}>
+                  <Link href={'/search?q=' + encodeURIComponent(tag)} className="hz-tag hz-tag--neutral">
+                    {tag}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -401,7 +460,6 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
               noteAsTag: true,
               link: { href: pathOf(kind), label: 'همه ' + KIND_PLURAL_FA[kind] },
             },
-            { titleFa: 'مراکز دامپزشکی', items: centres, link: { href: '/centers', label: 'همه مراکز' } },
           ]}
         />
       </div>

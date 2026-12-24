@@ -1,10 +1,24 @@
 import Link from 'next/link';
+import { ButtonLink } from '../ui/button.tsx';
 import type { ReactNode } from 'react';
 import { Logo } from '../ui/logo.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { DesktopNav, FooterColumn, MobileMenu, type NavLink, type ResolvedNavGroup } from './site-nav.tsx';
 import { FOOTER_GROUPS, NAV_GROUPS, VERIFY_HREF, liveLinks } from './sections.ts';
 import { viewer } from './request.ts';
+import { ToastRegion } from '../ui/toast.tsx';
+import { db } from '../db/client.ts';
+import { readSetting } from '../settings/service.ts';
+
+/** A contact detail an operator entered, or nothing; a failed read hides the row rather than the page. */
+async function contactValue(key: string): Promise<string | null> {
+  try {
+    const setting = await readSetting(db(), key);
+    return setting.configured ? String(setting.value) : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Shell of the public site — Requirements-Phase-2 §4 (DEC-0149), drawn as DS
@@ -13,12 +27,12 @@ import { viewer } from './request.ts';
  * container, and a cream footer with six link groups.
  *
  * It grants nothing: the account button only leads to sign-in or to the panel,
- * where the server decides access as before. No contact details, licences,
- * support hours or trust badges are shown: none are known yet, and an invented
- * one would be worse than none (docs/design-system/GAPS.md).
+ * where the server decides access as before. The footer's contact rows show
+ * only what an operator entered (contact.phone, contact.hours_fa) plus the
+ * contact form; no trust badge exists in the data, so none is drawn (GAPS).
  */
 export async function SiteShell({ children }: { children: ReactNode }) {
-  const actor = await viewer();
+  const [actor, phone, hours] = await Promise.all([viewer(), contactValue('contact.phone'), contactValue('contact.hours_fa')]);
   const account: NavLink =
     actor === null ? { href: '/login', label: 'ورود / ثبت‌نام' } : { href: '/dashboard', label: 'پنل من' };
 
@@ -57,10 +71,10 @@ export async function SiteShell({ children }: { children: ReactNode }) {
                 <Icon name="magnifyingGlass" size="md" />
               </Link>
               <span className="hz-show-lg">
-                <Link href={account.href} className="hz-btn hz-btn--primary hz-btn--sm" data-testid="site-account-link">
+                <ButtonLink tone="primary" size="sm" href={account.href} data-testid="site-account-link">
                   <Icon name="user" size="xs" weight="fill" />
                   {account.label}
-                </Link>
+                </ButtonLink>
               </span>
               <span className="hz-hide-lg">
                 <MobileMenu groups={groups} verify={verify} account={account} />
@@ -71,9 +85,10 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       </header>
 
       <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip outline-none">
-        <div className="hz-container py-xl lg:pb-s64 lg:pt-s40">{children}</div>
+        <div className="hz-container py-xl lg:pb-s64 lg:pt-s40 has-[>.hz-home-stack]:!py-0">{children}</div>
       </main>
 
+      <ToastRegion />
       <footer className="hz-site-footer" data-testid="site-footer">
         <div className="hz-container">
           <div className="hz-site-footer__grid">
@@ -82,6 +97,27 @@ export async function SiteShell({ children }: { children: ReactNode }) {
                 <Logo size="responsive" />
               </Link>
               <p className="hz-site-footer__tagline">سامانه رسمی ثبت سگ و گربه، شجره‌نامه و مجوز جفت‌گیری.</p>
+              {/* DS SiteFooter contact list (SHL-025): each row only with a real value; the form link needs none. */}
+              <ul className="hz-site-footer__contact-list" aria-label="تماس با همزیست" data-testid="footer-contact">
+                {phone ? (
+                  <li className="hz-site-footer__contact-item">
+                    <Icon name="phone" size="xs" />
+                    <bdi dir="ltr">{phone}</bdi>
+                  </li>
+                ) : null}
+                {hours ? (
+                  <li className="hz-site-footer__contact-item">
+                    <Icon name="clock" size="xs" />
+                    {hours}
+                  </li>
+                ) : null}
+                <li className="hz-site-footer__contact-item">
+                  <Icon name="envelopeSimple" size="xs" />
+                  <Link className="hz-link" href="/contact">
+                    فرم تماس با پشتیبانی
+                  </Link>
+                </li>
+              </ul>
             </div>
             {FOOTER_GROUPS.map((group, index) => {
               const links = liveLinks(group.hrefs);

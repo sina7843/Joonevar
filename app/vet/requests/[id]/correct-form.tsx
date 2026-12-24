@@ -7,6 +7,7 @@ import { Button } from '../../../../src/ui/button.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { SelectField, TextField } from '../../../../src/ui/field.tsx';
 import { correctServiceAction, type VetFormState } from '../../actions.ts';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 const EMPTY: VetFormState = {};
 
@@ -28,12 +29,7 @@ export function CorrectServiceForm({
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h3 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>وضعیت مشاهده‌شده با درخواست فرق دارد</span>
-        </h3>
-      </div>
+      <SectionHeader title="وضعیت مشاهده‌شده با درخواست فرق دارد" size="sm" as="h3" />
       <p className="mt-md text-caption text-text-secondary">
         درخواست فعلی همین حیوان جایگزین می‌شود و کد جدید صادر می‌شود. درخواست سایر حیوان‌های همین گروه تغییر نمی‌کند.
       </p>
@@ -62,8 +58,8 @@ export function CorrectServiceForm({
           hint="این دلیل همراه درخواست قبلی در تاریخچه می‌ماند."
           data-testid="correct-reason"
         />
-        <Button tone="secondary" type="submit" block disabled={pending} data-testid="submit-correction">
-          {pending ? 'در حال ثبت…' : 'اصلاح نوع خدمت'}
+        <Button tone="secondary" type="submit" block disabled={pending} data-testid="submit-correction" loading={pending} loadingLabel="در حال ثبت…">
+          اصلاح نوع خدمت
         </Button>
       </form>
     </Card>

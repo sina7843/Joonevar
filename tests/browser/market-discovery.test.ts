@@ -82,7 +82,8 @@ async function setMarketSetting(key: string, value: string): Promise<void> {
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/market/settings', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?q=' + encodeURIComponent(key), { waitUntil: 'load' });
+    await page.getByTestId('market-setting-edit-' + key).click();
     await page.getByTestId('market-setting-value-' + key).fill(value);
     await page.getByTestId('market-setting-reason-' + key).fill(REASON);
     await page.getByTestId('market-setting-save-' + key).click();
@@ -96,7 +97,7 @@ async function openFlag(key: string): Promise<void> {
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?group=MARKETPLACE_OPERATIONS', { waitUntil: 'load' });
     const button = page.getByTestId('flag-toggle-' + key);
     if ((await button.innerText()).includes('بستن')) return;
     await page.getByTestId('flag-reason-' + key).fill(REASON);
@@ -123,7 +124,7 @@ async function approveTopKyc(): Promise<void> {
   const context = await contextFor(operatorState);
   try {
     const page = await context.newPage();
-    await page.goto(BASE_URL + '/assoc/kyc', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/assoc/kyc?sort=newest', { waitUntil: 'load' });
     await page.getByTestId('open-case').first().click();
     await page.getByTestId('review-form').waitFor();
     await page.getByTestId('decision-APPROVED').check();
@@ -158,13 +159,11 @@ async function payMembership(page: Page): Promise<void> {
 
 async function registerAnimal(page: Page, name: string): Promise<string> {
   await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-  await page.getByTestId('start-animal-draft').click();
-  await page.waitForURL('**/animals/**/edit**');
-  const animalId = new URL(page.url()).pathname.split('/')[2]!;
-
   await page.getByTestId('animal-name').fill(name);
   await page.getByTestId('animal-breed-list').locator('button').first().click();
   await page.getByTestId('step-1-continue').click();
+  await page.waitForURL('**/animals/**/edit**');
+  const animalId = new URL(page.url()).pathname.split('/')[2]!;
   await page.getByTestId('sex-MALE').waitFor();
   await page.getByTestId('sex-MALE').check();
   await page.getByTestId('animal-birth-date').fill('2022-05-05');
@@ -329,7 +328,6 @@ before(async () => {
     listingId = new URL(page.url()).pathname.split('/').pop()!;
     const listingUrl = BASE_URL + '/account/listings/' + listingId;
 
-    await page.getByTestId('listing-price-mode').selectOption('EXACT');
     await page.getByTestId('listing-price').fill('24000000');
     await page.getByTestId('listing-description').fill(DESCRIPTION);
     await page.getByTestId('listing-reason').fill('SYNTHETIC دلیل فروش آزمایشی');
@@ -439,7 +437,8 @@ test('the public advert separates what Hamzist holds from what the seller says',
     const response = await page.goto(BASE_URL + '/animals-market/' + listingId, { waitUntil: 'load' });
     assert.equal(response?.status(), 200);
 
-    assert.equal(await page.getByTestId('listing-fact-chip').innerText(), 'ثبت‌شده');
+    // The chip number itself is never public; its last four digits are.
+    assert.match(await page.getByTestId('listing-fact-chip').innerText(), /^\*+\d{4}$/);
     const declarations = await page.getByTestId('listing-declarations').innerText();
     assert.match(declarations, /نمی‌داند/, 'an unanswered question stays a «do not know»');
     assert.match(await page.getByTestId('listing-disclaimer').innerText(), /تأیید نشده/);
@@ -454,7 +453,7 @@ test('the public advert separates what Hamzist holds from what the seller says',
     // A stranger with no account is offered the report link but must sign in.
     await page.goto(BASE_URL + '/report/listing/' + listingId, { waitUntil: 'load' });
     const body = await page.locator('body').innerText();
-    assert.ok(body.includes('ورود') || body.includes('دسترسی مجاز نیست'), body.slice(0, 200));
+    assert.ok(body.includes('ورود') || body.includes('این بخش با نقش فعلی شما باز نیست'), body.slice(0, 200));
   } finally {
     await context.close();
   }
@@ -488,6 +487,7 @@ test('a report reaches the queue, the decision hides the advert, and the appeal 
     await page.goto(BASE_URL + '/market/listings', { waitUntil: 'load' });
     await expectText(page, 'آگهی‌های گزارش‌شده');
     assert.match(await page.getByTestId('signals-disclaimer').innerText(), /ثابت نمی‌کند/);
+    await page.getByTestId('open-listing-' + listingId).click();
     const signals = await page.getByTestId('queue-signals-' + listingId).innerText();
     assert.match(signals, /گزارش باز/);
     await page.screenshot({ path: path.join(SHOTS, 'moderation-queue-desktop.png'), fullPage: true });
@@ -543,10 +543,11 @@ test('a report reaches the queue, the decision hides the advert, and the appeal 
   const reviewer = await contextFor(moderatorState);
   try {
     const page = await reviewer.newPage();
-    await page.goto(BASE_URL + '/market/listings', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/listings?view=appeals', { waitUntil: 'load' });
     await expectText(page, 'اعتراض‌ها');
-    const rowId = await page.locator('[data-testid="appeal-queue"] li').first().getAttribute('data-testid');
+    const rowId = await page.locator('[data-testid="appeal-queue"] tr[data-testid]').first().getAttribute('data-testid');
     const appealId = rowId!.replace('appeal-row-', '');
+    await page.getByTestId('open-appeal-' + appealId).click();
     await page.getByTestId('appeal-outcome-' + appealId).selectOption('OVERTURN');
     await page.getByTestId('appeal-decision-reason-' + appealId).fill('SYNTHETIC مدرک پذیرفته شد ' + RUN);
     await page.getByTestId('save-appeal-' + appealId).click();

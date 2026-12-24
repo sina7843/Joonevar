@@ -8,14 +8,16 @@ import { AppError } from '../../../../src/domain/errors.ts';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
+import { ActionOwner, Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
+import { NeedsCorrectionState } from '../../../../src/ui/states.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { animals } from '../../../../src/db/schema/animals.ts';
 import { samples } from '../../../../src/db/schema/clinical.ts';
-import { ownerReceipt, receiptItems, RECEIPT_STATUS_FA } from '../../../../src/genetics/service.ts';
+import { ownerReceipt, receiptItems } from '../../../../src/genetics/service.ts';
 import { SAMPLE_STATUS_FA, type SampleStatusName } from '../../../../src/domain/microchip.ts';
 import { ReceiptForms } from '../../forms.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,33 +73,33 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       actor={guard.actor}
       title="فیش مرکز ژنتیک"
       pathname={'/pedigree/receipts/' + id}
-      header={<PageHeader title={'فیش مرکز ژنتیک'} back={{ href: '/pedigree' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/pedigree', name: 'شجره‌نامه' }, { name: 'فیش مرکز ژنتیک' }]} title={'فیش مرکز ژنتیک'} back={{ href: '/pedigree' }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
             <h2 className="hz-card__title">وضعیت فیش</h2>
-            <StatusBadge
-              tone={
-                receipt.status === 'APPROVED'
-                  ? 'success'
-                  : receipt.status === 'NEEDS_CORRECTION' || receipt.status === 'REJECTED'
-                    ? 'warning'
-                    : 'info'
-              }
-            >
-              <span data-testid="receipt-status">{RECEIPT_STATUS_FA[receipt.status]}</span>
-            </StatusBadge>
+            <span data-testid="receipt-status">
+              <StatusBadge status={receipt.status} />
+            </span>
           </div>
-          {receipt.reasonFa ? (
+          {receipt.reasonFa && receipt.status !== 'NEEDS_CORRECTION' ? (
             <p className="mt-md text-body-sm" data-testid="receipt-reason">
               {receipt.reasonFa}
             </p>
           ) : null}
           {receipt.status === 'NEEDS_CORRECTION' ? (
-            <p className="mt-sm text-caption text-text-secondary">
-              فایل قبلی شما حفظ شده است؛ همین فیش را اصلاح و دوباره ارسال کنید.
-            </p>
+            <div className="mt-lg space-y-md">
+              <ActionOwner owner="USER" />
+              <NeedsCorrectionState
+                reason={receipt.reasonFa ?? 'دلیل ثبت نشده است.'}
+                reasonTestId="receipt-reason"
+                reviewer="مرکز ژنتیک"
+                reviewedAt={receipt.reviewedAt}
+                note="فایل قبلی شما حفظ شده است؛ همین فیش را اصلاح و دوباره ارسال کنید."
+                correctionHref="#correction"
+              />
+            </div>
           ) : null}
           {receipt.status === 'APPROVED' ? (
             <Alert tone="info" title="پرداخت صدور سند جداست">
@@ -109,12 +111,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         </Card>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h3 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>نمونه‌های این فیش</span>
-            </h3>
-          </div>
+          <SectionHeader title="نمونه‌های این فیش" size="sm" as="h3" />
           <ul className="mt-md space-y-sm text-body-sm" data-testid="receipt-samples">
             {items.map((item) => {
               const sample = sampleRows.find((s) => s.id === item.sampleId);
@@ -140,7 +137,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
 
         {receipt.fileId ? (
           <Card>
-            <p className="text-body-sm">
+            <SectionHeader title="مدارک" size="sm" as="h3" />
+            <p className="mt-md text-body-sm">
               <Link href={'/api/files/' + receipt.fileId} className="hz-link" data-testid="receipt-file-link">
                 مشاهده فیش بارگذاری‌شده
               </Link>

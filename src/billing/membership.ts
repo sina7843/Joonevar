@@ -153,6 +153,7 @@ export interface MembershipStanding {
   readonly daysLeft: number | null;
   readonly inGrace: boolean;
   readonly membershipNo: string | null;
+  readonly activatedAt: Date | null;
   readonly numberStatus: 'PENDING' | 'ISSUED';
   readonly statusReasonFa: string | null;
   readonly canApply: boolean;
@@ -193,6 +194,7 @@ export async function membershipStanding(database: Database, accountId: string, 
     daysLeft: period?.endsAt ? daysLeft(period.endsAt, now) : null,
     inGrace: standingOfPeriod === 'GRACE',
     membershipNo: row?.membershipNo ?? null,
+    activatedAt: row?.activatedAt ?? null,
     numberStatus: (row?.numberStatus ?? 'PENDING') as 'PENDING' | 'ISSUED',
     statusReasonFa: row?.statusReasonFa ?? null,
     canApply: application === null && APPLICABLE_MEMBERSHIP_STATUSES.includes(status) && !lifetime,
@@ -311,7 +313,7 @@ export async function membershipQueue(database: DbClient, actor: Actor, input: {
     .select()
     .from(membershipApplications)
     .where(eq(membershipApplications.status, status))
-    .orderBy(status === 'SUBMITTED' ? membershipApplications.updatedAt : desc(membershipApplications.updatedAt))
+    .orderBy(status === 'SUBMITTED' ? membershipApplications.createdAt : desc(membershipApplications.updatedAt))
     .limit(request.pageSize)
     .offset(offsetOf(request));
   const items = rows.map((row) => ({
@@ -322,6 +324,8 @@ export async function membershipQueue(database: DbClient, actor: Actor, input: {
     statementFa: row.statementFa,
     reviewNoteFa: row.reviewNoteFa,
     version: row.version,
+    /** An application row is created by its first submission, so this is when the applicant started waiting (P09). */
+    firstSubmittedAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   }));
   return pageOf(items, items.length + offsetOf(request), request);

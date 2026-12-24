@@ -441,6 +441,16 @@ test('a correction keeps the data and the payment, and needs no second payment',
     await assert.rejects(() => startKennelPayment(ctx.testDb.db, ctx.owner.actor, kennel.id), /قبلاً تأیید/);
     await submitKennel(ctx.testDb.db, ctx.owner.actor, kennel.id);
 
+    // The age of the case still counts from the first submission, not from the resubmission.
+    const [waiting] = await kennelQueue(ctx.testDb.db, ctx.association.actor);
+    const [firstSent] = await ctx.testDb.db
+      .select()
+      .from(auditEvents)
+      .where(and(eq(auditEvents.action, 'KENNEL_SUBMITTED'), eq(auditEvents.targetId, kennel.id)))
+      .orderBy(auditEvents.occurredAt);
+    assert.equal(waiting!.firstSubmittedAt!.getTime(), firstSent!.occurredAt.getTime());
+    assert.ok(waiting!.firstSubmittedAt! < waiting!.submittedAt!);
+
     const batches = await ctx.testDb.db
       .select()
       .from(paymentBatches)

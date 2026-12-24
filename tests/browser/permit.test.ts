@@ -19,7 +19,7 @@ import { certifyIdentity,
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { sql } from 'drizzle-orm';
 import { createDatabase } from '../../src/db/client.ts';
-import { addDays, todayCivil } from '../../src/domain/calendar.ts';
+import { addDays, formatCivilDateFa, todayCivil } from '../../src/domain/calendar.ts';
 // Shared with the membership suites: a membership is applied for and approved before it is paid for.
 import { approveMembershipApplication } from './support.ts';
 
@@ -121,7 +121,7 @@ async function approveTopKyc(): Promise<void> {
   const context = await contextFor(operatorState);
   try {
     const page = await context.newPage();
-    await page.goto(BASE_URL + '/assoc/kyc', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/assoc/kyc?sort=newest', { waitUntil: 'load' });
     await page.getByTestId('open-case').first().click();
     await page.getByTestId('review-form').waitFor();
     await page.getByTestId('decision-APPROVED').check();
@@ -173,7 +173,8 @@ async function setSetting(key: string, value: string): Promise<void> {
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/admin/settings', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/admin/settings?q=' + encodeURIComponent(key), { waitUntil: 'load' });
+    await page.getByTestId('setting-edit-' + key).click();
     await page.getByTestId('setting-value-' + key).fill(value);
     await page.getByTestId('setting-reason-' + key).fill('SYNTHETIC — مقدار آزمایشی اجرای تست ' + RUN);
     await page.getByTestId('save-setting-' + key).click();
@@ -201,14 +202,12 @@ async function pedigreedAnimal(
   sex: 'MALE' | 'FEMALE',
 ): Promise<{ animalId: string; pedigreeCode: string }> {
   await owner.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-  await owner.getByTestId('start-animal-draft').click();
-  await owner.waitForURL('**/animals/**/edit**');
-  const animalId = new URL(owner.url()).pathname.split('/')[2]!;
-
   await owner.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
   await owner.getByTestId('animal-breed-list').locator('button').first().click();
   await owner.getByTestId('step-1-continue').click();
+  await owner.waitForURL('**/animals/**/edit**');
+  const animalId = new URL(owner.url()).pathname.split('/')[2]!;
   await owner.getByTestId('sex-' + sex).waitFor();
   await owner.getByTestId('sex-' + sex).check();
   await owner.getByTestId('animal-birth-date').fill('2022-05-05');
@@ -301,7 +300,7 @@ async function pedigreedAnimal(
   await owner.getByTestId('upload-receipt').click();
   await expectText(owner, 'تصویر فیش بارگذاری شد');
   await owner.getByTestId('submit-receipt').click();
-  await expectText(owner, 'در حال بررسی مرکز');
+  await expectText(owner, 'در حال بررسی');
 
   // Straight to this receipt: the shared development queue also holds rows left
   // by earlier runs, and approving one of those would prove nothing here.
@@ -317,7 +316,7 @@ async function pedigreedAnimal(
   await expectText(vet, 'ارسال روی همین کد رهگیری ثبت شد');
 
   const centreRow = () =>
-    centre.locator('[data-testid="centre-sample-list"] > li').filter({ hasText: trackingCode });
+    centre.locator('[data-testid="centre-sample-list"] tbody > tr').filter({ hasText: trackingCode });
   // The centre's list is bounded, so a specific sample is reached by its
   // tracking code rather than by scrolling the queue (DEC-0128).
   await centre.goto(BASE_URL + '/genetics/samples?q=' + encodeURIComponent(trackingCode), {
@@ -330,7 +329,8 @@ async function pedigreedAnimal(
   await centreRow().getByText('در حال پردازش').waitFor({ timeout: 45_000 });
 
   await centre.goto(BASE_URL + '/genetics/results', { waitUntil: 'load' });
-  const resultRow = centre.locator('[data-testid="processing-list"] > li').filter({ hasText: trackingCode });
+  const resultRow = centre.locator('[data-testid="processing-list"] tbody > tr').filter({ hasText: trackingCode });
+  await resultRow.getByTestId('open-result-case').click();
   await resultRow.getByTestId('result-note').fill('پردازش استاندارد.');
   await resultRow.getByTestId('submit-result').click();
   await expectText(centre, 'نتیجه نهایی ثبت شد');
@@ -568,8 +568,9 @@ test('the rule, the payment, the submission and the issuance happen in the order
     const page = await assoc.newPage();
     await page.goto(BASE_URL + '/assoc/permits', { waitUntil: 'load' });
     // The submitted case really is in the queue; the review then opens exactly
-    // that one rather than whichever row happens to be first.
-    assert.equal(await page.locator('a[href="/assoc/permits/' + permitId + '"]').count(), 1);
+    // that one rather than whichever row happens to be first. The header's
+    // «oldest case» button may lead to it as well, so only the row is counted.
+    assert.equal(await page.locator('a[href="/assoc/permits/' + permitId + '"]:not([data-testid="open-oldest-case"])').count(), 1);
     await page.goto(BASE_URL + '/assoc/permits/' + permitId, { waitUntil: 'load' });
     assert.equal(await page.getByTestId('assoc-permit-payment').innerText(), 'تأییدشده روی سرور');
     assert.equal(await page.getByTestId('assoc-party-confirmed').innerText(), 'ثبت شده');
@@ -598,7 +599,7 @@ test('the rule, the payment, the submission and the issuance happen in the order
   // Both sides see the issued permit and its own number in the same case.
   for (const page of [owner, other]) {
     await page.goto(BASE_URL + '/mating/permits/' + permitId, { waitUntil: 'load' });
-    assert.equal(await page.getByTestId('permit-status').innerText(), 'مجوز صادر شد');
+    assert.equal(await page.getByTestId('permit-status').innerText(), 'صادر شد');
     assert.match(await page.getByTestId('permit-no').innerText(), /MP-[A-Z0-9]{8}/);
     await expectText(page, 'پرونده رسمی جفت‌گیری');
   }
@@ -640,30 +641,30 @@ test('both sides declare, correct, disagree and confirm a date on the real scree
   await owner.getByTestId('mated-on').fill(day(-6));
   await owner.getByTestId('submit-date').click();
   await owner.getByTestId('date-version-1').waitFor();
-  assert.equal(await owner.getByTestId('date-status-1').innerText(), 'در انتظار تأیید طرف مقابل');
+  assert.equal(await owner.getByTestId('date-status-1').innerText(), 'در انتظار پاسخ');
 
   // A correction appends version 2 and retires the pending approval.
   await owner.getByTestId('mated-on-correction').fill(day(-5));
   await owner.getByTestId('submit-date-correction').click();
   await owner.getByTestId('date-version-2').waitFor();
-  assert.equal(await owner.getByTestId('date-status-1').innerText(), 'جایگزین‌شده با نسخه جدید');
+  assert.equal(await owner.getByTestId('date-status-1').innerText(), 'جایگزین‌شده');
   await owner.screenshot({ path: path.join(DATE_SHOTS, 'dates-correction.png'), fullPage: true });
 
   // The other side answers with a different date: both values stay visible.
   await other.goto(BASE_URL + '/mating/permits/' + permitId + '/dates', { waitUntil: 'load' });
-  await expectText(other, 'پاسخ شما به نسخه 2');
+  await expectText(other, 'پاسخ شما به نسخه ۲');
   await other.getByTestId('toggle-different-date').click();
   await other.getByTestId('different-mated-on').fill(day(-4));
   await other.getByTestId('submit-different-date').click();
   await other.getByTestId('date-version-3').waitFor();
   assert.equal(await other.getByTestId('date-status-2').innerText(), 'مغایرت تاریخ (DATE_CONFLICT)');
   const historyText = await other.getByTestId('date-history').innerText();
-  assert.ok(historyText.includes(day(-5)) && historyText.includes(day(-4)), 'both values stay readable');
+  assert.ok(historyText.includes(formatCivilDateFa(day(-5))) && historyText.includes(formatCivilDateFa(day(-4))), 'both values stay readable');
   await other.screenshot({ path: path.join(DATE_SHOTS, 'dates-conflict.png'), fullPage: true });
 
   // The first side confirms the counter-proposal; that version becomes the basis.
   await owner.goto(BASE_URL + '/mating/permits/' + permitId + '/dates', { waitUntil: 'load' });
-  await expectText(owner, 'پاسخ شما به نسخه 3');
+  await expectText(owner, 'پاسخ شما به نسخه ۳');
   await owner.getByTestId('confirm-date').click();
   await owner.getByTestId('basis-marker').waitFor();
   assert.equal(await owner.getByTestId('date-status-3').innerText(), 'تأییدشده دوطرفه');

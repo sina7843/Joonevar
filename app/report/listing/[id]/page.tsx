@@ -32,12 +32,12 @@ export default async function ReportListingPage({ params }: { params: Promise<{ 
       actor={guard.actor}
       title="گزارش آگهی"
       pathname={path}
-      header={<PageHeader title={'گزارش آگهی'} back={{ href: '/dashboard' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: listing.path, name: listing.titleFa }, { name: 'گزارش آگهی' }]} title={'گزارش آگهی'} back={{ href: listing.path }} />}
     >
       <div className="space-y-lg p-lg">
         <Card>
           <p className="text-caption text-text-secondary">آگهی</p>
-          <h2 className="text-h3">
+          <h2 className="hz-h3">
             <Link href={listing.path} className="hover:text-text-brand" data-testid="report-listing-title">
               {listing.titleFa}
             </Link>

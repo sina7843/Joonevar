@@ -23,6 +23,7 @@ import {
   verifyAttempt,
   type PaidEffects,
 } from '../../src/billing/payments.ts';
+import { attemptFacts } from '../../src/billing/receipts.ts';
 import { paidEffects } from '../../src/billing/effects.ts';
 import { applyForMembership, decideMembershipApplication, findMembership, startMembershipPayment } from '../../src/billing/membership.ts';
 import { configureMembership } from '../helpers/membership.ts';
@@ -249,6 +250,13 @@ test('a cancelled payment keeps the batch and its frozen amount for a retry', as
     assert.equal(items[0]?.amountToman, '300000');
     assert.equal(items[0]?.status, 'PENDING');
 
+    // The return page names the amount and time of the payer's own attempt, and of nobody else's (RTU-006).
+    const facts = await attemptFacts(testDb.db, member.accountId, started.reference);
+    assert.equal(facts?.toman, 300_000n);
+    assert.ok(facts?.at instanceof Date);
+    const stranger = await signInWithVerifiedMobile(testDb.db, '09990100052');
+    assert.equal(await attemptFacts(testDb.db, stranger.accountId, started.reference), null);
+
     // A late callback for a cancelled attempt does not activate anything.
     const late = await verifyAttempt(testDb.db, { reference: started.reference }, gateway, paidEffects);
     assert.equal(late.state, 'CANCELLED');
@@ -353,7 +361,7 @@ test('every callback receipt is recorded once per provider reference', async () 
 
 test('a paid effect that is not implemented yet records the money and issues nothing', async () => {
   await withApproved(async (testDb, member) => {
-    await updateSetting(testDb.db, actorFor(member.operatorId, 'SUPERADMIN'), {
+    await updateSetting(testDb.db, actorFor(member.operatorId, 'SUPERADMIN'), { reason: 'SYNTHETIC — مقدار آزمایشی',
       key: 'fee.kennel_registration_toman',
       value: '120000',
     });

@@ -79,7 +79,8 @@ async function setMarketSetting(key: string, value: string): Promise<void> {
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/market/settings', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?q=' + encodeURIComponent(key), { waitUntil: 'load' });
+    await page.getByTestId('market-setting-edit-' + key).click();
     await page.getByTestId('market-setting-value-' + key).fill(value);
     await page.getByTestId('market-setting-reason-' + key).fill(REASON);
     await page.getByTestId('market-setting-save-' + key).click();
@@ -93,7 +94,7 @@ async function openFlag(key: string): Promise<void> {
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?group=MARKETPLACE_OPERATIONS', { waitUntil: 'load' });
     const button = page.getByTestId('flag-toggle-' + key);
     if ((await button.innerText()).includes('بستن')) return;
     await page.getByTestId('flag-reason-' + key).fill(REASON);
@@ -120,7 +121,7 @@ async function approveTopKyc(): Promise<void> {
   const context = await contextFor(operatorState);
   try {
     const page = await context.newPage();
-    await page.goto(BASE_URL + '/assoc/kyc', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/assoc/kyc?sort=newest', { waitUntil: 'load' });
     await page.getByTestId('open-case').first().click();
     await page.getByTestId('review-form').waitFor();
     await page.getByTestId('decision-APPROVED').check();
@@ -155,13 +156,11 @@ async function payMembership(page: Page): Promise<void> {
 
 async function registerAnimal(page: Page, name: string): Promise<string> {
   await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-  await page.getByTestId('start-animal-draft').click();
-  await page.waitForURL('**/animals/**/edit**');
-  const animalId = new URL(page.url()).pathname.split('/')[2]!;
-
   await page.getByTestId('animal-name').fill(name);
   await page.getByTestId('animal-breed-list').locator('button').first().click();
   await page.getByTestId('step-1-continue').click();
+  await page.waitForURL('**/animals/**/edit**');
+  const animalId = new URL(page.url()).pathname.split('/')[2]!;
   await page.getByTestId('sex-MALE').waitFor();
   await page.getByTestId('sex-MALE').check();
   await page.getByTestId('animal-birth-date').fill('2022-05-05');
@@ -238,7 +237,8 @@ async function publishNegotiableListing(page: Page, animalId: string): Promise<s
   const id = new URL(page.url()).pathname.split('/').pop()!;
   const url = BASE_URL + '/account/listings/' + id;
 
-  await page.getByTestId('listing-price-mode').selectOption('NEGOTIABLE');
+  // Decision 7g: every advert has an amount and is negotiable.
+  await page.getByTestId('listing-price').fill('20000000');
   await page
     .getByTestId('listing-description')
     .fill('SYNTHETIC توضیح آگهی آزمایشی که به‌اندازه کافی طولانی است تا شرط حداقل طول را برآورده کند.');
@@ -379,9 +379,12 @@ test('the advert is readable without an account, and the request needs one', asy
     const page = await anonymous.newPage();
     await page.goto(BASE_URL + '/animals-market/' + listingId, { waitUntil: 'load' });
     // Reading is public: the price and the safety note are both there.
-    assert.equal(await page.getByTestId('listing-price').innerText(), 'قیمت توافقی');
+    const priceText = await page.getByTestId('listing-price').innerText();
+    assert.match(priceText, /۲۰٬۰۰۰٬۰۰۰/);
+    assert.match(priceText, /قابل مذاکره/);
     assert.match(await page.getByTestId('listing-safety').innerText(), /بیعانه/);
-    await page.getByTestId('ask-to-buy').waitFor();
+    // One action (K6); a visitor is sent to sign in and back to this advert.
+    assert.equal(await page.getByTestId('message-seller').getAttribute('href'), '/login?next=' + encodeURIComponent('/animals-market/' + listingId));
     await page.screenshot({ path: path.join(SHOTS, 'public-advert-mobile.png'), fullPage: true });
   } finally {
     await anonymous.close();
@@ -394,6 +397,7 @@ test('a buyer asks, the two sides agree a price, and the seller accepts one of t
   try {
     const page = await buyer.newPage();
     await page.goto(BASE_URL + '/animals-market/' + listingId, { waitUntil: 'load' });
+    await page.getByTestId('message-seller').click();
     await page.getByTestId('inquiry-message').fill('SYNTHETIC سلام، هنوز موجود است؟ شماره‌ام 09121234567');
     await page.getByTestId('inquiry-offer').fill('15000000');
     await Promise.all([
@@ -423,6 +427,10 @@ test('a buyer asks, the two sides agree a price, and the seller accepts one of t
     await page.goto(BASE_URL + '/account/listings/' + listingId + '/requests', { waitUntil: 'load' });
     const href = await page.locator('[data-testid="listing-requests"] a').first().getAttribute('href');
     const inquiryId = href!.split('/').pop()!;
+    // From 1024 the first thread is open beside the list, with the way to the whole deal (KUSR-037).
+    await page.setViewportSize({ width: 1440, height: 900 });
+    assert.equal(await page.getByTestId('listing-thread').getByTestId('thread-messages').isVisible(), true);
+    assert.equal(await page.getByTestId('open-deal').getAttribute('href'), '/account/purchases/' + inquiryId);
     await page.goto(BASE_URL + '/account/purchases/' + inquiryId, { waitUntil: 'load' });
 
     await page.getByTestId('offer-amount').fill(PRICE);
@@ -456,7 +464,7 @@ test('a buyer asks, the two sides agree a price, and the seller accepts one of t
     assert.match(await page.getByTestId('deposit-amount').innerText(), /۵۵۰٬۰۰۰/);
 
     await page.getByTestId('accept-inquiry-button-' + inquiryId).click();
-    await page.getByTestId('inquiry-status').filter({ hasText: 'در انتظار پرداخت بیعانه' }).waitFor();
+    await page.getByTestId('inquiry-status').filter({ hasText: 'پذیرفته‌شده' }).waitFor();
     await page.goto(BASE_URL + '/account/purchases/' + inquiryId, { waitUntil: 'load' });
     assert.notEqual(await page.getByTestId('payment-deadline').innerText(), '—');
     await page.screenshot({ path: path.join(SHOTS, 'seller-accepted-desktop.png'), fullPage: true });
@@ -481,7 +489,7 @@ test('the verified deposit reserves the animal and opens the contact details', a
     assert.match(await page.getByTestId('deposit-result').innerText(), /رزرو شد/);
 
     await page.goto(BASE_URL + '/account/purchases/' + inquiryId, { waitUntil: 'load' });
-    assert.equal(await page.getByTestId('inquiry-status').innerText(), 'بیعانه پرداخت شد و رزرو انجام شد');
+    assert.equal(await page.getByTestId('inquiry-status').innerText(), 'رزروشده');
     // The one moment contact details appear, and they are the real ones.
     assert.match(await page.getByTestId('counterpart-contact').innerText(), /^0999/);
     // The transcript is frozen: a deal is what a dispute is argued from.
@@ -497,7 +505,7 @@ test('the verified deposit reserves the animal and opens the contact details', a
     const page = await anonymous.newPage();
     await page.goto(BASE_URL + '/animals-market/' + listingId, { waitUntil: 'load' });
     assert.equal(await page.getByTestId('listing-reserved').innerText(), 'رزروشده');
-    assert.equal(await page.getByTestId('ask-to-buy').count(), 0);
+    assert.equal(await page.getByTestId('message-seller').count(), 0);
     await page.getByTestId('listing-reserved-notice').waitFor();
   } finally {
     await anonymous.close();
@@ -523,7 +531,7 @@ test('a third account cannot read the transcript', async () => {
     await page.goto(BASE_URL + '/account/purchases/' + inquiryId, { waitUntil: 'load' });
     const body = await page.locator('body').innerText();
     assert.ok(
-      body.includes('پیدا نشد') || body.includes('دسترسی مجاز نیست'),
+      body.includes('پیدا نشد') || body.includes('این بخش با نقش فعلی شما باز نیست'),
       'a stranger must not read the thread: ' + body.slice(0, 300),
     );
   } finally {

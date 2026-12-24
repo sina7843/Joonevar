@@ -4,9 +4,11 @@ import { useActionState } from 'react';
 import { Card } from '../../../src/ui/card.tsx';
 import { Button } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
-import { SelectField, TextAreaField, TextField } from '../../../src/ui/field.tsx';
+import { MobileField, SelectField } from '../../../src/ui/field.tsx';
+import { ReasonField } from '../../../src/ui/decision.tsx';
 import { setContentRoleAction, setMarketplaceRoleAction, type RoleFormState } from './actions.ts';
 import { MARKETPLACE_ROLES, MARKETPLACE_ROLE_FA } from '../../../src/marketplace/roles.ts';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 const EMPTY: RoleFormState = {};
 
@@ -14,7 +16,7 @@ export function ContentRoleForm() {
   const [state, submit, pending] = useActionState(setContentRoleAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>فعال‌سازی یا تعلیق نقش محتوا</span></h2></div>
+      <SectionHeader title="فعال‌سازی یا تعلیق نقش محتوا" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         نویسنده و ادمین محتوا نقش‌های مستقل‌اند و از هیچ نقش دیگری به ارث نمی‌رسند. صاحب شماره باید یک‌بار وارد همزیست شده باشد.
       </p>
@@ -24,7 +26,7 @@ export function ContentRoleForm() {
             <Alert tone={state.ok ? 'success' : 'error'} title={state.message} />
           </div>
         ) : null}
-        <TextField label="شماره موبایل" name="mobile" ltr required inputMode="numeric" data-testid="role-mobile" />
+        <MobileField label="شماره موبایل" name="mobile" required testId="role-mobile" />
         <div className="grid gap-lg md:grid-cols-2">
           <SelectField
             label="نقش"
@@ -48,9 +50,9 @@ export function ContentRoleForm() {
             data-testid="role-action"
           />
         </div>
-        <TextAreaField label="دلیل" name="reason" rows={2} required data-testid="role-reason" />
-        <Button type="submit" disabled={pending} data-testid="save-content-role">
-          {pending ? 'در حال ثبت…' : 'ثبت'}
+        <ReasonField name="reason" label="دلیل" required rows={2} audience={null} testId="role-reason" />
+        <Button type="submit" disabled={pending} data-testid="save-content-role" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت
         </Button>
       </form>
     </Card>
@@ -62,7 +64,7 @@ export function MarketplaceRoleForm() {
   const [state, submit, pending] = useActionState(setMarketplaceRoleAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>فعال‌سازی یا تعلیق نقش بازار</span></h2></div>
+      <SectionHeader title="فعال‌سازی یا تعلیق نقش بازار" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         شش نقش عملیاتی بازار و فروشگاه مستقل‌اند و از هیچ نقش دیگری به ارث نمی‌رسند. هر نقش فقط محیط
         <bdi dir="ltr"> /market </bdi>
@@ -74,14 +76,7 @@ export function MarketplaceRoleForm() {
             <Alert tone={state.ok ? 'success' : 'error'} title={state.message} />
           </div>
         ) : null}
-        <TextField
-          label="شماره موبایل"
-          name="mobile"
-          ltr
-          required
-          inputMode="numeric"
-          data-testid="market-role-mobile"
-        />
+        <MobileField label="شماره موبایل" name="mobile" required testId="market-role-mobile" />
         <div className="grid gap-lg md:grid-cols-2">
           <SelectField
             label="نقش"
@@ -101,9 +96,9 @@ export function MarketplaceRoleForm() {
             data-testid="market-role-action"
           />
         </div>
-        <TextAreaField label="دلیل" name="reason" rows={2} required data-testid="market-role-reason" />
-        <Button type="submit" tone="secondary" disabled={pending} data-testid="save-marketplace-role">
-          {pending ? 'در حال ثبت…' : 'ثبت'}
+        <ReasonField name="reason" label="دلیل" required rows={2} audience={null} testId="market-role-reason" />
+        <Button type="submit" tone="secondary" disabled={pending} data-testid="save-marketplace-role" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت
         </Button>
       </form>
     </Card>

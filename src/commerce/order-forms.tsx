@@ -1,9 +1,14 @@
 'use client';
 
-import { useActionState } from 'react';
-import { Button } from '../ui/button.tsx';
+import { MoneyField } from '../ui/money-field.tsx';
+import { useActionState, type ReactNode } from 'react';
+import { Button, StickyActionBar } from '../ui/button.tsx';
+import { Icon } from '../ui/icon.tsx';
+import { SectionHeader } from '../ui/section-header.tsx';
+import { QuantityStepper } from '../ui/quantity-stepper.tsx';
 import { Alert } from '../ui/alert.tsx';
-import { SelectField, TextAreaField, TextField } from '../ui/field.tsx';
+import { announced } from '../ui/toast.tsx';
+import { MobileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { SUB_ORDER_STATUS_FA, type SubOrderStatus } from './order-model.ts';
 import { SHIPPING_METHOD_KINDS, SHIPPING_METHOD_KIND_FA } from './fulfilment-model.ts';
 
@@ -37,21 +42,41 @@ export function CartLineForm({
   quantity: number;
   max: number;
 }) {
+  // DS CartRow › QuantityStepper: each step is saved at once (no «به‌روزرسانی»
+  // button). The buttons submit the next quantity themselves, so it works
+  // without a client-side counter and the server stays the one source of truth.
   const [state, submit, pending] = useActionState(action, EMPTY);
-  const choices = Array.from({ length: Math.max(Math.min(max, 20), quantity) }, (_, index) => index + 1);
+  const limit = Math.max(max, quantity);
   return (
-    <form action={submit} className="flex flex-wrap items-end gap-sm" data-testid={'cart-line-form-' + skuId}>
+    <form action={submit} className="hz-qty-field" data-testid={'cart-line-form-' + skuId}>
       <input type="hidden" name="skuId" value={skuId} />
-      <SelectField
-        label="تعداد"
-        name="quantity"
-        defaultValue={String(quantity)}
-        options={choices.map((value) => ({ value: String(value), label: value.toLocaleString('fa-IR') }))}
-        data-testid={'cart-quantity-' + skuId}
-      />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'cart-update-' + skuId}>
-        به‌روزرسانی
-      </Button>
+      <div className="hz-qty hz-qty--sm" role="group" aria-label="تعداد" aria-busy={pending || undefined} data-testid={'cart-quantity-' + skuId}>
+        <button
+          type="submit"
+          name="quantity"
+          value={quantity + 1}
+          className="hz-icon-btn"
+          aria-label="افزودن یکی"
+          disabled={pending || quantity >= limit}
+          data-testid={'cart-more-' + skuId}
+        >
+          <Icon name="plus" size="sm" />
+        </button>
+        <output className="hz-qty__count" aria-live="polite">
+          {quantity.toLocaleString('fa-IR')}
+        </output>
+        <button
+          type="submit"
+          name="quantity"
+          value={quantity - 1}
+          className="hz-icon-btn"
+          aria-label="کم کردن یکی"
+          disabled={pending || quantity <= 1}
+          data-testid={'cart-less-' + skuId}
+        >
+          <Icon name="minus" size="sm" />
+        </button>
+      </div>
       <Result state={state} testId={'cart-line-result-' + skuId} />
     </form>
   );
@@ -63,7 +88,7 @@ export function RemoveLineForm({ action, skuId }: { action: Action; skuId: strin
     <form action={submit} data-testid={'cart-remove-form-' + skuId}>
       <input type="hidden" name="skuId" value={skuId} />
       <input type="hidden" name="quantity" value="0" />
-      <Button type="submit" tone="ghost" disabled={pending} data-testid={'cart-remove-' + skuId}>
+      <Button type="submit" tone="destructive-outline" disabled={pending} data-testid={'cart-remove-' + skuId}>
         حذف از سبد
       </Button>
       <Result state={state} testId={'cart-remove-result-' + skuId} />
@@ -91,16 +116,10 @@ export function AddToCartForm({
       </p>
     );
   }
-  const choices = Array.from({ length: Math.min(available, 20) }, (_, index) => index + 1);
   return (
-    <form action={submit} className="flex flex-wrap items-end gap-sm" data-testid={'add-to-cart-form-' + skuId}>
+    <form action={submit} className="flex flex-wrap items-center gap-sm" data-testid={'add-to-cart-form-' + skuId}>
       <input type="hidden" name="skuId" value={skuId} />
-      <SelectField
-        label="تعداد"
-        name="quantity"
-        options={choices.map((value) => ({ value: String(value), label: value.toLocaleString('fa-IR') }))}
-        data-testid={'add-quantity-' + skuId}
-      />
+      <QuantityStepper name="quantity" max={available} label={'تعداد، ' + labelFa} testId={'add-quantity-' + skuId} />
       <Button type="submit" disabled={pending} data-testid={'add-to-cart-' + skuId}>
         افزودن به سبد
       </Button>
@@ -125,9 +144,13 @@ export function CheckoutForm({
   chosenMethods,
   code,
   redeemPoints,
+  totalKnown = true,
+  children,
 }: {
   action: Action;
   totalToman: bigint;
+  /** False while a shop's shipping cost is not announced: no total is shown and payment stays shut. */
+  totalKnown?: boolean;
   defaults: { provinceFa: string | null; cityFa: string | null; addressFa: string | null; postalCode: string | null };
   blocked: boolean;
   /** The delivery each shop's part was quoted under, carried so the server prices the same basket. */
@@ -135,51 +158,61 @@ export function CheckoutForm({
   /** The code and the points the basket was priced under (PROMPT-012). */
   code: string;
   redeemPoints: number;
+  /** The money rows of the «خلاصه سفارش» card; the pay button follows them. */
+  children: ReactNode;
 }) {
   const [state, submit, pending] = useActionState(action, EMPTY);
   return (
-    <form action={submit} className="space-y-md" data-testid="checkout-form">
+    <form action={submit} className="space-y-lg" data-testid="checkout-form">
       <input type="hidden" name="confirmedTotal" value={totalToman.toString()} />
       <input type="hidden" name="code" value={code} />
       <input type="hidden" name="redeemPoints" value={String(redeemPoints)} />
       {Object.entries(chosenMethods).map(([sellerId, methodId]) => (
         <input key={sellerId} type="hidden" name={'method-' + sellerId} value={methodId} />
       ))}
-      <Result state={state} testId="checkout-result" />
-      <TextField label="نام گیرنده" name="recipientName" required data-testid="checkout-name" />
-      <TextField
-        label="شماره تماس گیرنده"
-        name="recipientPhone"
-        required
-        ltr
-        inputMode="numeric"
-        data-testid="checkout-phone"
-      />
-      <TextField label="استان" name="province" defaultValue={defaults.provinceFa ?? ''} data-testid="checkout-province" />
-      <TextField label="شهر" name="city" defaultValue={defaults.cityFa ?? ''} data-testid="checkout-city" />
-      <TextAreaField
-        label="نشانی تحویل"
-        name="address"
-        required
-        rows={3}
-        defaultValue={defaults.addressFa ?? ''}
-        data-testid="checkout-address"
-      />
-      <TextField
-        label="کد پستی"
-        name="postalCode"
-        ltr
-        inputMode="numeric"
-        defaultValue={defaults.postalCode ?? ''}
-        data-testid="checkout-postal"
-      />
-      <TextAreaField label="توضیح برای فروشنده" name="note" rows={2} data-testid="checkout-note" />
-      <p className="text-label-lg" data-testid="checkout-total">
-        مبلغ قابل پرداخت: {totalToman.toLocaleString('fa-IR')} تومان
-      </p>
-      <Button type="submit" disabled={pending || blocked} data-testid="checkout-submit">
-        تأیید و پرداخت
-      </Button>
+      <section className="hz-card space-y-md" aria-labelledby="checkout-address-title">
+        <SectionHeader id="checkout-address-title" title="نشانی تحویل" size="sm" />
+        <TextField label="نام گیرنده" name="recipientName" required data-testid="checkout-name" />
+        <MobileField label="شماره تماس گیرنده" name="recipientPhone" required testId="checkout-phone" />
+        <TextField label="استان" name="province" defaultValue={defaults.provinceFa ?? ''} data-testid="checkout-province" />
+        <TextField label="شهر" name="city" defaultValue={defaults.cityFa ?? ''} data-testid="checkout-city" />
+        <TextAreaField
+          label="نشانی تحویل"
+          name="address"
+          required
+          rows={3}
+          defaultValue={defaults.addressFa ?? ''}
+          data-testid="checkout-address"
+        />
+        <TextField
+          label="کد پستی"
+          name="postalCode"
+          ltr
+          inputMode="numeric"
+          defaultValue={defaults.postalCode ?? ''}
+          data-testid="checkout-postal"
+        />
+        <TextAreaField label="توضیح برای فروشنده" name="note" rows={2} data-testid="checkout-note" />
+      </section>
+      {/* DS OrderSummary (CMPB-044): the money rows, the total, then the one pay button; on phones the button stays in view. */}
+      <section className="hz-card hz-summary" aria-labelledby="cart-summary-title">
+        <h2 className="hz-summary__title" id="cart-summary-title">
+          خلاصه سفارش
+        </h2>
+        {children}
+        <Result state={state} testId="checkout-result" />
+        <StickyActionBar
+          label="پرداخت سفارش"
+          context="جمع سفارش"
+          total={totalKnown ? totalToman.toLocaleString('fa-IR') + ' تومان' : 'تعیین‌نشده'}
+          totalUnset={!totalKnown}
+          note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید."
+        >
+          <Button type="submit" size="lg" block disabled={pending || blocked || !totalKnown} loading={pending} loadingLabel="در حال انتقال به درگاه…" data-testid="checkout-submit">
+            {totalKnown ? 'پرداخت ' + totalToman.toLocaleString('fa-IR') + ' تومان' : 'تأیید و پرداخت'}
+          </Button>
+        </StickyActionBar>
+      </section>
     </form>
   );
 }
@@ -202,7 +235,7 @@ export function SubOrderMoveForm({
   moves: readonly SubOrderStatus[];
   testPrefix: string;
 }) {
-  const [state, submit, pending] = useActionState(action, EMPTY);
+  const [state, submit, pending] = useActionState(announced(action), EMPTY);
   if (moves.length === 0) return null;
   return (
     <form action={submit} className="space-y-sm" data-testid={testPrefix + '-form-' + subOrderId}>
@@ -309,7 +342,7 @@ export function ShippingMethodForm({
         </p>
         <div className="hz-rail flex flex-wrap gap-sm">
           {provinces.map((province) => (
-            <label key={province.code} className="flex items-center gap-2xs text-caption">
+            <label key={province.code} className="hz-check flex items-center gap-2xs text-caption">
               <input
                 type="checkbox"
                 name="provinces"
@@ -331,23 +364,8 @@ export function ShippingMethodForm({
         ]}
         data-testid="method-pricing"
       />
-      <TextField
-        label="هزینه پایه (تومان)"
-        name="baseFee"
-        required
-        ltr
-        inputMode="numeric"
-        hint={'صفر یعنی رایگان.' + (maxFeeFa ? ' سقف مجاز: ' + maxFeeFa + ' تومان.' : '')}
-        data-testid="method-base-fee"
-      />
-      <TextField
-        label="نرخ هر کیلوگرم (تومان)"
-        name="perKg"
-        ltr
-        inputMode="numeric"
-        hint="فقط برای قیمت‌گذاری وزنی."
-        data-testid="method-per-kg"
-      />
+      <MoneyField label="هزینه پایه" name="baseFee" hint={'صفر یعنی رایگان.' + (maxFeeFa ? ' سقف مجاز: ' + maxFeeFa + ' تومان.' : '')} required testId="method-base-fee" />
+      <MoneyField label="نرخ هر کیلوگرم" name="perKg" hint="فقط برای قیمت‌گذاری وزنی." testId="method-per-kg" />
       <TextField
         label="وزن شامل هزینه پایه (گرم)"
         name="includedGrams"
@@ -356,14 +374,7 @@ export function ShippingMethodForm({
         hint="فقط برای قیمت‌گذاری وزنی. صفر هم پذیرفته است."
         data-testid="method-included-grams"
       />
-      <TextField
-        label="حد نصاب ارسال رایگان (تومان)"
-        name="freeThreshold"
-        ltr
-        inputMode="numeric"
-        hint="خالی بگذارید اگر ارسال رایگان ندارید."
-        data-testid="method-free-threshold"
-      />
+      <MoneyField label="حد نصاب ارسال رایگان" name="freeThreshold" hint="خالی بگذارید اگر ارسال رایگان ندارید." testId="method-free-threshold" />
       <TextField
         label="مهلت آماده‌سازی (روز)"
         name="preparationDays"

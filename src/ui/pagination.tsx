@@ -53,14 +53,25 @@ export function Pagination({
           <Icon name="caretRight" size="xs" mirror />
         </>
       );
+    // ≥768 the quiet step beside the numbers; <768 a 44px secondary button (DS Prev/next, CMPB-094).
     return enabled ? (
-      <Link className="hz-page hz-page--step" href={hrefFor(target)} rel={rel}>
-        {content}
-      </Link>
+      <>
+        <Link className="hz-page hz-page--step hz-show-md" href={hrefFor(target)} rel={rel}>
+          {content}
+        </Link>
+        <Link className="hz-btn hz-btn--secondary hz-hide-md" href={hrefFor(target)} rel={rel}>
+          {content}
+        </Link>
+      </>
     ) : (
-      <span className="hz-page hz-page--step" aria-disabled="true">
-        {content}
-      </span>
+      <>
+        <span className="hz-page hz-page--step hz-show-md" aria-disabled="true">
+          {content}
+        </span>
+        <span className="hz-btn hz-btn--secondary hz-hide-md" aria-disabled="true">
+          {content}
+        </span>
+      </>
     );
   };
 

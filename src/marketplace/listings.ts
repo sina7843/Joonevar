@@ -16,6 +16,7 @@
  * Three: nothing is ever overwritten silently. Every create, edit and state
  * change appends a revision, so «آگهی نوشته بود…» has an answer.
  */
+import { maskTail } from '../security/redaction.ts';
 import { and, asc, desc, eq, inArray, lte, sql } from 'drizzle-orm';
 import fs from 'node:fs/promises';
 import type { Database, DbClient } from '../db/client.ts';
@@ -135,6 +136,8 @@ export interface DerivedAnimalFacts {
   readonly ownerAccountId: string;
   /** Whether a chip is registered — never the number itself, which is not public. */
   readonly microchipRegistered: boolean;
+  /** Its last four digits, the rest starred (KPUB-031, DEC-0235): enough to compare, not to copy. */
+  readonly microchipMasked: string | null;
   readonly pedigreeIssued: boolean;
   readonly parentageFinal: boolean;
   readonly identityVerified: boolean;
@@ -162,7 +165,7 @@ export async function derivedAnimalFacts(database: DbClient, animalId: string): 
   if (!row) throw notFound('این حیوان پیدا نشد.');
 
   const [chip] = await database
-    .select({ id: microchips.id })
+    .select({ number: microchips.number })
     .from(microchips)
     .where(eq(microchips.animalId, animalId))
     .limit(1);
@@ -189,6 +192,7 @@ export async function derivedAnimalFacts(database: DbClient, animalId: string): 
     pedigreeCode: row.pedigreeCode,
     ownerAccountId: row.ownerAccountId,
     microchipRegistered: chip !== undefined,
+    microchipMasked: chip ? maskTail(chip.number) : null,
     pedigreeIssued: pedigree !== undefined,
     parentageFinal: parentage !== undefined,
     identityVerified: row.identityVerifiedAt !== null,
@@ -456,9 +460,9 @@ export interface ListingContentInput {
   readonly deliveryMethods: readonly string[];
 }
 
-function parsePrice(mode: string, raw: string): bigint | null {
-  if (mode !== 'EXACT') return null;
+function parsePrice(raw: string): bigint | null {
   const trimmed = raw.trim();
+  if (trimmed === '') return null;
   if (!/^\d+$/.test(trimmed)) throw validation('مبلغ را فقط با رقم و بدون جداکننده وارد کنید.');
   const value = BigInt(trimmed);
   if (value <= 0n) throw validation('مبلغ باید بزرگ‌تر از صفر باشد.');
@@ -490,8 +494,9 @@ export async function saveListing(
     }
   }
 
-  const priceMode = input.priceMode;
-  if (!isPriceMode(priceMode)) throw validation('نوع قیمت معتبر نیست.');
+  // Decision 7g: whatever an old client posts, an advert is stored as negotiable.
+  if (input.priceMode !== '' && !isPriceMode(input.priceMode)) throw validation('نوع قیمت معتبر نیست.');
+  const priceMode = 'NEGOTIABLE' as const;
   const vaccinationStatus = input.vaccinationStatus;
   if (!isDisclosure(vaccinationStatus)) throw validation('وضعیت واکسیناسیون را مشخص کنید.');
   const neuterStatus = input.neuterStatus;
@@ -506,7 +511,7 @@ export async function saveListing(
   const healthNote = input.healthNoteFa.trim();
   if (healthNote.length > 2000) throw validation('یادداشت سلامت بیش از حد طولانی است.');
 
-  const price = parsePrice(priceMode, input.priceToman);
+  const price = parsePrice(input.priceToman);
 
   if (input.cityId !== '') {
     const [city] = await database

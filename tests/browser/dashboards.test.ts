@@ -82,7 +82,7 @@ async function as<T>(who: Who, viewport: { width: number; height: number }, run:
 test('the dashboard shows this account’s own payments and links to the receipts', async () => {
   await as('user', MOBILE, async (page) => {
     await page.goto(BASE_URL + '/dashboard', { waitUntil: 'load' });
-    await expectText(page, 'پرداخت‌ها و رسیدها');
+    await expectText(page, 'پرداخت‌ها');
     assert.ok((await page.locator('a[href="/payments"]').count()) > 0, 'the dashboard links to the payment list');
     await page.screenshot({ path: path.join(SHOTS, 'dashboard-mobile.png'), fullPage: true });
   });
@@ -92,7 +92,7 @@ test('the payments page answers for this account and refuses an id that is not i
   await as('user', DESKTOP, async (page) => {
     const response = await page.goto(BASE_URL + '/payments', { waitUntil: 'load' });
     assert.equal(response?.status(), 200);
-    await expectText(page, 'پرداخت‌ها و رسیدها');
+    await expectText(page, 'پرداخت‌ها');
     // Nothing on this page prints a tariff from the settings catalogue; the only
     // figures are the ones frozen on a real payment.
     const body = await page.locator('body').innerText();
@@ -108,7 +108,7 @@ test('opening a notification marks it read and returns to the case', async () =>
   await as('user', MOBILE, async (page) => {
     await page.goto(BASE_URL + '/notifications', { waitUntil: 'load' });
     await expectText(page, seededTitle);
-    const row = page.locator('li').filter({ hasText: seededTitle }).first();
+    const row = page.locator('main li').filter({ hasText: seededTitle }).first();
     assert.ok((await row.innerText()).includes('خوانده‌نشده'), 'it starts unread');
     const link = row.locator('a[href^="/notifications/"]').first();
     const href = (await link.getAttribute('href')) ?? '';
@@ -121,7 +121,7 @@ test('opening a notification marks it read and returns to the case', async () =>
     // renders now rather than anything the first page had already fetched.
     const fresh = await page.context().newPage();
     await fresh.goto(BASE_URL + '/notifications', { waitUntil: 'load' });
-    const after = fresh.locator('li').filter({ hasText: seededTitle }).first();
+    const after = fresh.locator('main li').filter({ hasText: seededTitle }).first();
     assert.ok((await after.innerText()).includes('خوانده‌شده'), 'the notification is now marked read');
     await fresh.screenshot({ path: path.join(SHOTS, 'notifications-mobile.png'), fullPage: true });
   });
@@ -130,7 +130,8 @@ test('opening a notification marks it read and returns to the case', async () =>
 test('the association dashboard counts the Phase 2.5 queues it answers for', async () => {
   await as('assoc', DESKTOP, async (page) => {
     await page.goto(BASE_URL + '/assoc', { waitUntil: 'load' });
-    for (const key of ['vet-trusted', 'clubs', 'club-ownership', 'members']) {
+    // K13 groups the four vet queues into «دامپزشکان» and club verification + ownership into «کلاب‌ها».
+    for (const key of ['vets', 'clubs', 'members']) {
       assert.ok((await page.getByTestId('queue-count-' + key).count()) > 0, 'the queue ' + key + ' is missing');
     }
     // Every queue links somewhere that exists.

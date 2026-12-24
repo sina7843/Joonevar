@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /*
- * Hamzist Design System v1.0.3 (docs/design-system, DEC-0225).
+ * Hamzist Design System v1.0.4 (docs/design-system, DEC-0231).
  *
  * `tokens.css` and `bundle.css` are the system's own files, copied unchanged
  * apart from the font URLs. Components render its `.hz-*` classes. The bundle
@@ -18,6 +18,8 @@
  * the migration is complete (HANDOFF step 8).
  */
 @theme {
+  /* FND-005: the system has md 768, lg 1024 (Tailwind defaults) and wide 1440; sm/xl are not used. */
+  --breakpoint-wide: 1440px;
   --color-*: initial;
 
   /* Grounds */
@@ -30,7 +32,6 @@
   --color-bg-brand-subtle: var(--bg-brand-subtle);
   --color-bg-disabled: var(--bg-disabled);
   --color-bg-media-empty: var(--bg-media-empty);
-  --color-bg-canvas: var(--bg-chrome); /* alias: the page itself is bg-page */
 
   /* Text */
   --color-text-primary: var(--text-primary);
@@ -38,7 +39,6 @@
   --color-text-brand: var(--text-brand);
   --color-text-disabled: var(--text-disabled);
   --color-text-on-action: var(--text-on-action);
-  --color-text-danger: var(--status-error-text); /* alias used by older screens */
 
   /* Lines */
   --color-border-default: var(--border-default);
@@ -57,10 +57,6 @@
   --color-action-destructive: var(--action-destructive);
   --color-action-primary-default: var(--action-primary);
   --color-action-primary-on: var(--text-on-action);
-  --color-action-primary-disabled: var(--bg-disabled);
-  --color-action-secondary-default: var(--action-secondary);
-  --color-action-secondary-on: var(--text-primary);
-  --color-action-secondary-disabled: var(--bg-subtle);
 
   /* Icons and logo */
   --color-icon-default: var(--icon-default);
@@ -119,13 +115,11 @@
   /* Elevation exists only for floating layers: `shadow-(--shadow-overlay-sm)`. */
 
   /* Sizes */
-  --size-content-sm: 24rem;
   --size-content-md: 28rem;
   --size-content-lg: 32rem;
   --size-container-site: 1280px;
   --size-container-app: 1200px;
   --size-container-reading: 720px;
-  --size-stroke-default: 1px;
   --size-icon-xs: 16px;
   --size-icon-sm: 20px;
   --size-icon-md: 24px;
@@ -173,9 +167,6 @@
   --text-label-lg: 15px;
   --text-label-lg--line-height: 24px;
   --text-label-lg--font-weight: 700;
-  --text-label-md: 14px;
-  --text-label-md--line-height: 22px;
-  --text-label-md--font-weight: 600;
   --text-label-sm: 13px;
   --text-label-sm--line-height: 20px;
   --text-label-sm--font-weight: 600;
@@ -237,17 +228,22 @@ body {
 }
 
 /* Headings are Bold 700 with Persian-safe line height (Typography). */
-:where(h1, h2, h3, h4, h5, h6) {
-  font-weight: 700;
+@layer base {
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
+  }
 }
 
 /*
  * Focus: 2px focus-ring with a 2px offset on every control. Text fields are the
- * exception and draw it with their own border (bundle.css `.hz-input`).
+ * exception and draw it with their own border (bundle.css `.hz-input`). In the
+ * base layer, so the components layer (fields, buttons, tabs) wins (FND-002).
  */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 /* Identifiers and numbers stay left-to-right inside Persian text (§24.3). */
@@ -323,6 +319,10 @@ body {
   .hz-sidebar--ops .hz-sidebar__section + .hz-sidebar__section { margin-block-start: 6px; padding-block-start: 6px; border-block-start: 1px solid var(--border-subtle); }
   .hz-sidebar--ops .hz-side-item { width: 48px; height: 44px; justify-content: center; padding: 0; }
 }
+/* Dense ops navigation stays 36px for a mouse, 44px under a finger (SHL-012). */
+@media (pointer: coarse) {
+  .hz-side-item--dense { height: 44px; }
+}
 /* The public tab bar must not cover the last card or the focused control. */
 @media (max-width: 1023.98px) {
   html:has(.hz-tabbar) { scroll-padding-block-end: calc(var(--tabbar) + 16px); }
@@ -355,10 +355,29 @@ body {
   .hz-table--stack td.hz-table__lead { order: -1; flex: 1 0 100%; }
   .hz-table--stack td.hz-table__open { position: absolute; inset-block-start: 10px; inset-inline-end: 6px; }
   .hz-table--stack .hz-case__sub { max-width: 100%; white-space: normal; }
+  /* DS CardList keeps each value's name: the column header becomes a muted prefix (CMPA2-002). */
+  .hz-table--stack td[data-label]::before { content: attr(data-label) " a0"; color: var(--text-secondary); font-size: 12px; }
+  /* AuditRow card: subject, time, change, action, person, reason under a hairline (CMPA1-025). */
+  .hz-table--stack tr.hz-audit-row { padding-inline-end: 14px; align-items: flex-start; }
+  .hz-table--stack .hz-audit-row td { padding-block: 0; }
+  .hz-table--stack .hz-audit-row td:has(> .hz-audit-when) { order: -1; }
+  .hz-table--stack .hz-audit-row td[data-label]:has(.hz-audit-change, .hz-audit-reason) { flex: 1 0 100%; }
+  .hz-table--stack .hz-audit-row td:has(> .hz-audit-reason) { order: 1; padding-block-start: 8px; border-block-start: 1px solid var(--border-subtle); }
+  .hz-table--stack td.hz-table__check { order: -2; }
+  .hz-table--stack tr[aria-selected="true"] { background: var(--bg-brand-subtle); border-color: var(--border-brand); }
 }
 .hz-table__open { width: 44px; text-align: end; }
 
 /* Below 768 the whole queue card opens the case: the name link stretches over it. */
 @media (max-width: 767.98px) {
   .hz-table--stack .hz-case__name::after { content: ""; position: absolute; inset: 0; }
+  /* Codes stay selectable: outside the name link they lift above it (KUSR-048). */
+  .hz-table--stack td .hz-id:not(.hz-case__name *) { position: relative; z-index: 1; }
+  /* A row's own step stays clickable above the stretched link. Only the row's controls lift, never the cell: a z-index on the cell would trap a Drawer rendered inside it under the sticky head. */
+  .hz-table--stack td.hz-table__action :is(.hz-btn, a, input, select, textarea, label):not([role="dialog"] *) { position: relative; z-index: 1; }
+}
+
+/* «چاپ» on a document page prints the sheet only: the shell chrome and the sticky bar stay off paper (CMPA1-005). */
+@media print {
+  .hz-sidebar, .hz-topbar, .hz-tabbar, .hz-skip-link, .hz-sticky-bar, .hz-breadcrumbs, .hz-page-header { display: none !important; }
 }

@@ -22,7 +22,7 @@ function Breakdown({
 }) {
   return (
     <div className="min-w-0">
-      <h3 className="text-label-md">{titleFa}</h3>
+      <h3 className="text-label-sm">{titleFa}</h3>
       {rows.length === 0 ? (
         <p className="mt-2xs text-caption text-text-secondary">—</p>
       ) : (
@@ -63,11 +63,18 @@ export default async function AnalyticsPage({
   const view = await analyticsFor(db(), guard.actor, { sinceDays: days });
 
   return (
-    <OpsShell actor={guard.actor} title="گزارش‌ها" nav={marketNav(guard.actor)} pathname="/market/analytics">
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{'بازه: ' + fa(days) + ' روز گذشته'}</span>
-        <span className="hz-page-header__meta-item">فقط جمع و شمار</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="گزارش‌ها"
+      nav={marketNav(guard.actor)}
+      pathname="/market/analytics"
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{'بازه: ' + fa(days) + ' روز گذشته'}</span>
+          <span className="hz-page-header__meta-item">فقط جمع و شمار</span>
+        </p>
+      }
+    >
       <Alert tone="info" title="این صفحه فقط جمع و شمار نشان می‌دهد">
         <span data-testid="analytics-privacy-note">
           تفکیکی که کمتر از {fa(view.minimumCohort)} رکورد داشته باشد با «کمتر از حد نمایش» نشان داده می‌شود؛
@@ -105,7 +112,7 @@ export default async function AnalyticsPage({
         </div>
 
         <div>
-          <h3 className="text-label-md">قیف معامله</h3>
+          <h3 className="text-label-sm">قیف معامله</h3>
           <dl className="hz-kv mt-2xs" data-testid="analytics-funnel">
             {view.animals.funnel.map((step) => (
               <div key={step.labelFa} className="hz-kv__row">

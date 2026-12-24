@@ -24,6 +24,7 @@ import {
   subOrderEvents,
 } from '../db/schema/orders.ts';
 import { commerceSellers } from '../db/schema/commerce.ts';
+import { cities } from '../db/schema/geography.ts';
 import { offerSkus, sellerOffers } from '../db/schema/catalog.ts';
 import { depositRefunds } from '../db/schema/deals.ts';
 import { paymentBatches } from '../db/schema/billing.ts';
@@ -55,7 +56,7 @@ import {
   type OrderMover,
   type SubOrderStatus,
 } from './order-model.ts';
-import type { OrderItemRow, OrderRow, SubOrderRow } from './cart.ts';
+import { productImages, type OrderItemRow, type OrderRow, type SubOrderRow } from './cart.ts';
 
 export const ACCEPTANCE_WINDOW_KEY = 'market.shop.suborder_acceptance_window_hours';
 
@@ -217,7 +218,7 @@ export function orderPaidEffects(): PaidEffects {
             subOrder.reference +
             (dueAt === null
               ? ' در انتظار پذیرش شماست.'
-              : ' تا ' + dueAt.toLocaleDateString('fa-IR') + ' باید پذیرفته شود.'),
+              : ' تا ' + dueAt.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) + ' باید پذیرفته شود.'),
           subOrderId: subOrder.id,
         });
       }
@@ -640,9 +641,15 @@ export interface SubOrderView {
   readonly moves: readonly SubOrderStatus[];
 }
 
+/** What the buyer's card adds: where the shop is, and a picture per product (CMPB-065). */
+export interface BuyerSubOrderView extends SubOrderView {
+  readonly sellerCityFa: string | null;
+  readonly imageOf: ReadonlyMap<string, string>;
+}
+
 export interface OrderView {
   readonly order: OrderRow;
-  readonly parts: readonly SubOrderView[];
+  readonly parts: readonly BuyerSubOrderView[];
   readonly refundedToman: bigint;
 }
 
@@ -659,9 +666,10 @@ export async function orderForBuyer(database: Database, actor: Actor, orderId: s
   const mover: OrderMover = mine ? 'BUYER' : 'OPERATOR';
 
   const subOrders = await database
-    .select({ subOrder: commerceSubOrders, sellerNameFa: commerceSellers.displayNameFa })
+    .select({ subOrder: commerceSubOrders, sellerNameFa: commerceSellers.displayNameFa, sellerCityFa: cities.nameFa })
     .from(commerceSubOrders)
     .innerJoin(commerceSellers, eq(commerceSellers.id, commerceSubOrders.sellerId))
+    .leftJoin(cities, eq(cities.id, commerceSellers.cityId))
     .where(eq(commerceSubOrders.orderId, order.id))
     .orderBy(commerceSubOrders.reference);
 
@@ -671,6 +679,8 @@ export async function orderForBuyer(database: Database, actor: Actor, orderId: s
         .from(commerceOrderItems)
         .where(inArray(commerceOrderItems.subOrderId, subOrders.map((row) => row.subOrder.id)))
     : [];
+
+  const imageOf = await productImages(database, items.flatMap((item) => (item.productId ? [item.productId] : [])));
 
   const refunded = await database
     .select({ amountToman: depositRefunds.amountToman, status: depositRefunds.status })
@@ -683,6 +693,8 @@ export async function orderForBuyer(database: Database, actor: Actor, orderId: s
     parts: subOrders.map((row) => ({
       subOrder: row.subOrder,
       sellerNameFa: row.sellerNameFa ?? 'فروشگاه',
+      sellerCityFa: row.sellerCityFa,
+      imageOf,
       items: items.filter((item) => item.subOrderId === row.subOrder.id),
       moves: subOrderMovesFor(row.subOrder.status as SubOrderStatus, mover),
     })),

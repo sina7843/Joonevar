@@ -1,9 +1,11 @@
 'use client';
 
+import { MoneyField } from '../../../../src/ui/money-field.tsx';
 import { useActionState } from 'react';
 import { Button } from '../../../../src/ui/button.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { FileField, SelectField, TextAreaField, TextField } from '../../../../src/ui/field.tsx';
+import { SelectField, TextAreaField, TextField } from '../../../../src/ui/field.tsx';
+import { MultiImageUploader } from '../../../../src/ui/multi-image-uploader.tsx';
 import { OFFER_CONDITIONS, OFFER_CONDITION_FA, type AttributeDefinition } from '../../../../src/commerce/catalog-model.ts';
 import {
   addProductImageAction,
@@ -70,8 +72,8 @@ export function NewProductForm({
           </label>
         ))}
       </fieldset>
-      <Button type="submit" disabled={pending} data-testid="create-product">
-        {pending ? 'در حال ثبت…' : 'ثبت کالای تازه'}
+      <Button type="submit" disabled={pending} data-testid="create-product" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت کالای تازه
       </Button>
     </form>
   );
@@ -112,32 +114,29 @@ export function VariantForm({
           />
         ),
       )}
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'add-variant-' + productId}>
-        {pending ? 'در حال ثبت…' : 'افزودن تنوع'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'add-variant-' + productId} loading={pending} loadingLabel="در حال ثبت…">
+        افزودن تنوع
       </Button>
     </form>
   );
 }
 
 export function ProductImageForm({ sellerId, productId }: { sellerId: string; productId: string }) {
-  const [state, submit, pending] = useActionState(addProductImageAction, EMPTY);
   return (
-    <form action={submit} className="space-y-sm" data-testid={'product-image-form-' + productId}>
-      <input type="hidden" name="sellerId" value={sellerId} />
-      <input type="hidden" name="productId" value={productId} />
-      <Result state={state} testId={'product-image-result-' + productId} />
-      <FileField
-        label="تصویر کالا"
-        name="image"
-        accept="image/jpeg,image/png"
-        maxBytes={5 * 1024 * 1024}
-        testId={'product-image-file-' + productId}
-      />
-      <TextField label="متن جایگزین تصویر" name="alt" required data-testid={'product-image-alt-' + productId} />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'add-product-image-' + productId}>
-        {pending ? 'در حال بارگذاری…' : 'افزودن تصویر'}
-      </Button>
-    </form>
+    <MultiImageUploader
+      action={addProductImageAction}
+      fields={{ sellerId, productId }}
+      fileName="image"
+      altName="alt"
+      doneFa="تصویر کالا افزوده شد."
+      testIds={{
+        form: 'product-image-form-' + productId,
+        file: 'product-image-file-' + productId,
+        alt: 'product-image-alt-' + productId,
+        submit: 'add-product-image-' + productId,
+        result: 'product-image-result-' + productId,
+      }}
+    />
   );
 }
 
@@ -157,8 +156,8 @@ export function SubmitProductForm({
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="version" value={version} />
       <Result state={state} testId={'submit-product-result-' + productId} />
-      <Button type="submit" disabled={pending} data-testid={'submit-product-' + productId}>
-        {pending ? 'در حال ارسال…' : 'ارسال کالا برای بررسی'}
+      <Button type="submit" disabled={pending} data-testid={'submit-product-' + productId} loading={pending} loadingLabel="در حال ارسال…">
+        ارسال کالا برای بررسی
       </Button>
     </form>
   );
@@ -198,8 +197,8 @@ export function NewOfferForm({
         data-testid="offer-shipping"
       />
       <TextField label="توضیح ارسال" name="shippingNote" data-testid="offer-shipping-note" />
-      <Button type="submit" disabled={pending} data-testid="create-offer">
-        {pending ? 'در حال ثبت…' : 'ثبت عرضه'}
+      <Button type="submit" disabled={pending} data-testid="create-offer" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت عرضه
       </Button>
     </form>
   );
@@ -222,10 +221,10 @@ export function SkuForm({
         <SelectField label="تنوع" name="variantId" required options={variants} data-testid={'sku-variant-' + offerId} />
       ) : null}
       <TextField label="کد کالا" name="sku" required ltr data-testid={'sku-code-' + offerId} />
-      <TextField label="قیمت (تومان)" name="price" required ltr inputMode="numeric" data-testid={'sku-price-' + offerId} />
+      <MoneyField label="قیمت" name="price" required testId={'sku-price-' + offerId} />
       <TextField label="موجودی اولیه" name="stock" required ltr inputMode="numeric" data-testid={'sku-stock-' + offerId} />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'add-sku-' + offerId}>
-        {pending ? 'در حال ثبت…' : 'افزودن قیمت و موجودی'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'add-sku-' + offerId} loading={pending} loadingLabel="در حال ثبت…">
+        افزودن قیمت و موجودی
       </Button>
     </form>
   );
@@ -277,8 +276,8 @@ export function StockMoveForm({ skuId }: { skuId: string }) {
       />
       <TextField label="تعداد" name="quantity" required ltr inputMode="numeric" data-testid={'stock-quantity-' + skuId} />
       <TextField label="دلیل" name="reason" required data-testid={'stock-reason-' + skuId} />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'stock-submit-' + skuId}>
-        {pending ? 'در حال ثبت…' : 'ثبت در دفتر موجودی'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'stock-submit-' + skuId} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت در دفتر موجودی
       </Button>
     </form>
   );

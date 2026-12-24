@@ -9,8 +9,10 @@ import { faqLd } from '../../../../src/seo/structured-data.ts';
 import { JsonLdScript } from '../../../../src/seo/json-ld.tsx';
 import { site } from '../../../../src/public/request.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { ButtonLink } from '../../../../src/ui/button.tsx';
+import { Accordion } from '../../../../src/ui/accordion.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,17 +62,15 @@ export default async function ServicePage({ params }: Params) {
       ) : null}
 
       <header className="space-y-sm">
-        <h1 className="text-h2 md:text-h1">{service.titleFa}</h1>
+        <h1 className="hz-h1">{service.titleFa}</h1>
         <p className="text-body-md text-text-secondary">{service.summaryFa}</p>
       </header>
 
       <section aria-labelledby="service-definition-title">
-        <h2 id="service-definition-title" className="text-h3">
-          این خدمت چیست
-        </h2>
+        <SectionHeader id="service-definition-title" title="این خدمت چیست" />
         <p className="mt-md text-body-md">{service.definitionFa}</p>
         <p className="mt-md text-body-sm text-text-secondary">
-          <span className="text-label-md text-text-primary">{'مخاطب: '}</span>
+          <span className="text-label-sm text-text-primary">{'مخاطب: '}</span>
           {service.audienceFa}
         </p>
       </section>
@@ -95,9 +95,7 @@ export default async function ServicePage({ params }: Params) {
       </section>
 
       <section aria-labelledby="service-prerequisites-title">
-        <h2 id="service-prerequisites-title" className="text-h3">
-          پیش‌نیازها
-        </h2>
+        <SectionHeader id="service-prerequisites-title" title="پیش‌نیازها" />
         <ul className="mt-md list-disc space-y-xs ps-lg text-body-md" data-testid="service-prerequisites">
           {service.prerequisitesFa.map((item) => (
             <li key={item}>{item}</li>
@@ -106,13 +104,11 @@ export default async function ServicePage({ params }: Params) {
       </section>
 
       <section aria-labelledby="service-steps-title">
-        <h2 id="service-steps-title" className="text-h3">
-          مراحل
-        </h2>
+        <SectionHeader id="service-steps-title" title="مراحل" />
         <ol className="mt-md space-y-sm" data-testid="service-steps">
           {service.stepsFa.map((step, index) => (
             <li key={step} className="flex gap-md rounded-lg border border-border-default bg-bg-surface p-md">
-              <span className="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-action-primary-default text-label-md text-action-primary-on">
+              <span className="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-action-primary-default text-label-sm text-action-primary-on">
                 {(index + 1).toLocaleString('fa-IR')}
               </span>
               <span className="text-body-md">{step}</span>
@@ -125,9 +121,7 @@ export default async function ServicePage({ params }: Params) {
       </section>
 
       <section aria-labelledby="service-documents-title">
-        <h2 id="service-documents-title" className="text-h3">
-          مدارک
-        </h2>
+        <SectionHeader id="service-documents-title" title="مدارک" />
         <ul className="mt-md list-disc space-y-xs ps-lg text-body-md" data-testid="service-documents">
           {service.documentsFa.map((item) => (
             <li key={item}>{item}</li>
@@ -137,24 +131,16 @@ export default async function ServicePage({ params }: Params) {
 
       {service.faq.length > 0 ? (
         <section aria-labelledby="service-faq-title">
-          <h2 id="service-faq-title" className="text-h3">
-            پرسش‌های پرتکرار
-          </h2>
-          <dl className="mt-md space-y-md" data-testid="service-faq">
-            {service.faq.map((entry) => (
-              <div key={entry.question} className="rounded-xl border border-border-default bg-bg-surface p-lg">
-                <dt className="text-label-lg">{entry.question}</dt>
-                <dd className="mt-xs text-body-md text-text-secondary">{entry.answer}</dd>
-              </div>
-            ))}
-          </dl>
+          <SectionHeader id="service-faq-title" title="پرسش‌های پرتکرار" />
+          <Accordion
+          testId="service-faq"
+          items={service.faq.map((entry, index) => ({ id: entry.question, title: entry.question, body: entry.answer, open: index === 0 }))}
+        />
         </section>
       ) : null}
 
       <section aria-labelledby="service-cta-title" className="rounded-lg bg-bg-brand-subtle p-lg">
-        <h2 id="service-cta-title" className="text-h3">
-          شروع این خدمت
-        </h2>
+        <SectionHeader id="service-cta-title" title="شروع این خدمت" />
         <p className="mt-xs text-body-sm text-text-secondary">
           این خدمت در پنل شما انجام می‌شود. اگر وارد نشده باشید، ابتدا وارد می‌شوید و بعد به همین مرحله برمی‌گردید.
         </p>

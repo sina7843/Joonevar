@@ -7,6 +7,7 @@
  * than from the services that reach the database and the file system.
  */
 import { useActionState, useState } from 'react';
+import { MoneyField } from '../ui/money-field.tsx';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
@@ -54,8 +55,10 @@ export function RetryRefundForm({ refundId, retryable }: { refundId: string; ret
         tone="secondary"
         disabled={pending || !retryable}
         data-testid={'retry-refund-button-' + refundId}
+        loading={pending}
+        loadingLabel="در حال اجرا…"
       >
-        {pending ? 'در حال اجرا…' : 'اجرای استرداد از درگاه'}
+        اجرای استرداد از درگاه
       </Button>
     </form>
   );
@@ -76,8 +79,8 @@ export function ManualRefundForm({ refundId }: { refundId: string }) {
         data-testid={'manual-refund-ref-' + refundId}
       />
       <TextAreaField label="توضیح" name="note" rows={2} required data-testid={'manual-refund-note-' + refundId} />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'manual-refund-submit-' + refundId}>
-        {pending ? 'در حال ثبت…' : 'ثبت استرداد دستی'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'manual-refund-submit-' + refundId} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت استرداد دستی
       </Button>
     </form>
   );
@@ -116,18 +119,11 @@ export function DisputeDecisionForm({
         data-testid={'dispute-decision-select-' + disputeId}
       />
       {decision === 'BUYER_FAVOURED' ? (
-        <TextField
-          label={'مبلغ استرداد (تومان) — بیعانه این معامله ' + depositFa + ' تومان بود'}
-          name="refundToman"
-          ltr
-          inputMode="numeric"
-          hint="خالی بگذارید تا کل بیعانه مسترد شود. بیشتر از بیعانه پذیرفته نمی‌شود."
-          data-testid={'dispute-refund-amount-' + disputeId}
-        />
+        <MoneyField label={'مبلغ استرداد — بیعانه این معامله ' + depositFa + ' تومان بود'} name="refundToman" hint="خالی بگذارید تا کل بیعانه مسترد شود. بیشتر از بیعانه پذیرفته نمی‌شود." testId={'dispute-refund-amount-' + disputeId} />
       ) : null}
       <TextAreaField label="دلیل رأی" name="reason" rows={3} required data-testid={'dispute-reason-' + disputeId} />
-      <Button type="submit" disabled={pending} data-testid={'dispute-decide-' + disputeId}>
-        {pending ? 'در حال ثبت…' : 'ثبت رأی'}
+      <Button type="submit" disabled={pending} data-testid={'dispute-decide-' + disputeId} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت رأی
       </Button>
     </form>
   );
@@ -147,8 +143,8 @@ export function ReviewerNoteForm({ disputeId }: { disputeId: string }) {
         maxBytes={10 * 1024 * 1024}
         testId={'reviewer-note-file-' + disputeId}
       />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'reviewer-note-submit-' + disputeId}>
-        {pending ? 'در حال ثبت…' : 'ثبت یادداشت'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'reviewer-note-submit-' + disputeId} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت یادداشت
       </Button>
     </form>
   );
@@ -171,7 +167,7 @@ export function CommissionRuleForm({ speciesOptions }: { speciesOptions: readonl
         ]}
         data-testid="rule-seller-kind"
       />
-      <TextField label="بخش ثابت کارمزد (تومان)" name="fixedToman" required ltr inputMode="numeric" data-testid="rule-fixed" />
+      <MoneyField label="بخش ثابت کارمزد" name="fixedToman" required testId="rule-fixed" />
       <TextField
         label="بخش درصدی (basis point)"
         name="percentBp"
@@ -181,11 +177,11 @@ export function CommissionRuleForm({ speciesOptions }: { speciesOptions: readonl
         hint="۱۰۰ یعنی یک درصد و ۱۰۰۰۰ یعنی صد درصد."
         data-testid="rule-percent"
       />
-      <TextField label="کف کارمزد (تومان)" name="minToman" ltr inputMode="numeric" data-testid="rule-min" />
-      <TextField label="سقف کارمزد (تومان)" name="maxToman" ltr inputMode="numeric" data-testid="rule-max" />
+      <MoneyField label="کف کارمزد" name="minToman" testId="rule-min" />
+      <MoneyField label="سقف کارمزد" name="maxToman" testId="rule-max" />
       <TextAreaField label="توضیح این نسخه" name="note" rows={2} required data-testid="rule-note" />
-      <Button type="submit" disabled={pending} data-testid="rule-publish">
-        {pending ? 'در حال انتشار…' : 'انتشار نسخه تازه'}
+      <Button type="submit" disabled={pending} data-testid="rule-publish" loading={pending} loadingLabel="در حال انتشار…">
+        انتشار نسخه تازه
       </Button>
     </form>
   );
@@ -219,8 +215,8 @@ export function HandoverRecoveryForm({
           <input type="hidden" name="inquiryId" value={inquiryId} />
           <Result state={releaseState} testId={'release-hold-result-' + inquiryId} />
           <TextField label="دلیل رفع توقف" name="reason" required data-testid={'release-reason-' + inquiryId} />
-          <Button type="submit" tone="secondary" disabled={releasing} data-testid={'release-hold-submit-' + inquiryId}>
-            {releasing ? 'در حال ثبت…' : 'رفع توقف تحویل'}
+          <Button type="submit" tone="secondary" disabled={releasing} data-testid={'release-hold-submit-' + inquiryId} loading={releasing} loadingLabel="در حال ثبت…">
+            رفع توقف تحویل
           </Button>
         </form>
       ) : null}
@@ -240,8 +236,8 @@ export function HandoverRecoveryForm({
             ثبت دستی فقط کد یک‌بارمصرف را کنار می‌گذارد؛ همه شرط‌های انتقال دوباره بررسی می‌شوند و نام
             ثبت‌کننده روی انتقال مالکیت می‌ماند.
           </p>
-          <Button type="submit" disabled={recording} data-testid={'record-handover-submit-' + inquiryId}>
-            {recording ? 'در حال ثبت…' : 'ثبت تحویل و انتقال مالکیت'}
+          <Button type="submit" disabled={recording} data-testid={'record-handover-submit-' + inquiryId} loading={recording} loadingLabel="در حال ثبت…">
+            ثبت تحویل و انتقال مالکیت
           </Button>
         </form>
       ) : null}
@@ -277,8 +273,8 @@ export function SellerDecisionForm({ sellerId, version }: { sellerId: string; ve
         data-testid={'seller-decision-select-' + sellerId}
       />
       <TextAreaField label="دلیل" name="reason" rows={2} data-testid={'seller-decision-reason-' + sellerId} />
-      <Button type="submit" disabled={pending} data-testid={'seller-decide-' + sellerId}>
-        {pending ? 'در حال ثبت…' : 'ثبت تصمیم'}
+      <Button type="submit" disabled={pending} data-testid={'seller-decide-' + sellerId} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت تصمیم
       </Button>
     </form>
   );
@@ -297,8 +293,8 @@ export function VerifyIbanForm({ sellerId }: { sellerId: string }) {
         required
         data-testid={'verify-iban-note-' + sellerId}
       />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'verify-iban-submit-' + sellerId}>
-        {pending ? 'در حال ثبت…' : 'تأیید مالکیت حساب تسویه'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'verify-iban-submit-' + sellerId} loading={pending} loadingLabel="در حال ثبت…">
+        تأیید مالکیت حساب تسویه
       </Button>
     </form>
   );
@@ -327,20 +323,24 @@ export function SellerStandingForm({ sellerId, version }: { sellerId: string; ve
       <p className="text-caption text-text-secondary">
         هیچ‌کدام از این تغییرها محصول، سفارش، تسویه یا تاریخچه فروشگاه را حذف نمی‌کند.
       </p>
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'seller-standing-submit-' + sellerId}>
-        {pending ? 'در حال ثبت…' : 'ثبت تغییر وضعیت'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'seller-standing-submit-' + sellerId} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت تغییر وضعیت
       </Button>
     </form>
   );
 }
 
 /** Publish a seller plan version — PROMPT-008. Nothing here has a default. */
-export function SellerPlanForm() {
+export function SellerPlanForm({ versions }: { versions: Readonly<Record<string, number>> }) {
   const [state, submit, pending] = useActionState(publishPlanAction, EMPTY);
+  const [code, setCode] = useState('');
+  const seen = versions[code.trim()] ?? 0;
   return (
     <form action={submit} className="space-y-md" data-testid="plan-form">
       <Result state={state} testId="plan-form-result" />
-      <TextField label="کد پلن" name="code" required ltr data-testid="plan-code" />
+      {/* The latest version of this code the operator saw; a publish made meanwhile is refused (RTO-018). */}
+      <input type="hidden" name="expectedVersion" value={seen} />
+      <TextField label="کد پلن" name="code" required ltr value={code} onChange={(event) => setCode(event.target.value)} hint={seen > 0 ? 'نسخه فعلی ' + seen.toLocaleString('fa-IR') + '؛ این انتشار نسخه ' + (seen + 1).toLocaleString('fa-IR') + ' می‌شود.' : 'کد تازه؛ نسخه ۱.'} data-testid="plan-code" />
       <TextField label="نام پلن" name="label" required data-testid="plan-label" />
       <TextField label="مدت دوره (روز)" name="durationDays" required ltr inputMode="numeric" data-testid="plan-duration" />
       <TextField
@@ -379,9 +379,9 @@ export function SellerPlanForm() {
         hint="تعرفه در همان کلید مدیریت‌شده ثبت می‌شود؛ تا ثبت نشدنش، این پلن خریدنی نیست."
         data-testid="plan-price-key"
       />
-      <TextAreaField label="توضیح این نسخه" name="note" rows={2} required data-testid="plan-note" />
-      <Button type="submit" disabled={pending} data-testid="plan-publish">
-        {pending ? 'در حال انتشار…' : 'انتشار نسخه پلن'}
+      <TextAreaField label="دلیل این نسخه" name="note" rows={2} required data-testid="plan-note" />
+      <Button type="submit" disabled={pending} data-testid="plan-publish" loading={pending} loadingLabel="در حال انتشار…">
+        انتشار نسخه پلن
       </Button>
     </form>
   );
@@ -408,8 +408,8 @@ export function ProductDecisionForm({ productId, version }: { productId: string;
         data-testid={'product-decision-select-' + productId}
       />
       <TextAreaField label="دلیل" name="reason" rows={2} data-testid={'product-decision-reason-' + productId} />
-      <Button type="submit" disabled={pending} data-testid={'product-decide-' + productId}>
-        {pending ? 'در حال ثبت…' : 'ثبت تصمیم'}
+      <Button type="submit" disabled={pending} data-testid={'product-decide-' + productId} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت تصمیم
       </Button>
     </form>
   );
@@ -438,8 +438,8 @@ export function ProductMergeForm({
         نشانی کالای ادغام‌شده و سفارش‌های ثبت‌شده روی آن از کار نمی‌افتند؛ عرضه‌های فروشندگان به کالای پایه
         منتقل می‌شوند.
       </p>
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'merge-submit-' + productId}>
-        {pending ? 'در حال ادغام…' : 'ادغام در کالای پایه'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'merge-submit-' + productId} loading={pending} loadingLabel="در حال ادغام…">
+        ادغام در کالای پایه
       </Button>
     </form>
   );

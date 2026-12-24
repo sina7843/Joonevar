@@ -33,7 +33,7 @@ export default async function IssuePedigreePage() {
         actor={actor}
         title="صدور شجره‌نامه"
         pathname="/pedigree/issue"
-        header={<PageHeader title={'صدور شجره‌نامه'} back={{ href: '/pedigree' }} />}
+        header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/pedigree', name: 'شجره‌نامه' }, { name: 'صدور شجره‌نامه' }]} title={'صدور شجره‌نامه'} back={{ href: '/pedigree' }} />}
       >
         <LockedServiceCard serviceLabel="صدور شجره‌نامه" lock={eligibility.lock} />
       </PublicShell>
@@ -48,7 +48,7 @@ export default async function IssuePedigreePage() {
       actor={actor}
       title="صدور شجره‌نامه"
       pathname="/pedigree/issue"
-      header={<PageHeader title={'صدور شجره‌نامه'} back={{ href: '/pedigree' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/pedigree', name: 'شجره‌نامه' }, { name: 'صدور شجره‌نامه' }]} title={'صدور شجره‌نامه'} back={{ href: '/pedigree' }} />}
     >
       <div className="space-y-lg">
         {feeLabel === null ? (

@@ -1,11 +1,13 @@
 'use client';
 
+import { formatCivilDateFa } from '../../src/domain/calendar.ts';
 import { useActionState, useState } from 'react';
 import { Card } from '../../src/ui/card.tsx';
 import { Button } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { TextField } from '../../src/ui/field.tsx';
 import { confirmDateAction, declareDateAction, differentDateAction, type DateFormState } from './dates-actions.ts';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 const EMPTY: DateFormState = {};
 
@@ -36,12 +38,7 @@ export function DeclareDateForm({
   const suffix = replacesVersion === null ? '' : '-correction';
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>{replacesVersion === null ? 'اعلام تاریخ جفت‌گیری' : 'اصلاح تاریخ (نسخه جدید)'}</span>
-        </h2>
-      </div>
+      <SectionHeader title={replacesVersion === null ? 'اعلام تاریخ جفت‌گیری' : 'اصلاح تاریخ (نسخه جدید)'} size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         هر دو طرف می‌توانند یک یا چند تاریخ اعلام کنند. اصلاح، نسخه تازه‌ای می‌سازد و رکورد قبلی حذف نمی‌شود؛ نسخه
         اصلاح‌شده دوباره باید به تأیید طرف مقابل برسد.
@@ -92,17 +89,10 @@ export function RespondToDateForm({
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>پاسخ شما به نسخه {version}</span>
-        </h2>
-      </div>
+      <SectionHeader size="sm" title={'پاسخ شما به نسخه ' + version.toLocaleString('fa-IR')} />
       <p className="mt-md text-body-sm" data-testid="pending-date-value">
         تاریخ اعلام‌شده:{' '}
-        <span dir="ltr" className="font-mono">
-          {matedOn}
-        </span>
+        {formatCivilDateFa(matedOn)}
       </p>
 
       <form action={confirm} className="mt-lg space-y-lg" data-testid="confirm-date-form">
@@ -111,8 +101,8 @@ export function RespondToDateForm({
         <input type="hidden" name="declarationId" value={declarationId} />
         <input type="hidden" name="version" value={version} />
         <Result state={confirmState} />
-        <Button type="submit" block disabled={confirming} data-testid="confirm-date">
-          {confirming ? 'در حال ثبت…' : 'تأیید همین تاریخ'}
+        <Button type="submit" block disabled={confirming} data-testid="confirm-date" loading={confirming} loadingLabel="در حال ثبت…">
+          تأیید همین تاریخ
         </Button>
       </form>
 
@@ -143,8 +133,8 @@ export function RespondToDateForm({
             data-testid="different-mated-on"
           />
           <TextField label="توضیح (اختیاری)" name="note" data-testid="different-note" />
-          <Button type="submit" block disabled={conflicting} data-testid="submit-different-date">
-            {conflicting ? 'در حال ثبت…' : 'ثبت تاریخ متفاوت'}
+          <Button type="submit" block disabled={conflicting} data-testid="submit-different-date" loading={conflicting} loadingLabel="در حال ثبت…">
+            ثبت تاریخ متفاوت
           </Button>
         </form>
       ) : null}

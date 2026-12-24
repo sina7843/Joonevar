@@ -153,6 +153,8 @@ export const filePurpose = pgEnum('file_purpose', [
   'FINDER_CONTRACT_PDF',
   /* Phase 4 PROMPT-007: private evidence attached to a finder report; moderators only. */
   'FINDER_REPORT_EVIDENCE',
+  /** The optional photo of an account; private, shown only to its own holder (DEC-0265). */
+  'ACCOUNT_AVATAR',
 ]);
 
 export const notificationChannel = pgEnum('notification_channel', ['IN_APP', 'SMS']);

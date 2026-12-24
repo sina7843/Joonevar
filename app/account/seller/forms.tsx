@@ -1,9 +1,10 @@
 'use client';
 
+import { ConfirmAction } from '../../../src/ui/overlay.tsx';
 import { useActionState } from 'react';
 import { Button } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
-import { FileField, SelectField, TextAreaField, TextField } from '../../../src/ui/field.tsx';
+import { FileField, MobileField, SelectField, TextAreaField, TextField } from '../../../src/ui/field.tsx';
 import {
   APPLICABLE_KINDS,
   IBAN_NOTE_FA,
@@ -49,8 +50,8 @@ export function StartSellerForm() {
         data-testid="seller-kind"
       />
       <TextField label="نام نمایشی فروشگاه" name="displayName" required data-testid="seller-display-name" />
-      <Button type="submit" disabled={pending} data-testid="start-seller-submit">
-        {pending ? 'در حال ساخت…' : 'شروع پرونده فروشندگی'}
+      <Button type="submit" disabled={pending} data-testid="start-seller-submit" loading={pending} loadingLabel="در حال ساخت…">
+        شروع پرونده فروشندگی
       </Button>
     </form>
   );
@@ -159,8 +160,8 @@ export function SellerApplicationForm({
       <TextAreaField label="قوانین ارسال فروشگاه" name="shippingPolicy" rows={3} defaultValue={values.shippingPolicyFa} required disabled={disabled} data-testid="field-shipping" />
       <TextAreaField label="قوانین مرجوعی فروشگاه" name="returnPolicy" rows={3} defaultValue={values.returnPolicyFa} required disabled={disabled} data-testid="field-return" />
 
-      <Button type="submit" disabled={pending || disabled} data-testid="save-seller">
-        {pending ? 'در حال ذخیره…' : 'ذخیره اطلاعات فروشگاه'}
+      <Button type="submit" disabled={pending || disabled} data-testid="save-seller" loading={pending} loadingLabel="در حال ذخیره…">
+        ذخیره اطلاعات فروشگاه
       </Button>
     </form>
   );
@@ -175,8 +176,8 @@ export function AcceptAgreementForm({ sellerId, accepted }: { sellerId: string; 
       <p className="text-body-sm" data-testid="agreement-state">
         {accepted === null ? 'قرارداد فروشندگی هنوز پذیرفته نشده است.' : 'نسخه پذیرفته‌شده: ' + accepted}
       </p>
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="accept-agreement">
-        {pending ? 'در حال ثبت…' : 'پذیرش قرارداد فروشندگی'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="accept-agreement" loading={pending} loadingLabel="در حال ثبت…">
+        پذیرش قرارداد فروشندگی
       </Button>
     </form>
   );
@@ -209,8 +210,8 @@ export function SellerDocumentForm({ sellerId }: { sellerId: string }) {
         testId="document-file"
       />
       <TextField label="توضیح" name="note" data-testid="document-note" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="add-document">
-        {pending ? 'در حال بارگذاری…' : 'افزودن مدرک'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="add-document" loading={pending} loadingLabel="در حال بارگذاری…">
+        افزودن مدرک
       </Button>
     </form>
   );
@@ -223,8 +224,8 @@ export function SubmitSellerForm({ sellerId, version }: { sellerId: string; vers
       <input type="hidden" name="sellerId" value={sellerId} />
       <input type="hidden" name="version" value={version} />
       <Result state={state} testId="submit-seller-result" />
-      <Button type="submit" disabled={pending} data-testid="submit-seller">
-        {pending ? 'در حال ارسال…' : 'ارسال برای بررسی'}
+      <Button type="submit" disabled={pending} data-testid="submit-seller" loading={pending} loadingLabel="در حال ارسال…">
+        ارسال برای بررسی
       </Button>
     </form>
   );
@@ -236,7 +237,7 @@ export function InviteMemberForm({ sellerId }: { sellerId: string }) {
     <form action={submit} className="space-y-sm" data-testid="invite-member-form">
       <input type="hidden" name="sellerId" value={sellerId} />
       <Result state={state} testId="invite-member-result" />
-      <TextField label="شماره موبایل همکار" name="mobile" required ltr data-testid="member-mobile" />
+      <MobileField label="شماره موبایل همکار" name="mobile" required testId="member-mobile" />
       <SelectField
         label="نقش در این فروشگاه"
         name="role"
@@ -248,8 +249,8 @@ export function InviteMemberForm({ sellerId }: { sellerId: string }) {
         ]}
         data-testid="member-role"
       />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="invite-member">
-        {pending ? 'در حال افزودن…' : 'افزودن همکار'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="invite-member" loading={pending} loadingLabel="در حال افزودن…">
+        افزودن همکار
       </Button>
     </form>
   );
@@ -258,7 +259,7 @@ export function InviteMemberForm({ sellerId }: { sellerId: string }) {
 export function MemberRowForm({ sellerId, memberId }: { sellerId: string; memberId: string }) {
   const [state, submit, pending] = useActionState(changeMemberAction, EMPTY);
   return (
-    <form action={submit} className="flex flex-wrap items-end gap-sm" data-testid={'member-form-' + memberId}>
+    <form id={'member-' + memberId} action={submit} className="flex flex-wrap items-end gap-sm" data-testid={'member-form-' + memberId}>
       <input type="hidden" name="sellerId" value={sellerId} />
       <input type="hidden" name="memberId" value={memberId} />
       <Result state={state} testId={'member-result-' + memberId} />
@@ -274,9 +275,17 @@ export function MemberRowForm({ sellerId, memberId }: { sellerId: string; member
       <Button type="submit" tone="secondary" disabled={pending} data-testid={'member-save-' + memberId}>
         ذخیره نقش
       </Button>
-      <Button type="submit" name="remove" value="YES" tone="secondary" disabled={pending} data-testid={'member-remove-' + memberId}>
-        حذف از فروشگاه
-      </Button>
+      <ConfirmAction
+        label="حذف از فروشگاه"
+        title="این همکار از فروشگاه حذف شود؟"
+        consequence="دسترسی این حساب به پنل فروشگاه همین حالا بسته می‌شود. برای برگرداندن، باید دوباره دعوت شود."
+        confirmLabel="حذف از فروشگاه"
+        formId={'member-' + memberId}
+        name="remove"
+        value="YES"
+        pending={pending}
+        testId={'member-remove-' + memberId}
+      />
     </form>
   );
 }
@@ -304,8 +313,8 @@ export function BuyPlanForm({
         }))}
         data-testid="plan-select"
       />
-      <Button type="submit" disabled={pending} data-testid="buy-plan">
-        {pending ? 'در حال ادامه…' : 'خرید یا تمدید پلن'}
+      <Button type="submit" disabled={pending} data-testid="buy-plan" loading={pending} loadingLabel="در حال ادامه…">
+        خرید یا تمدید پلن
       </Button>
     </form>
   );

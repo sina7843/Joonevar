@@ -4,29 +4,21 @@ import { AppError } from '../../../../src/domain/errors.ts';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { StatusBadge, type StatusTone } from '../../../../src/ui/status.tsx';
+import { StatusBadge } from '../../../../src/ui/status.tsx';
 import { NeedsCorrectionState, WaitingState } from '../../../../src/ui/states.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { requireOwnedAnimal } from '../../../../src/animals/service.ts';
 import {
   findForeignCase,
-  FOREIGN_STATUS_FA,
   listIssuers,
   type ForeignPedigreeStatus,
 } from '../../../../src/animals/foreign-pedigree.ts';
 import { generationLabel } from '../../../../src/domain/lineage.ts';
 import { ForeignDetailsForm, ForeignSideForm, ForeignSubmitForm } from './forms.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
-
-const TONE: Record<ForeignPedigreeStatus, StatusTone> = {
-  DRAFT: 'neutral',
-  UNDER_REVIEW: 'info',
-  APPROVED: 'success',
-  NEEDS_CORRECTION: 'warning',
-  REJECTED: 'error',
-};
 
 /**
  * Foreign pedigree, owner side — §9.4.
@@ -61,24 +53,19 @@ export default async function ForeignPedigreePage({ params }: { params: Promise<
       actor={actor}
       title="Export Pedigree"
       pathname={'/animals/' + id + '/foreign-pedigree'}
-      header={<PageHeader title={'Export Pedigree'} back={{ href: '/animals/' + id }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/animals', name: 'حیوان‌های من' }, { href: '/animals/' + id, name: animal.name ?? 'بدون نام' }, { name: 'Export Pedigree' }]} title={'Export Pedigree'} back={{ href: '/animals/' + id }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div>
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>وضعیت پرونده</span>
-                </h2>
-              </div>
+              <SectionHeader title="وضعیت پرونده" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 بررسی با انجمن و بر اساس فهرست صادرکنندگان موردتأیید آن انجام می‌شود. زمان ثابتی برای پایان بررسی وعده
                 داده نمی‌شود.
               </p>
             </div>
-            <StatusBadge tone={TONE[status]}>{FOREIGN_STATUS_FA[status]}</StatusBadge>
+            <StatusBadge status={status} />
           </div>
         </Card>
 
@@ -91,7 +78,9 @@ export default async function ForeignPedigreePage({ params }: { params: Promise<
         ) : null}
 
         {status === 'NEEDS_CORRECTION' && record?.reasonFa ? (
-          <NeedsCorrectionState reason={record.reasonFa} correctionHref={'/animals/' + id + '/foreign-pedigree'} />
+          <Card>
+            <NeedsCorrectionState reason={record.reasonFa} reviewer="انجمن" reviewedAt={record.reviewedAt} correctionHref="#correction" />
+          </Card>
         ) : null}
 
         {status === 'REJECTED' && record?.reasonFa ? (
@@ -114,13 +103,8 @@ export default async function ForeignPedigreePage({ params }: { params: Promise<
 
         {editable ? (
           <>
-            <Card>
-              <div className="hz-section-header hz-section-header--sm">
-                <h3 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>اطلاعات مدرک</span>
-                </h3>
-              </div>
+            <Card id="correction" className="scroll-mt-s80">
+              <SectionHeader title="اطلاعات مدرک" size="sm" as="h3" />
               <div className="mt-lg">
                 <ForeignDetailsForm
                   animalId={animal.id}
@@ -131,24 +115,14 @@ export default async function ForeignPedigreePage({ params }: { params: Promise<
             </Card>
 
             <Card>
-              <div className="hz-section-header hz-section-header--sm">
-                <h3 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>تصویر روی برگه</span>
-                </h3>
-              </div>
+              <SectionHeader title="تصویر روی برگه" size="sm" as="h3" />
               <div className="mt-lg">
                 <ForeignSideForm animalId={animal.id} side="FRONT" attached={hasFront} />
               </div>
             </Card>
 
             <Card>
-              <div className="hz-section-header hz-section-header--sm">
-                <h3 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>تصویر پشت برگه</span>
-                </h3>
-              </div>
+              <SectionHeader title="تصویر پشت برگه" size="sm" as="h3" />
               <div className="mt-lg">
                 <ForeignSideForm animalId={animal.id} side="BACK" attached={hasBack} />
               </div>

@@ -98,15 +98,20 @@ test('the superadmin merges a duplicate, and the public list drops it while its 
 
     await page.goto(BASE_URL + '/admin/merge?kind=COMMUNITY', { waitUntil: 'load' });
     await page.getByTestId('merge-form').waitFor();
-    await page.getByTestId('merge-reason').fill('هر دو یک کلاب‌اند');
     await page.getByTestId('merge-duplicate').selectOption({ label: DUPLICATE });
     await page.getByTestId('merge-primary').selectOption({ label: PRIMARY });
+    await page.getByTestId('merge-compare').click();
+    await page.getByTestId('merge-tool').waitFor();
+    // The names disagree, so the merge waits for that one choice (CMPB-109).
+    assert.equal(await page.getByTestId('merge-submit').isDisabled(), true);
+    await page.getByTestId('merge-choice-displayNameFa-KEPT').check();
+    await page.getByTestId('merge-reason').fill('هر دو یک کلاب‌اند');
+    await page.screenshot({ path: path.join(SHOTS, 'admin-merge-compare.png'), fullPage: true });
     await page.getByTestId('merge-submit').click();
-    /*
-     * A successful merge revalidates this route, which remounts the form and
-     * clears its banner. The proof is therefore the list that stays: the record
-     * now appears among the merged ones, pointing at the primary.
-     */
+    // The merge is confirmed in place, naming both records (CMPB-078).
+    await page.getByTestId('merge-confirm').click();
+    // The page says what was done, and the record now appears among the merged ones.
+    await page.getByTestId('merge-done').waitFor({ timeout: 20_000 });
     await page.getByTestId('merged-records').waitFor({ timeout: 20_000 });
     await expectText(page, DUPLICATE);
     await expectText(page, PRIMARY);
@@ -137,7 +142,7 @@ test('an ordinary account reaches neither the console nor the merge screen', asy
   await as('user', async (page) => {
     for (const route of ['/admin', '/admin/merge']) {
       await page.goto(BASE_URL + route, { waitUntil: 'load' });
-      await expectText(page, 'دسترسی');
+      await expectText(page, 'این بخش با نقش فعلی شما باز نیست');
       assert.equal(await page.getByTestId('merge-form').count(), 0, route);
       assert.equal(await page.getByTestId('queue-board').count(), 0, route);
     }

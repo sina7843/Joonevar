@@ -108,7 +108,7 @@ async function approveTopKyc(): Promise<void> {
   const context = await contextFor(operatorState);
   try {
     const page = await context.newPage();
-    await page.goto(BASE_URL + '/assoc/kyc', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/assoc/kyc?sort=newest', { waitUntil: 'load' });
     await page.getByTestId('open-case').first().click();
     await page.getByTestId('review-form').waitFor();
     await page.getByTestId('decision-APPROVED').check();
@@ -251,14 +251,12 @@ async function ownerWithAnimal(name: string, withPhoto = true) {
   await payMembership(page);
 
   await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-  await page.getByTestId('start-animal-draft').click();
-  await page.waitForURL('**/animals/**/edit**');
-  const animalId = new URL(page.url()).pathname.split('/')[2]!;
-
   await page.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
   await page.getByTestId('animal-breed-list').locator('button').first().click();
   await page.getByTestId('step-1-continue').click();
+  await page.waitForURL('**/animals/**/edit**');
+  const animalId = new URL(page.url()).pathname.split('/')[2]!;
   await page.getByTestId('sex-MALE').waitFor();
   await page.getByTestId('sex-MALE').check();
   await page.getByTestId('animal-birth-date').fill('2022-05-05');
@@ -270,6 +268,9 @@ async function ownerWithAnimal(name: string, withPhoto = true) {
   await page.getByTestId('step-4-continue').waitFor();
   if (withPhoto) {
     await page.getByTestId('animal-photo').setInputFiles({ name: 'dog.jpg', mimeType: 'image/jpeg', buffer: JPEG });
+    // The focal point is a keyboard control too: one arrow press moves it by 2%.
+    await page.getByTestId('animal-photo-preview-focus').press('ArrowRight');
+    assert.equal(await page.locator('input[name="photoFocusX"]').inputValue(), '52');
     await page.getByTestId('upload-photo').click();
     await expectText(page, 'تصویر حیوان ذخیره شد');
   }
@@ -519,7 +520,8 @@ test('the sample code appears only after the sampling is recorded, and custody f
     await page.goto(BASE_URL + '/vet/samples', { waitUntil: 'load' });
     await page.getByTestId('shipment-reference').first().fill('پست پیشتاز ' + RUN);
     await page.getByTestId('submit-shipment').first().click();
-    await expectText(page, 'ارسال روی همین کد رهگیری ثبت شد');
+    // The row itself may move to a later page once it is shipped; the toast always says so.
+    await page.getByTestId('toast').filter({ hasText: 'ارسال نمونه روی همان کد رهگیری ثبت شد' }).waitFor();
     await page.screenshot({ path: path.join(SHOTS, 'sample-shipped.png'), fullPage: true });
   } finally {
     await owner.context.close();

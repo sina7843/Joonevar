@@ -64,7 +64,9 @@ export function MatingProfileCardView({
             <Icon name="calendarBlank" size="xs" />
             <span>
               {'آخرین جفت‌گیری تأییدشده: '}
-              <span data-testid={'finder-card-last-mating-' + card.profileId}>{card.lastMatingFa}</span>
+              <span className="whitespace-nowrap" data-testid={'finder-card-last-mating-' + card.profileId}>
+                {card.lastMatingFa}
+              </span>
             </span>
           </span>
           {detail ? null : (
@@ -95,7 +97,7 @@ export function MatingProfileCardView({
             {
               key: 'سابقه ثبت‌شده',
               value:
-                fa(card.confirmedMatings) + ' جفت‌گیری تأییدشده · ' + fa(card.births) + ' زایمان · ' + fa(card.registeredOffspring) + ' توله ثبت‌شده',
+                fa(card.confirmedMatings) + ' جفت‌گیری تأییدشده، ' + fa(card.births) + ' زایمان، ' + fa(card.registeredOffspring) + ' توله ثبت‌شده',
             },
             {
               key: 'شجره‌نامه',
@@ -122,7 +124,7 @@ export function MatingProfileCardView({
       ) : null}
 
       {detail && card.images.length > 1 ? (
-        <ul className="mt-md grid grid-cols-2 gap-sm sm:grid-cols-4" aria-label="تصویرهای دیگر">
+        <ul className="mt-md grid grid-cols-2 gap-sm md:grid-cols-4" aria-label="تصویرهای دیگر">
           {card.images
             .filter((image) => image.fileId !== card.primary?.fileId)
             .map((image) => (

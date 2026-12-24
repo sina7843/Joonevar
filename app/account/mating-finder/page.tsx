@@ -30,13 +30,6 @@ export const dynamic = 'force-dynamic';
 const fa = (value: number): string => value.toLocaleString('fa-IR');
 const price = (value: bigint | null): string => (value === null ? 'قیمت هنوز تعیین نشده' : formatTomanFa(configuredMoney(value.toString()))!);
 
-const STATUS_FA: Record<string, string> = {
-  PENDING_PAYMENT: 'در انتظار پرداخت',
-  ACTIVE: 'پرداخت‌شده',
-  SUPERSEDED: 'جایگزین‌شده با خرید تازه‌تر',
-  CANCELLED: 'لغوشده',
-};
-
 /**
  * The account's mating-finder subscription — PHASE-4 PROMPT-002.
  *
@@ -92,9 +85,7 @@ export default async function MatingFinderAccountPage() {
           <div className="flex flex-wrap items-start justify-between gap-md">
             <SectionHeader title="وضعیت فعلی" size="sm" />
             <span data-testid="finder-standing">
-              <StatusBadge tone={standing.state === 'ACTIVE' ? 'success' : standing.state === 'EXPIRED' ? 'warning' : 'neutral'}>
-                {standing.state === 'ACTIVE' ? 'اشتراک فعال' : standing.state === 'EXPIRED' ? 'اشتراک منقضی شده' : 'بدون اشتراک'}
-              </StatusBadge>
+              <StatusBadge status={standing.state} />
             </span>
           </div>
           <KeyValueList
@@ -142,7 +133,7 @@ export default async function MatingFinderAccountPage() {
               <EmptyState title="طرحی برای فروش منتشر نشده است" description="طرح‌ها و قیمت‌ها را مدیریت همزیست منتشر می‌کند." />
             </div>
           ) : (
-            <ul className="mt-md grid gap-md sm:grid-cols-2 lg:grid-cols-4" data-testid="finder-plans">
+            <ul className="mt-md grid gap-md md:grid-cols-2 lg:grid-cols-4" data-testid="finder-plans">
               {sellable.map((slot) => {
                 const planRow = slot.current!;
                 const testId = slot.audience + '-' + slot.durationMonths;
@@ -152,7 +143,7 @@ export default async function MatingFinderAccountPage() {
                       {'طرح ' + FINDER_AUDIENCE_FA[slot.audience] + ' — ' + FINDER_DURATION_FA[slot.durationMonths as FinderDuration]}
                     </p>
                     <p className="text-label-lg">{planRow.titleFa}</p>
-                    <p className={planRow.priceToman === null ? 'hz-unset text-label-md' : 'text-h4'} data-testid={'finder-plan-price-' + testId}>
+                    <p className={planRow.priceToman === null ? 'hz-unset text-label-sm' : 'hz-h4'} data-testid={'finder-plan-price-' + testId}>
                       {price(planRow.priceToman)}
                     </p>
                     <p className="mt-xs text-caption text-text-secondary">{'ظرفیت: ' + fa(planRow.activeAnimalCapacity) + ' حیوان فعال'}</p>
@@ -224,12 +215,10 @@ export default async function MatingFinderAccountPage() {
                 >
                   <span className="hz-body-sm min-w-0">
                     {'طرح ' + FINDER_AUDIENCE_FA[row.audience] + ' ' + FINDER_DURATION_FA[row.durationMonths as FinderDuration] +
-                      ' · نسخه ' + fa(row.planVersion) + ' · ' + price(row.priceToman) +
+                      ' · نسخه ' + fa(row.planVersion) + '، ' + price(row.priceToman) +
                       (row.startsAt && row.endsAt ? ' · از ' + formatInstantFa(row.startsAt) + ' تا ' + formatInstantFa(row.endsAt) : '')}
                   </span>
-                  <StatusBadge tone={row.status === 'ACTIVE' ? 'success' : row.status === 'PENDING_PAYMENT' ? 'info' : 'neutral'}>
-                    {row.status === 'ACTIVE' && row.endsAt && row.endsAt.getTime() <= now.getTime() ? 'پایان‌یافته' : STATUS_FA[row.status]}
-                  </StatusBadge>
+                  <StatusBadge status={row.status === 'ACTIVE' && row.endsAt && row.endsAt.getTime() <= now.getTime() ? 'EXPIRED' : row.status} />
                 </li>
               ))}
             </ul>

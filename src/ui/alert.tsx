@@ -12,7 +12,7 @@ import type { IconName } from './icon-paths.ts';
  * not announced with the urgency of a rejection (§24.3).
  */
 const GLYPH: Record<StatusTone, IconName> = {
-  neutral: 'info',
+  neutral: 'fileText',
   info: 'info',
   success: 'checkCircle',
   warning: 'warning',
@@ -24,23 +24,39 @@ export function Alert({
   title,
   children,
   action,
+  secondaryAction,
+  inlineAction = false,
 }: {
   tone?: StatusTone;
-  title: string;
+  /** Optional: a one-line notice can be its body alone (CMPA1-017). */
+  title?: string;
   children?: ReactNode;
   action?: ReactNode;
+  /** A second, quieter action after the first. */
+  secondaryAction?: ReactNode;
+  /** From 768 the actions sit on the same line as the text (DS `--inline-action`). */
+  inlineAction?: boolean;
 }) {
   const urgent = tone === 'error' || tone === 'warning';
+  // Below the text by default; beside it with `inlineAction` (the bundle sets the row from 768).
+  const actions =
+    action || secondaryAction ? (
+      <div className="hz-alert__actions">
+        {action}
+        {secondaryAction}
+      </div>
+    ) : null;
   return (
-    <div role={urgent ? 'alert' : 'status'} className={'hz-alert hz-alert--' + tone}>
+    <div role={urgent ? 'alert' : 'status'} className={'hz-alert hz-alert--' + tone + (inlineAction ? ' hz-alert--inline-action' : '')}>
       {/* The glyph repeats the tone the colour already carries, so it stays out
           of the accessibility tree; the title is what is announced. */}
       <Icon name={GLYPH[tone]} size="sm" className="hz-alert__icon" />
       <div className="hz-alert__body">
-        <span className="hz-alert__title">{title}</span>
+        {title ? <span className="hz-alert__title">{title}</span> : null}
         {children ? <div>{children}</div> : null}
-        {action ? <div className="hz-alert__actions">{action}</div> : null}
+        {!inlineAction ? actions : null}
       </div>
+      {inlineAction ? actions : null}
     </div>
   );
 }

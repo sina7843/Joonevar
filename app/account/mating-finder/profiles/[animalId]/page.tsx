@@ -28,9 +28,7 @@ import {
   StateForm,
 } from '../../../../../src/finder/profile-forms.tsx';
 import { PageHeader, SectionHeader } from '../../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../../src/ui/page-crumbs.tsx';
 import { Icon } from '../../../../../src/ui/icon.tsx';
-import { statusOf } from '../../../../../src/ui/status-dictionary.ts';
 
 const FINDER_KEY: Partial<Record<string, string>> = { READY: 'FINDER_READY', INVITE_ONLY: 'FINDER_INVITE_ONLY', TEMPORARILY_UNAVAILABLE: 'FINDER_UNAVAILABLE' };
 
@@ -68,21 +66,22 @@ export default async function FinderProfilePage({ params }: { params: Promise<{ 
       pathname="/account/mating-finder"
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'جفت‌یابی', href: '/account/mating-finder' },
               { name: 'پروفایل‌ها', href: '/account/mating-finder/profiles' },
               { name: animal.name ?? 'بدون نام' },
             ]}
-          />
-          <PageHeader
             title={animal.name ?? 'بدون نام'}
             back={{ href: '/account/mating-finder/profiles' }}
             aside={
               <span data-testid="finder-profile-state">
-                <StatusBadge tone={(FINDER_KEY[state] ? statusOf(FINDER_KEY[state]!)?.tone : null) ?? (state === 'INACTIVE' ? 'neutral' : 'info')}>
-                  {PROFILE_STATE_FA[state]}
-                </StatusBadge>
+                {state === 'COORDINATING' || state === 'MATCH_SELECTED' ? (
+                  // GAPS #4: no dictionary key for COORDINATING / MATCH_SELECTED
+                  <StatusBadge tone="info">{PROFILE_STATE_FA[state]}</StatusBadge>
+                ) : (
+                  <StatusBadge status={FINDER_KEY[state] ?? state} />
+                )}
               </span>
             }
             meta={[
@@ -157,7 +156,7 @@ export default async function FinderProfilePage({ params }: { params: Promise<{ 
             مکانی عکس) عمومی می‌شود. ویدئو فعلاً فقط برای خود شما نمایش داده می‌شود.
           </p>
           {media.length > 0 ? (
-            <ul className="mt-md grid gap-sm sm:grid-cols-2" data-testid="finder-media-list">
+            <ul className="mt-md grid gap-sm md:grid-cols-2" data-testid="finder-media-list">
               {media.map((item) => (
                 <li key={item.id} className="hz-cardlist__item" data-testid={'finder-media-' + item.id}>
                   <p className="hz-body-sm">

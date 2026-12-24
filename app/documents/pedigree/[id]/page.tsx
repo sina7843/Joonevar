@@ -1,7 +1,9 @@
 import { notFound as pageNotFound } from 'next/navigation';
 import { isUuid } from '../../../../src/domain/ids.ts';
+import { Fragment } from 'react';
 import Link from 'next/link';
-import { eq, inArray } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
+import QRCode from 'qrcode';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied, RecordNotFound } from '../../../../src/ui/access-denied.tsx';
 import { AppError } from '../../../../src/domain/errors.ts';
@@ -11,7 +13,6 @@ import { Alert } from '../../../../src/ui/alert.tsx';
 import { Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { animals } from '../../../../src/db/schema/animals.ts';
 import { referenceBreeds } from '../../../../src/db/schema/core.ts';
@@ -20,6 +21,11 @@ import { postalRequestsForDocument, savedAddress } from '../../../../src/documen
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import { generationLabel } from '../../../../src/domain/lineage.ts';
 import { PostalRequestForm } from '../../../pedigree/forms.tsx';
+import { pedigreeSheetOf } from '../../../../src/documents/pedigree-tree.ts';
+import type { PedigreeNode } from '../../../../src/documents/render.ts';
+import { PrintButton } from '../../../../src/ui/print-button.tsx';
+import { ButtonLink, StickyActionBar } from '../../../../src/ui/button.tsx';
+import { site } from '../../../../src/public/request.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,13 +55,14 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
   const [breed] = animal?.breedId
     ? await db().select().from(referenceBreeds).where(eq(referenceBreeds.id, animal.breedId))
     : [];
-  const parentIds = [document.sireAnimalId, document.damAnimalId].filter((v): v is string => v !== null);
-  const parents = parentIds.length
-    ? await db()
-        .select({ id: animals.id, name: animals.name, generation: animals.generation })
-        .from(animals)
-        .where(inArray(animals.id, parentIds))
-    : [];
+  const tree = await pedigreeSheetOf(db(), {
+    animalId: document.animalId,
+    sireAnimalId: document.sireAnimalId,
+    damAnimalId: document.damAnimalId,
+  });
+  const verifyUrl = site().origin + '/verify?code=' + encodeURIComponent(document.pedigreeCode);
+  const qr = await QRCode.toString(verifyUrl, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
+  const qrSrc = 'data:image/svg+xml;utf8,' + encodeURIComponent(qr);
 
   const [address, postal] = await Promise.all([
     savedAddress(db(), guard.actor.accountId),
@@ -63,28 +70,82 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
   ]);
 
   const name = animal?.name ?? 'بدون نام';
-  const issuedFa = formatCivilDateFa(document.issuedAt.toISOString().slice(0, 10));
-  const sire = document.sireAnimalId ? parents.find((p) => p.id === document.sireAnimalId) : undefined;
-  const dam = document.damAnimalId ? parents.find((p) => p.id === document.damAnimalId) : undefined;
-  const parentNode = (
-    role: string,
-    parentId: string | null,
-    parent: { name: string | null; generation: number } | undefined,
-    testId: string,
-    row: number,
-  ) => (
-    <li className="hz-ped hz-ped--g1" style={{ ['--r' as string]: row }}>
-      <div className={parentId ? 'hz-ped__node' : 'hz-ped__node hz-ped__node--unknown'}>
-        <span className="hz-ped__role">{role}</span>
-        <span className="hz-ped__name" data-testid={testId}>
-          {parentId ? (parent?.name ?? 'بدون نام') : '—'}
-        </span>
+  const issuedFa = formatCivilDateFa(document.issuedAt);
+  const printedFa = formatCivilDateFa(new Date());
+  const pedBody = (node: PedigreeNode, testId?: string) => (
+    <>
+      <span className="hz-ped__role">
+        {node.roleFa}
+        {node.foreign ? <span className="hz-tag hz-tag--neutral">شجره خارجی</span> : null}
+      </span>
+      <span className="hz-ped__name" data-testid={testId}>
+        {node.nameFa ?? 'نامشخص'}
+      </span>
+      <span className="hz-ped__meta">{node.nameFa !== null ? node.metaFa : (node.unknownFa ?? 'در همزیست ثبت نشده')}</span>
+      {node.nameFa !== null && node.idFa ? (
+        <bdi className="hz-id hz-ped__id" dir="ltr">
+          {node.idFa}
+        </bdi>
+      ) : null}
+    </>
+  );
+  const pedNode = (node: PedigreeNode, gen: 1 | 2 | 3, row: number, link: 'has-parents' | 'collapsed-parents' | null, testId?: string) => (
+    <li className={'hz-ped hz-ped--g' + gen + (link ? ' hz-ped--' + link : '')} style={{ ['--r' as string]: row }}>
+      <div className={node.nameFa !== null ? 'hz-ped__node' : 'hz-ped__node hz-ped__node--unknown'}>{pedBody(node, testId)}</div>
+    </li>
+  );
+  const [sire, dam] = tree.parents;
+  const [sireSire, sireDam, damSire, damDam] = tree.grandparents;
+  const third = tree.greatGrandparents ?? [];
+  const anyKnown = (nodes: readonly PedigreeNode[]) => nodes.some((node) => node.nameFa !== null);
+  // Unrecorded parents collapse to one «اجداد …» note (`rest2` / `rest3`) instead of empty boxes.
+  const rest = (child: PedigreeNode, titleFa: string, level: 2 | 3, row: number) => (
+    <li className={'hz-ped hz-ped--rest' + level} style={{ ['--r' as string]: row }}>
+      <div className="hz-ped__node hz-ped__node--unknown">
+        <span className="hz-ped__role">{titleFa}</span>
+        <span className="hz-ped__name">نامشخص</span>
         <span className="hz-ped__meta">
-          {parentId && parent ? generationLabel(parent.generation) : 'در همزیست ثبت نشده'}
+          {child.nameFa !== null ? 'والدین «' + child.nameFa + '» در همزیست ثبت نشده‌اند.' : 'والدین ثبت نشده‌اند.'}
         </span>
       </div>
     </li>
   );
+  const grand = (node: PedigreeNode, index: number, row: number) => {
+    const pair = third.slice(index * 2, index * 2 + 2);
+    // An unknown grandparent needs no second «نامشخص» beside it.
+    if (node.nameFa === null) return pedNode(node, 2, row, null);
+    const known = anyKnown(pair);
+    return (
+      <>
+        {pedNode(node, 2, row, known ? 'has-parents' : 'collapsed-parents')}
+        {known ? pair.map((entry, offset) => <Fragment key={offset}>{pedNode(entry, 3, row + offset, null)}</Fragment>) : rest(node, 'والدینِ ' + node.roleFa, 3, row)}
+      </>
+    );
+  };
+  const branch = (parent: PedigreeNode, side: 'پدری' | 'مادری', row: number, testId: string, pair: readonly [PedigreeNode, PedigreeNode], first: 0 | 2) => {
+    const known = anyKnown(pair);
+    return (
+      <>
+        {pedNode(parent, 1, row, known ? 'has-parents' : 'collapsed-parents', testId)}
+        {known ? (
+          <>
+            {grand(pair[0], first, row)}
+            {grand(pair[1], first + 1, row + 2)}
+          </>
+        ) : (
+          rest(parent, 'اجداد ' + side, 2, row)
+        )}
+      </>
+    );
+  };
+  // The phone list: every recorded branch in reading order, indented by generation.
+  const listOf = (parent: PedigreeNode, pair: readonly [PedigreeNode, PedigreeNode], first: 0 | 2) => [
+    { node: parent, level: 0 },
+    ...pair.flatMap((node, index) => {
+      const older = third.slice((first + index) * 2, (first + index) * 2 + 2);
+      return [{ node, level: 1 }, ...(anyKnown(older) ? older.map((entry) => ({ node: entry, level: 2 })) : [])];
+    }),
+  ];
 
   return (
     <PublicShell
@@ -93,20 +154,20 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
       pathname={'/documents/pedigree/' + id}
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'خانه', href: '/dashboard' },
               { name: 'حیوان‌های من', href: '/animals' },
               { name: 'شجره‌نامه ' + name },
             ]}
-          />
-          <PageHeader
             title={'شجره‌نامه ' + name}
             back={{ href: '/pedigree/' + document.animalId }}
-            aside={<StatusBadge tone="success">صادر شد</StatusBadge>}
+            aside={<StatusBadge status="ISSUED" />}
             meta={[<Identifier key="code" value={document.pedigreeCode} />, 'صادرشده در ' + issuedFa]}
             actions={
-              <>
+              // Below 768 the same two actions live in the sticky bar at the foot of the page (KUSR-045).
+              <span className="contents max-md:hidden">
+                <PrintButton />
                 <a
                   href={'/api/documents/pedigree/' + id + '/pdf'}
                   className="hz-btn hz-btn--primary"
@@ -115,11 +176,11 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
                   <Icon name="downloadSimple" size="sm" />
                   دریافت نسخه PDF این سند
                 </a>
-                <Link href={'/verify/' + document.pedigreeCode} className="hz-btn hz-btn--ghost">
+                <ButtonLink tone="ghost" href={'/verify/' + document.pedigreeCode}>
                   <Icon name="sealCheck" size="sm" />
                   استعلام اصالت
-                </Link>
-              </>
+                </ButtonLink>
+              </span>
             }
           />
         </div>
@@ -154,11 +215,15 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
 
         <div className="hz-a4__titlebar">
           <div>
-            <h2 className="hz-a4__title">شجره‌نامه هم‌زیست</h2>
+            <h2 className="hz-a4__title">شجره‌نامه سه‌نسلی</h2>
             <p className="hz-a4__lead">
-              این سند اجداد ثبت‌شده «{name}» را گواهی می‌کند و با شماره بالا قابل استعلام است. اجدادی که ثبت نشده‌اند با
-              «—» آمده‌اند.
+              این سند اجداد ثبت‌شده «{name}» را تا سه نسل گواهی می‌کند و با شماره بالا قابل استعلام است. اجدادی که ثبت
+              نشده‌اند «نامشخص» آمده‌اند.
             </p>
+          </div>
+          <div className="hz-a4__qr max-md:hidden">
+            <img src={qrSrc} alt="" width={104} height={104} />
+            <span className="hz-a4__qr-cap">استعلام اصالت</span>
           </div>
         </div>
 
@@ -171,6 +236,7 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
               ) : (
                 <div className="hz-media__empty">
                   <img src="/brand/logo/symbol.svg" alt="" />
+                  <span className="hz-media__alt">تصویر ثبت نشده</span>
                 </div>
               )}
             </div>
@@ -206,30 +272,51 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
         </section>
 
         <section className="hz-a4__section">
-          <h3 className="hz-a4__section-title">والدین</h3>
-          <div className="hz-pedigree">
+          <h3 className="hz-a4__section-title">حیوان و اجداد</h3>
+          <figure className="hz-pedigree m-0 max-md:hidden" style={{ ['--ped-gap' as string]: '24px' }} aria-label={'شجره سه‌نسلی ' + name}>
+            <div className="hz-pedigree__cols" aria-hidden="true">
+              <span className="hz-pedigree__col">حیوان</span>
+              <span className="hz-pedigree__col">والدین</span>
+              <span className="hz-pedigree__col">پدربزرگ و مادربزرگ</span>
+              <span className="hz-pedigree__col">نسل سوم</span>
+            </div>
             <ol className="hz-pedigree__grid m-0 list-none p-0">
               <li className="hz-ped hz-ped--g0 hz-ped--has-parents">
                 <div className="hz-ped__node hz-ped__node--subject">
                   <span className="hz-ped__role">حیوان</span>
                   <span className="hz-ped__name">{name}</span>
                   <span className="hz-ped__meta">{breed?.nameFa ?? '—'}</span>
+                  {animal?.petId ? (
+                    <bdi className="hz-id hz-ped__id" dir="ltr">
+                      {animal.petId}
+                    </bdi>
+                  ) : null}
                 </div>
               </li>
-              {parentNode('پدر', document.sireAnimalId, sire, 'pedigree-sire', 1)}
-              {parentNode('مادر', document.damAnimalId, dam, 'pedigree-dam', 5)}
+              {branch(sire, 'پدری', 1, 'pedigree-sire', [sireSire, sireDam], 0)}
+              {branch(dam, 'مادری', 5, 'pedigree-dam', [damSire, damDam], 2)}
             </ol>
-          </div>
+          </figure>
+          {/* Below 768 the grid would scroll sideways: the same ancestors as a list (DS: compact on phones). */}
+          <ol className="m-0 list-none space-y-sm p-0 md:hidden" aria-label={'اجداد ' + name} data-testid="pedigree-list">
+            {[...listOf(sire, [sireSire, sireDam], 0), ...listOf(dam, [damSire, damDam], 2)].map(({ node, level }, index) => (
+              <li key={index} className={['hz-ped__node', node.nameFa === null ? 'hz-ped__node--unknown' : '', ['', 'ms-lg', 'ms-s32'][level]].join(' ')}>
+                {pedBody(node)}
+              </li>
+            ))}
+          </ol>
         </section>
 
         <div className="hz-a4__sign max-md:grid-cols-1">
           <div className="hz-a4__sign-slot">
             <span className="hz-a4__sign-line" />
             <span className="hz-a4__sign-role">بررسی و صدور — انجمن</span>
+            <span className="hz-a4__sign-name">—</span>
           </div>
           <div className="hz-a4__sign-slot">
             <span className="hz-a4__sign-line" />
             <span className="hz-a4__sign-role">تأیید هویت و میکروچیپ — دامپزشک معتمد</span>
+            <span className="hz-a4__sign-name">—</span>
           </div>
           <span className="hz-a4__seal">مهر انجمن</span>
         </div>
@@ -242,9 +329,10 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
               <b>
                 <bdi dir="ltr">{document.pedigreeCode}</bdi>
               </b>{' '}
-              را در «استعلام اصالت» همزیست وارد کنید.
+              را در «استعلام اصالت» همزیست وارد کنید یا کد QR را اسکن کنید.
             </span>
           </p>
+          <span className="whitespace-nowrap">{'صفحه ۱ از ۱، چاپ ' + printedFa}</span>
         </footer>
       </article>
 
@@ -264,7 +352,7 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
               {postal.map((row) => (
                 <li key={row.id}>
                   <Link href={'/documents/postal/' + row.id} className="hz-link">
-                    درخواست {formatCivilDateFa(row.createdAt.toISOString().slice(0, 10))} — {row.recipientNameFa}
+                    درخواست {formatCivilDateFa(row.createdAt)} — {row.recipientNameFa}
                   </Link>
                 </li>
               ))}
@@ -278,6 +366,15 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
           prefill={address ? { provinceFa: address.province, cityFa: address.city, addressFa: address.address } : null}
         />
       </div>
+
+      {/* K18 phones: «دریافت PDF» and «چاپ» stay reachable (DS StickyActionBar, KUSR-045). */}
+      <StickyActionBar label="کنش‌های سند" context={document.pedigreeCode} className="md:hidden" overTabs>
+        <PrintButton />
+        <a href={'/api/documents/pedigree/' + id + '/pdf'} className="hz-btn hz-btn--primary">
+          <Icon name="downloadSimple" size="sm" />
+          دریافت PDF
+        </a>
+      </StickyActionBar>
     </PublicShell>
   );
 }

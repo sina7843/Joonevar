@@ -20,6 +20,7 @@ import { PRE_BIRTH_RULE_NOTE_FA } from '../../../../src/domain/allocation.ts';
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import { ProposeAllocationForm, RespondAllocationForm } from '../../forms.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,18 +63,13 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
       actor={guard.actor}
       title="تخصیص توله‌ها"
       pathname={'/litters/' + id + '/allocation'}
-      header={<PageHeader title={'تخصیص توله‌ها'} back={{ href: '/mating/permits' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + view.permit.id, name: 'پرونده مجوز' }, { name: 'تخصیص توله‌ها' }]} title={'تخصیص توله‌ها'} back={{ href: '/mating/permits' }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>تخصیص مالکیت توله‌ها</span>
-                </h2>
-              </div>
+              <SectionHeader title="تخصیص مالکیت توله‌ها" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 مجوز {view.permit.permitNo ?? '—'} ·{' '}
                 <Link href={'/mating/permits/' + view.permit.id + '/birth'} className="hz-link">
@@ -81,15 +77,16 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
                 </Link>
               </p>
             </div>
-            <StatusBadge
-              tone={
-                view.current?.status === 'FINAL' ? 'success' : view.current?.status === 'REJECTED' ? 'warning' : 'info'
-              }
-            >
-              <span data-testid="allocation-status">
-                {view.current ? ALLOCATION_STATUS_FA[view.current.status] : 'هنوز پیشنهادی ثبت نشده'}
-              </span>
-            </StatusBadge>
+            <span data-testid="allocation-status">
+              {view.current && view.current.status !== 'PENDING_BOTH_OWNERS' ? (
+                <StatusBadge status={view.current.status} />
+              ) : (
+                // GAPS #4: no dictionary key for PENDING_BOTH_OWNERS or for "no proposal yet"
+                <StatusBadge tone="info">
+                  {view.current ? ALLOCATION_STATUS_FA[view.current.status] : 'هنوز پیشنهادی ثبت نشده'}
+                </StatusBadge>
+              )}
+            </span>
           </div>
           <p className="mt-lg text-caption text-text-secondary" data-testid="no-arbitration-note">
             {NO_ARBITRATION_NOTE_FA}
@@ -98,12 +95,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
 
         {view.ruleContext ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>توافق پیش از تولد (فقط زمینه پیشنهاد)</span>
-              </h2>
-            </div>
+            <SectionHeader title="توافق پیش از تولد (فقط زمینه پیشنهاد)" size="sm" />
             <dl className="hz-kv mt-lg" data-testid="rule-context">
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">نوع توافق</dt>
@@ -128,12 +120,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
 
         {view.current ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>{'نسخه ' + view.current.version + ' — مالک پیشنهادی هر توله'}</span>
-              </h2>
-            </div>
+            <SectionHeader title={'نسخه ' + view.current.version + ' — مالک پیشنهادی هر توله'} size="sm" />
             <ul className="mt-lg space-y-md" data-testid="allocation-items">
               {view.puppies.map((puppy) => (
                 <li
@@ -142,7 +129,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
                   data-testid={'allocation-row-' + puppy.tempCode}
                 >
                   <div className="min-w-0">
-                    <p className="text-label-md">
+                    <p className="text-label-sm">
                       <Identifier value={puppy.tempCode} />
                     </p>
                     <p className="mt-2xs text-caption text-text-secondary">
@@ -236,9 +223,9 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
                   className="rounded-lg border border-border-default p-lg"
                   data-testid={'allocation-version-' + row.version}
                 >
-                  <p className="text-label-md">{'نسخه ' + row.version + ' · ' + ALLOCATION_STATUS_FA[row.status]}</p>
+                  <p className="text-label-sm">{'نسخه ' + row.version.toLocaleString('fa-IR') + '، ' + ALLOCATION_STATUS_FA[row.status]}</p>
                   <p className="mt-2xs text-caption text-text-secondary">
-                    {formatCivilDateFa(row.proposedAt.toISOString().slice(0, 10))} ·{' '}
+                    {formatCivilDateFa(row.proposedAt)} ·{' '}
                     {view.partyNames[row.proposedByAccountId] ?? '—'}
                   </p>
                 </li>

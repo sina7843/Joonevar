@@ -16,6 +16,7 @@ import { FilterChips } from '../../../../src/ui/filter-bar.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
 import { FilterPanel, FilterSelect } from '../../public-ui.tsx';
 import { RecordImage } from '../../../../src/ui/record-image.tsx';
+import { Card } from '../../../../src/ui/card.tsx';
 
 const TITLE = 'انجمن‌ها و کلاب‌ها';
 const DESCRIPTION =
@@ -90,11 +91,7 @@ export default async function AssociationsPage({ searchParams }: { searchParams:
           <FilterPanel
             clearHref="/associations"
             active={filtered}
-            footer={
-              <Button type="submit" tone="secondary" size="sm" form={FORM}>
-                اعمال فیلترها
-              </Button>
-            }
+            formId={FORM}
           >
             <FilterSelect id="community-kind" form={FORM} name="kind" label="نوع" all="انجمن و کلاب" value={query.kind} testId="community-filter-kind"
               options={COMMUNITY_KINDS.map((kind) => ({ value: kind, label: COMMUNITY_KIND_FA[kind] }))} />
@@ -142,10 +139,10 @@ export default async function AssociationsPage({ searchParams }: { searchParams:
               <h2 id="community-results-title" className="hz-body-sm text-text-secondary" aria-live="polite" data-testid="community-count">
                 {fa(result.total) + ' انجمن و کلاب' + (filtered ? ' با این فیلترها' : '')}
               </h2>
-              <ul className="grid gap-s20 md:grid-cols-2 xl:grid-cols-3" data-testid="community-results">
+              <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="community-results">
                 {result.items.map((community) => (
                   <li key={community.slug}>
-                    <Link href={'/associations/' + community.slug} className="hz-card hz-card--interactive hz-community h-full" data-testid={'community-card-' + community.slug}>
+                    <Card href={'/associations/' + community.slug} className="hz-community h-full" testId={'community-card-' + community.slug}>
                       <div className="hz-entity">
                         <RecordImage variant="avatar" fileId={community.imageFileId} altFa={community.imageAltFa} />
                         <div className="hz-entity__body">
@@ -174,15 +171,13 @@ export default async function AssociationsPage({ searchParams }: { searchParams:
                             </span>
                           ) : null}
                           {community.owned ? null : (
+                            // GAPS #4: no dictionary key for UNOWNED (ownership axis)
                             <StatusBadge tone="warning" size="sm">
                               بدون مالک
                             </StatusBadge>
                           )}
-                          {community.registered ? (
-                            <StatusBadge tone="info" size="sm">
-                              ثبت معتبر
-                            </StatusBadge>
-                          ) : null}
+                          {/* A credential fact, not a lifecycle status (same rule as the vet code, FND-009). */}
+                          {community.registered ? <span className="hz-tag hz-tag--neutral">ثبت معتبر</span> : null}
                         </span>
                       ) : null}
                       {community.upcomingEvents > 0 ? (
@@ -193,7 +188,7 @@ export default async function AssociationsPage({ searchParams }: { searchParams:
                           </span>
                         </div>
                       ) : null}
-                    </Link>
+                    </Card>
                   </li>
                 ))}
               </ul>

@@ -1,20 +1,26 @@
 import type { Metadata } from 'next';
+import { Gallery } from '../../../../src/ui/gallery.tsx';
+import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { db } from '../../../../src/db/client.ts';
 import { buildMetadata } from '../../../../src/seo/metadata.ts';
 import { site } from '../../../../src/public/request.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
+import { currentActor } from '../../../../src/authz/request-actor.ts';
+import { Divider } from '../../../../src/ui/divider.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { StatusBadge } from '../../../../src/ui/status.tsx';
+import { Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
+import { InlineMessage } from '../../../../src/ui/inline-message.tsx';
 import { RecordImage } from '../../../../src/ui/record-image.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { publicListing, publicListings } from '../../../../src/marketplace/public-listings.ts';
 import { PROMOTED_LABEL_FA, parseListingFilter } from '../../../../src/marketplace/discovery-model.ts';
 import { SELLER_KIND_FA } from '../../../../src/marketplace/listing-eligibility.ts';
-import { AskToBuyForm } from '../../../account/purchases/forms.tsx';
-import { ListingCard, ListingPrice } from '../listing-card.tsx';
+import { MessageSeller } from '../../../account/purchases/forms.tsx';
+import { ButtonLink, StickyActionBar } from '../../../../src/ui/button.tsx';
+import { ListingCard, ListingPrice, ageFa } from '../listing-card.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,6 +47,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     site(),
   );
 }
+
+const SPECIES_FA: Record<string, string> = { DOG: 'سگ', CAT: 'گربه' };
 
 function Row({ label, children, testId, empty = false }: { label: string; children: React.ReactNode; testId?: string; empty?: boolean }) {
   return (
@@ -75,6 +83,7 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
   if (listing === null) notFound();
 
   const origin = site().origin;
+  const loginHref = (await currentActor(db())) ? null : '/login?next=' + encodeURIComponent(listing.path);
   const crumbs = [
     { name: 'خانه', path: '/' },
     { name: 'بازار فروش حیوان', path: '/animals-market' },
@@ -83,6 +92,9 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
   const images = listing.mediaFileIds.filter((item) => item.kind === 'IMAGE');
   const video = listing.mediaFileIds.find((item) => item.kind === 'VIDEO') ?? null;
   const sexFa = listing.animal.sex === 'MALE' ? 'نر' : listing.animal.sex === 'FEMALE' ? 'ماده' : null;
+  // «حدود» when the birth date itself is an estimate.
+  const exactAge = ageFa(listing.animal.birthDate);
+  const age = exactAge ? (listing.animal.birthDateApproximate ? 'حدود ' : '') + exactAge : null;
   // Similar adverts: the newest public ones, this one left out. Hidden when there are none.
   const similar = (await publicListings(db(), { ...parseListingFilter({}), page: 1, pageSize: 5 })).items
     .filter((card) => card.id !== listing.id)
@@ -104,9 +116,9 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
                     </StatusBadge>
                   ) : null}
                   {listing.reserved ? (
-                    <StatusBadge tone="neutral">
-                      <span data-testid="listing-reserved">رزروشده</span>
-                    </StatusBadge>
+                    <span data-testid="listing-reserved">
+                      <StatusBadge status="RESERVED" />
+                    </span>
                   ) : null}
                 </span>
               ) : undefined
@@ -121,6 +133,7 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
                   ]
                 : []),
               ...(sexFa ? [sexFa] : []),
+              ...(age ? [age] : []),
               ...(listing.placeFa
                 ? [
                     <>
@@ -130,6 +143,10 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
                   ]
                 : []),
               ...(listing.publishedAt ? ['منتشرشده ' + DATE_FA.format(listing.publishedAt)] : []),
+              // KPUB-028: how long the advert is still shown, in whole days.
+              ...(listing.expiresAt && listing.expiresAt.getTime() > Date.now()
+                ? [Math.ceil((listing.expiresAt.getTime() - Date.now()) / 86_400_000).toLocaleString('fa-IR') + ' روز تا پایان نمایش']
+                : []),
             ]}
           />
         </div>
@@ -138,13 +155,7 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
           {/* Gallery: 4:3, the first photo large, the rest beside it. */}
           <div className="min-w-0 space-y-md lg:col-start-1">
             {images.length > 0 ? (
-              <ul className="grid grid-cols-4 gap-sm" data-testid="listing-images">
-                {images.map((item, index) => (
-                  <li key={index + item.fileId} className={index === 0 ? 'col-span-4' : undefined}>
-                    <RecordImage fileId={item.fileId} altFa={item.altFa} variant="4x3" priority={index === 0} className="rounded-xl" />
-                  </li>
-                ))}
-              </ul>
+              <Gallery images={images} variant="4x3" frameClassName="rounded-xl" testId="listing-images" />
             ) : (
               <RecordImage fileId={null} altFa={listing.titleFa} variant="4x3" className="rounded-xl" />
             )}
@@ -165,95 +176,171 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
                   زودترین تاریخ تحویل: {listing.handoverFromFa}
                 </p>
               ) : null}
-              <Alert tone="info" title="پیش از هر پرداختی این را بخوانید">
-                <span data-testid="listing-safety">
-                  بیعانه فقط داخل همزیست پرداخت می‌شود و برابر کارمزد همزیست است. باقی مبلغ بیرون از همزیست تسویه
-                  می‌شود و همزیست درباره آن داوری نمی‌کند.
-                </span>
-              </Alert>
+              {/*
+                Asking to buy is where the public part ends (PROMPT-005). Reading the
+                advert needs nothing; the request itself needs a verified identity, and
+                the server says so when the form is posted — the page never decides it.
+              */}
+              {listing.reserved ? (
+                <Alert tone="neutral" title="این حیوان رزرو شده است">
+                  <span data-testid="listing-reserved-notice">
+                    بیعانه این آگهی پرداخت شده و فعلاً درخواست تازه‌ای پذیرفته نمی‌شود.
+                  </span>
+                </Alert>
+              ) : (
+                <>
+                  <MessageSeller listingId={listing.id} loginHref={loginHref} />
+                  <p className="hz-caption">
+                    {(loginHref ? 'برای پیام دادن باید وارد شوید. ' : '') + 'گفت‌وگو و پیشنهاد قیمت در همزیست ثبت می‌شود.'}
+                  </p>
+                </>
+              )}
+              <Divider subtle />
+              <div>
+                <ButtonLink tone="ghost" iconStart="flag" href={'/report/listing/' + listing.id} data-testid="report-listing-link">
+                  گزارش آگهی
+                </ButtonLink>
+              </div>
             </section>
 
-            {/*
-              Asking to buy is where the public part ends (PROMPT-005). Reading the
-              advert needs nothing; the request itself needs a verified identity, and
-              the server says so when the form is posted — the page never decides it.
-            */}
-            {listing.reserved ? (
-              <Alert tone="neutral" title="این حیوان رزرو شده است">
-                <span data-testid="listing-reserved-notice">
-                  بیعانه این آگهی پرداخت شده و فعلاً درخواست تازه‌ای پذیرفته نمی‌شود.
-                </span>
-              </Alert>
-            ) : (
-              <AskToBuyForm listingId={listing.id} negotiable={listing.priceMode === 'NEGOTIABLE'} />
-            )}
-
-            <article className="hz-card hz-seller" aria-label="فروشنده">
+            <article className="hz-card hz-seller" aria-labelledby="listing-seller" data-testid="listing-seller">
               <p className="hz-caption">فروشنده</p>
-              <div className="hz-entity mt-sm">
+              <div className="hz-entity">
                 <RecordImage variant="thumb-lg" fileId={null} altFa={null} />
                 <div className="hz-entity__body">
-                  <h2 className="hz-entity__name">{listing.kennelNameFa ?? SELLER_KIND_FA[listing.sellerKind as 'OWNER' | 'KENNEL']}</h2>
+                  <h2 className="hz-entity__name" id="listing-seller">
+                    {listing.kennelNameFa ?? SELLER_KIND_FA[listing.sellerKind as 'OWNER' | 'KENNEL']}
+                  </h2>
+                  {/* An owner's advert names only the kind and the city, never the person (KPUB-034). */}
                   <span className="hz-entity__meta">
                     {[SELLER_KIND_FA[listing.sellerKind as 'OWNER' | 'KENNEL'], listing.placeFa].filter(Boolean).join('، ')}
                   </span>
                 </div>
+                {listing.kennel ? (
+                  <StatusBadge status="APPROVED" size="sm" />
+                ) : null}
               </div>
+              {listing.kennel && (listing.kennel.breedsFa.length > 0 || listing.kennel.nameEn) ? (
+                <div className="hz-seller__shipping hz-body-sm">
+                  {listing.kennel.breedsFa.length > 0 ? <span>{'نژادهای این کنل: ' + listing.kennel.breedsFa.join('، ')}</span> : null}
+                  {listing.kennel.nameEn ? (
+                    <span>
+                      نام ثبت‌شده: <bdi dir="ltr">{listing.kennel.nameEn}</bdi>
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
             </article>
 
-            <p className="hz-body-sm">
-              <Link href={'/report/listing/' + listing.id} className="hz-link hz-link--standalone" data-testid="report-listing-link">
-                <Icon name="flag" size="xs" />
-                گزارش این آگهی
-              </Link>
-            </p>
+            {/* K6 «مدارک و سلامت» (KPUB-033): what Hamzist issued first, then what only the seller says, labelled as such. */}
+            <section className="hz-card space-y-md" aria-labelledby="listing-papers-title">
+              <SectionHeader size="sm" id="listing-papers-title" title="مدارک و سلامت" />
+              <dl className="hz-kv">
+                <Row label="برگه ثبتی" empty={!listing.animal.petId}>
+                  {listing.animal.petId ? <StatusBadge status="ISSUED" size="sm" /> : '—'}
+                </Row>
+                <Row label="شجره‌نامه" empty={!listing.animal.pedigreeIssued}>
+                  {listing.animal.pedigreeIssued ? <StatusBadge status="ISSUED" size="sm" /> : '—'}
+                </Row>
+                <Row label="تست اصالت والدین" empty={!listing.animal.parentageFinal}>
+                  {listing.animal.parentageFinal ? 'نتیجه نهایی دارد' : '—'}
+                </Row>
+              </dl>
+              <dl className="hz-kv" data-testid="listing-declarations">
+                <Row label="واکسیناسیون" empty={!listing.vaccinationFa}>
+                  {listing.vaccinationFa ?? 'اعلام نشده'}
+                </Row>
+                <Row label="عقیم‌سازی" empty={!listing.neuterFa}>
+                  {listing.neuterFa ?? 'اعلام نشده'}
+                </Row>
+              </dl>
+              <InlineMessage testId="listing-disclaimer">
+                وضعیت واکسیناسیون و عقیم‌سازی را فروشنده اعلام کرده است و توسط همزیست تأیید نشده‌اند.
+              </InlineMessage>
+            </section>
+
+            <InlineMessage testId="listing-handover-note">
+              تحویل حیوان و انتقال مالکیت با کد تحویل در همزیست ثبت می‌شود. کد را فقط هنگام تحویل حضوری به فروشنده بگویید.
+            </InlineMessage>
+
+            <InlineMessage testId="listing-safety">
+              پیش از هر پرداختی: بیعانه فقط داخل همزیست پرداخت می‌شود و برابر کارمزد همزیست است. باقی مبلغ بیرون از همزیست تسویه
+              می‌شود و همزیست درباره آن داوری نمی‌کند.
+            </InlineMessage>
           </aside>
 
           <div className="min-w-0 space-y-lg lg:col-start-1">
             <section className="hz-card" aria-labelledby="listing-facts-title">
-              <SectionHeader size="sm" id="listing-facts-title" title="مشخصات حیوان" link={{ href: '/verify', label: 'استعلام اصالت' }} />
+              <SectionHeader
+                size="sm"
+                id="listing-facts-title"
+                title="مشخصات حیوان"
+                link={{ href: '/verify' + (listing.animal.petId ? '?code=' + encodeURIComponent(listing.animal.petId) : ''), label: 'استعلام اصالت' }}
+              />
               <p className="hz-caption">این موارد از پرونده ثبت‌شده حیوان در همزیست خوانده می‌شوند.</p>
               <dl className="hz-kv hz-kv--2col mt-sm" data-testid="listing-facts">
-                <Row label="نژاد" empty={!listing.animal.breedFa}>
-                  {listing.animal.breedFa ?? 'تعیین‌نشده'}
+                <Row label="شناسه حیوان" empty={!listing.animal.petId}>
+                  {listing.animal.petId ? <Identifier value={listing.animal.petId} copy /> : '—'}
                 </Row>
-                <Row label="جنسیت" empty={sexFa === null}>
-                  {sexFa ?? 'ثبت نشده'}
+                {/* The chip number is not public: its last four digits are (DEC-0235). */}
+                <Row label="شماره میکروچیپ" testId="listing-fact-chip" empty={!listing.animal.microchipMasked}>
+                  {listing.animal.microchipMasked ? (
+                    <bdi className="hz-id" dir="ltr">
+                      {listing.animal.microchipMasked}
+                    </bdi>
+                  ) : (
+                    'ثبت نشده'
+                  )}
+                </Row>
+                <Row label="گونه و نژاد">{[SPECIES_FA[listing.animal.species] ?? listing.animal.species, listing.animal.breedFa].filter(Boolean).join('، ')}</Row>
+                <Row label="جنس" empty={sexFa === null}>
+                  {sexFa ?? '—'}
+                </Row>
+                <Row label="سن" empty={age === null}>
+                  {age ?? '—'}
                 </Row>
                 <Row label="تاریخ تولد" empty={!listing.animal.birthDate}>
-                  <bdi>{listing.animal.birthDate ?? 'ثبت نشده'}</bdi>
-                  {listing.animal.birthDateApproximate ? ' (تقریبی)' : ''}
+                  {listing.animal.birthDate ? formatCivilDateFa(listing.animal.birthDate) : '—'}
                 </Row>
-                <Row label="میکروچیپ" testId="listing-fact-chip">
-                  {listing.animal.microchipRegistered ? 'ثبت‌شده' : 'ثبت نشده'}
+                <Row label="شهر" empty={!listing.placeFa}>
+                  {listing.cityFa ?? listing.placeFa ?? '—'}
                 </Row>
-                <Row label="شجره‌نامه">{listing.animal.pedigreeIssued ? 'صادرشده' : 'صادر نشده'}</Row>
-                <Row label="تست اصالت والدین">{listing.animal.parentageFinal ? 'نتیجه نهایی دارد' : 'ندارد'}</Row>
               </dl>
             </section>
 
-            <section className="hz-card" aria-labelledby="listing-declared-title">
-              <SectionHeader size="sm" id="listing-declared-title" title="اظهارات فروشنده" />
-              <p className="hz-caption" data-testid="listing-disclaimer">
-                همزیست سابقه واکسیناسیون، عقیم‌سازی و وضعیت سلامت را نگه نمی‌دارد. موارد زیر اظهار فروشنده‌اند و
-                توسط همزیست تأیید نشده‌اند.
-              </p>
-              <ul className="hz-kv mt-sm" data-testid="listing-declarations">
-                <li className="hz-kv__row">
-                  <span className="hz-kv__key">واکسیناسیون:</span> <span className="hz-kv__value">{listing.vaccinationFa ?? 'اعلام نشده'}</span>
-                </li>
-                <li className="hz-kv__row">
-                  <span className="hz-kv__key">عقیم‌سازی:</span> <span className="hz-kv__value">{listing.neuterFa ?? 'اعلام نشده'}</span>
-                </li>
-                {listing.healthNoteFa ? (
-                  <li className="hz-kv__row">
-                    <span className="hz-kv__key">یادداشت سلامت:</span> <span className="hz-kv__value">{listing.healthNoteFa}</span>
-                  </li>
-                ) : null}
-                <li className="hz-kv__row">
-                  <span className="hz-kv__key">دلیل فروش:</span> <span className="hz-kv__value">{listing.reasonForSaleFa ?? 'اعلام نشده'}</span>
-                </li>
-              </ul>
+            <section className="hz-card" aria-labelledby="listing-parents-title" data-testid="listing-parents">
+              <SectionHeader size="sm" id="listing-parents-title" title="والدین" />
+              <div className="grid gap-md md:grid-cols-2">
+                {(
+                  [
+                    ['پدر', listing.parents.sire],
+                    ['مادر', listing.parents.dam],
+                  ] as const
+                ).map(([role, parent]) => (
+                  <div key={role} className="hz-entity">
+                    <RecordImage variant="thumb-lg" fileId={null} altFa={null} />
+                    <div className="hz-entity__body">
+                      <span className="hz-entity__meta">{[role, parent?.breedFa].filter(Boolean).join('، ')}</span>
+                      <h3 className="hz-entity__name">
+                        {parent === null ? (
+                          'ثبت نشده'
+                        ) : parent.petId ? (
+                          <Link href={'/verify?code=' + encodeURIComponent(parent.petId)}>{parent.nameFa ?? 'بدون نام'}</Link>
+                        ) : (
+                          (parent.nameFa ?? 'بدون نام')
+                        )}
+                      </h3>
+                      {parent?.petId ? (
+                        <span>
+                          <bdi className="hz-id" dir="ltr">
+                            {parent.petId}
+                          </bdi>
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </section>
 
             {listing.descriptionFa ? (
@@ -262,6 +349,16 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
                 <p className="hz-body whitespace-pre-line" data-testid="listing-description">
                   {listing.descriptionFa}
                 </p>
+              </section>
+            ) : null}
+
+            {listing.healthNoteFa || listing.reasonForSaleFa ? (
+              <section className="hz-card" aria-labelledby="listing-seller-notes-title">
+                <SectionHeader size="sm" id="listing-seller-notes-title" title="گفته‌های فروشنده" />
+                <dl className="hz-kv">
+                  {listing.healthNoteFa ? <Row label="یادداشت سلامت">{listing.healthNoteFa}</Row> : null}
+                  {listing.reasonForSaleFa ? <Row label="دلیل فروش">{listing.reasonForSaleFa}</Row> : null}
+                </dl>
               </section>
             ) : null}
 
@@ -287,6 +384,18 @@ export default async function PublicListingPage({ params }: { params: Promise<{ 
           </ul>
         </section>
       ) : null}
+
+      {/* K6 phones: the one action stays reachable (DS StickyActionBar); from 768 the side column holds it. */}
+      {listing.reserved ? null : (
+        <StickyActionBar
+          label="تماس با فروشنده"
+          className="md:hidden"
+          context={listing.titleFa + '، قابل مذاکره'}
+          total={listing.priceToman !== null ? listing.priceToman.toLocaleString('fa-IR') + ' تومان' : undefined}
+        >
+          <MessageSeller listingId={listing.id} loginHref={loginHref} compact />
+        </StickyActionBar>
+      )}
     </div>
   );
 }

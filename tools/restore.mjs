@@ -27,7 +27,9 @@ function readArgs() {
 }
 
 /** Runs psql wherever it exists, feeding it the dump on stdin. */
-export function restoreDatabase(url, sql, containerName) {
+export function restoreDatabase(url, dump, containerName) {
+  // pg_dump 17 and later writes this line whatever the server is, and a version 16 server refuses it.
+  const sql = dump.replace(/^SET transaction_timeout = 0;\r?\n/m, '');
   const direct = spawnSync('psql', ['--quiet', '--set', 'ON_ERROR_STOP=1', url], {
     input: sql,
     encoding: 'utf8',
@@ -43,9 +45,9 @@ export function restoreDatabase(url, sql, containerName) {
   if (viaDocker.status !== 0) {
     throw new Error(
       'psql failed both directly and through docker: ' +
-        (direct.error?.message ?? direct.stderr ?? '') +
+        (direct.stderr || direct.error?.message || '') +
         ' | ' +
-        (viaDocker.error?.message ?? viaDocker.stderr ?? ''),
+        (viaDocker.stderr || viaDocker.error?.message || ''),
     );
   }
   return 'docker exec ' + containerName + ' psql';

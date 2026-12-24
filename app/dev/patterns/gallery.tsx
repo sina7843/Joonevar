@@ -39,7 +39,7 @@ export function PatternGallery() {
   return (
     <main className="mx-auto max-w-3xl space-y-xl p-lg">
       <header className="space-y-sm">
-        <h1 className="text-h2">الگوهای رابط کاربری</h1>
+        <h1 className="hz-h2">الگوهای رابط کاربری</h1>
         <p className="text-body-sm text-text-secondary">
           این صفحه فقط برای بررسی الگوها در مرورگر است و بخشی از محصول نیست.
         </p>
@@ -48,11 +48,11 @@ export function PatternGallery() {
       <SyntheticNotice>
         <div className="space-y-md">
           <div className="flex flex-wrap gap-sm">
-            <StatusBadge tone="neutral">پرونده اولیه</StatusBadge>
-            <StatusBadge tone="info">در حال بررسی</StatusBadge>
-            <StatusBadge tone="success">تأیید شده</StatusBadge>
-            <StatusBadge tone="warning">نیازمند اصلاح</StatusBadge>
-            <StatusBadge tone="error">رد شده</StatusBadge>
+            <StatusBadge status="DRAFT" />
+            <StatusBadge status="UNDER_REVIEW" />
+            <StatusBadge status="APPROVED" />
+            <StatusBadge status="NEEDS_CORRECTION" />
+            <StatusBadge status="REJECTED" />
           </div>
           <p className="text-body-sm">
             شناسه‌ها در متن فارسی خوانا می‌مانند: <Identifier label="کد مراجعه:" value="HZ-7K3M9QRPTX" /> و{' '}
@@ -62,7 +62,7 @@ export function PatternGallery() {
       </SyntheticNotice>
 
       <section className="space-y-md" aria-labelledby="h-forms">
-        <h2 id="h-forms" className="text-h3">
+        <h2 id="h-forms" className="hz-h3">
           فرم و خطای دسترس‌پذیر
         </h2>
         <Card>
@@ -103,7 +103,7 @@ export function PatternGallery() {
       </section>
 
       <section className="space-y-md" aria-labelledby="h-states">
-        <h2 id="h-states" className="text-h3">
+        <h2 id="h-states" className="hz-h3">
           حالت‌ها
         </h2>
         <LoadingState rows={2} />
@@ -113,7 +113,7 @@ export function PatternGallery() {
           owner="ASSOCIATION"
           detail="زمان ثابتی برای پایان بررسی وعده داده نمی‌شود."
         />
-        <NeedsCorrectionState reason="تصویر ارسالی خوانا نیست؛ داده و فایل معتبر قبلی حفظ شده است." correctionHref="/dev/patterns" />
+        <NeedsCorrectionState reason="تصویر ارسالی خوانا نیست؛ داده و فایل معتبر قبلی حفظ شده است." reviewer="انجمن" correctionHref="/dev/patterns" />
         <NetworkErrorState retryHref="/dev/patterns" />
         <Alert tone="warning" title="هشدار فاصله جفت‌گیری">
           آخرین تاریخ تأییدشده دوطرفه ۱۰ شهریور ۱۴۰۵ است و بازه هشدار تا ۱۰ اسفند ۱۴۰۵ ادامه دارد. ادامه مسیر
@@ -122,7 +122,7 @@ export function PatternGallery() {
       </section>
 
       <section className="space-y-lg" aria-labelledby="h-locks">
-        <h2 id="h-locks" className="text-h3">
+        <h2 id="h-locks" className="hz-h3">
           سرویس قفل‌شده
         </h2>
         <LockedServiceCard serviceLabel="ثبت حیوان هم‌زیست" lock={LOCK_KYC_REQUIRED} />
@@ -133,29 +133,29 @@ export function PatternGallery() {
       </section>
 
       <section className="space-y-md" aria-labelledby="h-cards">
-        <h2 id="h-cards" className="text-h3">
+        <h2 id="h-cards" className="hz-h3">
           کارت‌ها
         </h2>
         <AnimalCard
           name="نمونه ساختگی — حیوان آزمایشی"
           speciesBreed="سگ · ژرمن شپرد"
           petId={null}
-          status={{ tone: 'info', label: 'پرونده اولیه' }}
+          status="DRAFT"
           href="/dev/patterns"
         />
         <RequestCard
           title="کاشت یا تأیید میکروچیپ"
           requestCode="REQ-000123"
-          animalName="نمونه ساختگی — حیوان آزمایشی"
-          status={{ tone: 'warning', label: 'در حال بررسی' }}
+          subject="حیوان: نمونه ساختگی — حیوان آزمایشی"
+          status="UNDER_REVIEW"
           owner="VET"
-          deadlineFa="۲۶ شهریور ۱۴۰۵"
+          updatedAt={new Date('2026-09-17T08:00:00Z')}
           resumeHref="/dev/patterns"
         />
       </section>
 
       <section className="space-y-md" aria-labelledby="h-timeline">
-        <h2 id="h-timeline" className="text-h3">
+        <h2 id="h-timeline" className="hz-h3">
           تاریخچه
         </h2>
         <Timeline
@@ -164,7 +164,7 @@ export function PatternGallery() {
               id: '1',
               title: 'ثبت درخواست مراجعه',
               whenFa: '۲۰ شهریور ۱۴۰۵',
-              status: { tone: 'success', label: 'انجام شد' },
+              status: 'APPROVED',
               owner: 'USER',
               summary: 'کد مراجعه صادر شد و مهلت آن ثبت شده است.',
               href: '/dev/patterns',
@@ -174,7 +174,7 @@ export function PatternGallery() {
               id: '2',
               title: 'پذیرش در محل',
               whenFa: '—',
-              status: { tone: 'neutral', label: 'در انتظار' },
+              status: 'PENDING',
               owner: 'VET',
               summary: 'پس از مراجعه، دامپزشک معتمد کد را بررسی می‌کند.',
               href: '/dev/patterns',
@@ -185,7 +185,7 @@ export function PatternGallery() {
       </section>
 
       <section className="space-y-md" aria-labelledby="h-overlays">
-        <h2 id="h-overlays" className="text-h3">
+        <h2 id="h-overlays" className="hz-h3">
           لایه‌های روی صفحه
         </h2>
         <div className="flex flex-wrap gap-md">

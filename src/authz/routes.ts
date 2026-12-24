@@ -89,6 +89,8 @@ const RULES: ReadonlyArray<{ prefix: string; access: RouteAccess }> = [
   { prefix: '/membership', access: PUBLIC_APP },
   { prefix: '/animals', access: PUBLIC_APP },
   { prefix: '/requests', access: PUBLIC_APP },
+  // The account's own records, by name or code (SHL-002).
+  { prefix: '/records', access: PUBLIC_APP },
   { prefix: '/registration', access: PUBLIC_APP },
   { prefix: '/pedigree', access: PUBLIC_APP },
   { prefix: '/vets', access: PUBLIC_APP },

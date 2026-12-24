@@ -19,7 +19,7 @@ import type { DbClient } from '../db/client.ts';
 import { animals } from '../db/schema/animals.ts';
 import { referenceBreeds } from '../db/schema/core.ts';
 import { cities, provinces } from '../db/schema/geography.ts';
-import { kennels } from '../db/schema/kennels.ts';
+import { kennelBreeds, kennels } from '../db/schema/kennels.ts';
 import { publisherRestrictions } from '../db/schema/moderation.ts';
 import {
   animalListingDeliveries,
@@ -87,8 +87,8 @@ export interface PublicListingCard {
   readonly priceToman: bigint | null;
   readonly placeFa: string | null;
   readonly sellerKind: string;
-  readonly pedigreeIssued: boolean;
-  readonly parentageFinal: boolean;
+  /** The approved kennel behind a KENNEL advert; null otherwise. */
+  readonly kennelNameFa: string | null;
   readonly coverFileId: string | null;
   readonly coverAltFa: string | null;
   readonly publishedAt: Date | null;
@@ -215,10 +215,7 @@ export async function publicListings(
       cityFa: cities.nameFa,
       sellerKind: animalListings.sellerKind,
       publishedAt: animalListings.publishedAt,
-      pedigreeIssued: sql<boolean>`exists (select 1 from pedigree p where p.animal_id = ${animals.id})`,
-      parentageFinal: sql<boolean>`exists (
-        select 1 from parentage_result r where r.animal_id = ${animals.id} and r.status = 'FINAL'
-      )`,
+      kennelNameFa: kennels.nameFa,
       coverFileId: sql<string | null>`(
         select m.file_id from animal_listing_media m
         where m.listing_id = ${animalListings.id} and m.kind = 'IMAGE'
@@ -235,6 +232,7 @@ export async function publicListings(
     .leftJoin(referenceBreeds, eq(referenceBreeds.id, animals.breedId))
     .leftJoin(provinces, eq(provinces.code, animalListings.provinceCode))
     .leftJoin(cities, eq(cities.id, animalListings.cityId))
+    .leftJoin(kennels, and(eq(kennels.id, animalListings.kennelId), eq(kennels.status, 'APPROVED')))
     .where(where)
     .orderBy(...orderFor(filter.sort))
     .limit(filter.pageSize)
@@ -257,8 +255,7 @@ export async function publicListings(
     priceToman: row.priceToman,
     placeFa: [row.provinceFa, row.cityFa].filter(Boolean).join('، ') || null,
     sellerKind: row.sellerKind,
-    pedigreeIssued: row.pedigreeIssued,
-    parentageFinal: row.parentageFinal,
+    kennelNameFa: row.sellerKind === 'KENNEL' ? row.kennelNameFa : null,
     coverFileId: row.coverFileId,
     coverAltFa: row.coverAltFa,
     publishedAt: row.publishedAt,
@@ -284,7 +281,12 @@ export interface PublicListingDetail {
   readonly priceToman: bigint | null;
   readonly placeFa: string | null;
   readonly sellerKind: string;
+  /** The registered parents, each null when not recorded (KPUB-032). */
+  readonly parents: { readonly sire: PublicParent | null; readonly dam: PublicParent | null };
   readonly kennelNameFa: string | null;
+  /** The approved kennel behind a KENNEL advert (KPUB-034); null for an owner's advert or a kennel no longer approved. */
+  readonly kennel: { readonly nameFa: string; readonly nameEn: string | null; readonly breedsFa: readonly string[] } | null;
+  readonly cityFa: string | null;
   readonly vaccinationFa: string | null;
   readonly neuterFa: string | null;
   readonly deliveryFa: readonly string[];
@@ -294,6 +296,8 @@ export interface PublicListingDetail {
   readonly reserved: boolean;
   readonly promoted: boolean;
   readonly publishedAt: Date | null;
+  /** When the advert stops being shown, for «N روز تا پایان نمایش» (KPUB-028). */
+  readonly expiresAt: Date | null;
   readonly handoverFromFa: string | null;
   readonly listingRevision: number;
 }
@@ -305,6 +309,38 @@ export interface PublicListingDetail {
  * seller restricted, market shut — so a visitor cannot use this page to learn
  * that an advert exists but is hidden.
  */
+/** One registered parent as the advert names it: never its owner, its photo or its chip. */
+export interface PublicParent {
+  readonly nameFa: string | null;
+  readonly breedFa: string | null;
+  readonly petId: string | null;
+}
+
+/**
+ * The official parents of an animal (KPUB-032). Only the links the lineage
+ * service resolved from issued codes count; a personal declaration never
+ * reaches these columns, so it can never be shown here as a parent.
+ */
+async function officialParents(database: DbClient, animalId: string): Promise<{ sire: PublicParent | null; dam: PublicParent | null }> {
+  const [link] = await database
+    .select({ sire: animals.sireAnimalId, dam: animals.damAnimalId })
+    .from(animals)
+    .where(eq(animals.id, animalId))
+    .limit(1);
+  const parent = async (id: string | null | undefined): Promise<PublicParent | null> => {
+    if (!id) return null;
+    const [row] = await database
+      .select({ nameFa: animals.name, breedFa: referenceBreeds.nameFa, petId: animals.petId })
+      .from(animals)
+      .leftJoin(referenceBreeds, eq(referenceBreeds.id, animals.breedId))
+      .where(eq(animals.id, id))
+      .limit(1);
+    return row ?? null;
+  };
+  const [sire, dam] = await Promise.all([parent(link?.sire), parent(link?.dam)]);
+  return { sire, dam };
+}
+
 export async function publicListing(
   database: DbClient,
   id: string,
@@ -327,10 +363,14 @@ export async function publicListing(
       vaccinationStatus: animalListings.vaccinationStatus,
       neuterStatus: animalListings.neuterStatus,
       sellerKind: animalListings.sellerKind,
+      kennelId: kennels.id,
+      kennelStatus: kennels.status,
       kennelNameFa: kennels.nameFa,
+      kennelNameEn: kennels.nameEn,
       provinceFa: provinces.nameFa,
       cityFa: cities.nameFa,
       publishedAt: animalListings.publishedAt,
+      expiresAt: animalListings.expiresAt,
       nameFa: animals.name,
     })
     .from(animalListings)
@@ -358,6 +398,22 @@ export async function publicListing(
     .from(animalListingDeliveries)
     .where(eq(animalListingDeliveries.listingId, row.id));
 
+  const kennel =
+    row.sellerKind === 'KENNEL' && row.kennelId && row.kennelStatus === 'APPROVED' && row.kennelNameFa
+      ? {
+          nameFa: row.kennelNameFa,
+          nameEn: row.kennelNameEn,
+          breedsFa: (
+            await database
+              .select({ nameFa: referenceBreeds.nameFa })
+              .from(kennelBreeds)
+              .innerJoin(referenceBreeds, eq(referenceBreeds.id, kennelBreeds.breedId))
+              .where(eq(kennelBreeds.kennelId, row.kennelId))
+              .orderBy(asc(referenceBreeds.nameFa))
+          ).map((breed) => breed.nameFa),
+        }
+      : null;
+
   const promoted = await livePromotedListingIds(database, [row.id], now);
   const minAgeDays = await readInt(database, MIN_AGE_KEY);
   const handover = handoverAge(facts.birthDate, minAgeDays, now);
@@ -375,6 +431,9 @@ export async function publicListing(
     placeFa: [row.provinceFa, row.cityFa].filter(Boolean).join('، ') || null,
     sellerKind: row.sellerKind,
     kennelNameFa: row.kennelNameFa,
+    parents: await officialParents(database, row.animalId),
+    kennel,
+    cityFa: row.cityFa,
     vaccinationFa: row.vaccinationStatus ? VACCINATION_FA[row.vaccinationStatus as Disclosure] : null,
     neuterFa: row.neuterStatus ? NEUTER_FA[row.neuterStatus as Disclosure] : null,
     deliveryFa: deliveries.map((d) => DELIVERY_METHOD_FA[d.method as DeliveryMethod]),
@@ -384,10 +443,11 @@ export async function publicListing(
     reserved: row.status === 'RESERVED',
     promoted: promoted.has(row.id),
     publishedAt: row.publishedAt,
+    expiresAt: row.expiresAt,
     handoverFromFa:
       handover.from === null
         ? null
-        : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(handover.from),
+        : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(handover.from),
     listingRevision: row.version,
   };
 }

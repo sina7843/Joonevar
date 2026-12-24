@@ -3,7 +3,6 @@ import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { communityEditor } from '../../../../src/communities/service.ts';
 import { communityPosts } from '../../../../src/communities/posts.ts';
@@ -30,8 +29,8 @@ export default async function AccountCommunityPage({ params }: { params: Promise
       pathname="/account/communities"
       header={
         <div>
-          <PageCrumbs items={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/communities', name: 'انجمن و کلاب من' }, { name }]} />
-          <PageHeader title={name} back={{ href: '/account/communities', label: 'بازگشت به انجمن و کلاب من' }} />
+          <PageHeader
+            crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/communities', name: 'انجمن و کلاب من' }, { name }]} title={name} back={{ href: '/account/communities', label: 'بازگشت به انجمن و کلاب من' }} />
         </div>
       }
     >

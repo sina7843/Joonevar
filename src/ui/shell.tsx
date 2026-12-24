@@ -1,18 +1,30 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { vetQueueCount } from '../vets/visits.ts';
+import { ownedSpaces } from './owned-spaces.ts';
+import { ButtonLink } from './button.tsx';
+import { Fragment, type ReactNode } from 'react';
+import { cookies } from 'next/headers';
 import { Logo } from './logo.tsx';
+import { PageHeader } from './section-header.tsx';
 import { Icon } from './icon.tsx';
 import type { IconName } from './icon-paths.ts';
-import { RoleSwitcher, CONTEXT_LABEL_FA } from './role-switcher.tsx';
-import { AccountPopover, NavDrawer, SidebarCollapse, SidebarNav, type ShellNavSection } from './shell-client.tsx';
-import { switchableContexts, type Actor, type ActorContextName } from '../authz/actor.ts';
+import { RoleSwitcher, CONTEXT_LABEL_FA, environmentName, hasRoleChoice } from './role-switcher.tsx';
+import { Avatar, initialsOf } from './avatar.tsx';
+import { AccountPopover, NavDrawer, SidebarCollapse, SidebarNav, SignOutRow, type ShellNavSection } from './shell-client.tsx';
+import type { Actor, ActorContextName } from '../authz/actor.ts';
 import { canReadSettingGroup } from '../authz/policy.ts';
 import { hasMarketplaceCapability } from '../marketplace/model.ts';
 import { hasFinderCapability } from '../finder/model.ts';
+import { eq } from 'drizzle-orm';
 import { db } from '../db/client.ts';
-import { findProfile } from '../identity/account.ts';
+import { accounts } from '../db/schema/core.ts';
+import { findProfile, findResidence } from '../identity/account.ts';
 import { signOutAction } from '../identity/sign-out-action.ts';
-import { unreadCount as countUnread } from '../notifications/service.ts';
+import { listForActor, unreadCount as countUnread } from '../notifications/service.ts';
+import { BellPanel, type BellItem } from './bell-panel.tsx';
+import { ToastRegion } from './toast.tsx';
+import { ageState, associationQueues, countsByHref, geneticsQueues, reviewClock } from '../operations/service.ts';
+import { ageInDays } from './queue.tsx';
 
 /**
  * The application shells — DS *Shells*, *PublicShell*, *OpsShell* (v1.0.3).
@@ -30,40 +42,114 @@ export interface NavItem {
   readonly icon: IconName;
   /** Sidebar group label (Shells › OpsShell sidebar, 8 items or more). */
   readonly group?: string;
+  readonly count?: number;
+  readonly overdue?: boolean;
 }
 
-async function who(actor: Actor): Promise<{ name: string; initial: string; role: string }> {
-  const profile = await findProfile(db(), actor.accountId);
+/**
+ * Sidebar counters (SHL-003): the waiting count of each queue the item opens,
+ * from the same queries as the environment home's QueueTiles, flagged when the
+ * oldest case is past the review deadline (unset deadline = never flagged).
+ */
+async function withCounts(actor: Actor, nav: readonly NavItem[]): Promise<readonly NavItem[]> {
+  const context = actor.context as ActorContextName;
+  if (context !== 'ASSOCIATION_OPERATOR' && context !== 'GENETICS_OPERATOR') return nav;
+  const database = db();
+  // A counter is a convenience: if it cannot be read, the navigation still renders without it.
+  const loaded = await Promise.all([
+    context === 'ASSOCIATION_OPERATOR' ? associationQueues(database, actor) : geneticsQueues(database, actor),
+    reviewClock(database),
+  ]).catch(() => null);
+  if (!loaded) return nav;
+  const [queues, clock] = loaded;
+  const byHref = countsByHref(queues);
+  return nav.map((item) => {
+    const entry = byHref.get(item.href);
+    if (!entry || entry.waiting === 0 || item.href === nav[0]?.href) return item;
+    return { ...item, count: entry.waiting, overdue: ageState(ageInDays(entry.oldestAt), clock) === 'overdue' };
+  });
+}
+
+interface Person {
+  readonly name: string;
+  readonly initial: string;
+  readonly avatarFileId: string | null;
+  readonly role: string;
+  readonly roleCity: string;
+  readonly mobile: string | null;
+}
+
+async function who(actor: Actor): Promise<Person> {
+  const [profile, residence, [account]] = await Promise.all([
+    findProfile(db(), actor.accountId),
+    findResidence(db(), actor.accountId),
+    db().select({ mobile: accounts.mobile }).from(accounts).where(eq(accounts.id, actor.accountId)),
+  ]);
   const name = profile === null ? 'حساب من' : profile.firstName + ' ' + profile.lastName;
-  return { name, initial: name.trim().charAt(0) || 'ح', role: CONTEXT_LABEL_FA[actor.context as ActorContextName] };
+  const roleFa = CONTEXT_LABEL_FA[actor.context as ActorContextName];
+  // PublicShell user box: «نقش · شهر», the role alone when no city is on file (SHL-024).
+  return {
+    name,
+    initial: initialsOf(name),
+    avatarFileId: profile?.avatarFileId ?? null,
+    role: roleFa,
+    roleCity: residence?.city ? roleFa + '، ' + residence.city : roleFa,
+    mobile: account?.mobile ?? null,
+  };
 }
 
-/** The account popover's items: the panel, the profile and the way out. */
-function AccountItems() {
+/**
+ * DS *AccountMenu* panel: who is signed in, the account links, the roles and
+ * environments when there is a choice, and «خروج» last. The same rows are the
+ * popover's content and the foot of the operational navigation drawer.
+ */
+function AccountItems({ actor, person, environment, idBase }: { actor: Actor; person: Person; environment?: string; idBase: string }) {
+  const links: readonly { href: string; label: string; icon: IconName }[] = [
+    { href: '/account/profile', label: 'پروفایل', icon: 'user' },
+    // The operational top bar leaves out the citizen's own KYC (AccountMenu preview).
+    ...(environment ? [] : [{ href: '/account/kyc', label: 'احراز هویت', icon: 'identificationCard' as const }]),
+    { href: '/notifications', label: 'اعلان‌ها', icon: 'bell' },
+  ];
   return (
-    <ul className="hz-menu__list">
-      <li>
-        <Link className="hz-menu__action" href="/dashboard" role="menuitem">
-          <Icon name="house" size="sm" />
-          <span className="hz-menu__action-label">پنل من</span>
-        </Link>
-      </li>
-      <li>
-        <Link className="hz-menu__action" href="/account/profile" role="menuitem">
-          <Icon name="user" size="sm" />
-          <span className="hz-menu__action-label">پروفایل</span>
-        </Link>
-      </li>
-      <li className="hz-menu__sep" role="separator" />
-      <li>
-        <form action={signOutAction}>
-          <button type="submit" className="hz-menu__action" role="menuitem" data-testid="header-sign-out">
-            <Icon name="signOut" size="sm" mirror />
-            <span className="hz-menu__action-label">خروج از حساب</span>
-          </button>
-        </form>
-      </li>
-    </ul>
+    <>
+      <div className="hz-menu__head">
+        <Avatar initial={person.initial} fileId={person.avatarFileId} />
+        <span className="hz-menu__head-text">
+          <span className="hz-menu__head-name">{person.name}</span>
+          <span className="hz-menu__head-sub">
+            {person.role}
+            {person.mobile ? (
+              <>
+                {'، '}
+                <bdi className="hz-id" dir="ltr">
+                  {person.mobile}
+                </bdi>
+              </>
+            ) : null}
+          </span>
+        </span>
+      </div>
+      <ul className="hz-menu__list">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link className="hz-menu__action" href={link.href}>
+              <Icon name={link.icon} size="sm" />
+              <span className="hz-menu__action-label">{link.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {hasRoleChoice(actor.activeRoles) ? (
+        <>
+          <div className="hz-menu__sep" role="separator" />
+          <RoleSwitcher activeRoles={actor.activeRoles} active={actor.context} environment={environment} idBase={idBase} />
+        </>
+      ) : null}
+      <div className="hz-menu__sep" role="separator" />
+      <form action={signOutAction}>
+        <SignOutRow />
+      </form>
+    </>
   );
 }
 
@@ -73,19 +159,6 @@ const SkipLink = () => (
   </a>
 );
 
-function Bell({ unread }: { unread: number }) {
-  return (
-    <Link
-      href="/notifications"
-      className="hz-icon-btn"
-      aria-label={'اعلان‌ها' + (unread > 0 ? '، ' + unread.toLocaleString('fa-IR') + ' خوانده‌نشده' : '')}
-    >
-      <Icon name="bell" size="md" weight={unread > 0 ? 'fill' : 'regular'} />
-      {unread > 0 ? <span className="hz-icon-btn__dot" aria-hidden="true" /> : null}
-    </Link>
-  );
-}
-
 const isCurrent = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + '/');
 
 /* ─────────────────────────────── PublicShell ─────────────────────────────── */
@@ -93,7 +166,7 @@ const isCurrent = (pathname: string, href: string) => pathname === href || pathn
 /** Bottom tabs (<1024), unchanged from the approved dashboard. */
 const PUBLIC_TABS: readonly NavItem[] = [
   { href: '/dashboard', label: 'خانه', icon: 'house' },
-  { href: '/requests', label: 'درخواست‌ها', icon: 'clipboardText' },
+  { href: '/requests', label: 'درخواست‌ها', icon: 'fileText' },
   { href: '/notifications', label: 'اعلان‌ها', icon: 'bell' },
   { href: '/profile', label: 'پروفایل', icon: 'user' },
 ];
@@ -122,12 +195,43 @@ const PUBLIC_SIDEBAR: readonly ShellNavSection[] = [
     label: 'حساب من',
     items: [
       { href: '/account/listings', label: 'آگهی‌های من', icon: 'megaphoneSimple' },
-      { href: '/account/purchases', label: 'سفارش‌ها', icon: 'shoppingBag' },
+      // SHL-020: «سفارش‌ها» is the shop's orders; animal purchase requests keep their own name.
+      { href: '/account/orders', label: 'سفارش‌ها', icon: 'shoppingBag' },
+      { href: '/account/purchases', label: 'درخواست‌های خرید', icon: 'chatCircleDots' },
       { href: '/account/mating-finder', label: 'جفت‌یابی', icon: 'heart' },
       { href: '/account/kyc', label: 'احراز هویت', icon: 'identificationCard' },
     ],
   },
 ];
+
+/** SHL-018: the «اعلان‌ها» item carries the unread count like any queue. */
+function withUnread(sections: readonly ShellNavSection[], unread: number): readonly ShellNavSection[] {
+  if (unread <= 0) return sections;
+  return sections.map((section) => ({
+    ...section,
+    items: section.items.map((item) => (item.href === '/notifications' ? { ...item, count: unread } : item)),
+  }));
+}
+
+/** SHL-019: the centre, club and shop the account owns or helps run join «حساب من»; the pages still check access. */
+function withSpaces(sections: readonly ShellNavSection[], spaces: { centre: boolean; club: boolean; shop: boolean } | null): readonly ShellNavSection[] {
+  const extra: NavItem[] = [
+    ...(spaces?.centre ? [{ href: '/account/centres', label: 'مرکز من', icon: 'firstAidKit' as const }] : []),
+    ...(spaces?.club ? [{ href: '/account/clubs', label: 'کلاب من', icon: 'usersThree' as const }] : []),
+    ...(spaces?.shop ? [{ href: '/account/seller', label: 'فروشگاه من', icon: 'storefront' as const }] : []),
+  ];
+  if (extra.length === 0) return sections;
+  return sections.map((section) => (section.label === 'حساب من' ? { ...section, items: [...section.items, ...extra] } : section));
+}
+
+/** SHL-019: a breeder's own spaces — kennel and mating permits — as their own group. */
+const BREEDING_SECTION: ShellNavSection = {
+  label: 'پرورش',
+  items: [
+    { href: '/kennels', label: 'کنل', icon: 'house' },
+    { href: '/mating', label: 'مجوز جفت‌گیری', icon: 'certificate' },
+  ],
+};
 
 const VET_SIDEBAR: readonly ShellNavSection[] = [
   {
@@ -152,28 +256,46 @@ export async function PublicShell({
   unreadCount,
   primaryAction,
   header,
+  thread,
   children,
 }: {
   actor: Actor;
   title: string;
   pathname: string;
   unreadCount?: number;
+  /**
+   * DS P12 / K17: below 1024 one conversation is the whole screen — its own top
+   * bar (back, who, about what), a context strip under it, and no tab bar. From
+   * 1024 nothing changes. `header` must then hide itself below 1024.
+   */
+  thread?: { back: { href: string; label: string }; title: string; sub: string; context?: ReactNode };
   primaryAction?: { href: string; label: string; icon?: IconName };
   /** Replaces the default h1 with the page's own PageHeader. */
   header?: ReactNode;
   children: ReactNode;
 }) {
-  const contexts = switchableContexts(actor.activeRoles);
   const vet = actor.context === 'TRUSTED_VET';
   const tabs = vet ? VET_TABS : PUBLIC_TABS;
-  const [person, unread] = await Promise.all([
+  const [person, unread, latest, vetWaiting, spaces] = await Promise.all([
     who(actor),
     unreadCount === undefined ? countUnread(db(), actor) : Promise.resolve(unreadCount),
+    listForActor(db(), actor, { page: 1, pageSize: 5 }),
+    vet ? vetQueueCount(db(), actor) : Promise.resolve(0),
+    vet ? Promise.resolve(null) : ownedSpaces(db(), actor),
   ]);
+  const bellItems: BellItem[] = latest.items.map((n) => ({
+    id: n.id,
+    titleFa: n.titleFa,
+    bodyFa: n.bodyFa,
+    unread: n.readAt === null,
+    atIso: n.createdAt.toISOString(),
+    whenFa: new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tehran' }).format(n.createdAt),
+  }));
 
   return (
     <>
       <SkipLink />
+      <ToastRegion aboveBar />
       <div className="hz-app min-h-dvh">
         <aside className="hz-sidebar hz-sidebar--app" aria-label="ناوبری حساب">
           <div className="hz-sidebar__head">
@@ -181,51 +303,96 @@ export async function PublicShell({
               <Logo size="header" />
             </Link>
           </div>
-          <SidebarNav sections={vet ? VET_SIDEBAR : PUBLIC_SIDEBAR} pathname={pathname} dense={false} label="ناوبری حساب" />
-          <AccountPopover variant="sidebar" name={person.name} role={person.role} initial={person.initial}>
-            <AccountItems />
+          <SidebarNav
+            sections={withUnread(
+              vet ? VET_SIDEBAR : withSpaces(actor.activeRoles.includes('BREEDER') ? [PUBLIC_SIDEBAR[0]!, BREEDING_SECTION, ...PUBLIC_SIDEBAR.slice(1)] : PUBLIC_SIDEBAR, spaces),
+              unread,
+            )}
+            pathname={pathname}
+            dense={false}
+            label="ناوبری حساب"
+          />
+          <AccountPopover variant="sidebar" name={person.name} role={person.roleCity} initial={person.initial} avatarFileId={person.avatarFileId}>
+            <AccountItems actor={actor} person={person} idBase="acct" />
           </AccountPopover>
         </aside>
 
         <div className="hz-main flex min-h-dvh flex-col">
-          <header className="hz-topbar">
+          {thread ? (
+            <>
+              <header className="hz-topbar hz-hide-lg" data-testid="thread-topbar">
+                <Link className="hz-icon-btn" href={thread.back.href} aria-label={thread.back.label}>
+                  <Icon name="arrowRight" size="md" mirror />
+                </Link>
+                <span className="hz-avatar hz-avatar--sm" aria-hidden="true">
+                  <Icon name="user" size="sm" />
+                </span>
+                <div className="hz-topbar__title">
+                  <h1 className="hz-topbar__primary">{thread.title}</h1>
+                  <span className="hz-topbar__sub">{thread.sub}</span>
+                </div>
+              </header>
+              {thread.context}
+            </>
+          ) : null}
+          <header className={thread ? 'hz-topbar hz-show-lg' : 'hz-topbar'}>
             <Link href="/dashboard" aria-label="همزیست — پیشخوان" className="hz-topbar__logo hz-hide-lg">
               <Logo size="mobile" />
             </Link>
+            {vet ? null : (
+              <form method="get" action="/records" role="search" className="hz-show-lg hz-topbar__search" data-testid="topbar-search">
+                <label htmlFor="topbar-q" className="hz-visually-hidden">
+                  جستجو در پرونده‌ها
+                </label>
+                <span className="hz-input-wrap hz-input-wrap--icon">
+                  <span className="hz-input-wrap__icon" aria-hidden="true">
+                    <Icon name="magnifyingGlass" size="sm" />
+                  </span>
+                  <input id="topbar-q" name="q" type="search" dir="auto" className="hz-input hz-input--sm" placeholder="جستجوی حیوان، درخواست یا شناسه" maxLength={80} />
+                </span>
+              </form>
+            )}
             <span className="hz-topbar__spacer" />
-            <Bell unread={unread} />
+            <BellPanel unread={unread} items={bellItems} />
             {primaryAction ? (
               <span className="hz-show-lg">
-                <Link className="hz-btn hz-btn--primary" href={primaryAction.href}>
+                <ButtonLink tone="primary" href={primaryAction.href}>
                   {primaryAction.icon ? <Icon name={primaryAction.icon} size="sm" /> : null}
                   {primaryAction.label}
-                </Link>
+                </ButtonLink>
               </span>
             ) : null}
           </header>
 
           <main id="main" tabIndex={-1} className="hz-main__inner flex-1 outline-none">
-            {contexts.length > 1 ? <RoleSwitcher contexts={contexts} active={actor.context} returnTo={pathname} /> : null}
-            {header ?? <h1 className="text-h1">{title}</h1>}
+            {/* No page-specific header: the title still gets the DS PageHeader, not a bare h1 (CMPB-089). */}
+            {header ?? <PageHeader title={title} />}
             <div className="space-y-xl">{children}</div>
           </main>
 
-          <nav className="hz-tabbar" aria-label="ناوبری اصلی">
-            {tabs.map((tab) => {
-              const active = isCurrent(pathname, tab.href);
-              return (
-                <Link key={tab.href} className="hz-tab" href={tab.href} aria-current={active ? 'page' : undefined}>
-                  <Icon name={tab.icon} size="md" weight={active ? 'fill' : 'regular'} />
-                  <span>{tab.label}</span>
-                  {tab.href === '/notifications' && unread > 0 ? (
-                    <span className="hz-tab__badge" aria-label={unread.toLocaleString('fa-IR') + ' خوانده‌نشده'}>
-                      {unread.toLocaleString('fa-IR')}
-                    </span>
-                  ) : null}
-                </Link>
-              );
-            })}
-          </nav>
+          {thread ? null : (
+            <nav className="hz-tabbar [.hz-app:has(.hz-action-row--sticky)_&]:max-md:hidden [.hz-app:has(.hz-sticky-bar:not([data-over-tabs]))_&]:max-md:hidden" aria-label={vet ? 'ناوبری دامپزشک' : 'ناوبری اصلی'}>
+              {tabs.map((tab) => {
+                const active = isCurrent(pathname, tab.href);
+                return (
+                  <Link key={tab.href} className="hz-tab" href={tab.href} aria-current={active ? 'page' : undefined}>
+                    <Icon name={tab.icon} size="md" weight={active ? 'fill' : 'regular'} />
+                    <span>{tab.label}</span>
+                    {tab.href === '/notifications' && unread > 0 ? (
+                      <span className="hz-tab__badge" aria-label={unread.toLocaleString('fa-IR') + ' خوانده‌نشده'}>
+                        {unread.toLocaleString('fa-IR')}
+                      </span>
+                    ) : null}
+                    {vet && tab.href === '/vet' && vetWaiting > 0 ? (
+                      <span className="hz-tab__badge" aria-label={vetWaiting.toLocaleString('fa-IR') + ' پرونده در صف'}>
+                        {vetWaiting.toLocaleString('fa-IR')}
+                      </span>
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
         </div>
       </div>
     </>
@@ -234,9 +401,26 @@ export async function PublicShell({
 
 /* ──────────────────────────────── OpsShell ───────────────────────────────── */
 
-/** Environment label per context, shown under the logo (`hz-sidebar__env`). */
-function environmentFa(context: ActorContextName): string {
-  return 'محیط عملیاتی ' + CONTEXT_LABEL_FA[context];
+/** The environment is named by where it lives, not by the role (SHL-004). */
+function environmentShort(nav: readonly NavItem[], context: ActorContextName): string {
+  return environmentName(nav[0]?.href) ?? CONTEXT_LABEL_FA[context];
+}
+
+const SIDEBAR_COOKIE = 'hz-ops-side';
+
+/** The saved sidebar state per environment (SHL-011): rail or full, and the closed groups. */
+async function savedSidebar(envKey: string): Promise<{ collapsed: boolean; closed: readonly string[] | null }> {
+  try {
+    const raw = (await cookies()).get(SIDEBAR_COOKIE + '-' + envKey)?.value;
+    if (!raw) return { collapsed: false, closed: null };
+    const parsed = JSON.parse(decodeURIComponent(raw)) as { c?: unknown; g?: unknown };
+    return {
+      collapsed: parsed.c === true,
+      closed: Array.isArray(parsed.g) ? parsed.g.filter((value): value is string => typeof value === 'string') : null,
+    };
+  } catch {
+    return { collapsed: false, closed: null };
+  }
 }
 
 /**
@@ -266,23 +450,52 @@ export async function OpsShell({
   pathname,
   nav,
   children,
+  meta,
+  actions,
+  headingInPage = false,
+  subtitle,
+  crumb,
 }: {
   actor: Actor;
   title: string;
   pathname: string;
   nav: readonly NavItem[];
   children: ReactNode;
+  /** PageHeader meta row (counts, oldest age, «به‌روزشده …») — CMPB-088. */
+  meta?: ReactNode;
+  /** PageHeader actions (secondary sm buttons; never a primary). */
+  actions?: ReactNode;
+  /**
+   * The page renders its own h1 (a decision desk's DeskHead `level={1}`): the
+   * shell keeps `title` for the top bar and the trail, and the mobile top bar
+   * gets «بازگشت به {queue}» back to `pathname` (SHL-007).
+   */
+  headingInPage?: boolean;
+  /** Last link of the trail on a case desk: the record's own name (SHL-006); default `title`. */
+  crumb?: string;
+  /** Second line of the mobile top bar (default: the environment). */
+  subtitle?: string;
 }) {
-  const person = await who(actor);
-  const env = environmentFa(actor.context as ActorContextName);
-  const sections = sectionsOf(nav);
+  const short = environmentShort(nav, actor.context as ActorContextName);
+  const envKey = (nav[0]?.href ?? '/').replace(/[^a-z]/g, '') || 'ops';
+  const [person, counted, saved] = await Promise.all([who(actor), withCounts(actor, nav), savedSidebar(envKey)]);
+  const env = 'محیط عملیاتی ' + short;
+  const sections = sectionsOf(counted);
   const home = nav[0];
+  const overdue = counted.filter((item) => item.overdue).length;
+  // Trail (SHL-006): the environment's short name → home, the queue this page belongs to, then the page.
+  const section = nav.find((item) => item.href === pathname && item.href !== home?.href);
+  const trail: { href?: string; label: string }[] = [{ href: home?.href, label: short }];
+  if (section) trail.push(headingInPage || section.label !== title ? { href: section.href, label: section.label } : { label: section.label });
+  if (!section || headingInPage || section.label !== title) trail.push({ label: crumb ?? title });
+  const back = headingInPage && section ? { href: section.href, label: 'بازگشت به ' + section.label } : null;
 
   return (
     <>
       <SkipLink />
-      <div className="hz-app hz-app--ops min-h-dvh">
-        <aside className="hz-sidebar hz-sidebar--ops" aria-label={'ناوبری ' + env}>
+      <ToastRegion />
+      <div className={saved.collapsed ? 'hz-app hz-app--ops hz-app--rail min-h-dvh' : 'hz-app hz-app--ops min-h-dvh'}>
+        <aside className={saved.collapsed ? 'hz-sidebar hz-sidebar--ops hz-sidebar--collapsed' : 'hz-sidebar hz-sidebar--ops'} aria-label={'ناوبری ' + env}>
           <div className="hz-sidebar__head">
             <Link href={home?.href ?? '/'} aria-label={'همزیست — ' + env}>
               <Logo size="ops" className="hz-ops-logo" />
@@ -290,60 +503,82 @@ export async function OpsShell({
             </Link>
             <p className="hz-sidebar__env">{env}</p>
           </div>
-          <SidebarNav sections={sections} pathname={pathname} dense={nav.length >= 8} label={env} />
-          <SidebarCollapse />
+          <SidebarNav
+            sections={sections}
+            pathname={pathname}
+            dense={nav.length >= 8}
+            label={env}
+            cookie={SIDEBAR_COOKIE + '-' + envKey}
+            initialClosed={saved.closed}
+          />
+          <SidebarCollapse cookie={SIDEBAR_COOKIE + '-' + envKey} initialCollapsed={saved.collapsed} />
         </aside>
 
         <div className="hz-main flex min-h-dvh flex-col">
           <header className="hz-topbar">
-            <div className="hz-topbar__title hz-hide-md">
+            {back ? (
+              <Link className="hz-icon-btn hz-hide-md" href={back.href} aria-label={back.label} data-testid="ops-back">
+                <Icon name="arrowRight" size="md" mirror />
+              </Link>
+            ) : null}
+            <div className="hz-topbar__title hz-hide-md" style={back ? { paddingInlineStart: 0 } : undefined}>
               <span className="hz-topbar__primary">{title}</span>
-              <span className="hz-topbar__sub">{env}</span>
+              <span className="hz-topbar__sub">{subtitle ?? env}</span>
             </div>
             <nav className="hz-topbar__crumbs hz-show-md" aria-label="مسیر">
               <ol className="hz-breadcrumbs">
-                {home && home.href !== pathname ? (
-                  <>
+                {trail.map((crumb, index) => (
+                  <Fragment key={index}>
+                    {index > 0 ? (
+                      <li className="hz-breadcrumbs__sep" aria-hidden="true">
+                        /
+                      </li>
+                    ) : null}
                     <li>
-                      <Link href={home.href}>{home.label}</Link>
+                      {index === trail.length - 1 ? (
+                        <span aria-current="page">{crumb.label}</span>
+                      ) : crumb.href ? (
+                        <Link href={crumb.href}>{crumb.label}</Link>
+                      ) : (
+                        <span>{crumb.label}</span>
+                      )}
                     </li>
-                    <li className="hz-breadcrumbs__sep" aria-hidden="true">
-                      /
-                    </li>
-                  </>
-                ) : null}
-                <li>
-                  <span aria-current="page">{title}</span>
-                </li>
+                  </Fragment>
+                ))}
               </ol>
             </nav>
             <span className="hz-show-md">
-              <AccountPopover variant="topbar" name={person.name} role={person.role} initial={person.initial}>
-                <AccountItems />
+              <AccountPopover variant="topbar" name={person.name} role={person.role} initial={person.initial} avatarFileId={person.avatarFileId}>
+                <AccountItems actor={actor} person={person} environment={home?.href} idBase="acct" />
               </AccountPopover>
             </span>
-            <span className="hz-hide-md">
+            <span className="hz-hide-lg">
               <NavDrawer
                 label={'ناوبری ' + env}
                 pathname={pathname}
+                overdue={overdue}
                 brand={
                   <>
                     <Logo size="ops" />
                     <p className="hz-sidebar__env">{env}</p>
                   </>
                 }
-                foot={
-                  <AccountPopover variant="sidebar" name={person.name} role={person.role} initial={person.initial}>
-                    <AccountItems />
-                  </AccountPopover>
-                }
+                foot={<AccountItems actor={actor} person={person} environment={home?.href} idBase="acct-drawer" />}
               >
                 <SidebarNav sections={sections} pathname={pathname} dense={false} label={env} />
               </NavDrawer>
             </span>
           </header>
-          <main id="main" tabIndex={-1} className="hz-main__inner hz-main__inner--ops flex-1 outline-none">
-            <h1 className="text-h3">{title}</h1>
+          <main id="main" tabIndex={-1} className="hz-main__inner hz-main__inner--ops text-body-sm flex-1 outline-none">
+            {headingInPage ? null : (
+              <header className="hz-page-header mb-lg">
+                <div className="hz-page-header__text">
+                  <h1 className="hz-h3">{title}</h1>
+                  {meta /* a `.hz-page-header__meta` row, e.g. QueueMeta */}
+                </div>
+                {actions ? <div className="hz-page-header__actions">{actions}</div> : null}
+              </header>
+            )}
             <div className="space-y-lg">{children}</div>
           </main>
         </div>
@@ -359,12 +594,12 @@ export const ASSOC_NAV: readonly NavItem[] = [
   { href: '/assoc', label: 'صف‌ها', icon: 'tray' },
   { href: '/assoc/kyc', label: 'احراز هویت', icon: 'identificationCard', group: 'هویت و عضویت' },
   { href: '/assoc/members', label: 'عضویت', icon: 'users', group: 'هویت و عضویت' },
-  { href: '/assoc/clubs', label: 'کلاب‌ها', icon: 'usersThree', group: 'هویت و عضویت' },
   { href: '/assoc/vet-students', label: 'دانشجویان دامپزشکی', icon: 'student', group: 'دامپزشکان' },
   { href: '/assoc/vet-doctors', label: 'کد نظام دامپزشکان', icon: 'identificationBadge', group: 'دامپزشکان' },
   { href: '/assoc/vet-licences', label: 'پروانه فعالیت', icon: 'stamp', group: 'دامپزشکان' },
   { href: '/assoc/vet-review', label: 'میز بررسی دامپزشکان', icon: 'stethoscope', group: 'دامپزشکان' },
   { href: '/assoc/vet-trusted', label: 'دامپزشک معتمد', icon: 'sealCheck', group: 'دامپزشکان' },
+  { href: '/assoc/clubs', label: 'کلاب‌ها', icon: 'usersThree', group: 'پرورش' },
   { href: '/assoc/kennels', label: 'کنل', icon: 'house', group: 'پرورش' },
   { href: '/assoc/permits', label: 'مجوز جفت‌گیری', icon: 'certificate', group: 'پرورش' },
   { href: '/assoc/postal', label: 'درخواست‌های پستی', icon: 'package', group: 'اسناد و ارسال' },

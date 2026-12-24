@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../../../src/ui/section-header.tsx';
 import { PublicShell } from '../../../../../src/ui/shell.tsx';
 import { guardRoute } from '../../../../../src/authz/guard.ts';
 import { currentPaymentGateway } from '../../../../../src/adapters/current.ts';
@@ -49,9 +50,9 @@ export default async function OrderReturnPage({
   );
 
   return (
-    <PublicShell actor={guard.actor} title="نتیجه پرداخت سفارش" pathname="/account/orders">
+    <PublicShell actor={guard.actor} title="نتیجه پرداخت سفارش" pathname="/account/orders" header={<PageHeader level="p" size="h3" title="نتیجه پرداخت سفارش" back={{ href: '/account/orders/' + id }} />}>
       {outcome.state === 'PAID' ? (
-        <PaymentResult
+        <PaymentResult paymentId={reference ?? null}
           state="PAID"
           testId="order-payment-result"
           title="پرداخت سفارش تأیید شد"
@@ -60,15 +61,15 @@ export default async function OrderReturnPage({
           actions={back}
         />
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult state="FAILED" testId="order-payment-result" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref={'/account/orders/' + id} testId="order-payment-result" title="پرداخت انجام نشد" facts={facts} actions={back}>
           {outcome.reasonFa} سفارش و کالاهای نگه‌داشته‌شده تا پایان مهلت باقی است و می‌توانید دوباره تلاش کنید.
         </PaymentResult>
       ) : outcome.state === 'CANCELLED' ? (
-        <PaymentResult state="CANCELLED" testId="order-payment-result" title="پرداخت لغو شد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="CANCELLED" retryHref={'/account/orders/' + id} testId="order-payment-result" title="پرداخت لغو شد" facts={facts} actions={back}>
           سفارش شما حفظ شده است و تا پایان مهلت نگه‌داشتن کالاها قابل پرداخت است.
         </PaymentResult>
       ) : (
-        <PaymentResult state="UNKNOWN" testId="order-payment-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
+        <PaymentResult paymentId={reference ?? null} state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} testId="order-payment-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
           اگر مبلغی از حساب شما کم شده است، وضعیت سفارش را از صفحه خود سفارش دوباره بررسی کنید.
         </PaymentResult>
       )}

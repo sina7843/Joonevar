@@ -233,3 +233,20 @@ test('storing and deleting a private file is audited without leaking its content
     }
   });
 });
+
+test('an account photo is read by its holder only, whatever the other role (DEC-0265)', async () => {
+  const testDb = await createTestDb();
+  await withStorage(async (root) => {
+    try {
+      const ownerId = await createTestAccount(testDb.db, '09990001091');
+      const otherId = await createTestAccount(testDb.db, '09990001092');
+      const photo = await putPrivateFile(testDb.db, root, actor(ownerId), { ownerAccountId: ownerId, purpose: 'ACCOUNT_AVATAR', bytes: JPEG });
+      assert.equal((await readPrivateFile(testDb.db, root, actor(ownerId), photo.id)).record.id, photo.id);
+      for (const context of ['USER', 'ASSOCIATION_OPERATOR', 'SUPERADMIN'] as const) {
+        await assert.rejects(() => readPrivateFile(testDb.db, root, actor(otherId, context), photo.id), /Not permitted/);
+      }
+    } finally {
+      await testDb.drop();
+    }
+  });
+});

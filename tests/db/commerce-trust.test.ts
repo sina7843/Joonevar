@@ -45,7 +45,7 @@ import { askQuestion, decideQuestion, questionsOfProduct } from '../../src/comme
 import { createDiscountRule, moveDiscountRule, publishStackingPolicy } from '../../src/commerce/discounts.ts';
 import { balanceOf, expireDuePoints } from '../../src/commerce/loyalty.ts';
 import { sweepPriceDrops } from '../../src/commerce/alerts.ts';
-import { preferencesOf, recordView, saveItem, setPreferences } from '../../src/commerce/saved.ts';
+import { compare, preferencesOf, recordView, saveItem, setPreferences } from '../../src/commerce/saved.ts';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 
@@ -447,7 +447,7 @@ test('two buyers racing for the last use of a code leave one order holding it', 
     });
     const { sku } = await sellable(ctx, ctx.first.actor, shop.id, 'SYNTHETIC غذا', 10, 500_000n, 'D-2KG');
 
-    const rule = await createDiscountRule(ctx.testDb.db, marketAdmin(ctx), {
+    const rule = await createDiscountRule(ctx.testDb.db, marketAdmin(ctx), { reasonFa: 'SYNTHETIC — دلیل آزمایشی',
       kind: 'PLATFORM_CODE',
       labelFa: 'SYNTHETIC کد یک‌باره',
       code: 'SYNTH-ONCE',
@@ -520,7 +520,7 @@ test('with no stacking policy two discounts do not add up, and with one they com
     });
     const { sku } = await sellable(ctx, ctx.first.actor, shop.id, 'SYNTHETIC غذا', 10, 1_000_000n, 'E-2KG');
 
-    const sellerRule = await createDiscountRule(ctx.testDb.db, ctx.first.actor, {
+    const sellerRule = await createDiscountRule(ctx.testDb.db, ctx.first.actor, { reasonFa: 'SYNTHETIC — دلیل آزمایشی',
       kind: 'SELLER_DISCOUNT',
       labelFa: 'SYNTHETIC تخفیف فروشگاه',
       code: null,
@@ -540,7 +540,7 @@ test('with no stacking policy two discounts do not add up, and with one they com
     });
     await moveDiscountRule(ctx.testDb.db, ctx.first.actor, { ruleId: sellerRule.id, to: 'ACTIVE' });
 
-    const platformRule = await createDiscountRule(ctx.testDb.db, marketAdmin(ctx), {
+    const platformRule = await createDiscountRule(ctx.testDb.db, marketAdmin(ctx), { reasonFa: 'SYNTHETIC — دلیل آزمایشی',
       kind: 'CATEGORY_CAMPAIGN',
       labelFa: 'SYNTHETIC کمپین دسته',
       code: null,
@@ -589,7 +589,7 @@ test('a cancelled order gives its code back', async () => {
     });
     const { sku } = await sellable(ctx, ctx.first.actor, shop.id, 'SYNTHETIC غذا', 10, 400_000n, 'F-2KG');
 
-    const rule = await createDiscountRule(ctx.testDb.db, marketAdmin(ctx), {
+    const rule = await createDiscountRule(ctx.testDb.db, marketAdmin(ctx), { reasonFa: 'SYNTHETIC — دلیل آزمایشی',
       kind: 'PLATFORM_CODE',
       labelFa: 'SYNTHETIC کد محدود',
       code: 'SYNTH-BACK',
@@ -723,6 +723,21 @@ test('expiry takes a lot once, and never takes points already spent', async () =
 });
 
 // ── alerts, history and privacy ────────────────────────────────────────────
+
+test('a comparison keeps the order of the address and carries the picture and the page of each product', async () => {
+  await withMatingCtx(OPTIONS, async (ctx) => {
+    await openShop(ctx);
+    const shop = await tradingStore(ctx, ctx.first.actor, { identifier: '10000000408', iban: 'IR820540102680020817909308', name: 'SYNTHETIC فروشگاه مقایسه' });
+    const one = await sellable(ctx, ctx.first.actor, shop.id, 'SYNTHETIC غذای یک', 5, 500_000n, 'C-1');
+    const two = await sellable(ctx, ctx.first.actor, shop.id, 'SYNTHETIC غذای دو', 5, 700_000n, 'C-2');
+    assert.ok('refusalFa' in (await compare(ctx.testDb.db, [one.productId])), 'one product is not a comparison');
+    const outcome = await compare(ctx.testDb.db, [two.productId, one.productId]);
+    assert.ok(!('refusalFa' in outcome));
+    assert.deepEqual(outcome.products.map((product) => product.productId), [two.productId, one.productId]);
+    assert.deepEqual(outcome.products.map((product) => product.lowestPriceToman), [700_000n, 500_000n]);
+    for (const product of outcome.products) assert.ok(product.slug && product.imageFileId);
+  });
+});
 
 test('a price drop is told once, and only to somebody who wants to hear it', async () => {
   await withMatingCtx(OPTIONS, async (ctx) => {

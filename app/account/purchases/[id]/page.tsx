@@ -7,17 +7,13 @@ import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
-import { ActionOwner, StatusBadge, type ActionOwnerKind } from '../../../../src/ui/status.tsx';
+import { ActionOwner, StatusBadge } from '../../../../src/ui/status.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { AppError } from '../../../../src/domain/errors.ts';
 import { inquiryThread } from '../../../../src/marketplace/inquiries.ts';
 import {
-  CONTACT_BLOCKED_FA,
-  INQUIRY_STATUS_FA,
-  OFFER_STATUS_FA,
   canRespondToOffer,
   type InquiryStatus,
   type OfferParty,
@@ -56,22 +52,20 @@ import {
   CloseInquiryForm,
   HandoverAnswerForm,
   HandoverForm,
-  MessageForm,
   OfferAnswerForm,
   OfferForm,
   PayDepositForm,
   ReportMessageForm,
+  WithdrawOfferForm,
 } from '../forms.tsx';
+import { ThreadPanel, dealOwner } from '../thread-panel.tsx';
 
 export const dynamic = 'force-dynamic';
 
 const dateTimeFa = (value: Date | null) =>
   value === null
     ? '—'
-    : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(value);
-
-const dayFa = (value: Date) => new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(value);
-const timeFa = (value: Date) => new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short' }).format(value);
+    : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(value);
 
 const moneyFa = (value: bigint | null) => (value === null ? '—' : value.toLocaleString('fa-IR'));
 /** A money line: «تعیین‌نشده» when the server has no number yet, never «۰». */
@@ -81,8 +75,9 @@ const tomanFa = (value: bigint | null) => (value === null ? 'تعیین‌نشد
  * One deal thread — PROMPT-005. K17 (P12 conversation): the advert strip, the
  * thread with its composer in the main column, and the deal itself — status,
  * the one next move, price, handover, cancellation and arbitration — in the
- * side column (P06 status card). Below 1024 the status card comes first, then
- * the thread, then the rest of the deal.
+ * side column (P06 status card). Below 1024 the thread is the screen: its own
+ * top bar, a strip that leads to the status card, the composer held at the
+ * bottom while the thread is in view, then the status card and the rest.
  *
  * Both sides read the same page from their own side of it. What changes is not
  * the layout but what the server put in the view: the counterpart's telephone
@@ -124,34 +119,34 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
   const reportable = thread.messages.filter((message) => !message.mine && message.kind !== 'OFFER');
   const roleFa = role === 'BUYER' ? 'شما خریدار هستید' : role === 'SELLER' ? 'شما فروشنده هستید' : 'نمای ناظر';
 
-  // Whose move the deal is, read only from the server's status (no new rule).
-  const owner: ActionOwnerKind | null =
-    party === null
-      ? null
-      : status === 'OPEN'
-        ? role === 'SELLER' && priceLocked
-          ? 'USER'
-          : liveOffer !== null && canRespondToOffer(liveOffer.party as OfferParty, party)
-            ? 'USER'
-            : 'COUNTERPARTY'
-        : status === 'ACCEPTED'
-          ? role === 'BUYER'
-            ? 'USER'
-            : 'COUNTERPARTY'
-          : null;
-
-  // Day separators for the transcript (Jalali), oldest first as the server sends them.
-  let lastDay = '';
+  const owner = dealOwner(thread);
 
   return (
     <PublicShell
       actor={guard.actor}
       title="گفت‌وگوی خرید"
       pathname="/account/purchases"
+      thread={{
+        back: { href: '/account/purchases', label: 'بازگشت به درخواست‌های خرید' },
+        title: role === 'BUYER' ? 'فروشنده' : role === 'SELLER' ? 'خریدار' : 'نمای ناظر',
+        sub: thread.listingTitleFa,
+        context: (
+          <a href="#deal" className="hz-hide-lg flex items-center gap-md border-b border-border-default bg-bg-surface px-lg py-sm text-text-primary no-underline" data-testid="thread-context">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-label-sm">{thread.listingTitleFa}</span>
+              <span className="hz-caption text-text-secondary">
+                {inquiry.finalPriceToman !== null ? 'قیمت نهایی ' + tomanFa(inquiry.finalPriceToman) : 'قیمت آگهی ' + tomanFa(thread.listPriceToman)}
+              </span>
+              <span className="hz-caption text-text-brand">وضعیت و اقدام</span>
+            </span>
+            <StatusBadge status={status === 'CONVERTED' ? 'RESERVED' : status} size="sm" />
+          </a>
+        ),
+      }}
       header={
-        <div>
-          <PageCrumbs items={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/purchases', name: 'درخواست‌های خرید' }, { name: thread.listingTitleFa }]} />
+        <div className="hz-show-lg">
           <PageHeader
+            crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/purchases', name: 'درخواست‌های خرید' }, { name: thread.listingTitleFa }]}
             title="گفت‌وگوی خرید"
             back={{ href: '/account/purchases', label: 'درخواست‌های خرید' }}
             meta={[thread.listingTitleFa, roleFa]}
@@ -166,14 +161,17 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
       }
     >
       <div className="grid items-start gap-xl lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
-        {/* Status card: first on phones, top of the side column on desktop. */}
-        <aside aria-label="وضعیت و اقدام" className="min-w-0 space-y-lg lg:col-span-4 lg:col-start-9 lg:row-start-1">
+        {/* The transcript. Append-only; a redaction is recorded beside the text. */}
+        <ThreadPanel thread={thread} owner={owner} className="lg:col-span-8 lg:col-start-1 lg:row-span-2 lg:row-start-1" />
+
+        {/* Status card: after the thread on phones (the strip under the top bar leads here), top of the side column on desktop. */}
+        <aside id="deal" aria-label="وضعیت و اقدام" className="min-w-0 scroll-mt-24 space-y-lg lg:col-span-4 lg:col-start-9 lg:row-start-1">
           <Card variant="compact">
             <div className="flex flex-wrap items-start justify-between gap-sm">
               <SectionHeader size="sm" title={thread.listingTitleFa} />
-              <StatusBadge tone={status === 'CONVERTED' ? 'success' : 'neutral'}>
-                <span data-testid="inquiry-status">{INQUIRY_STATUS_FA[status]}</span>
-              </StatusBadge>
+              <span data-testid="inquiry-status">
+                <StatusBadge status={status === 'CONVERTED' ? 'RESERVED' : status} />
+              </span>
             </div>
             <div className="mt-sm" data-testid="inquiry-facts">
               <KeyValueList
@@ -246,113 +244,6 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
           </Card>
         </aside>
 
-        {/* The transcript. Append-only; a redaction is recorded beside the text. */}
-        <section
-          aria-labelledby="thread-title"
-          className="hz-card hz-card--flush min-w-0 overflow-hidden lg:col-span-8 lg:col-start-1 lg:row-span-2 lg:row-start-1"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-sm border-b border-border-default bg-bg-subtle p-lg">
-            <div className="min-w-0">
-              <h2 id="thread-title" className="hz-card__title">
-                گفت‌وگو
-              </h2>
-              <p className="text-caption text-text-secondary">{(role === 'BUYER' ? 'با فروشنده' : 'با خریدار') + ' · درباره ' + thread.listingTitleFa}</p>
-            </div>
-            {owner ? <ActionOwner owner={owner} /> : null}
-          </div>
-
-          {thread.blockedByFa ? (
-            <div className="px-lg pt-lg" data-testid="thread-blocked">
-              <Alert tone="warning" title="این گفت‌وگو بسته شده است">
-                {thread.blockedByFa} آنچه گفته شده حذف نمی‌شود و برای بررسی گزارش‌ها در دسترس ناظر است.
-              </Alert>
-            </div>
-          ) : null}
-
-          <div className="hz-thread p-lg">
-            <div className="hz-msg hz-msg--system">
-              <span className="hz-msg__system">
-                <Icon name="info" size="xs" />
-                {CONTACT_BLOCKED_FA}
-              </span>
-            </div>
-            <ul className="hz-thread" data-testid="thread-messages">
-              {thread.messages.length === 0 ? (
-                <li className="hz-msg hz-msg--system">
-                  <span className="hz-msg__system">هنوز پیامی نیست. اولین پیام را بنویسید.</span>
-                </li>
-              ) : null}
-              {thread.messages.map((message) => {
-                const day = dayFa(message.createdAt);
-                const newDay = day !== lastDay;
-                lastDay = day;
-                return [
-                  newDay ? (
-                    <li key={message.id + '-day'} className="hz-thread__day" aria-hidden="true">
-                      {day}
-                    </li>
-                  ) : null,
-                  <li key={message.id} className={message.mine ? 'hz-msg hz-msg--mine' : 'hz-msg'} data-testid={'message-' + message.id}>
-                    <span className="hz-msg__sender">{message.mine ? 'شما' : 'طرف مقابل'}</span>
-                    {message.hiddenReasonFa ? (
-                      <div className="hz-msg__bubble">
-                        <p className="hz-msg__text text-text-secondary" data-testid="message-hidden">
-                          این پیام با تصمیم ناظر نمایش داده نمی‌شود: {message.hiddenReasonFa}
-                        </p>
-                      </div>
-                    ) : message.offerAmountToman !== null ? (
-                      <div className="hz-offer hz-msg__card">
-                        <div className="hz-offer__head">
-                          <Icon name="tag" size="sm" />
-                          <span className="hz-offer__label">پیشنهاد قیمت</span>
-                        </div>
-                        <p className="hz-offer__amount" data-testid="message-offer">
-                          پیشنهاد قیمت: {moneyFa(message.offerAmountToman)} تومان
-                        </p>
-                        {message.bodyFa ? <p className="hz-msg__text">{message.bodyFa}</p> : null}
-                        <div className="hz-msg__meta">
-                          <time dateTime={message.createdAt.toISOString()}>{timeFa(message.createdAt)}</time>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="hz-msg__bubble">
-                        {message.bodyFa ? <p className="hz-msg__text">{message.bodyFa}</p> : null}
-                        {message.fileId ? (
-                          <Link href={'/api/files/' + message.fileId} className="hz-link inline-flex items-center gap-xs">
-                            <Icon name="paperclip" size="sm" />
-                            مشاهده پیوست
-                          </Link>
-                        ) : null}
-                        {message.redactedNoteFa ? (
-                          <p className="text-caption text-text-secondary" data-testid="message-redacted">
-                            {message.redactedNoteFa}
-                          </p>
-                        ) : null}
-                        <div className="hz-msg__meta">
-                          <time dateTime={message.createdAt.toISOString()}>{timeFa(message.createdAt)}</time>
-                        </div>
-                      </div>
-                    )}
-                  </li>,
-                ];
-              })}
-            </ul>
-          </div>
-
-          {thread.writable ? (
-            <MessageForm inquiryId={inquiry.id} />
-          ) : (
-            <div className="hz-composer">
-              <p className="hz-composer__closed">
-                <Icon name="lockSimple" size="sm" />
-                <span>
-                  <b>این گفت‌وگو برای پیام تازه بسته است.</b> آنچه گفته شده در همین صفحه می‌ماند.
-                </span>
-              </p>
-            </div>
-          )}
-        </section>
-
         <div className="min-w-0 space-y-lg lg:col-span-4 lg:col-start-9 lg:row-start-2">
           {/* The price ladder. Immutable rows: a counteroffer supersedes, never edits. */}
           <Card variant="compact">
@@ -364,9 +255,12 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
             ) : (
               <>
                 {liveOffer ? (
-                  <p className="mt-sm text-body-sm" data-testid="live-offer">
-                    {OFFER_STATUS_FA[liveOffer.status as OfferStatus]}: {moneyFa(liveOffer.amountToman)} تومان (
-                    {liveOffer.party === 'BUYER' ? 'خریدار' : 'فروشنده'})
+                  <p className="mt-sm flex flex-wrap items-center gap-xs text-body-sm" data-testid="live-offer">
+                    {/* CMPB-042: an offer's REJECTED is the dictionary's DECLINED. */}
+                    <StatusBadge status={(liveOffer.status as OfferStatus) === 'REJECTED' ? 'DECLINED' : liveOffer.status} size="sm" />
+                    <span>
+                      {moneyFa(liveOffer.amountToman)} تومان ({liveOffer.party === 'BUYER' ? 'خریدار' : 'فروشنده'})
+                    </span>
                   </p>
                 ) : (
                   <p className="mt-sm text-caption text-text-secondary">هنوز پیشنهادی ثبت نشده است.</p>
@@ -375,6 +269,8 @@ export default async function InquiryThreadPage({ params }: { params: Promise<{ 
                   <div className="mt-lg space-y-lg">
                     {liveOffer !== null && canRespondToOffer(liveOffer.party as OfferParty, party) ? (
                       <OfferAnswerForm inquiryId={inquiry.id} offerId={liveOffer.id} />
+                    ) : liveOffer !== null && liveOffer.party === party ? (
+                      <WithdrawOfferForm inquiryId={inquiry.id} offerId={liveOffer.id} />
                     ) : null}
                     <OfferForm inquiryId={inquiry.id} />
                   </div>

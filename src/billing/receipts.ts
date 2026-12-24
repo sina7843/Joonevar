@@ -15,7 +15,7 @@ import type { DbClient } from '../db/client.ts';
 import { paymentAttempts, paymentBatches, paymentItems } from '../db/schema/billing.ts';
 import { notFound } from '../domain/errors.ts';
 import { offsetOf, pageOf, type Page, type PageRequest } from '../domain/pagination.ts';
-import { toman } from '../domain/money.ts';
+import { rialToToman, toman } from '../domain/money.ts';
 import type { Actor } from '../authz/actor.ts';
 import type { PaymentService } from './payments.ts';
 
@@ -62,6 +62,8 @@ export interface ReceiptLine {
   /** Where the flow this payment belongs to continues. */
   readonly originRoute: string;
   readonly providerRef: string | null;
+  /** The `HZP-` id of the attempt that settled it, or of the latest one; null before the first attempt. */
+  readonly reference: string | null;
   readonly paidAt: Date | null;
 }
 
@@ -105,6 +107,7 @@ export async function myPayments(database: DbClient, actor: Actor, request: Page
       createdAt: batch.createdAt,
       originRoute: typeof resume.originRoute === 'string' ? resume.originRoute : '/dashboard',
       providerRef: verified?.providerRef ?? null,
+      reference: (verified ?? attempts.find((attempt) => attempt.batchId === batch.id))?.reference ?? null,
       paidAt: verified?.settledAt ?? null,
     };
   });
@@ -144,6 +147,7 @@ export async function myReceipt(database: DbClient, actor: Actor, batchId: strin
     createdAt: batch.createdAt,
     originRoute: typeof resume.originRoute === 'string' ? resume.originRoute : '/dashboard',
     providerRef: verified?.providerRef ?? null,
+    reference: (verified ?? attempts[0])?.reference ?? null,
     paidAt: verified?.settledAt ?? null,
     lines: items.map((item) => ({
       targetType: item.targetType,
@@ -159,4 +163,22 @@ export async function myReceipt(database: DbClient, actor: Actor, batchId: strin
       failureReason: attempt.failureReason,
     })),
   };
+}
+
+/**
+ * Amount and time of one attempt, for the page the gateway returns to (RTU-006).
+ * Null for an unknown reference and for somebody else's alike.
+ */
+export async function attemptFacts(
+  database: DbClient,
+  accountId: string,
+  reference: string,
+): Promise<{ readonly toman: bigint; readonly at: Date } | null> {
+  const [row] = await database
+    .select({ amountRial: paymentAttempts.amountRial, startedAt: paymentAttempts.startedAt, settledAt: paymentAttempts.settledAt })
+    .from(paymentAttempts)
+    .innerJoin(paymentBatches, eq(paymentBatches.id, paymentAttempts.batchId))
+    .where(and(eq(paymentAttempts.reference, reference), eq(paymentBatches.accountId, accountId)))
+    .limit(1);
+  return row ? { toman: rialToToman(BigInt(row.amountRial)), at: row.settledAt ?? row.startedAt } : null;
 }

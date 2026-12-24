@@ -8,7 +8,8 @@ import { notFound as notFoundError } from '../../../src/domain/errors.ts';
 import { PublicShell } from '../../../src/ui/shell.tsx';
 import { Card } from '../../../src/ui/card.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
-import { Identifier, StatusBadge } from '../../../src/ui/status.tsx';
+import { ActionOwner, Identifier, StatusBadge } from '../../../src/ui/status.tsx';
+import { statusOf } from '../../../src/ui/status-dictionary.ts';
 import { db } from '../../../src/db/client.ts';
 import { animals } from '../../../src/db/schema/animals.ts';
 import { registrationSheets } from '../../../src/db/schema/documents.ts';
@@ -17,22 +18,27 @@ import { itemsOfBatch, SAMPLE_TAKEN_NOTE_FA } from '../../../src/documents/regis
 import { configuredMoney, formatTomanFa, tomanFromColumn } from '../../../src/domain/money.ts';
 import { CancelSheetPaymentForm, PaySheetBatchForm, RetryIssuanceForm } from './batch-forms.tsx';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
+import { CaseHistory, whenFa, type HistoryEntry } from '../../../src/ui/desk.tsx';
+import { historyFromAudit, memberSteps } from '../../assoc/audit-history.ts';
 
 export const dynamic = 'force-dynamic';
+
+/** What each recorded step of this request is called on its timeline (CMPB-102). */
+const SHEET_STEP_FA: Readonly<Record<string, string>> = {
+  PAYMENT_BATCH_CREATED: 'درخواست ثبت شد',
+  PAYMENT_ATTEMPT_STARTED: 'پرداخت شروع شد',
+  PAYMENT_FAILED: 'پرداخت ناموفق بود',
+  PAYMENT_CANCELLED: 'پرداخت لغو شد',
+  PAYMENT_VERIFIED: 'پرداخت تأیید شد',
+  REGISTRATION_SHEET_ISSUANCE_RETRIED: 'صدور دوباره بررسی شد',
+};
 
 const STATE_FA = {
   AWAITING_PAYMENT: 'در انتظار پرداخت',
   AWAITING_ISSUANCE: 'در انتظار صدور',
   ISSUED: 'صادر شد',
   BLOCKED: 'متوقف',
-} as const;
-
-const BATCH_FA = {
-  DRAFT: 'پیش‌نویس',
-  AWAITING_PAYMENT: 'در انتظار پرداخت',
-  PAID: 'پرداخت تأییدشده',
-  FAILED: 'پرداخت ناموفق',
-  CANCELLED: 'پرداخت لغوشده',
 } as const;
 
 /**
@@ -54,11 +60,12 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
     return <RecordNotFound error={notFoundError('درخواست برگه ثبتی پیدا نشد.')} />;
   }
 
-  const [items, lines, total, attempt] = await Promise.all([
+  const [items, lines, total, attempt, steps] = await Promise.all([
     itemsOfBatch(db(), batch.id),
     batchItems(db(), batch.id),
     batchTotalToman(db(), batch.id),
     latestAttempt(db(), batch.id),
+    memberSteps('PAYMENT_BATCH', batch.id),
   ]);
 
   // The selection lives on the money lines before the payment and on the sheet
@@ -80,6 +87,15 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
     : [];
 
   const blocked = items.filter((i) => i.state === 'BLOCKED');
+  // Payment steps come from the audit; what happened to each animal comes from its own sheet or blocked item.
+  const nameOf = (animalId: string) => animalRows.find((a) => a.id === animalId)?.name ?? 'بدون نام';
+  const history: HistoryEntry[] = [
+    ...historyFromAudit(steps, SHEET_STEP_FA, false),
+    ...sheets
+      .filter((sheet) => sheet.batchId === batch.id)
+      .map((sheet) => ({ id: sheet.id, title: 'برگه ثبتی ' + nameOf(sheet.animalId) + ' صادر شد', whenFa: whenFa(sheet.issuedAt), at: sheet.issuedAt })),
+    ...blocked.map((item) => ({ id: item.id, title: 'صدور برای ' + nameOf(item.animalId) + ' متوقف شد', whenFa: whenFa(item.updatedAt), at: item.updatedAt })),
+  ].sort((a, b) => b.at!.getTime() - a.at!.getTime());
   const payable =
     batch.status === 'DRAFT' ||
     batch.status === 'AWAITING_PAYMENT' ||
@@ -91,21 +107,22 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
       actor={guard.actor}
       title="درخواست برگه ثبتی"
       pathname={'/registration/' + id}
-      header={<PageHeader title={'درخواست برگه ثبتی'} back={{ href: '/registration' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/registration', name: 'برگه ثبتی' }, { name: 'درخواست برگه ثبتی' }]} title={'درخواست برگه ثبتی'} back={{ href: '/registration' }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>مرور هزینه</span>
-              </h2>
-            </div>
-            <StatusBadge tone={batch.status === 'PAID' ? 'success' : batch.status === 'FAILED' ? 'warning' : 'info'}>
-              <span data-testid="batch-status">{BATCH_FA[batch.status]}</span>
-            </StatusBadge>
+            <SectionHeader title="مرور هزینه" size="sm" />
+            <span data-testid="batch-status">
+              <StatusBadge status={batch.status} />
+            </span>
           </div>
+          {/* Until it is paid the next move is the owner's (RTU-011). */}
+          {batch.status !== 'PAID' ? (
+            <div className="mt-lg" data-testid="batch-owner">
+              <ActionOwner owner="USER" />
+            </div>
+          ) : null}
 
           {/*
            * The breakdown is built from the priced money lines, because before
@@ -130,7 +147,7 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
 
           {payable ? (
             <>
-              <PaySheetBatchForm batchId={batch.id} />
+              <PaySheetBatchForm batchId={batch.id} total={formatTomanFa(configuredMoney(total))} />
               {attempt && attempt.status === 'PENDING' ? <CancelSheetPaymentForm batchId={batch.id} /> : null}
             </>
           ) : null}
@@ -143,12 +160,7 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
         ) : null}
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>وضعیت صدور هر حیوان</span>
-            </h2>
-          </div>
+          <SectionHeader title="وضعیت صدور هر حیوان" size="sm" />
           <p className="mt-md text-caption text-text-secondary">
             وضعیت هر حیوان مستقل است؛ توقف یکی، صدور بقیه را متوقف نمی‌کند.
           </p>
@@ -165,11 +177,14 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
                 <li key={item.id} className="rounded-lg border border-border-default p-lg">
                   <div className="flex items-start justify-between gap-md">
                     <span className="text-body-sm">{name}</span>
-                    <StatusBadge
-                      tone={item.state === 'ISSUED' ? 'success' : item.state === 'BLOCKED' ? 'warning' : 'info'}
-                    >
-                      <span data-testid={'item-state-' + item.animalId}>{STATE_FA[item.state]}</span>
-                    </StatusBadge>
+                    <span data-testid={'item-state-' + item.animalId}>
+                      {statusOf(item.state) ? (
+                        <StatusBadge status={item.state} />
+                      ) : (
+                        // GAPS #4: no dictionary key for AWAITING_ISSUANCE, BLOCKED
+                        <StatusBadge tone={item.state === 'BLOCKED' ? 'warning' : 'info'}>{STATE_FA[item.state]}</StatusBadge>
+                      )}
+                    </span>
                   </div>
                   {item.blockedReasonFa ? (
                     <p className="mt-sm text-caption text-text-secondary" data-testid={'item-reason-' + item.animalId}>
@@ -201,6 +216,13 @@ export default async function SheetBatchPage({ params }: { params: Promise<{ id:
             <span data-testid="sheet-parentage-note">{SAMPLE_TAKEN_NOTE_FA}</span>
           </Alert>
         ) : null}
+
+        <Card>
+          <SectionHeader title="تاریخچه پرونده" size="sm" />
+          <div className="mt-md" data-testid="sheet-history">
+            <CaseHistory entries={history} />
+          </div>
+        </Card>
       </div>
     </PublicShell>
   );

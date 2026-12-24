@@ -1,10 +1,12 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { MoneyField } from '../../../src/ui/money-field.tsx';
 import { ActionRow, Button } from '../../../src/ui/button.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../../../src/ui/field.tsx';
+import { MultiImageUploader } from '../../../src/ui/multi-image-uploader.tsx';
 import { startPromotionAction } from '../../market/moderation-actions.ts';
 import {
   attachListingMediaAction,
@@ -18,8 +20,6 @@ import {
   DELIVERY_METHODS,
   DELIVERY_METHOD_FA,
   NEUTER_FA,
-  PRICE_MODES,
-  PRICE_MODE_FA,
   VACCINATION_FA,
   type DeliveryMethod,
   type Disclosure,
@@ -76,7 +76,6 @@ export function ListingContentForm({
 }) {
   const [state, submit, pending] = useActionState(saveListingAction, EMPTY);
   const [province, setProvince] = useState(values.provinceCode);
-  const [priceMode, setPriceMode] = useState(values.priceMode ?? '');
 
   return (
     <form action={submit} className="space-y-lg" data-testid="listing-content-form">
@@ -88,32 +87,17 @@ export function ListingContentForm({
         </div>
       ) : null}
 
-      <div className="grid gap-lg md:grid-cols-2">
-        <SelectField
-          label="نوع قیمت"
-          name="priceMode"
-          required
-          defaultValue={values.priceMode ?? ''}
-          onChange={(event) => setPriceMode(event.target.value)}
-          options={PRICE_MODES.map((mode) => ({ value: mode, label: PRICE_MODE_FA[mode] }))}
-          disabled={disabled}
-          data-testid="listing-price-mode"
-        />
-        <TextField
-          label="مبلغ (تومان)"
-          name="priceToman"
-          ltr
-          inputMode="numeric"
-          defaultValue={values.priceToman}
-          hint={
-            priceMode === 'NEGOTIABLE'
-              ? 'در قیمت توافقی مبلغ خالی می‌ماند و قیمت نهایی در مذاکره قفل می‌شود.'
-              : 'فقط رقم، بدون جداکننده.'
-          }
-          disabled={disabled || priceMode === 'NEGOTIABLE'}
-          data-testid="listing-price"
-        />
-      </div>
+      {/* Decision 7g: every advert is an amount + «قابل مذاکره»; there is no price type to choose. */}
+      <input type="hidden" name="priceMode" value="NEGOTIABLE" />
+      <MoneyField
+        label="مبلغ آگهی"
+        name="priceToman"
+        required
+        defaultValue={values.priceToman}
+        hint="قیمت آگهی همیشه قابل مذاکره است؛ خریدار می‌تواند پیشنهاد قیمت بدهد."
+        disabled={disabled}
+        testId="listing-price"
+      />
 
       <TextAreaField
         label="توضیح آگهی"
@@ -232,36 +216,45 @@ export function ListingContentForm({
   );
 }
 
-export function AddMediaForm({ listingId, kind }: { listingId: string; kind: 'IMAGE' | 'VIDEO' }) {
-  const [state, submit, pending] = useActionState(attachListingMediaAction, EMPTY);
-  const image = kind === 'IMAGE';
+/** The advert's pictures, several at once; the first one stored is the main picture. */
+export function AddImagesForm({ listingId }: { listingId: string }) {
   return (
-    <form action={submit} className="space-y-md" data-testid={'add-media-' + kind}>
+    <MultiImageUploader
+      action={attachListingMediaAction}
+      fields={{ listingId, kind: 'IMAGE' }}
+      fileName="file"
+      altName="altFa"
+      doneFa="تصویر افزوده شد."
+      hint="تصویر اول، تصویر اصلی آگهی است."
+      testIds={{ form: 'add-media-IMAGE', file: 'media-file-IMAGE', alt: 'media-alt-IMAGE', submit: 'upload-media-IMAGE', result: 'media-result-IMAGE' }}
+    />
+  );
+}
+
+/** The advert's one optional video. */
+export function AddVideoForm({ listingId }: { listingId: string }) {
+  const [state, submit, pending] = useActionState(attachListingMediaAction, EMPTY);
+  return (
+    <form action={submit} className="space-y-md" data-testid="add-media-VIDEO">
       <input type="hidden" name="listingId" value={listingId} />
-      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="kind" value="VIDEO" />
       {state.message ? (
-        <div data-testid={'media-result-' + kind}>
+        <div data-testid="media-result-VIDEO">
           <Alert tone={state.ok ? 'success' : 'error'} title={state.message} />
         </div>
       ) : null}
       <FileField
-        label={image ? 'افزودن تصویر' : 'افزودن ویدئو (اختیاری)'}
+        label="افزودن ویدئو (اختیاری)"
         name="file"
-        accept={image ? 'image/jpeg,image/png' : 'video/mp4'}
-        maxBytes={image ? 5 * 1024 * 1024 : 20 * 1024 * 1024}
-        hint={image ? 'JPG یا PNG، حداکثر ۵ مگابایت.' : 'MP4، حداکثر ۲۰ مگابایت. هر آگهی یک ویدئو می‌پذیرد.'}
+        accept="video/mp4"
+        maxBytes={20 * 1024 * 1024}
+        hint="MP4، حداکثر ۲۰ مگابایت. هر آگهی یک ویدئو می‌پذیرد."
         required
-        testId={'media-file-' + kind}
+        testId="media-file-VIDEO"
       />
-      <TextField
-        label="متن جایگزین"
-        name="altFa"
-        required
-        hint="برای کسی که تصویر را نمی‌بیند، بنویسید چه چیزی در آن است."
-        data-testid={'media-alt-' + kind}
-      />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'upload-media-' + kind}>
-        {pending ? 'در حال بارگذاری…' : image ? 'بارگذاری تصویر' : 'بارگذاری ویدئو'}
+      <TextField label="متن جایگزین" name="altFa" required hint="برای کسی که ویدئو را نمی‌بیند، بنویسید چه چیزی در آن است." data-testid="media-alt-VIDEO" />
+      <Button type="submit" tone="secondary" disabled={pending} loading={pending} loadingLabel="در حال بارگذاری…" data-testid="upload-media-VIDEO">
+        بارگذاری ویدئو
       </Button>
     </form>
   );
@@ -274,7 +267,7 @@ export function RemoveMediaForm({ listingId, mediaId }: { listingId: string; med
       <input type="hidden" name="listingId" value={listingId} />
       <input type="hidden" name="mediaId" value={mediaId} />
       {state.message && !state.ok ? <Alert tone="error" title={state.message} /> : null}
-      <Button type="submit" tone="ghost" disabled={pending} data-testid={'remove-media-' + mediaId}>
+      <Button type="submit" tone="destructive-outline" disabled={pending} data-testid={'remove-media-' + mediaId}>
         حذف
       </Button>
     </form>
@@ -380,8 +373,8 @@ export function PromotionForm({
             }))}
             data-testid="promotion-package"
           />
-          <Button type="submit" tone="secondary" disabled={pending} data-testid="buy-promotion">
-            {pending ? 'در حال ثبت…' : 'ثبت بسته تبلیغ'}
+          <Button type="submit" tone="secondary" disabled={pending} data-testid="buy-promotion" loading={pending} loadingLabel="در حال ثبت…">
+            ثبت بسته تبلیغ
           </Button>
         </>
       )}

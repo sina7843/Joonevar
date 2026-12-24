@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { Alert } from '../../src/ui/alert.tsx';
-import { Button } from '../../src/ui/button.tsx';
+import { Button, StickyActionBar } from '../../src/ui/button.tsx';
 import { TextAreaField } from '../../src/ui/field.tsx';
 import {
   applyForMembershipAction,
@@ -37,8 +37,8 @@ export function ApplyForMembershipForm() {
         data-testid="membership-statement"
       />
       <Result state={state} testId="membership-application-result" />
-      <Button type="submit" block disabled={pending} data-testid="submit-membership-application">
-        {pending ? 'در حال ثبت…' : 'ثبت درخواست عضویت'}
+      <Button type="submit" block disabled={pending} data-testid="submit-membership-application" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت درخواست عضویت
       </Button>
     </form>
   );
@@ -68,21 +68,33 @@ export function ReviseMembershipApplicationForm({
         data-testid="membership-revision-statement"
       />
       <Result state={state} testId="membership-revision-result" />
-      <Button type="submit" block disabled={pending} data-testid="submit-membership-revision">
-        {pending ? 'در حال ثبت…' : 'ارسال دوباره برای بررسی'}
+      <Button type="submit" block disabled={pending} data-testid="submit-membership-revision" loading={pending} loadingLabel="در حال ثبت…">
+        ارسال دوباره برای بررسی
       </Button>
     </form>
   );
 }
 
-export function PayMembershipForm({ label, testId = 'pay-membership' }: { label: string; testId?: string }) {
+export function PayMembershipForm({
+  label,
+  testId = 'pay-membership',
+  context,
+  total,
+}: {
+  label: string;
+  testId?: string;
+  context?: string;
+  total?: string | null;
+}) {
   const [state, submit, pending] = useActionState(payMembershipAction, EMPTY);
   return (
     <form action={submit} className="space-y-md" data-testid="pay-membership-form">
       {state.message ? <Alert tone="error" title={state.message} /> : null}
-      <Button type="submit" block disabled={pending} data-testid={testId}>
-        {pending ? 'در حال انتقال به درگاه…' : label}
-      </Button>
+      <StickyActionBar label="پرداخت" context={context} total={total ?? undefined}>
+        <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid={testId}>
+          {pending ? 'در حال انتقال به درگاه…' : label}
+        </Button>
+      </StickyActionBar>
     </form>
   );
 }

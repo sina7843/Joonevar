@@ -11,7 +11,6 @@ import { StatusBadge } from '../../../src/ui/status.tsx';
 import { db } from '../../../src/db/client.ts';
 import {
   declarationView,
-  DECLARATION_STATUS_FA,
   NOTE_KIND_FA,
   NO_OFFICIAL_EFFECT_NOTE_FA,
   SCOPE_NOTE_FA,
@@ -19,8 +18,13 @@ import {
 import { formatCivilDateFa } from '../../../src/domain/calendar.ts';
 import { CancelDeclarationForm, PersonalNoteForm, RespondDeclarationForm } from '../forms.tsx';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
+
+/** Declaration status → status-dictionary key (the counterparty wait is AWAITING_COUNTERPARTY). */
+const statusKey = (status: string): string =>
+  status === 'PENDING_COUNTERPARTY_CONFIRMATION' ? 'AWAITING_COUNTERPARTY' : status;
 
 /**
  * One personal declaration — §20, §17.3.
@@ -57,33 +61,20 @@ export default async function DeclarationPage({ params }: { params: Promise<{ id
       actor={guard.actor}
       title="اعلام توافق شخصی"
       pathname={'/declaration/' + id}
-      header={<PageHeader title={'اعلام توافق شخصی'} back={{ href: '/declaration' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/declaration', name: 'اعلام توافق شخصی' }, { name: 'اعلام توافق شخصی' }]} title={'اعلام توافق شخصی'} back={{ href: '/declaration' }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>اعلام وجود توافق شخصی</span>
-                </h2>
-              </div>
+              <SectionHeader title="اعلام وجود توافق شخصی" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary" data-testid="declaration-route-note">
                 این مسیر شخصی است و با «مجوز رسمی جفت‌گیری» یکی نیست؛ شناسه، وضعیت و Route جداگانه دارد.
               </p>
             </div>
-            <StatusBadge
-              tone={
-                declaration.status === 'CONFIRMED'
-                  ? 'success'
-                  : declaration.status === 'REJECTED' || declaration.status === 'CANCELLED'
-                    ? 'warning'
-                    : 'info'
-              }
-            >
-              <span data-testid="declaration-status">{DECLARATION_STATUS_FA[declaration.status]}</span>
-            </StatusBadge>
+            <span data-testid="declaration-status">
+              <StatusBadge status={statusKey(declaration.status)} />
+            </span>
           </div>
 
           <dl className="hz-kv mt-lg" data-testid="declaration-detail">
@@ -131,12 +122,7 @@ export default async function DeclarationPage({ params }: { params: Promise<{ id
 
         {awaitingMe ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>پاسخ شما</span>
-              </h2>
-            </div>
+            <SectionHeader title="پاسخ شما" size="sm" />
             <p className="mt-md text-caption text-text-secondary">
               فقط «وجود» توافق را تأیید یا رد می‌کنید؛ متن یا مفاد توافق در هم‌زیست ثبت نمی‌شود و کد یک‌بارمصرف جدیدی
               برای امضا ساخته نمی‌شود.
@@ -160,18 +146,13 @@ export default async function DeclarationPage({ params }: { params: Promise<{ id
 
         {view.notes.length > 0 ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>یادداشت‌های شخصی (UNVERIFIED)</span>
-              </h2>
-            </div>
+            <SectionHeader title="یادداشت‌های شخصی (UNVERIFIED)" size="sm" />
             <ul className="mt-lg space-y-md" data-testid="personal-notes">
               {view.notes.map((note) => (
                 <li key={note.id} className="rounded-lg border border-border-default p-lg">
-                  <p className="text-label-md">
+                  <p className="text-label-sm">
                     {NOTE_KIND_FA[note.kind] ?? note.kind}
-                    {note.noteDate ? ' · ' + formatCivilDateFa(note.noteDate) : ''}
+                    {note.noteDate ? '، ' + formatCivilDateFa(note.noteDate) : ''}
                   </p>
                   {note.noteFa ? <p className="mt-sm text-body-sm">{note.noteFa}</p> : null}
                   <p className="mt-2xs text-caption text-text-secondary">UNVERIFIED</p>

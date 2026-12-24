@@ -149,6 +149,8 @@ test('the superadmin builds a breed page and a visitor finds and reads it', asyn
     await page.getByTestId('profile-standard').fill('SYNTHETIC خلاصه استاندارد آزمایشی برای بررسی صفحه عمومی.');
 
     // A medical claim with its source and review date.
+    // The sections are tabs; what was typed in one is still there after a look at another.
+    await page.getByTestId('tab-health').click();
     await page.getByTestId('claim-kind').selectOption('SUGGESTED_GENETIC_TEST');
     await page.getByTestId('claim-title').fill('SYNTHETIC آزمایش پیشنهادی ' + RUN);
     await page.getByTestId('claim-source').fill('SYNTHETIC منبع ' + RUN);
@@ -156,6 +158,7 @@ test('the superadmin builds a breed page and a visitor finds and reads it', asyn
     await page.getByTestId('claim-reviewed-on').fill('2026-01-15');
     await page.getByTestId('add-claim').click();
     await waitForText(page, 'claim-result', 'با منبع و تاریخ بازبینی ثبت شد');
+    await page.getByTestId('tab-profile').click();
 
     await writeHistoryAndPublish(page, 'SYNTHETIC تاریخچه آزمایشی ' + RUN);
     await page.screenshot({ path: path.join(SHOTS, 'admin-breed-editor.png'), fullPage: true });
@@ -293,7 +296,7 @@ test('the breed editor belongs to the superadmin environment alone', async () =>
     // A signed-in ordinary account is refused by the server, not just unlinked.
     await signIn(page, '0999' + String(randomInt(1_000_000, 9_999_999)));
     await page.goto(target, { waitUntil: 'load' });
-    assert.equal(await page.getByTestId('denial-code').textContent(), 'FORBIDDEN');
+    assert.equal(await page.getByTestId('denial-code').getAttribute('data-code'), 'FORBIDDEN');
   });
 
   // An address that is not a breed id is a 404 inside the shell, not an error page.

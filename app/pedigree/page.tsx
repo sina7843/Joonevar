@@ -10,14 +10,17 @@ import { db } from '../../src/db/client.ts';
 import { eligibilityFor } from '../../src/domain/eligibility/service.ts';
 import {
   centreDetails,
-  RECEIPT_STATUS_FA,
   receiptsOfOwner,
   selectableForPedigree,
 } from '../../src/genetics/service.ts';
 import { formatCivilDateFa } from '../../src/domain/calendar.ts';
+import { DataTable } from '../../src/ui/data-table.tsx';
+import { OwnerCell, RecordList, type RawSearch } from '../../src/ui/record-list.tsx';
+import { familyOfRow } from '../../src/ui/record-list-model.ts';
 import { ButtonLink } from '../../src/ui/button.tsx';
 import { SelectPedigreeAnimals } from './forms.tsx';
 import { PageHeader } from '../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +31,7 @@ export const dynamic = 'force-dynamic';
  * payment details are shown only when they have really been entered. The
  * sample and its custodian are the ones already on record.
  */
-export default async function PedigreePage() {
+export default async function PedigreePage({ searchParams }: { searchParams: Promise<RawSearch> }) {
   const guard = await guardRoute('/pedigree');
   if (!guard.ok) return <AccessDenied error={guard.denied} />;
   const { actor } = guard;
@@ -52,6 +55,9 @@ export default async function PedigreePage() {
     centreDetails(db()),
     receiptsOfOwner(db(), actor),
   ]);
+  const search = await searchParams;
+  const ownerOf = (receipt: (typeof receipts)[number]) =>
+    receipt.status === 'UNDER_REVIEW' ? 'GENETICS_CENTRE' : receipt.status === 'DRAFT' || receipt.status === 'NEEDS_CORRECTION' ? 'USER' : null;
 
   return (
     <PublicShell
@@ -66,12 +72,7 @@ export default async function PedigreePage() {
         </ButtonLink>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>مرکز ژنتیک مقصد</span>
-            </h2>
-          </div>
+          <SectionHeader title="مرکز ژنتیک مقصد" size="sm" />
           <p className="mt-md text-caption text-text-secondary">
             یک مرکز ثابت وجود دارد و انتخاب مرکز در محصول نیست؛ این اطلاعات فقط برای واریز مستقیم است.
           </p>
@@ -111,32 +112,35 @@ export default async function PedigreePage() {
 
         {receipts.length === 0 ? null : (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>فیش‌های من</span>
-              </h2>
+            <SectionHeader title="فیش‌های من" size="sm" />
+            <div className="mt-md">
+              <RecordList path="/pedigree" search={search} label="فیش‌ها" rows={receipts} familyOf={(receipt) => familyOfRow(receipt.status, ownerOf(receipt))}>
+                {(items) => (
+                  <div data-testid="receipt-list">
+                    <DataTable
+                      label="فیش‌های من"
+                      rows={items}
+                      rowKey={(receipt) => receipt.id}
+                      open
+                      columns={[
+                        {
+                          key: 'receipt',
+                          header: 'فیش',
+                          lead: true,
+                          cell: (receipt) => (
+                            <Link href={'/pedigree/receipts/' + receipt.id} className="hz-case__name">
+                              فیش {formatCivilDateFa(receipt.createdAt)}
+                            </Link>
+                          ),
+                        },
+                        { key: 'status', header: 'وضعیت', cell: (receipt) => <StatusBadge size="sm" status={receipt.status} /> },
+                        { key: 'owner', header: 'اقدام بعدی با', cell: (receipt) => <OwnerCell owner={ownerOf(receipt)} /> },
+                      ]}
+                    />
+                  </div>
+                )}
+              </RecordList>
             </div>
-            <ul className="mt-md space-y-sm text-body-sm" data-testid="receipt-list">
-              {receipts.map((receipt) => (
-                <li key={receipt.id} className="flex items-center justify-between gap-md">
-                  <Link href={'/pedigree/receipts/' + receipt.id} className="hz-link">
-                    فیش {formatCivilDateFa(receipt.createdAt.toISOString().slice(0, 10))}
-                  </Link>
-                  <StatusBadge
-                    tone={
-                      receipt.status === 'APPROVED'
-                        ? 'success'
-                        : receipt.status === 'NEEDS_CORRECTION'
-                          ? 'warning'
-                          : 'info'
-                    }
-                  >
-                    {RECEIPT_STATUS_FA[receipt.status]}
-                  </StatusBadge>
-                </li>
-              ))}
-            </ul>
           </Card>
         )}
 

@@ -3,7 +3,6 @@ import { AccessDenied } from '../../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../../src/ui/shell.tsx';
 import { ButtonLink } from '../../../../../src/ui/button.tsx';
 import { PageHeader, SectionHeader } from '../../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../../src/ui/page-crumbs.tsx';
 import { EmptyState } from '../../../../../src/ui/states.tsx';
 import { ActionOwner, StatusBadge } from '../../../../../src/ui/status.tsx';
 import { db } from '../../../../../src/db/client.ts';
@@ -11,7 +10,6 @@ import { clubMemberQueue } from '../../../../../src/clubs/enrollment.ts';
 import { clubManagement } from '../../../../../src/clubs/service.ts';
 import {
   CLUB_MEMBERSHIP_STATUS_SHORT_FA,
-  CLUB_MEMBERSHIP_TONE,
   type ClubMembershipStatus,
 } from '../../../../../src/clubs/membership-model.ts';
 import { ClubMemberStandingForm, ClubMembershipDecisionForm } from '../../../../../src/clubs/rules-forms.tsx';
@@ -73,15 +71,13 @@ export default async function ClubMembersPage({ params }: { params: Promise<{ id
       pathname="/account/clubs"
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { href: '/dashboard', name: 'خانه' },
               { href: '/account/clubs', name: 'کلاب من' },
               { href: '/account/clubs/' + id, name: view.club.displayNameFa },
               { name: 'اعضا و درخواست‌ها' },
             ]}
-          />
-          <PageHeader
             title={title}
             back={{ href: '/account/clubs/' + id, label: view.club.displayNameFa }}
             meta={[
@@ -90,7 +86,7 @@ export default async function ClubMembersPage({ params }: { params: Promise<{ id
               'کلاب می‌بیند که شرط‌هایش برقرار است یا نه، و چند شرط برقرار نیست؛ دلیل‌ها نزد خود متقاضی می‌ماند.',
             ]}
             actions={
-              <ButtonLink tone="secondary" href={'/account/clubs/' + id + '/rules'} iconStart="listChecks" data-testid="club-rules-link">
+              <ButtonLink tone="secondary" href={'/account/clubs/' + id + '/rules'} iconStart="clipboardText" data-testid="club-rules-link">
                 نوشتن شرایط عضویت
               </ButtonLink>
             }
@@ -108,7 +104,7 @@ export default async function ClubMembersPage({ params }: { params: Promise<{ id
               <li key={entry.membership.id} className="hz-cardlist__item">
                 <div className="hz-cardlist__row">
                   <span className="hz-cardlist__title">{entry.nameFa ?? 'کاربر همزیست'}</span>
-                  <StatusBadge tone="warning">{'درخواست ' + (entry.membership.appliedAt ? formatInstantFa(entry.membership.appliedAt) : '')}</StatusBadge>
+                  <span className="hz-tag hz-tag--neutral">{'درخواست ' + (entry.membership.appliedAt ? formatInstantFa(entry.membership.appliedAt) : '')}</span>
                 </div>
                 <ActionOwner owner="USER" />
                 <ClubMembershipDecisionForm clubId={id} membershipId={entry.membership.id} version={entry.membership.version} />
@@ -131,9 +127,14 @@ export default async function ClubMembersPage({ params }: { params: Promise<{ id
                   <div className="hz-cardlist__row">
                     <span className="hz-cardlist__title">{entry.nameFa ?? 'کاربر همزیست'}</span>
                     <span className="flex flex-wrap gap-xs">
-                      <StatusBadge tone={CLUB_MEMBERSHIP_TONE[status]}>{CLUB_MEMBERSHIP_STATUS_SHORT_FA[status]}</StatusBadge>
-                      {entry.unmetCount > 0 ? <StatusBadge tone="neutral">{fa(entry.unmetCount) + ' شرط برقرار نیست'}</StatusBadge> : null}
-                      {entry.staleRules ? <StatusBadge tone="info">پذیرفته‌شده با نسخه پیشین</StatusBadge> : null}
+                      {status === 'INELIGIBLE' ? (
+                        // GAPS #4: no dictionary key for INELIGIBLE
+                        <StatusBadge tone="neutral">{CLUB_MEMBERSHIP_STATUS_SHORT_FA[status]}</StatusBadge>
+                      ) : (
+                        <StatusBadge status={status} />
+                      )}
+                      {entry.unmetCount > 0 ? <span className="hz-tag hz-tag--neutral">{fa(entry.unmetCount) + ' شرط برقرار نیست'}</span> : null}
+                      {entry.staleRules ? <span className="hz-tag hz-tag--neutral">پذیرفته‌شده با نسخه پیشین</span> : null}
                     </span>
                   </div>
                   {entry.admittedVersionNumber !== null ? (

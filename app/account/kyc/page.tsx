@@ -7,25 +7,20 @@ import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
 import { Stepper } from '../../../src/ui/stepper.tsx';
 import { KeyValueList } from '../../../src/ui/key-value.tsx';
 import { ButtonLink } from '../../../src/ui/button.tsx';
-import { ActionOwner, StatusBadge, type StatusTone } from '../../../src/ui/status.tsx';
+import { ActionOwner, StatusBadge } from '../../../src/ui/status.tsx';
 import { NeedsCorrectionState, WaitingState } from '../../../src/ui/states.tsx';
 import { db } from '../../../src/db/client.ts';
+import { directoryReferenceData } from '../../../src/vets/directory.ts';
 import { findProfile, findResidence } from '../../../src/identity/account.ts';
-import { findCase, KYC_STATUS_FA, type KycStatus } from '../../../src/identity/kyc.ts';
+import { findCase, type KycStatus } from '../../../src/identity/kyc.ts';
 import { KycDocumentForm, KycSubmitForm } from './kyc-forms.tsx';
 import { IdentityForm, ResidenceForm } from '../profile-forms.tsx';
 import { mapApiKey } from '../../../src/adapters/integration-settings.ts';
 
 export const dynamic = 'force-dynamic';
 
-const BADGE_TONE: Record<KycStatus, StatusTone> = {
-  DRAFT: 'neutral',
-  READY: 'info',
-  UNDER_REVIEW: 'info',
-  APPROVED: 'success',
-  NEEDS_CORRECTION: 'warning',
-  REJECTED: 'error',
-};
+/** KYC's READY is the dictionary's READY_TO_SUBMIT (dictionary READY is a payout state). */
+const kycKey = (status: KycStatus): string => (status === 'READY' ? 'READY_TO_SUBMIT' : status);
 
 const STEPS = [{ label: 'اطلاعات هویتی' }, { label: 'نشانی' }, { label: 'مدرک هویتی' }, { label: 'ارسال' }] as const;
 
@@ -62,10 +57,10 @@ export default async function KycPage() {
       title="احراز هویت"
       pathname="/account/kyc"
       header={
-        <PageHeader
+        <PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { name: 'احراز هویت' }]}
           title="احراز هویت"
           back={{ href: '/dashboard' }}
-          aside={<StatusBadge tone={BADGE_TONE[status]}>{KYC_STATUS_FA[status]}</StatusBadge>}
+          aside={<StatusBadge status={kycKey(status)} />}
           meta={['احراز هویت با عضویت انجمن یکی نیست و هیچ‌کدام دیگری را فعال نمی‌کند.']}
         />
       }
@@ -79,7 +74,9 @@ export default async function KycPage() {
       <div className="grid items-start gap-xl lg:grid-cols-12">
         <div className="space-y-xl lg:col-span-7">
           {status === 'NEEDS_CORRECTION' && kyc?.reasonFa ? (
-            <NeedsCorrectionState reason={kyc.reasonFa} correctionHref="/account/kyc" />
+            <Card>
+              <NeedsCorrectionState reason={kyc.reasonFa} reviewer="انجمن" reviewedAt={kyc.reviewedAt} correctionHref="#correction" />
+            </Card>
           ) : null}
 
           {status === 'UNDER_REVIEW' ? (
@@ -118,9 +115,9 @@ export default async function KycPage() {
             * before the case can be submitted at all.
             */}
           {editable ? (
-            <Card>
+            <Card id="correction" className="scroll-mt-s80">
               <p className="hz-overline">مرحله ۱ از ۴</p>
-              <h2 className="hz-h3">اطلاعات هویتی</h2>
+              <SectionHeader size="sm" title="اطلاعات هویتی" />
               <p className="mt-2xs text-caption text-text-secondary">
                 نام، نام خانوادگی، کد ملی و تاریخ تولد لازم است. نام نمایشی همان چیزی است که در صورت روشن‌بودن
                 نمایش، دیگران می‌بینند.
@@ -153,12 +150,13 @@ export default async function KycPage() {
           {editable ? (
             <Card>
               <p className="hz-overline">مرحله ۲ از ۴</p>
-              <h2 className="hz-h3">نشانی (اختیاری)</h2>
+              <SectionHeader size="sm" title="نشانی (اختیاری)" />
               <p className="mt-2xs text-caption text-text-secondary">
                 خالی‌گذاشتن نشانی و کدپستی، ارسال پرونده را متوقف نمی‌کند (§۶.۲).
               </p>
               <div className="mt-lg">
                 <ResidenceForm
+                  places={await directoryReferenceData(db())}
                   values={{
                     province: residence?.province ?? '',
                     city: residence?.city ?? '',
@@ -175,7 +173,7 @@ export default async function KycPage() {
             <>
               <Card>
                 <p className="hz-overline">مرحله ۳ از ۴</p>
-                <h2 className="hz-h3">مدرک هویتی</h2>
+                <SectionHeader size="sm" title="مدرک هویتی" />
                 <p className="mt-2xs text-caption text-text-secondary">
                   {hasDocument
                     ? 'تصویر بارگذاری‌شده شما حفظ شده است؛ در صورت نیاز می‌توانید آن را جایگزین کنید.'
@@ -187,8 +185,10 @@ export default async function KycPage() {
               </Card>
               <Card>
                 <p className="hz-overline">مرحله ۴ از ۴</p>
-                <h2 className="hz-h3 mb-md">ارسال برای بررسی</h2>
-                <KycSubmitForm disabled={!ready} />
+                <SectionHeader size="sm" title="ارسال برای بررسی" />
+                <div className="mt-md">
+                  <KycSubmitForm disabled={!ready} />
+                </div>
                 {!ready ? (
                   <p className="mt-sm text-caption text-text-secondary">
                     برای ارسال، تکمیل اطلاعات هویتی و بارگذاری تصویر کارت ملی لازم است.
@@ -205,7 +205,7 @@ export default async function KycPage() {
             <div className="mt-sm space-y-md">
               <KeyValueList
                 rows={[
-                  { key: 'وضعیت', value: <StatusBadge tone={BADGE_TONE[status]}>{KYC_STATUS_FA[status]}</StatusBadge> },
+                  { key: 'وضعیت', value: <StatusBadge status={kycKey(status)} /> },
                   { key: 'نام', value: profile ? profile.firstName + ' ' + profile.lastName : null, empty: '— هنوز ذخیره نشده' },
                   {
                     key: 'کد ملی',

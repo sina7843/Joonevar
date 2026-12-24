@@ -15,6 +15,7 @@ import { litterView, PUPPY_STATUS_FA } from '../../../../../src/mating/birth.ts'
 import { formatCivilDateFa } from '../../../../../src/domain/calendar.ts';
 import { CorrectBirthForm, PuppyDeathForm, PuppyNameForm, RecordBirthForm } from '../../../breeding-forms.tsx';
 import { PageHeader } from '../../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,7 +48,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
         actor={guard.actor}
         title="زایمان"
         pathname={'/mating/permits/' + id + '/birth'}
-        header={<PageHeader title={'زایمان'} back={{ href: '/mating/permits/' + id }} />}
+        header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + id, name: 'پرونده مجوز' }, { name: 'زایمان' }]} title={'زایمان'} back={{ href: '/mating/permits/' + id }} />}
       >
         <Card>
           <Alert tone="info" title="این پرونده هنوز مجوز صادرشده ندارد">
@@ -68,18 +69,13 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
       actor={guard.actor}
       title="زایمان و توله‌ها"
       pathname={'/mating/permits/' + id + '/birth'}
-      header={<PageHeader title={'زایمان و توله‌ها'} back={{ href: '/mating/permits/' + id }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + id, name: 'پرونده مجوز' }, { name: 'زایمان و توله‌ها' }]} title={'زایمان و توله‌ها'} back={{ href: '/mating/permits/' + id }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>نتیجه زایمان</span>
-                </h2>
-              </div>
+              <SectionHeader title="نتیجه زایمان" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 مجوز {permit.permitNo ?? '—'} ·{' '}
                 <Link href={'/mating/permits/' + id + '/pregnancy'} className="hz-link">
@@ -87,6 +83,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
                 </Link>
               </p>
             </div>
+            {/* GAPS #4: no dictionary key for the derived litter-recorded state */}
             <StatusBadge tone={view.litter ? 'info' : 'neutral'}>
               <span data-testid="birth-status">{view.litter ? 'زایمان ثبت شده' : 'هنوز ثبت نشده'}</span>
             </StatusBadge>
@@ -113,8 +110,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">تعداد اعلام‌شده در نسخه فعلی</dt>
                 <dd className="hz-kv__value" data-testid="current-counts">
-                  {view.current?.liveCount ?? 0} زنده · {view.current?.deadCount ?? 0} مرده (نسخه{' '}
-                  {view.current?.version ?? 1})
+                  {(view.current?.liveCount ?? 0).toLocaleString('fa-IR') + ' زنده، ' + (view.current?.deadCount ?? 0).toLocaleString('fa-IR') + ' مرده (نسخه ' + (view.current?.version ?? 1).toLocaleString('fa-IR') + ')'}
                 </dd>
               </div>
               <div className="hz-kv__row">
@@ -158,12 +154,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
 
         {view.litter ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>توله‌ها</span>
-              </h2>
-            </div>
+            <SectionHeader title="توله‌ها" size="sm" />
             {view.puppies.length === 0 ? (
               <div className="mt-lg">
                 <EmptyState
@@ -181,7 +172,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
                   >
                     <div className="flex items-start justify-between gap-md">
                       <div className="min-w-0">
-                        <p className="text-label-md">
+                        <p className="text-label-sm">
                           <Identifier value={puppy.tempCode} />
                         </p>
                         <p className="mt-2xs text-caption text-text-secondary">
@@ -198,13 +189,14 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
                           </p>
                         ) : null}
                       </div>
-                      <StatusBadge
-                        tone={
-                          puppy.status === 'ALIVE' ? 'success' : puppy.status === 'DECEASED' ? 'warning' : 'neutral'
-                        }
-                      >
-                        <span data-testid={'puppy-status-' + puppy.tempCode}>{PUPPY_STATUS_FA[puppy.status]}</span>
-                      </StatusBadge>
+                      <span data-testid={'puppy-status-' + puppy.tempCode}>
+                        {puppy.status === 'WITHDRAWN' ? (
+                          // GAPS #4: dictionary WITHDRAWN («پس گرفته شد») does not describe a puppy removed by a birth-report correction
+                          <StatusBadge tone="neutral">{PUPPY_STATUS_FA[puppy.status]}</StatusBadge>
+                        ) : (
+                          <StatusBadge status={puppy.status} />
+                        )}
+                      </span>
                     </div>
 
                     {puppy.status === 'ALIVE' ? (
@@ -247,12 +239,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
 
         {view.history.length > 0 ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>تاریخچه نسخه‌ها</span>
-              </h2>
-            </div>
+            <SectionHeader title="تاریخچه نسخه‌ها" size="sm" />
             <ul className="mt-lg space-y-md" data-testid="birth-history">
               {view.history.map((row) => (
                 <li
@@ -260,12 +247,11 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
                   className="rounded-lg border border-border-default p-lg"
                   data-testid={'birth-version-' + row.version}
                 >
-                  <p className="text-label-md">
-                    نسخه {row.version} · {row.liveCount} زنده · {row.deadCount} مرده ·{' '}
-                    {row.kind === 'INITIAL' ? 'گزارش اولیه' : 'اصلاح'}
+                  <p className="text-label-sm">
+                    {'نسخه ' + row.version.toLocaleString('fa-IR') + '، ' + row.liveCount.toLocaleString('fa-IR') + ' زنده، ' + row.deadCount.toLocaleString('fa-IR') + ' مرده، ' + (row.kind === 'INITIAL' ? 'گزارش اولیه' : 'اصلاح')}
                   </p>
                   <p className="mt-2xs text-caption text-text-secondary">
-                    {formatCivilDateFa(row.declaredAt.toISOString().slice(0, 10))}
+                    {formatCivilDateFa(row.declaredAt)}
                   </p>
                   {row.reasonFa ? <p className="mt-sm text-body-sm">علت: {row.reasonFa}</p> : null}
                   {row.noteFa ? <p className="mt-sm text-body-sm">{row.noteFa}</p> : null}

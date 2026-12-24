@@ -7,6 +7,7 @@ import { ActionRow, Button } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { SERVICE_TYPE_FA, type VisitServiceTypeName } from '../../../src/domain/referral.ts';
 import { encodeSelection } from '../selection.ts';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 /**
  * Animal selection with an independent service per animal — §11.2.
@@ -50,12 +51,7 @@ export function SelectAnimalsForm({
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>انتخاب حیوان و نوع خدمت</span>
-        </h2>
-      </div>
+      <SectionHeader title="انتخاب حیوان و نوع خدمت" size="sm" />
       {single ? null : (
         <p className="mt-md text-caption text-text-secondary">
           نوع خدمت هر حیوان جداگانه انتخاب می‌شود؛ انتخاب یک حیوان روی بقیه اثری ندارد.
@@ -87,9 +83,10 @@ export function SelectAnimalsForm({
               {selected === undefined ? null : (
                 <fieldset className="hz-fieldset mb-sm ps-s32">
                   <legend className="hz-field__label">نوع خدمت این حیوان</legend>
-                  <div className="hz-choice-group hz-choice-group--inline">
+                  {/* DS RadioCard (CMPB-020): the cost line says who sets it; the visit fee is the vet's, never «۰». */}
+                  <div className="grid gap-sm md:grid-cols-2">
                     {services.map((service) => (
-                      <label key={service} className="hz-radio">
+                      <label key={service} className="hz-option">
                         <input
                           type="radio"
                           name={'service-' + animal.id}
@@ -97,8 +94,9 @@ export function SelectAnimalsForm({
                           onChange={() => setChosen((c) => ({ ...c, [animal.id]: service }))}
                           data-testid={'service-' + animal.id + '-' + service}
                         />
-                        <span className="hz-radio__text">
-                          <span>{SERVICE_TYPE_FA[service]}</span>
+                        <span className="hz-option__text">
+                          <span className="hz-option__label">{SERVICE_TYPE_FA[service]}</span>
+                          <span className="hz-option__desc">نمونه‌گیری خون در این خدمت اجباری است. هزینه را دامپزشک یا مرکز اعلام می‌کند.</span>
                         </span>
                       </label>
                     ))}

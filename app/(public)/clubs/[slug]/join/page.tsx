@@ -6,18 +6,18 @@ import { AccessDenied } from '../../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../../src/ui/shell.tsx';
 import { Card, CardHeader } from '../../../../../src/ui/card.tsx';
 import { Alert } from '../../../../../src/ui/alert.tsx';
-import { ActionOwner, StatusBadge } from '../../../../../src/ui/status.tsx';
+import { ActionOwner } from '../../../../../src/ui/status.tsx';
 import { db } from '../../../../../src/db/client.ts';
 import { communities } from '../../../../../src/db/schema/communities.ts';
 import { clubJoinView } from '../../../../../src/clubs/enrollment.ts';
 import {
   CLUB_MEMBERSHIP_STATUS_FA,
   CLUB_MEMBERSHIP_STATUS_SHORT_FA,
-  CLUB_MEMBERSHIP_TONE,
   type ClubMembershipStatus,
 } from '../../../../../src/clubs/membership-model.ts';
 import { ClubApplyForm, ClubFeeForm, ClubLeaveForm } from '../../../../../src/clubs/rules-forms.tsx';
 import { formatInstantFa } from '../../../../../src/content/model.ts';
+import { SectionHeader } from '../../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,6 +43,8 @@ export default async function ClubJoinPage({ params }: { params: Promise<{ slug:
   if (view === null) notFound();
 
   const status = (view.membership?.status ?? null) as ClubMembershipStatus | null;
+  // The fee frozen on the application, else the published one; none = unset, never ۰ (FND-013).
+  const fee = view.membership?.feeToman ?? view.feeToman ?? null;
   const unmet = view.evaluation?.unmetFa ?? [];
 
   return (
@@ -52,7 +54,16 @@ export default async function ClubJoinPage({ params }: { params: Promise<{ slug:
           <CardHeader
             title={view.clubNameFa}
             subtitle="عضویت در کلاب با خود کلاب است؛ همزیست فقط شرط‌های اعلام‌شده کلاب را روی پرونده شما بررسی می‌کند."
-            badge={status ? { tone: CLUB_MEMBERSHIP_TONE[status], label: CLUB_MEMBERSHIP_STATUS_SHORT_FA[status] } : undefined}
+            badge={
+              status === null
+                ? undefined
+                : status === 'INELIGIBLE'
+                  ? // GAPS #4: no dictionary key for INELIGIBLE
+                    { tone: 'neutral', label: CLUB_MEMBERSHIP_STATUS_SHORT_FA[status] }
+                  : status === 'PENDING_REVIEW'
+                    ? 'SUBMITTED' // the club decides, not the association (PENDING_REVIEW's label names the association)
+                    : status
+            }
           />
           <Link href={'/clubs/' + slug} className="hz-link hz-link--standalone mt-md hz-body-sm">
             بازگشت به صفحه کلاب
@@ -66,11 +77,11 @@ export default async function ClubJoinPage({ params }: { params: Promise<{ slug:
         ) : (
           <>
             <Card>
-              <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>این کلاب چه می‌خواهد</span></h2></div>
+              <SectionHeader title="این کلاب چه می‌خواهد" size="sm" />
               <ul className="mt-md flex flex-wrap gap-xs" data-testid="club-asked">
                 {view.askedFa.map((asked) => (
                   <li key={asked}>
-                    <StatusBadge tone="neutral">{asked}</StatusBadge>
+                    <span className="hz-tag hz-tag--neutral">{asked}</span>
                   </li>
                 ))}
               </ul>
@@ -82,7 +93,7 @@ export default async function ClubJoinPage({ params }: { params: Promise<{ slug:
             </Card>
 
             <Card>
-              <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>وضعیت شما</span></h2></div>
+              <SectionHeader title="وضعیت شما" size="sm" />
               <p className="mt-sm text-body-md" data-testid="club-join-status">
                 {status ? CLUB_MEMBERSHIP_STATUS_FA[status] : 'هنوز درخواستی نداده‌اید.'}
               </p>
@@ -120,7 +131,7 @@ export default async function ClubJoinPage({ params }: { params: Promise<{ slug:
                   <ClubFeeForm
                     clubId={view.clubId}
                     membershipId={view.membership.id}
-                    amountToman={String(view.membership.feeToman ?? view.feeToman ?? 0)}
+                    amountToman={fee === null || fee === undefined ? null : String(fee)}
                   />
                 </div>
               </Card>

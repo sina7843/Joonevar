@@ -269,7 +269,7 @@ export const OTP_MESSAGE_FA: Record<string, string> = {
   OTP_SENT: 'کد تأیید ارسال شد.',
   OTP_RESENT: 'کد تأیید دوباره ارسال شد.',
   OTP_INVALID: 'کد واردشده درست نیست.',
-  OTP_EXPIRED: 'مهلت این کد تمام شده است. کد تازه بگیرید.',
+  OTP_EXPIRED: 'اعتبار این کد تمام شده است. کد تازه بگیرید.',
   TOO_MANY_ATTEMPTS: 'تعداد تلاش‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.',
   RESEND_TOO_SOON: 'برای ارسال دوباره کد، کمی صبر کنید.',
 };

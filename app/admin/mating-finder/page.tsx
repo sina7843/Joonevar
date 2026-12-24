@@ -25,6 +25,7 @@ import { FinderSpeciesForm, PublishPlanForm, PublishRuleForm, WithdrawPlanForm }
 import { PublishTemplateForm } from '../../../src/finder/request-forms.tsx';
 import { currentTemplate } from '../../../src/finder/contracts.ts';
 import { NOT_A_LEGAL_SIGNATURE_FA, REQUIRED_CLAUSE_FA, REQUIRED_CLAUSE_KEYS, type TemplateClause } from '../../../src/finder/request-model.ts';
+import { Disclosure } from '../../../src/ui/accordion.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +42,6 @@ const GROUPS = [
   { id: 'rules', label: 'قاعده‌های نژاد و جنس' },
 ] as const;
 
-const SUMMARY = 'hz-link hz-link--standalone cursor-pointer';
 
 /**
  * Mating-finder configuration — PHASE-4 PROMPT-002.
@@ -72,14 +72,20 @@ export default async function AdminMatingFinderPage() {
   const dogBreeds = breeds.filter((breed) => breed.speciesCode === FINDER_LAUNCH_SPECIES).map((b) => ({ value: b.id, label: b.nameFa }));
 
   return (
-    <OpsShell actor={guard.actor} title="جفت‌یابی" pathname="/admin/mating-finder" nav={ADMIN_NAV}>
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">
-          هر انتشار یک نسخه تازه و تغییرناپذیر می‌سازد و نسخه قبلی را بایگانی می‌کند. اشتراکی که خریده شده، همان نسخه‌ای را
-          نگه می‌دارد که خریده است. قیمت، ظرفیت، بازه سنی و آستانه خویشاوندی هیچ مقدار ازپیش‌تعیین‌شده‌ای ندارند.
-        </span>
-      </p>
-
+    <OpsShell
+      actor={guard.actor}
+      title="جفت‌یابی"
+      pathname="/admin/mating-finder"
+      nav={ADMIN_NAV}
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">
+            هر انتشار یک نسخه تازه و تغییرناپذیر می‌سازد و نسخه قبلی را بایگانی می‌کند. اشتراکی که خریده شده، همان نسخه‌ای را
+            نگه می‌دارد که خریده است. قیمت، ظرفیت، بازه سنی و آستانه خویشاوندی هیچ مقدار ازپیش‌تعیین‌شده‌ای ندارند.
+          </span>
+        </p>
+      }
+    >
       <div className="hz-settings">
         <nav className="hz-settings__nav hz-show-lg self-start" aria-label="گروه‌های تنظیمات جفت‌یابی">
           <p className="hz-settings__nav-title">{fa(GROUPS.length) + ' گروه'}</p>
@@ -111,6 +117,7 @@ export default async function AdminMatingFinderPage() {
                     </bdi>
                   </div>
                   <div className="hz-setting__end">
+                    {/* GAPS #4: no dictionary key for an open/closed flow flag. */}
                     <span data-testid={'finder-flag-' + flag.key}>
                       <StatusBadge tone={flag.enabled ? 'success' : 'neutral'} size="sm">
                         {flag.enabled ? 'باز' : 'بسته'}
@@ -135,6 +142,7 @@ export default async function AdminMatingFinderPage() {
                     </bdi>
                   </div>
                   <div className="hz-setting__end">
+                    {/* GAPS #4: no dictionary key for an open/closed flow flag. */}
                     <StatusBadge tone={row.enabled ? 'success' : 'neutral'} size="sm">
                       {row.enabled ? 'باز' : 'بسته'}
                     </StatusBadge>
@@ -168,24 +176,26 @@ export default async function AdminMatingFinderPage() {
                       </h3>
                       {current ? (
                         <span className="hz-setting__hint">
-                          {current.titleFa + ' · ' + price(current.priceToman) + ' · ظرفیت ' + fa(current.activeAnimalCapacity) + ' · ' + SUSPENSION_POLICY_FA[current.suspensionPolicy]}
-                          {slot.problemFa ? ' · ' + slot.problemFa : ''}
+                          {current.titleFa + '، ' + price(current.priceToman) + '، ظرفیت ' + fa(current.activeAnimalCapacity) + '، ' + SUSPENSION_POLICY_FA[current.suspensionPolicy]}
+                          {slot.problemFa ? '، ' + slot.problemFa : ''}
                         </span>
                       ) : (
                         <span className="hz-setting__hint">تا انتشار، این طرح خریدنی نیست.</span>
                       )}
                     </div>
                     <div className="hz-setting__end">
+                      {/* GAPS #4: no dictionary key for a plan slot's sale state (version + on sale / not sold). */}
                       <span data-testid={'finder-slot-state-' + testId}>
                         <StatusBadge tone={current ? (slot.problemFa ? 'warning' : 'success') : 'neutral'} size="sm">
                           {current ? 'نسخه ' + fa(current.version) + (slot.problemFa ? ' — فروخته نمی‌شود' : ' — در فروش') : 'منتشر نشده'}
                         </StatusBadge>
                       </span>
                     </div>
-                    <details className="col-span-full">
-                      <summary className={SUMMARY} data-testid={'finder-slot-toggle-' + testId}>
-                        {current ? 'انتشار نسخه تازه یا توقف فروش' : 'انتشار این طرح'}
-                      </summary>
+                    <Disclosure
+                      className="col-span-full"
+                      title={current ? 'انتشار نسخه تازه یا توقف فروش' : 'انتشار این طرح'}
+                      triggerTestId={'finder-slot-toggle-' + testId}
+                    >
                       <PublishPlanForm
                         audience={slot.audience}
                         durationMonths={slot.durationMonths}
@@ -200,7 +210,7 @@ export default async function AdminMatingFinderPage() {
                         testId={testId}
                       />
                       {current ? <WithdrawPlanForm planVersionId={current.id} version={current.version} testId={testId} /> : null}
-                    </details>
+                    </Disclosure>
                   </li>
                 );
               })}
@@ -220,14 +230,12 @@ export default async function AdminMatingFinderPage() {
                         {FINDER_AUDIENCE_FA[row.audience] + ' ' + FINDER_DURATION_FA[row.durationMonths as FinderDuration] + ' · نسخه ' + fa(row.version)}
                       </span>
                       <span className="hz-setting__hint">
-                        {price(row.priceToman) + ' · ظرفیت ' + fa(row.activeAnimalCapacity) + ' · ' + formatInstantFa(row.publishedAt) + ' · ' + row.reasonFa}
+                        {price(row.priceToman) + ' · ظرفیت ' + fa(row.activeAnimalCapacity) + '، ' + formatInstantFa(row.publishedAt) + '، ' + row.reasonFa}
                         {row.archiveReasonFa ? ' · بایگانی: ' + row.archiveReasonFa : ''}
                       </span>
                     </div>
                     <div className="hz-setting__end">
-                      <StatusBadge tone={row.status === 'PUBLISHED' ? 'success' : 'neutral'} size="sm">
-                        {row.status === 'PUBLISHED' ? 'منتشرشده' : 'بایگانی'}
-                      </StatusBadge>
+                      <StatusBadge status={row.status} size="sm" />
                     </div>
                   </li>
                 ))}
@@ -254,15 +262,12 @@ export default async function AdminMatingFinderPage() {
                 قالبی منتشر نشده است.
               </p>
             )}
-            <details>
-              <summary className={SUMMARY} data-testid="finder-template-toggle">
-                {template ? 'انتشار نسخه تازه قالب' : 'انتشار قالب'}
-              </summary>
+            <Disclosure title={template ? 'انتشار نسخه تازه قالب' : 'انتشار قالب'} triggerTestId="finder-template-toggle">
               <PublishTemplateForm
                 expectedCurrentVersion={template?.version ?? 0}
                 required={REQUIRED_CLAUSE_KEYS.map((key) => ({ value: key, label: REQUIRED_CLAUSE_FA[key] }))}
               />
-            </details>
+            </Disclosure>
           </section>
 
           <section id="mf-rules" className="hz-card scroll-mt-s64 space-y-md" aria-labelledby="mf-rules-title">
@@ -276,7 +281,7 @@ export default async function AdminMatingFinderPage() {
                 <li key={rule.id} className="hz-setting" data-testid={'finder-rule-' + rule.id}>
                   <div className="hz-setting__label">
                     <h3 className="hz-setting__name">
-                      {(rule.breedNameFa ?? 'پیش‌فرض گونه') + ' · ' + (rule.sex === 'MALE' ? 'نر' : 'ماده') + ' · نسخه ' + fa(rule.version)}
+                      {(rule.breedNameFa ?? 'پیش‌فرض گونه') + '، ' + (rule.sex === 'MALE' ? 'نر' : 'ماده') + '، نسخه ' + fa(rule.version)}
                     </h3>
                     <bdi className="hz-setting__key" dir="ltr">
                       {rule.speciesCode}
@@ -287,10 +292,7 @@ export default async function AdminMatingFinderPage() {
                         ' · خویشاوندی: ' + (rule.kinshipMaxDegree === null ? 'هر درجه شناخته‌شده' : 'تا درجه ' + fa(rule.kinshipMaxDegree)) + ' (' + RULE_MODE_FA[rule.kinshipMode] + ')'}
                     </span>
                   </div>
-                  <details className="col-span-full">
-                    <summary className={SUMMARY} data-testid={'finder-rule-toggle-' + rule.id}>
-                      انتشار نسخه تازه
-                    </summary>
+                  <Disclosure className="col-span-full" title="انتشار نسخه تازه" triggerTestId={'finder-rule-toggle-' + rule.id}>
                     <PublishRuleForm
                       expectedCurrentVersion={rule.version}
                       breeds={null}
@@ -309,7 +311,7 @@ export default async function AdminMatingFinderPage() {
                       }}
                       testId={rule.id}
                     />
-                  </details>
+                  </Disclosure>
                 </li>
               ))}
             </ul>

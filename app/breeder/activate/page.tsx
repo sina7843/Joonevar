@@ -6,8 +6,9 @@ import { Card } from '../../../src/ui/card.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { StatusBadge } from '../../../src/ui/status.tsx';
 import { db } from '../../../src/db/client.ts';
-import { kennelEntry, KENNEL_STATUS_FA } from '../../../src/kennels/service.ts';
+import { kennelEntry } from '../../../src/kennels/service.ts';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,16 +31,11 @@ export default async function BreederActivatePage() {
       actor={guard.actor}
       title="فعال‌سازی پرورش‌دهنده"
       pathname="/breeder/activate"
-      header={<PageHeader title={'فعال‌سازی پرورش‌دهنده'} back={{ href: '/dashboard' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { name: 'فعال‌سازی پرورش‌دهنده' }]} title={'فعال‌سازی پرورش‌دهنده'} back={{ href: '/dashboard' }} />}
     >
       <div className="space-y-lg">
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>نقش پرورش‌دهنده چگونه فعال می‌شود</span>
-            </h2>
-          </div>
+          <SectionHeader title="نقش پرورش‌دهنده چگونه فعال می‌شود" size="sm" />
           <p className="mt-md text-body-sm" data-testid="breeder-activation-rule">
             نقش پرورش‌دهنده با تأیید پرونده کنل فعال می‌شود. مدرک اضافه‌ای جز همان کارت ملی KYC خواسته نمی‌شود و پرداخت
             مستقلی با عنوان «فعال‌سازی نقش» وجود ندارد؛ تنها پرداخت این مسیر، هزینه ثبت کنل است.
@@ -48,34 +44,15 @@ export default async function BreederActivatePage() {
 
         <Card>
           <div className="flex items-start justify-between gap-md">
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>وضعیت فعلی شما</span>
-              </h3>
-            </div>
-            {kennel ? (
-              <StatusBadge
-                tone={
-                  kennel.status === 'APPROVED'
-                    ? 'success'
-                    : kennel.status === 'NEEDS_CORRECTION' || kennel.status === 'REJECTED'
-                      ? 'warning'
-                      : 'info'
-                }
-              >
-                <span data-testid="breeder-status">{KENNEL_STATUS_FA[kennel.status]}</span>
-              </StatusBadge>
-            ) : (
-              <StatusBadge tone="neutral">
-                <span data-testid="breeder-status">شروع نشده</span>
-              </StatusBadge>
-            )}
+            <SectionHeader title="وضعیت فعلی شما" size="sm" as="h3" />
+            <span data-testid="breeder-status">
+              <StatusBadge status={kennel ? kennel.status : 'NONE'} />
+            </span>
           </div>
 
           {kennel?.status === 'APPROVED' ? (
             <Alert tone="success" title="نقش پرورش‌دهنده فعال است">
-              از تغییر نقش در بالای صفحه می‌توانید به محیط پرورش‌دهنده بروید.
+              از منوی حساب (در موبایل، زبانه «پروفایل») می‌توانید به محیط پرورش‌دهنده بروید.
             </Alert>
           ) : null}
           {kennel?.reasonFa ? <p className="mt-md text-body-sm">{kennel.reasonFa}</p> : null}

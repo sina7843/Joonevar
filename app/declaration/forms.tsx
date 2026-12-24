@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react';
 import { Card } from '../../src/ui/card.tsx';
 import { Button } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
-import { SelectField, TextField } from '../../src/ui/field.tsx';
+import { MobileField, SelectField, TextField } from '../../src/ui/field.tsx';
 import {
   addNoteAction,
   cancelDeclarationAction,
@@ -13,6 +13,7 @@ import {
   type DeclarationFormState,
 } from './actions.ts';
 import { NOTE_KIND_FA, SCOPE_NOTE_FA, UNVERIFIED_NOTE_FA } from '../../src/domain/declaration-copy.ts';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 const EMPTY: DeclarationFormState = {};
 
@@ -32,12 +33,7 @@ export function StartDeclarationForm({ animals }: { animals: readonly { id: stri
   const [state, submit, pending] = useActionState(startDeclarationAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>اعلام وجود توافق شخصی</span>
-        </h2>
-      </div>
+      <SectionHeader title="اعلام وجود توافق شخصی" size="sm" />
       <p className="mt-md text-caption text-text-secondary" data-testid="declaration-scope-note">
         {SCOPE_NOTE_FA}
       </p>
@@ -58,16 +54,9 @@ export function StartDeclarationForm({ animals }: { animals: readonly { id: stri
           hint="حیوان باید از قبل در هم‌زیست ثبت شده باشد؛ حیوان دستی پذیرفته نمی‌شود."
           data-testid="declaration-identifier"
         />
-        <TextField
-          label="شماره موبایل طرف مقابل"
-          name="mobile"
-          ltr
-          required
-          hint="این شماره باید متعلق به مالک همان حیوان باشد."
-          data-testid="declaration-mobile"
-        />
-        <Button type="submit" block disabled={pending} data-testid="submit-declaration">
-          {pending ? 'در حال ارسال دعوت…' : 'ارسال دعوت به طرف مقابل'}
+        <MobileField label="شماره موبایل طرف مقابل" name="mobile" required hint="این شماره باید متعلق به مالک همان حیوان باشد." testId="declaration-mobile" />
+        <Button type="submit" block disabled={pending} data-testid="submit-declaration" loading={pending} loadingLabel="در حال ارسال دعوت…">
+          ارسال دعوت به طرف مقابل
         </Button>
       </form>
     </Card>
@@ -108,8 +97,8 @@ export function RespondDeclarationForm({ declarationId }: { declarationId: strin
       {decision === 'REJECT' ? (
         <TextField label="دلیل" name="reason" required data-testid="declaration-reject-reason" />
       ) : null}
-      <Button type="submit" block disabled={pending} data-testid="submit-declaration-response">
-        {pending ? 'در حال ثبت…' : 'ثبت پاسخ'}
+      <Button type="submit" block disabled={pending} data-testid="submit-declaration-response" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت پاسخ
       </Button>
     </form>
   );
@@ -121,8 +110,8 @@ export function CancelDeclarationForm({ declarationId }: { declarationId: string
     <form action={submit} className="mt-lg space-y-md" data-testid="cancel-declaration-form">
       <input type="hidden" name="declarationId" value={declarationId} />
       <Result state={state} />
-      <Button type="submit" tone="secondary" block disabled={pending} data-testid="cancel-declaration">
-        {pending ? 'در حال لغو…' : 'لغو دعوت'}
+      <Button type="submit" tone="secondary" block disabled={pending} data-testid="cancel-declaration" loading={pending} loadingLabel="در حال لغو…">
+        لغو دعوت
       </Button>
     </form>
   );
@@ -134,12 +123,7 @@ export function PersonalNoteForm({ declarationId }: { declarationId: string }) {
   const [kind, setKind] = useState<'MATING_DATE' | 'PREGNANCY' | 'BIRTH'>('MATING_DATE');
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>یادداشت شخصی (اختیاری)</span>
-        </h2>
-      </div>
+      <SectionHeader title="یادداشت شخصی (اختیاری)" size="sm" />
       <p className="mt-md text-caption text-text-secondary" data-testid="note-unverified-note">
         {UNVERIFIED_NOTE_FA}
       </p>
@@ -166,8 +150,8 @@ export function PersonalNoteForm({ declarationId }: { declarationId: string }) {
           data-testid="note-date"
         />
         <TextField label="توضیح (اختیاری)" name="note" data-testid="note-text" />
-        <Button type="submit" block disabled={pending} data-testid="submit-note">
-          {pending ? 'در حال ثبت…' : 'ثبت یادداشت شخصی'}
+        <Button type="submit" block disabled={pending} data-testid="submit-note" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت یادداشت شخصی
         </Button>
       </form>
     </Card>

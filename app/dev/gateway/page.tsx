@@ -29,7 +29,7 @@ export default async function DevGatewayPage({
     <main className="mx-auto max-w-(--size-content-md) space-y-lg p-lg">
       <div className="flex flex-col items-center gap-md">
         <Logo height={28} />
-        <h1 className="text-h3">درگاه آزمایشی توسعه</h1>
+        <h1 className="hz-h3">درگاه آزمایشی توسعه</h1>
         <p className="text-center text-caption text-status-warning-text">
           این صفحه درگاه واقعی نیست و فقط در محیط توسعه وجود دارد.
         </p>
@@ -39,11 +39,11 @@ export default async function DevGatewayPage({
         <dl className="grid grid-cols-2 gap-sm text-body-sm">
           <dt className="text-text-secondary">شناسه پرداخت</dt>
           <dd>
-            <bdi className="hz-ltr font-mono">{reference}</bdi>
+            <bdi className="hz-id" dir="ltr">{reference}</bdi>
           </dd>
           <dt className="text-text-secondary">مبلغ (ریال)</dt>
           <dd>
-            <bdi className="hz-ltr font-mono" data-testid="gateway-amount-rial">
+            <bdi className="hz-id" dir="ltr" data-testid="gateway-amount-rial">
               {amountRial}
             </bdi>
           </dd>
@@ -57,7 +57,7 @@ export default async function DevGatewayPage({
             <input type="hidden" name="decision" value="paid" />
             <button
               type="submit"
-              className="min-h-[var(--size-control-md)] rounded-md bg-action-primary-default px-lg text-label-md text-action-primary-on"
+              className="min-h-[var(--size-control-md)] rounded-md bg-action-primary-default px-lg text-label-sm text-action-primary-on"
               data-testid="gateway-pay"
             >
               پرداخت موفق
@@ -70,7 +70,7 @@ export default async function DevGatewayPage({
             <input type="hidden" name="decision" value="failed" />
             <button
               type="submit"
-              className="min-h-[var(--size-control-md)] rounded-md border border-border-brand px-lg text-label-md"
+              className="min-h-[var(--size-control-md)] rounded-md border border-border-brand px-lg text-label-sm"
               data-testid="gateway-fail"
             >
               پرداخت ناموفق

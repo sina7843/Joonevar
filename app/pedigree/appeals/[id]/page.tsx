@@ -15,6 +15,7 @@ import { APPEAL_STATUS_FA, ownerAppeal } from '../../../../src/genetics/appeals.
 import { RESULT_STATUS_FA } from '../../../../src/genetics/service.ts';
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,38 +50,33 @@ export default async function AppealPage({ params }: { params: Promise<{ id: str
       actor={guard.actor}
       title="اعتراض به نتیجه"
       pathname={'/pedigree/appeals/' + id}
-      header={<PageHeader title={'اعتراض به نتیجه'} back={{ href: '/pedigree' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/pedigree', name: 'شجره‌نامه' }, { name: 'اعتراض به نتیجه' }]} title={'اعتراض به نتیجه'} back={{ href: '/pedigree' }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>وضعیت اعتراض</span>
-              </h2>
-            </div>
-            <StatusBadge tone={appeal.status === 'ANSWERED' ? 'success' : 'info'}>
-              <span data-testid="appeal-status">{APPEAL_STATUS_FA[appeal.status]}</span>
-            </StatusBadge>
+            <SectionHeader title="وضعیت اعتراض" size="sm" />
+            <span data-testid="appeal-status">
+              {appeal.status === 'ANSWERED' ? (
+                // GAPS #4: no dictionary key for ANSWERED
+                <StatusBadge tone="success">{APPEAL_STATUS_FA[appeal.status]}</StatusBadge>
+              ) : (
+                <StatusBadge status={appeal.status} />
+              )}
+            </span>
           </div>
           <p className="mt-lg text-body-sm" data-testid="appeal-message">
             {appeal.messageFa}
           </p>
           <p className="mt-2xs text-caption text-text-secondary">
-            ثبت‌شده در {formatCivilDateFa(appeal.createdAt.toISOString().slice(0, 10))}
+            ثبت‌شده در {formatCivilDateFa(appeal.createdAt)}
           </p>
         </Card>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h3 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>نتیجه مورد اعتراض</span>
-            </h3>
-          </div>
+          <SectionHeader title="نتیجه مورد اعتراض" size="sm" as="h3" />
           <p className="mt-md text-body-sm" data-testid="disputed-result">
-            نسخه {disputed?.resultVersion ?? '—'} · {disputed ? RESULT_STATUS_FA[disputed.status] : '—'}
+            {'نسخه ' + (disputed ? disputed.resultVersion.toLocaleString('fa-IR') : '—') + '، ' + (disputed ? RESULT_STATUS_FA[disputed.status] : '—')}
           </p>
           <p className="mt-sm text-caption text-text-secondary">
             این نتیجه پاک نمی‌شود و ثبت اعتراض اجازه ویرایش آن را به کاربر نمی‌دهد.
@@ -89,19 +85,14 @@ export default async function AppealPage({ params }: { params: Promise<{ id: str
 
         {appeal.responseFa ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>پاسخ مرکز ژنتیک</span>
-              </h3>
-            </div>
+            <SectionHeader title="پاسخ مرکز ژنتیک" size="sm" as="h3" />
             <p className="mt-md text-body-sm" data-testid="appeal-response">
               {appeal.responseFa}
             </p>
             {corrected ? (
               <Alert tone="info" title="نتیجه اصلاحی ثبت شد">
                 <span data-testid="corrected-result">
-                  نتیجه اصلاحی نسخه {corrected.resultVersion} است و نتیجه قبلی در سابقه باقی می‌ماند.
+                  {'نتیجه اصلاحی نسخه ' + corrected.resultVersion.toLocaleString('fa-IR')} است و نتیجه قبلی در سابقه باقی می‌ماند.
                 </span>
               </Alert>
             ) : null}

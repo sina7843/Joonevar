@@ -2,9 +2,10 @@
 
 import { useActionState, useState } from 'react';
 import { Card } from '../../src/ui/card.tsx';
-import { Button } from '../../src/ui/button.tsx';
+import { Button, StickyActionBar } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { SelectField, TextField } from '../../src/ui/field.tsx';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 import {
   cancelCardPaymentAction,
   payCardsAction,
@@ -42,12 +43,7 @@ export function ProposeAllocationForm({
   const [state, submit, pending] = useActionState(proposeAllocationAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>{isRevision ? 'ثبت نسخه اصلاح‌شده تخصیص' : 'پیشنهاد تخصیص توله‌ها'}</span>
-        </h2>
-      </div>
+      <SectionHeader title={isRevision ? 'ثبت نسخه اصلاح‌شده تخصیص' : 'پیشنهاد تخصیص توله‌ها'} size="sm" />
       <form action={submit} className="mt-lg space-y-lg" data-testid="propose-allocation-form">
         <input type="hidden" name="litterId" value={litterId} />
         <input type="hidden" name="permitId" value={permitId} />
@@ -116,8 +112,8 @@ export function RespondAllocationForm({
       {decision === 'REJECT' ? (
         <TextField label="دلیل" name="reason" required data-testid="allocation-reject-reason" />
       ) : null}
-      <Button type="submit" block disabled={pending} data-testid="submit-allocation-response">
-        {pending ? 'در حال ثبت…' : 'ثبت پاسخ'}
+      <Button type="submit" block disabled={pending} data-testid="submit-allocation-response" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت پاسخ
       </Button>
     </form>
   );
@@ -152,9 +148,11 @@ export function CardCheckoutForm({
             </label>
           ))}
         </fieldset>
-        <Button type="submit" block disabled={pending} data-testid="pay-cards">
-          {pending ? 'در حال انتقال به درگاه…' : 'پرداخت و ادامه'}
-        </Button>
+        <StickyActionBar label="پرداخت" context="صدور کارت توله" note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید.">
+          <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-cards" loading={pending} loadingLabel="در حال انتقال به درگاه…">
+            پرداخت و ادامه
+          </Button>
+        </StickyActionBar>
       </form>
       {batchId ? (
         <form action={cancelCardPaymentAction} data-testid="cancel-card-payment-form">

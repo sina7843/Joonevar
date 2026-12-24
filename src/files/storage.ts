@@ -6,6 +6,7 @@
  * so a crafted filename cannot escape the root, and every read goes through an
  * authorization check rather than an unguessable URL.
  */
+import type { ImageFocus } from '../media/focus.ts';
 import { isUuid } from '../domain/ids.ts';
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -66,6 +67,8 @@ export interface PutFileInput {
   readonly bytes: Uint8Array;
   /** Client-supplied name, stored for display only and never used as a path. */
   readonly originalName?: string | null;
+  /** Where the subject sits in a picture; every frame crops around it. */
+  readonly focus?: ImageFocus | null;
 }
 
 export async function putPrivateFile(
@@ -93,6 +96,8 @@ export async function putPrivateFile(
       sha256,
       storageKey,
       originalName: safeOriginalName(input.originalName),
+      focusX: input.focus?.x ?? null,
+      focusY: input.focus?.y ?? null,
     })
     .returning();
 

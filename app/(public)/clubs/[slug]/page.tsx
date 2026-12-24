@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { ButtonLink } from '../../../../src/ui/button.tsx';
+import { ArticleCard } from '../../../../src/ui/article-card.tsx';
 import Link from 'next/link';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
@@ -67,7 +69,7 @@ export default async function ClubPage({ params }: Params) {
             origin={origin}
           />
           <header className="hz-entity items-center">
-            <RecordImage priority variant="avatar" fileId={page.imageFileId} altFa={page.imageAltFa} className="size-[88px]" />
+            <RecordImage priority variant="avatar" fileId={page.imageFileId} altFa={page.imageAltFa} className="size-[80px]" />
             <div className="hz-entity__body gap-xs">
               <h1 className="hz-h2">{page.nameFa}</h1>
               <p className="hz-body text-text-secondary">
@@ -75,8 +77,13 @@ export default async function ClubPage({ params }: Params) {
               </p>
               <div className="flex flex-wrap gap-xs">
                 <StatusBadge tone="success">تأیید انجمن</StatusBadge>
+                {/* GAPS #4: no dictionary key for UNOWNED (ownership axis) */}
                 {page.owned ? null : <StatusBadge tone="warning">بدون مالک</StatusBadge>}
-                {page.registration ? <StatusBadge tone="info">{'ثبت: ' + page.registration.statusFa}</StatusBadge> : null}
+                {page.registration ? (
+                  <span className="hz-meta__item hz-body-sm text-text-secondary">
+                    ثبت: <StatusBadge status={page.registration.status} />
+                  </span>
+                ) : null}
               </div>
             </div>
           </header>
@@ -111,10 +118,10 @@ export default async function ClubPage({ params }: Params) {
                     <li key={event.id} className="hz-card space-y-xs">
                       <div className="flex flex-wrap items-start justify-between gap-sm">
                         <h3 className="hz-card__title">{event.titleFa}</h3>
-                        {event.cancelled ? <StatusBadge tone="warning">لغو شد</StatusBadge> : null}
+                        {event.cancelled ? <StatusBadge status="CANCELLED" /> : null}
                       </div>
                       <p className="hz-entity__line hz-body-sm text-text-secondary">
-                        <Icon name="calendarDots" size="xs" />
+                        <Icon name="calendarBlank" size="xs" />
                         {dateFa(event.startsOn) + (event.endsOn ? ' تا ' + dateFa(event.endsOn) : '') + (event.cityNameFa ? '، ' + event.cityNameFa : '')}
                       </p>
                       {event.descriptionFa ? <p className="hz-body-sm">{event.descriptionFa}</p> : null}
@@ -129,9 +136,9 @@ export default async function ClubPage({ params }: Params) {
             <section aria-labelledby="club-join-title" className="hz-card space-y-md">
               <SectionHeader size="sm" id="club-join-title" title="عضویت در این کلاب" />
               <p className="hz-body-sm text-text-secondary">شرط‌های اعلام‌شده کلاب روی پرونده شما در همزیست بررسی می‌شود و نتیجه را خودتان می‌بینید.</p>
-              <Link href={'/clubs/' + page.slug + '/join'} className="hz-btn hz-btn--secondary hz-btn--block" data-testid="club-join-link">
+              <ButtonLink tone="secondary" block href={'/clubs/' + page.slug + '/join'} data-testid="club-join-link">
                 دیدن شرایط و درخواست عضویت
-              </Link>
+              </ButtonLink>
             </section>
 
             <section aria-labelledby="club-contact-title" className="hz-card space-y-sm">
@@ -186,13 +193,7 @@ export default async function ClubPage({ params }: Params) {
           <ul className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3" data-testid="club-posts">
             {page.posts.map((post) => (
               <li key={post.slug}>
-                <Link href={'/associations/' + page.slug + '/posts/' + post.slug} className="hz-card hz-card--feature hz-card--interactive hz-article h-full">
-                  <div className="hz-article__body">
-                    <span className="hz-tag">نوشته کلاب</span>
-                    <h3 className="hz-article__title">{post.titleFa}</h3>
-                    <p className="hz-article__summary">{post.summaryFa}</p>
-                  </div>
-                </Link>
+                <ArticleCard href={'/associations/' + page.slug + '/posts/' + post.slug} title={post.titleFa} summary={post.summaryFa} tag="نوشته کلاب" />
               </li>
             ))}
           </ul>

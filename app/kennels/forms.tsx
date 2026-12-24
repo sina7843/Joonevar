@@ -1,10 +1,12 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { PlaceFields, type PlaceNames } from '../../src/ui/place-fields.tsx';
 import { Card } from '../../src/ui/card.tsx';
-import { Button } from '../../src/ui/button.tsx';
+import { Button, StickyActionBar } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { TextField } from '../../src/ui/field.tsx';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 import {
   addBreedAction,
   cancelKennelPaymentAction,
@@ -42,7 +44,9 @@ export function StartKennelForm({ label }: { label: string }) {
  */
 export function KennelForm({
   kennel,
+  places,
 }: {
+  places: PlaceNames;
   kennel: {
     id: string;
     nameFa: string | null;
@@ -51,20 +55,13 @@ export function KennelForm({
     provinceFa: string | null;
     cityFa: string | null;
     addressFa: string | null;
-    latitude: number | null;
-    longitude: number | null;
     noteFa: string | null;
   };
 }) {
   const [state, submit, pending] = useActionState(saveKennelAction, EMPTY);
   return (
-    <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>مشخصات کنل</span>
-        </h2>
-      </div>
+    <Card id="correction" className="scroll-mt-s80">
+      <SectionHeader title="مشخصات کنل" size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         نشانی کنل برای ارسال پرونده لازم است. نشانی محل سکونت شما جدا و اختیاری است و خالی‌بودن آن مانع ثبت کنل نیست.
       </p>
@@ -86,8 +83,7 @@ export function KennelForm({
           data-testid="kennel-name-en"
         />
         <TextField label="تلفن کنل" name="phone" ltr defaultValue={kennel.phone ?? ''} data-testid="kennel-phone" />
-        <TextField label="استان" name="province" defaultValue={kennel.provinceFa ?? ''} data-testid="kennel-province" />
-        <TextField label="شهر" name="city" required defaultValue={kennel.cityFa ?? ''} data-testid="kennel-city" />
+        <PlaceFields places={places} province={kennel.provinceFa} city={kennel.cityFa} cityRequired testIdPrefix="kennel-" />
         <TextField
           label="نشانی کنل"
           name="address"
@@ -95,23 +91,9 @@ export function KennelForm({
           defaultValue={kennel.addressFa ?? ''}
           data-testid="kennel-address"
         />
-        <TextField
-          label="عرض جغرافیایی (اختیاری)"
-          name="latitude"
-          ltr
-          defaultValue={kennel.latitude ?? ''}
-          data-testid="kennel-lat"
-        />
-        <TextField
-          label="طول جغرافیایی (اختیاری)"
-          name="longitude"
-          ltr
-          defaultValue={kennel.longitude ?? ''}
-          data-testid="kennel-lng"
-        />
         <TextField label="توضیح (اختیاری)" name="note" defaultValue={kennel.noteFa ?? ''} data-testid="kennel-note" />
-        <Button tone="secondary" type="submit" block disabled={pending} data-testid="save-kennel">
-          {pending ? 'در حال ذخیره…' : 'ذخیره مشخصات'}
+        <Button tone="secondary" type="submit" block disabled={pending} data-testid="save-kennel" loading={pending} loadingLabel="در حال ذخیره…">
+          ذخیره مشخصات
         </Button>
       </form>
     </Card>
@@ -151,12 +133,7 @@ export function KennelBreeds({
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>نژادهای پرورشی</span>
-        </h2>
-      </div>
+      <SectionHeader title="نژادهای پرورشی" size="sm" />
       <p className="mt-md text-caption text-text-secondary" data-testid="breed-count">
         {selected.length} نژاد انتخاب شده است. حداقل یک نژاد لازم است و کنل تک‌نژادی همین مسیر با یک انتخاب است.
       </p>
@@ -174,7 +151,7 @@ export function KennelBreeds({
               <form action={remove} data-testid={'remove-breed-form-' + row.breedId}>
                 <input type="hidden" name="kennelId" value={kennelId} />
                 <input type="hidden" name="breedId" value={row.breedId} />
-                <Button tone="ghost" type="submit" disabled={removing} data-testid={'remove-breed-' + row.breedId}>
+                <Button tone="destructive-outline" type="submit" disabled={removing} data-testid={'remove-breed-' + row.breedId}>
                   حذف
                 </Button>
               </form>
@@ -215,16 +192,28 @@ export function KennelBreeds({
   );
 }
 
-export function PayKennelForm({ kennelId, batchId }: { kennelId: string; batchId: string | null }) {
+export function PayKennelForm({
+  kennelId,
+  batchId,
+  context,
+  total,
+}: {
+  kennelId: string;
+  batchId: string | null;
+  context?: string;
+  total?: string;
+}) {
   const [state, submit, pending] = useActionState(payKennelAction, EMPTY);
   return (
     <>
       <form action={submit} className="mt-lg space-y-lg" data-testid="pay-kennel-form">
         <input type="hidden" name="kennelId" value={kennelId} />
         <Result state={state} />
-        <Button type="submit" block disabled={pending} data-testid="pay-kennel">
-          {pending ? 'در حال انتقال به درگاه…' : 'پرداخت ثبت کنل'}
-        </Button>
+        <StickyActionBar label="پرداخت" context={context} total={total} note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید.">
+          <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-kennel" loading={pending} loadingLabel="در حال انتقال به درگاه…">
+            {total ? 'پرداخت ' + total : 'پرداخت ثبت کنل'}
+          </Button>
+        </StickyActionBar>
       </form>
       {batchId ? (
         <form action={cancelKennelPaymentAction} className="mt-md" data-testid="cancel-kennel-payment-form">
@@ -245,8 +234,8 @@ export function SubmitKennelForm({ kennelId }: { kennelId: string }) {
     <form action={submit} className="mt-lg space-y-lg" data-testid="submit-kennel-form">
       <input type="hidden" name="kennelId" value={kennelId} />
       <Result state={state} />
-      <Button type="submit" block disabled={pending} data-testid="submit-kennel">
-        {pending ? 'در حال ارسال…' : 'ارسال برای بررسی انجمن'}
+      <Button type="submit" block disabled={pending} data-testid="submit-kennel" loading={pending} loadingLabel="در حال ارسال…">
+        ارسال برای بررسی انجمن
       </Button>
     </form>
   );

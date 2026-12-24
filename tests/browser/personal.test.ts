@@ -108,7 +108,7 @@ async function approveTopKyc(): Promise<void> {
   const context = await contextFor(operatorState);
   try {
     const page = await context.newPage();
-    await page.goto(BASE_URL + '/assoc/kyc', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/assoc/kyc?sort=newest', { waitUntil: 'load' });
     await page.getByTestId('open-case').first().click();
     await page.getByTestId('review-form').waitFor();
     await page.getByTestId('decision-APPROVED').check();
@@ -159,14 +159,12 @@ async function payMembership(page: Page): Promise<void> {
 /** A registered animal with no sheet and no pedigree — §20 needs no more. */
 async function registerAnimal(page: Page, name: string): Promise<string> {
   await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-  await page.getByTestId('start-animal-draft').click();
-  await page.waitForURL('**/animals/**/edit**');
-  const animalId = new URL(page.url()).pathname.split('/')[2]!;
-
   await page.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
   await page.getByTestId('animal-breed-list').locator('button').first().click();
   await page.getByTestId('step-1-continue').click();
+  await page.waitForURL('**/animals/**/edit**');
+  const animalId = new URL(page.url()).pathname.split('/')[2]!;
   await page.getByTestId('sex-MALE').waitFor();
   await page.getByTestId('sex-MALE').check();
   await page.getByTestId('animal-birth-date').fill('2022-05-05');

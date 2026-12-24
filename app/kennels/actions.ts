@@ -15,7 +15,7 @@ import {
   startKennelPayment,
   submitKennel,
 } from '../../src/kennels/service.ts';
-import { AppError } from '../../src/domain/errors.ts';
+import { AppError, staleOf } from '../../src/domain/errors.ts';
 
 export interface KennelFormState {
   readonly ok?: boolean;
@@ -30,19 +30,12 @@ async function requireActor(pathname: string) {
 }
 
 function failure(error: unknown): KennelFormState {
-  if (error instanceof AppError) return { ok: false, message: error.message, tone: 'error' };
+  if (error instanceof AppError) return { ok: false, message: error.message, tone: 'error', ...staleOf(error) };
   throw error;
 }
 
 const text = (form: FormData, key: string): string => String(form.get(key) ?? '');
 const optional = (form: FormData, key: string): string | null => text(form, key).trim() || null;
-const number = (form: FormData, key: string): number | null => {
-  const raw = text(form, key).trim();
-  if (raw === '') return null;
-  const value = Number(raw);
-  return Number.isFinite(value) ? value : null;
-};
-
 /** The «شروع ثبت کنل» entry: opens the file or resumes the one already open. */
 export async function startKennelAction(): Promise<void> {
   let destination: string;
@@ -71,8 +64,6 @@ export async function saveKennelAction(
       provinceFa: optional(form, 'province'),
       cityFa: optional(form, 'city'),
       addressFa: optional(form, 'address'),
-      latitude: number(form, 'latitude'),
-      longitude: number(form, 'longitude'),
       noteFa: optional(form, 'note'),
     });
     revalidatePath('/kennels/' + kennelId);

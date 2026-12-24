@@ -7,6 +7,7 @@ import { Button } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { SelectField, TextField } from '../../../src/ui/field.tsx';
 import { checkInAction, type VetFormState } from '../actions.ts';
+import { KeyValueList } from '../../../src/ui/key-value.tsx';
 
 const EMPTY: VetFormState = {};
 
@@ -17,13 +18,30 @@ export function CheckInForm({ locations }: { locations: ReadonlyArray<{ id: stri
     <Card>
       <form action={submit} className="space-y-lg" data-testid="check-in-form">
         {state.message ? (
-          <Alert tone={state.ok ? 'success' : 'error'} title={state.message}>
+          <Alert tone={state.ok ? 'success' : state.rejection === 'NOT_FOUND' ? 'warning' : 'error'} title={state.message}>
             {state.ok && state.requestId ? (
               <Link href={'/vet/requests/' + state.requestId} className="hz-link" data-testid="open-checked-in-request">
                 ادامه پرونده این حیوان
               </Link>
+            ) : state.rejection === 'NOT_FOUND' ? (
+              // K12 hard state «یافت نشد»: what to do, never whose code it might be (KUSR-035).
+              <span data-testid="check-in-not-found">
+                کد را دوباره از QR یا برگه مالک بخوانید. اگر باز هم پیدا نشد، از مالک بخواهید کد را در «درخواست‌های من» ببیند یا کد تازه بگیرد.
+              </span>
             ) : null}
           </Alert>
+        ) : null}
+        {state.ok && state.checkedIn ? (
+          <div className="hz-card hz-card--subtle" data-testid="check-in-result">
+            <KeyValueList
+              rows={[
+                { key: 'حیوان', value: state.checkedIn.animalFa },
+                { key: 'شناسه حیوان', value: state.checkedIn.petId ? <bdi dir="ltr" className="hz-id">{state.checkedIn.petId}</bdi> : null },
+                { key: 'خدمت', value: state.checkedIn.serviceFa },
+                { key: 'زمینه', value: state.checkedIn.contextFa },
+              ]}
+            />
+          </div>
         ) : null}
 
         <SelectField
@@ -42,8 +60,8 @@ export function CheckInForm({ locations }: { locations: ReadonlyArray<{ id: stri
           hint="اسکن QR و ورود دستی هر دو همین کد را وارد می‌کنند."
           data-testid="check-in-code"
         />
-        <Button type="submit" block disabled={pending} data-testid="submit-check-in">
-          {pending ? 'در حال بررسی…' : 'پذیرش'}
+        <Button type="submit" block disabled={pending} data-testid="submit-check-in" loading={pending} loadingLabel="در حال بررسی…">
+          پذیرش
         </Button>
       </form>
     </Card>

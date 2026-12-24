@@ -6,6 +6,7 @@ import { buildMetadata } from '../../../../src/seo/metadata.ts';
 import { site } from '../../../../src/public/request.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { RichText } from '../../../../src/content/rich-text.tsx';
 import { publicContentList } from '../../../../src/content/service.ts';
 
@@ -50,14 +51,12 @@ export default async function AssociationRegulationsPage() {
       <Breadcrumbs items={CRUMBS} origin={origin} />
 
       <header className="space-y-sm">
-        <h1 className="text-h2 md:text-h1">{TITLE}</h1>
+        <h1 className="hz-h1">{TITLE}</h1>
         <p className="text-body-md text-text-secondary">{DESCRIPTION}</p>
       </header>
 
       <section aria-labelledby="regulations-text-title" className="space-y-md">
-        <h2 id="regulations-text-title" className="text-h4">
-          متن مقررات
-        </h2>
+        <SectionHeader id="regulations-text-title" title="متن مقررات" />
         {regulations.configured ? (
           <div className="rounded-xl border border-border-default bg-bg-surface p-lg" data-testid="regulations-text">
             <RichText source={String(regulations.value)} />
@@ -72,9 +71,7 @@ export default async function AssociationRegulationsPage() {
       </section>
 
       <section aria-labelledby="regulations-enforced-title" className="space-y-md">
-        <h2 id="regulations-enforced-title" className="text-h4">
-          قواعدی که سامانه اجرا می‌کند
-        </h2>
+        <SectionHeader id="regulations-enforced-title" title="قواعدی که سامانه اجرا می‌کند" />
         <ul className="list-disc space-y-xs ps-lg text-body-md" data-testid="regulations-enforced">
           {ENFORCED.map((rule) => (
             <li key={rule}>{rule}</li>
@@ -83,9 +80,7 @@ export default async function AssociationRegulationsPage() {
       </section>
 
       <section aria-labelledby="regulations-notices-title" className="space-y-md">
-        <h2 id="regulations-notices-title" className="text-h4">
-          اطلاعیه‌های انجمن
-        </h2>
+        <SectionHeader id="regulations-notices-title" title="اطلاعیه‌های انجمن" />
         {notices.items.length === 0 ? (
           <p className="text-body-sm text-text-secondary" data-testid="regulations-no-notices">
             اطلاعیه‌ای منتشر نشده است. اطلاعیه‌های تازه در بخش اطلاعیه‌ها دیده می‌شوند.

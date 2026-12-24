@@ -114,7 +114,7 @@ async function approveTopKyc(): Promise<void> {
   const context = await contextFor(operatorState);
   try {
     const page = await context.newPage();
-    await page.goto(BASE_URL + '/assoc/kyc', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/assoc/kyc?sort=newest', { waitUntil: 'load' });
     await page.getByTestId('open-case').first().click();
     await page.getByTestId('review-form').waitFor();
     await page.getByTestId('decision-APPROVED').check();
@@ -167,7 +167,8 @@ async function setSetting(key: string, value: string): Promise<void> {
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/admin/settings', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/admin/settings?q=' + encodeURIComponent(key), { waitUntil: 'load' });
+    await page.getByTestId('setting-edit-' + key).click();
     await page.getByTestId('setting-value-' + key).fill(value);
     await page.getByTestId('setting-reason-' + key).fill('SYNTHETIC — مقدار آزمایشی اجرای تست ' + RUN);
     await page.getByTestId('save-setting-' + key).click();
@@ -259,14 +260,12 @@ async function newOwner() {
 /** An animal taken all the way to an issued registration sheet. */
 async function animalWithSheet(owner: Page, vet: Page, name: string) {
   await owner.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-  await owner.getByTestId('start-animal-draft').click();
-  await owner.waitForURL('**/animals/**/edit**');
-  const animalId = new URL(owner.url()).pathname.split('/')[2]!;
-
   await owner.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
   await owner.getByTestId('animal-breed-list').locator('button').first().click();
   await owner.getByTestId('step-1-continue').click();
+  await owner.waitForURL('**/animals/**/edit**');
+  const animalId = new URL(owner.url()).pathname.split('/')[2]!;
   await owner.getByTestId('sex-MALE').waitFor();
   await owner.getByTestId('sex-MALE').check();
   await owner.getByTestId('animal-birth-date').fill('2022-05-05');
@@ -410,7 +409,7 @@ test('a receipt is corrected in place, then approved, and the custodian ships', 
     await owner.page.getByTestId('upload-receipt').click();
     await expectText(owner.page, 'تصویر فیش بارگذاری شد');
     await owner.page.getByTestId('submit-receipt').click();
-    await expectText(owner.page, 'در حال بررسی مرکز');
+    await expectText(owner.page, 'در حال بررسی');
     await owner.page.screenshot({ path: path.join(SHOTS, 'receipt-submitted.png'), fullPage: true });
 
     // The centre sends it back with a reason.
@@ -429,6 +428,9 @@ test('a receipt is corrected in place, then approved, and the custodian ships', 
     // The payer sees the reason on the same receipt and fixes it there.
     await owner.page.goto(BASE_URL + '/pedigree/receipts/' + receiptId, { waitUntil: 'load' });
     assert.equal((await owner.page.getByTestId('receipt-status').textContent())?.trim(), 'نیازمند اصلاح');
+    // K11: the reason, then one action that lands on the form of the same page.
+    assert.equal(await owner.page.getByTestId('correct-and-resend').getAttribute('href'), '#correction');
+    assert.equal(await owner.page.locator('#correction').count(), 1);
     await expectText(owner.page, 'تصویر فیش خوانا نیست');
     await expectText(owner.page, 'فایل قبلی شما حفظ شده است');
     await owner.page.screenshot({ path: path.join(SHOTS, 'receipt-needs-correction.png'), fullPage: true });
@@ -439,7 +441,7 @@ test('a receipt is corrected in place, then approved, and the custodian ships', 
     await owner.page.getByTestId('upload-receipt').click();
     await expectText(owner.page, 'تصویر فیش بارگذاری شد');
     await owner.page.getByTestId('submit-receipt').click();
-    await expectText(owner.page, 'در حال بررسی مرکز');
+    await expectText(owner.page, 'در حال بررسی');
 
     // By id: the shared queue holds other runs' receipts.
     await centre.goto(BASE_URL + '/genetics/receipts/' + receiptId, { waitUntil: 'load' });
@@ -488,7 +490,7 @@ test('the centre receives, processes and records a result without any issuance p
     await owner.page.getByTestId('upload-receipt').click();
     await expectText(owner.page, 'تصویر فیش بارگذاری شد');
     await owner.page.getByTestId('submit-receipt').click();
-    await expectText(owner.page, 'در حال بررسی مرکز');
+    await expectText(owner.page, 'در حال بررسی');
 
     // By id: the shared queue holds other runs' receipts.
     await centre.goto(BASE_URL + '/genetics/receipts/' + receiptId, { waitUntil: 'load' });
@@ -504,7 +506,7 @@ test('the centre receives, processes and records a result without any issuance p
     // The centre records arrival and starts processing, on the same code.
     // Other runs leave samples in this queue, so the row is found by its code.
     const centreRow = () =>
-      centre.locator('[data-testid="centre-sample-list"] > li').filter({ hasText: animal.trackingCode });
+      centre.locator('[data-testid="centre-sample-list"] tbody > tr').filter({ hasText: animal.trackingCode });
 
     await centre.goto(BASE_URL + '/genetics/samples?q=' + encodeURIComponent(animal.trackingCode), {
       waitUntil: 'load',
@@ -527,8 +529,9 @@ test('the centre receives, processes and records a result without any issuance p
     await expectText(centre, 'حیوان G0: نتیجه مستقیم به همین حیوان نسبت داده می‌شود');
     await expectText(centre, 'هیچ خروجی موازی با نام DNA Profile');
     const resultRow = centre
-      .locator('[data-testid="processing-list"] > li')
+      .locator('[data-testid="processing-list"] tbody > tr')
       .filter({ hasText: animal.trackingCode });
+    await resultRow.getByTestId('open-result-case').click();
     await resultRow.getByTestId('result-note').fill('پردازش استاندارد.');
     await resultRow.getByTestId('submit-result').click();
     await expectText(centre, 'نتیجه نهایی ثبت شد');
@@ -571,7 +574,7 @@ test('a receipt belongs to its payer, and the centre queue is closed to everyone
 
     // And the centre environment is not reachable from a public context.
     await stranger.page.goto(BASE_URL + '/genetics/receipts', { waitUntil: 'load' });
-    await expectText(stranger.page, 'دسترسی مجاز نیست');
+    await expectText(stranger.page, 'این بخش با نقش فعلی شما باز نیست');
     await stranger.page.screenshot({ path: path.join(SHOTS, 'receipt-not-yours.png'), fullPage: true });
   } finally {
     await owner.context.close();

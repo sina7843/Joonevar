@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { db } from '../../src/db/client.ts';
 import { guardRoute } from '../../src/authz/guard.ts';
-import { checkIn, correctService } from '../../src/vets/visits.ts';
+import { checkIn, chipLookup, correctService } from '../../src/vets/visits.ts';
 import {
   bindExistingChip,
   confirmImplant,
@@ -19,8 +19,10 @@ import {
 import { recordOfficialIdentity } from '../../src/clinical/identity.ts';
 import { recordVetPregnancyResult } from '../../src/mating/pregnancy.ts';
 import type { ChipReadMethod, UnusableStatus } from '../../src/domain/microchip.ts';
-import { AppError } from '../../src/domain/errors.ts';
-import type { VisitServiceTypeName } from '../../src/domain/referral.ts';
+import { AppError, staleOf } from '../../src/domain/errors.ts';
+import { CONTEXT_FA, SERVICE_TYPE_FA, type VisitServiceTypeName } from '../../src/domain/referral.ts';
+import { eq } from 'drizzle-orm';
+import { animals } from '../../src/db/schema/animals.ts';
 
 export interface VetFormState {
   readonly ok?: boolean;
@@ -28,6 +30,10 @@ export interface VetFormState {
   readonly tone?: 'info' | 'success' | 'error';
   /** Where to continue after a successful check-in or correction. */
   readonly requestId?: string;
+  /** K12 result card after a check-in (KUSR-035): what was just admitted. */
+  readonly checkedIn?: { readonly animalFa: string; readonly petId: string | null; readonly serviceFa: string; readonly contextFa: string };
+  /** Why a code was refused, so the desk can say what to do next. */
+  readonly rejection?: string;
 }
 
 async function requireActor(pathname: string) {
@@ -37,7 +43,7 @@ async function requireActor(pathname: string) {
 }
 
 function failure(error: unknown): VetFormState {
-  if (error instanceof AppError) return { ok: false, message: error.message, tone: 'error' };
+  if (error instanceof AppError) return { ok: false, message: error.message, tone: 'error', ...staleOf(error) };
   throw error;
 }
 
@@ -57,15 +63,63 @@ export async function checkInAction(_previous: VetFormState, form: FormData): Pr
       locationId: text(form, 'locationId'),
     });
     revalidatePath('/vet');
-    if (!outcome.ok) return { ok: false, message: outcome.messageFa, tone: 'error' };
+    if (!outcome.ok) return { ok: false, message: outcome.messageFa, tone: 'error', rejection: outcome.rejection };
+    // The code was accepted, so this vet now holds the case: its animal may be named on the desk.
+    const [animal] = await db()
+      .select({ name: animals.name, petId: animals.petId })
+      .from(animals)
+      .where(eq(animals.id, outcome.request.animalId))
+      .limit(1);
     return {
       ok: true,
       tone: 'success',
       message: 'کد پذیرفته شد. نمونه‌گیری خون برای این خدمت اجباری است.',
       requestId: outcome.request.id,
+      checkedIn: {
+        animalFa: animal?.name ?? 'بدون نام',
+        petId: animal?.petId ?? null,
+        serviceFa: SERVICE_TYPE_FA[outcome.request.serviceType],
+        contextFa: CONTEXT_FA[outcome.request.context],
+      },
     };
   } catch (error) {
     return failure(error);
+  }
+}
+
+/** What the desk keeps of one chip read (K12 «آخرین خواندن» / «خواندن قبلی»). */
+export interface ChipReadView {
+  readonly number: string;
+  readonly atFa: string;
+  readonly kind: 'ADMITTED' | 'NEEDS_CODE' | 'NOT_FOUND';
+  readonly requestId?: string;
+  readonly animalFa?: string;
+  readonly petId?: string | null;
+  readonly serviceFa?: string;
+}
+export interface ChipReadState {
+  readonly error?: string;
+  /** Newest first; the desk shows two. */
+  readonly reads: readonly ChipReadView[];
+}
+
+/** A chip read at the desk (KUSR-034): it finds the visit, it never admits. */
+export async function deskChipReadAction(previous: ChipReadState, form: FormData): Promise<ChipReadState> {
+  try {
+    const actor = await requireActor('/vet/check-in');
+    const number = text(form, 'number');
+    const found = await chipLookup(db(), actor, number);
+    const read: ChipReadView = {
+      number: number.trim(),
+      atFa: new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tehran' }).format(new Date()),
+      kind: found.kind,
+      ...(found.kind === 'ADMITTED'
+        ? { requestId: found.requestId, animalFa: found.animalName ?? 'بدون نام', petId: found.petId, serviceFa: SERVICE_TYPE_FA[found.serviceType] }
+        : {}),
+    };
+    return { reads: [read, ...previous.reads].slice(0, 2) };
+  } catch (error) {
+    return { reads: previous.reads, error: failure(error).message };
   }
 }
 

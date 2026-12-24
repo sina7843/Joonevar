@@ -432,6 +432,8 @@ export type VerifyOutcome =
   | { readonly state: 'PAID'; readonly batch: BatchRecord; readonly performed: boolean }
   | { readonly state: 'FAILED'; readonly batch: BatchRecord; readonly reasonFa: string; readonly performed: boolean }
   | { readonly state: 'CANCELLED'; readonly batch: BatchRecord; readonly performed: boolean }
+  /** The gateway could not be asked (CMPB-048): nothing is settled, the attempt stays PENDING. */
+  | { readonly state: 'PENDING'; readonly batch: BatchRecord; readonly performed: false }
   | { readonly state: 'UNKNOWN_REFERENCE' };
 
 /** Applied inside the same transaction that marks the batch paid. */
@@ -472,10 +474,18 @@ export async function verifyAttempt(
     return { state: 'FAILED', batch, reasonFa: attempt.failureReason ?? UNPAID_FA, performed: false };
   }
 
-  const verification = await gateway.verify({
-    reference: input.reference,
-    providerRef: input.providerRef ?? attempt.providerRef ?? '',
-  });
+  // An answer from the gateway settles the attempt either way; no answer at all
+  // (timeout, network, a 5xx) settles nothing: the payer is told it is being
+  // checked and must not pay again, and the next visit asks again (CMPB-048).
+  let verification: Awaited<ReturnType<PaymentGateway['verify']>>;
+  try {
+    verification = await gateway.verify({
+      reference: input.reference,
+      providerRef: input.providerRef ?? attempt.providerRef ?? '',
+    });
+  } catch {
+    return { state: 'PENDING', batch, performed: false };
+  }
 
   const expectedRial = BigInt(attempt.amountRial);
   const paid = verification.paid && verification.amountRial === expectedRial;

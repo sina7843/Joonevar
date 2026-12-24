@@ -59,7 +59,7 @@ export default async function PlacesPage() {
               data-testid={'province-' + entry.province.code}
             >
               <span className="hz-entity">
-                <span className="hz-avatar shrink-0 text-text-brand" aria-hidden="true">
+                <span className="hz-document__icon text-text-brand" aria-hidden="true">
                   <Icon name="mapPin" size="md" />
                 </span>
                 <span className="hz-entity__body">

@@ -52,8 +52,8 @@ export function ReviewPanel({ review, isSuperadmin }: { review: ReviewPanelState
       {review.canClaim ? (
         <form action={claim}>
           {hidden}
-          <Button type="submit" disabled={claiming} data-testid="review-claim">
-            {claiming ? 'در حال برداشتن…' : 'برداشتن پرونده برای بررسی'}
+          <Button type="submit" disabled={claiming} data-testid="review-claim" loading={claiming} loadingLabel="در حال برداشتن…">
+            برداشتن پرونده برای بررسی
           </Button>
           <Result state={claimState} testId="review-claim-result" />
         </form>
@@ -67,10 +67,10 @@ export function ReviewPanel({ review, isSuperadmin }: { review: ReviewPanelState
           <p className="text-caption text-text-secondary">{'بررسی‌ها برای نسخه ' + review.submissionVersion.toLocaleString('fa-IR') + ' ثبت می‌شوند. برای موردی که درست نیست توضیح لازم است.'}</p>
           {review.checks.map((check) => (
             <fieldset key={check.code} className="space-y-xs rounded-lg border border-border-default p-md" data-testid={'review-check-' + check.code}>
-              <legend className="px-2xs text-label-md">{check.labelFa}</legend>
+              <legend className="px-2xs text-label-sm">{check.labelFa}</legend>
               <div className="flex flex-wrap gap-md">
                 {REVIEW_CHECK_RESULTS.map((result) => (
-                  <label key={result} className="flex items-center gap-xs text-body-sm">
+                  <label key={result} className="hz-radio flex items-center gap-xs text-body-sm">
                     <input
                       type="radio"
                       name={'check_' + check.code}
@@ -86,8 +86,8 @@ export function ReviewPanel({ review, isSuperadmin }: { review: ReviewPanelState
               <TextField label="توضیح" name={'note_' + check.code} defaultValue={check.noteFa ?? ''} maxLength={500} data-testid={'review-check-note-' + check.code} />
             </fieldset>
           ))}
-          <Button type="submit" tone="secondary" disabled={recording} data-testid="review-record-checks">
-            {recording ? 'در حال ثبت…' : 'ثبت بررسی‌ها'}
+          <Button type="submit" tone="secondary" disabled={recording} data-testid="review-record-checks" loading={recording} loadingLabel="در حال ثبت…">
+            ثبت بررسی‌ها
           </Button>
           <Result state={checkState} testId="review-checks-result" />
         </form>
@@ -103,8 +103,8 @@ export function ReviewPanel({ review, isSuperadmin }: { review: ReviewPanelState
         <form action={release} className="space-y-sm">
           {hidden}
           {review.claimedByMe ? null : <TextField label="دلیل رها کردن پرونده بررسی‌کننده دیگر" name="reasonFa" required={isSuperadmin} maxLength={500} />}
-          <Button type="submit" tone="secondary" disabled={releasing} data-testid="review-release">
-            {releasing ? 'در حال رها کردن…' : 'رها کردن و بازگرداندن به صف'}
+          <Button type="submit" tone="secondary" disabled={releasing} data-testid="review-release" loading={releasing} loadingLabel="در حال رها کردن…">
+            رها کردن و بازگرداندن به صف
           </Button>
           <Result state={releaseState} testId="review-release-result" />
         </form>
@@ -113,22 +113,3 @@ export function ReviewPanel({ review, isSuperadmin }: { review: ReviewPanelState
   );
 }
 
-/**
- * An inline preview of a private document. Nothing loads until the reviewer opens
- * it, so the audited view records an actual look. The file route answers with a
- * sandboxing policy and refuses framing by any other site.
- */
-export function DocumentPreview({ fileId, labelFa, testId }: { fileId: string; labelFa: string; testId: string }) {
-  return (
-    <details className="rounded-lg border border-border-default p-sm" data-testid={testId}>
-      <summary className="cursor-pointer text-label-md">{'پیش‌نمایش ' + labelFa}</summary>
-      <iframe
-        src={'/api/files/' + fileId}
-        title={'پیش‌نمایش ' + labelFa}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        className="mt-sm h-[28rem] w-full rounded-sm bg-surface-subtle"
-      />
-    </details>
-  );
-}

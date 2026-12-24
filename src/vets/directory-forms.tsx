@@ -1,11 +1,13 @@
 'use client';
 
+import { ReasonField as SharedReasonField } from '../ui/decision.tsx';
 import { startTransition, useActionState, useState, type FormEvent } from 'react';
 import { Card } from '../ui/card.tsx';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { LOCATION_KIND_FA, VET_PUBLIC_STATUS_FA, type VetPublicStatus } from './directory-model.ts';
+import { SectionHeader } from '../ui/section-header.tsx';
 import {
   addCityAction,
   addOwnLocationAction,
@@ -61,8 +63,8 @@ export function Check({
   testId: string;
 }) {
   return (
-    <label className="flex min-h-[var(--size-control-sm)] items-center gap-sm text-body-sm">
-      <input type="checkbox" name={name} value={value} defaultChecked={defaultChecked} className="size-[18px]" data-testid={testId} />
+    <label className="hz-check">
+      <input type="checkbox" name={name} value={value} defaultChecked={defaultChecked} data-testid={testId} />
       {label}
     </label>
   );
@@ -111,11 +113,12 @@ export function PlacePicker({
   );
 }
 
-function ReasonField({ surface, testId }: { surface: DirectorySurface; testId: string }) {
+/** A change note (DS ReasonField, compact): optional for the owner, required with history for staff. */
+function ChangeNoteField({ surface, testId }: { surface: DirectorySurface; testId: string }) {
   return surface === 'owner' ? (
-    <TextField label="یادداشت تغییر" name="reason" maxLength={500} data-testid={testId} />
+    <SharedReasonField name="reason" label="یادداشت تغییر" rows={2} audience={null} testId={testId} />
   ) : (
-    <TextField label="دلیل تغییر" name="reason" required maxLength={500} hint="در تاریخچه تغییرات ثبت می‌شود." data-testid={testId} />
+    <SharedReasonField name="reason" label="دلیل تغییر" required rows={2} audience={null} hint="در تاریخچه تغییرات ثبت می‌شود." testId={testId} />
   );
 }
 
@@ -150,7 +153,7 @@ export function VetPublicProfileForm({
   const [state, submit, pending] = useActionState(updateVetPublicProfileAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>اطلاعات پروفایل عمومی</span></h2></div>
+      <SectionHeader title="اطلاعات پروفایل عمومی" size="sm" />
       <form onSubmit={submitWith(submit)} className="mt-lg space-y-lg" data-testid="directory-profile-form">
         <Hidden surface={surface} />
         <input type="hidden" name="profileId" value={profile.profileId} />
@@ -169,8 +172,8 @@ export function VetPublicProfileForm({
         />
 
         <fieldset>
-          <legend className="text-label-md">تخصص‌ها</legend>
-          <div className="mt-sm grid gap-xs sm:grid-cols-2 lg:grid-cols-3">
+          <legend className="text-label-sm">تخصص‌ها</legend>
+          <div className="mt-sm grid gap-xs md:grid-cols-2 lg:grid-cols-3">
             {specialties.map((row) => (
               <Check
                 key={row.code}
@@ -185,7 +188,7 @@ export function VetPublicProfileForm({
         </fieldset>
 
         <fieldset>
-          <legend className="text-label-md">گونه‌هایی که پذیرفته می‌شوند</legend>
+          <legend className="text-label-sm">گونه‌هایی که پذیرفته می‌شوند</legend>
           <div className="mt-sm flex flex-wrap gap-lg">
             {species.map((row) => (
               <Check
@@ -201,7 +204,7 @@ export function VetPublicProfileForm({
         </fieldset>
 
         <fieldset>
-          <legend className="text-label-md">رضایت نمایش</legend>
+          <legend className="text-label-sm">رضایت نمایش</legend>
           <div className="mt-sm space-y-xs">
             <Check
               name="showPhone"
@@ -218,7 +221,7 @@ export function VetPublicProfileForm({
           </div>
         </fieldset>
 
-        <ReasonField surface={surface} testId="directory-profile-reason" />
+        <ChangeNoteField surface={surface} testId="directory-profile-reason" />
         <Button type="submit" disabled={pending} data-testid="save-directory-profile">
           ذخیره پروفایل عمومی
         </Button>
@@ -241,7 +244,7 @@ export function VetPublicStatusForm({
   const lockedForOwner = surface === 'owner' && profile.hiddenByReview && profile.publicStatus === 'HIDDEN';
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>انتشار</span></h2></div>
+      <SectionHeader title="انتشار" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">{'وضعیت فعلی: ' + VET_PUBLIC_STATUS_FA[profile.publicStatus]}</p>
       <Result state={state} testId="directory-status-result" />
       {lockedForOwner ? (
@@ -276,7 +279,7 @@ export function VetPublicStatusForm({
               options={targets.map((value) => ({ value, label: VET_PUBLIC_STATUS_FA[value] }))}
               data-testid="directory-status-to"
             />
-            <ReasonField surface={surface} testId="directory-status-reason" />
+            <ChangeNoteField surface={surface} testId="directory-status-reason" />
             <Button type="submit" disabled={pending} data-testid="change-directory-status">
               ثبت وضعیت
             </Button>
@@ -338,7 +341,7 @@ export function LocationPublicForm({
         defaultChecked={location.isPublic}
         testId={'location-public-' + id}
       />
-      <ReasonField surface={surface} testId={'location-reason-' + id} />
+      <ChangeNoteField surface={surface} testId={'location-reason-' + id} />
       <Button type="submit" tone="secondary" disabled={pending} data-testid={'save-location-public-' + id}>
         ذخیره محل کار
       </Button>
@@ -351,7 +354,7 @@ export function AddOwnLocationForm({ provinces, cities }: { provinces: readonly 
   const [state, submit, pending] = useActionState(addOwnLocationAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>افزودن محل کار</span></h2></div>
+      <SectionHeader title="افزودن محل کار" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         پروانه و امکانات خدمات همزیست (میکروچیپ، نمونه خون، بارداری) از اینجا ثبت نمی‌شوند. اگر شهرتان در فهرست نیست به پشتیبانی
         همزیست اطلاع دهید.
@@ -390,7 +393,7 @@ export function AddCityForm({ surface, provinces }: { surface: DirectorySurface;
   const [state, submit, pending] = useActionState(addCityAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>افزودن شهر</span></h2></div>
+      <SectionHeader title="افزودن شهر" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">مرکز استان‌ها از قبل ثبت شده‌اند. شهر دیگر را فقط وقتی دامپزشکی در آن هست اضافه کنید.</p>
       <form onSubmit={submitWith(submit)} className="mt-lg grid gap-md md:grid-cols-[1fr_1fr_auto] md:items-end" data-testid="add-city-form">
         <Hidden surface={surface} />

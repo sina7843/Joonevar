@@ -4,16 +4,24 @@ import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx
 import { db } from '../../../../src/db/client.ts';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { StatusBadge } from '../../../../src/ui/status.tsx';
+import { ActionOwner, StatusBadge, type ActionOwnerKind } from '../../../../src/ui/status.tsx';
 import { myStores } from '../../../../src/commerce/sellers.ts';
-import { sellerOrders } from '../../../../src/commerce/orders.ts';
-import { SUB_ORDER_STATUS_FA, type SubOrderStatus } from '../../../../src/commerce/order-model.ts';
+import { sellerOrders, type SellerOrderView } from '../../../../src/commerce/orders.ts';
+import { subOrderIsOpen, type SubOrderStatus } from '../../../../src/commerce/order-model.ts';
+import { RecordList, type RawSearch } from '../../../../src/ui/record-list.tsx';
+import { familyOfRow } from '../../../../src/ui/record-list-model.ts';
 import { SubOrderMoveForm } from '../../../../src/commerce/order-forms.tsx';
 import { moveAsSellerAction } from '../../orders/actions.ts';
 
 export const dynamic = 'force-dynamic';
 
 const fa = (value: number | bigint): string => value.toLocaleString('fa-IR');
+
+/** The shop moves an open sub-order until it is on its way; then the buyer confirms, and Hamzist settles an argument. */
+function ownerOf({ subOrder }: SellerOrderView): ActionOwnerKind | null {
+  if (!subOrderIsOpen(subOrder.status as SubOrderStatus)) return null;
+  return subOrder.status === 'SHIPPED' ? 'COUNTERPARTY' : subOrder.status === 'DISPUTED' ? 'SYSTEM' : 'USER';
+}
 
 /**
  * A shop's own queue — PROMPT-010.
@@ -27,23 +35,23 @@ const fa = (value: number | bigint): string => value.toLocaleString('fa-IR');
 export default async function SellerOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<RawSearch>;
 }) {
   const guard = await guardRoute('/account/seller/orders');
   if (!guard.ok) throw guard.denied;
 
   const stores = await myStores(db(), guard.actor);
-  const requested = String((await searchParams).store ?? '');
+  const search = await searchParams;
+  const requested = String(search.store ?? '');
   const store = stores.find((row) => row.id === requested) ?? stores[0] ?? null;
 
   if (store === null) {
     return (
-      <div className="space-y-lg">
-        <h2 className="text-h2">سفارش‌های فروشگاه</h2>
+      <PublicShell actor={guard.actor} title="سفارش‌های فروشگاه" pathname="/account/seller" header={<PageHeader title="سفارش‌های فروشگاه" back={{ href: '/account/seller', label: 'فروشگاه من' }} />}>
         <p className="text-body-sm text-text-secondary" data-testid="seller-orders-no-store">
           هنوز فروشگاهی ندارید.
         </p>
-      </div>
+      </PublicShell>
     );
   }
 
@@ -52,7 +60,7 @@ export default async function SellerOrdersPage({
   return (
     <PublicShell actor={guard.actor} title="سفارش‌های فروشگاه" pathname="/account/seller" header={<PageHeader title="سفارش‌های فروشگاه" back={{ href: '/account/seller', label: 'فروشگاه من' }} />}>
       <div className="space-y-xl">
-      <h2 className="text-h2">سفارش‌های {store.displayNameFa ?? 'فروشگاه'}</h2>
+      <SectionHeader title={'سفارش‌های ' + (store.displayNameFa ?? 'فروشگاه')} />
 
       {stores.length > 1 ? (
         <nav className="hz-rail flex gap-sm" data-testid="seller-order-stores">
@@ -80,77 +88,82 @@ export default async function SellerOrdersPage({
           هنوز سفارشی برای این فروشگاه ثبت نشده است.
         </p>
       ) : (
-        <ul className="hz-cardlist" data-testid="seller-orders">
-          {orders.map((row) => (
-            <li
-              key={row.subOrder.id}
-              className="hz-cardlist__item"
-              data-testid={'seller-suborder-' + row.subOrder.id}
-            >
-              <header className="flex flex-wrap items-center justify-between gap-sm">
-                <h2 className="text-label-lg" data-testid={'seller-ref-' + row.subOrder.id}>
-                  {row.subOrder.reference}
-                </h2>
-                <StatusBadge tone={row.subOrder.status === 'DELIVERED' ? 'success' : 'neutral'}>
-                  <span data-testid={'seller-state-' + row.subOrder.id}>
-                    {SUB_ORDER_STATUS_FA[row.subOrder.status as SubOrderStatus]}
-                  </span>
-                </StatusBadge>
-              </header>
+        <RecordList path="/account/seller/orders" search={search} label="سفارش‌ها" familyOf={(row) => familyOfRow(row.subOrder.status, ownerOf(row))} rows={orders}>
+          {(items) => (
+            <ul className="hz-cardlist" data-testid="seller-orders">
+              {items.map((row) => (
+                <li
+                  key={row.subOrder.id}
+                  className="hz-cardlist__item"
+                  data-testid={'seller-suborder-' + row.subOrder.id}
+                >
+                  <header className="flex flex-wrap items-center justify-between gap-sm">
+                    <h3 className="text-label-lg" data-testid={'seller-ref-' + row.subOrder.id}>
+                      <bdi className="hz-id" dir="ltr">
+                        {row.subOrder.reference}
+                      </bdi>
+                    </h3>
+                    <span data-testid={'seller-state-' + row.subOrder.id}>
+                      <StatusBadge status={row.subOrder.status} />
+                    </span>
+                  </header>
+                  {ownerOf(row) ? <ActionOwner owner={ownerOf(row)!} /> : null}
 
-              <ul className="space-y-2xs text-body-sm" data-testid={'seller-items-' + row.subOrder.id}>
-                {row.items.map((item) => (
-                  <li key={item.id}>
-                    {item.productNameFa}
-                    {item.variantLabelFa ? ' — ' + item.variantLabelFa : ''} ({item.skuCode}) × {fa(item.quantity)}
-                  </li>
-                ))}
-              </ul>
+                  <ul className="space-y-2xs text-body-sm" data-testid={'seller-items-' + row.subOrder.id}>
+                    {row.items.map((item) => (
+                      <li key={item.id}>
+                        {item.productNameFa}
+                        {item.variantLabelFa ? ' — ' + item.variantLabelFa : ''} ({item.skuCode}) × {fa(item.quantity)}
+                      </li>
+                    ))}
+                  </ul>
 
-              <dl className="grid gap-2xs text-body-sm" data-testid={'seller-money-' + row.subOrder.id}>
-                <div className="flex justify-between">
-                  <dt>مبلغ پرداختی خریدار برای این زیرسفارش</dt>
-                  <dd>{fa(row.subOrder.buyerTotalToman)} تومان</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt>کارمزد همزیست ({fa(row.subOrder.commissionPercentBp / 100)}٪)</dt>
-                  <dd>{fa(row.subOrder.commissionToman)} تومان</dd>
-                </div>
-                <div className="flex justify-between text-label-sm">
-                  <dt>سهم شما</dt>
-                  <dd data-testid={'seller-payout-' + row.subOrder.id}>{fa(row.subOrder.payoutToman)} تومان</dd>
-                </div>
-              </dl>
+                  <dl className="grid gap-2xs text-body-sm" data-testid={'seller-money-' + row.subOrder.id}>
+                    <div className="flex justify-between">
+                      <dt>مبلغ پرداختی خریدار برای این زیرسفارش</dt>
+                      <dd>{fa(row.subOrder.buyerTotalToman)} تومان</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt>کارمزد همزیست ({fa(row.subOrder.commissionPercentBp / 100)}٪)</dt>
+                      <dd>{fa(row.subOrder.commissionToman)} تومان</dd>
+                    </div>
+                    <div className="flex justify-between text-label-sm">
+                      <dt>سهم شما</dt>
+                      <dd data-testid={'seller-payout-' + row.subOrder.id}>{fa(row.subOrder.payoutToman)} تومان</dd>
+                    </div>
+                  </dl>
 
-              <section className="space-y-2xs">
-                <h3 className="text-label-sm">گیرنده</h3>
-                <p className="text-body-sm" data-testid={'seller-contact-' + row.subOrder.id}>
-                  {row.contact.recipientNameFa} — {row.contact.recipientPhone}
-                  <br />
-                  {[row.contact.provinceFa, row.contact.cityFa].filter(Boolean).join('، ')} {row.contact.addressFa}
-                  {row.contact.postalCode ? ' — کد پستی ' + row.contact.postalCode : ''}
-                </p>
-                {row.contact.noteFa ? (
-                  <p className="text-caption text-text-secondary">توضیح خریدار: {row.contact.noteFa}</p>
-                ) : null}
-              </section>
+                  <section className="space-y-2xs">
+                    <h4 className="text-label-sm">گیرنده</h4>
+                    <p className="text-body-sm" data-testid={'seller-contact-' + row.subOrder.id}>
+                      {row.contact.recipientNameFa} — {row.contact.recipientPhone}
+                      <br />
+                      {[row.contact.provinceFa, row.contact.cityFa].filter(Boolean).join('، ')} {row.contact.addressFa}
+                      {row.contact.postalCode ? ' — کد پستی ' + row.contact.postalCode : ''}
+                    </p>
+                    {row.contact.noteFa ? (
+                      <p className="text-caption text-text-secondary">توضیح خریدار: {row.contact.noteFa}</p>
+                    ) : null}
+                  </section>
 
-              {row.subOrder.acceptanceDueAt && row.subOrder.status === 'PAID' ? (
-                <p className="text-caption text-status-error-text" data-testid={'seller-due-' + row.subOrder.id}>
-                  مهلت پذیرش: {row.subOrder.acceptanceDueAt.toLocaleString('fa-IR')} — پس از آن این زیرسفارش
-                  به‌صورت خودکار لغو و مبلغش بازگردانده می‌شود.
-                </p>
-              ) : null}
+                  {row.subOrder.acceptanceDueAt && row.subOrder.status === 'PAID' ? (
+                    <p className="text-caption text-status-error-text" data-testid={'seller-due-' + row.subOrder.id}>
+                      مهلت پذیرش: {row.subOrder.acceptanceDueAt.toLocaleString('fa-IR', { timeZone: 'Asia/Tehran' })} — پس از آن این زیرسفارش
+                      به‌صورت خودکار لغو و مبلغش بازگردانده می‌شود.
+                    </p>
+                  ) : null}
 
-              <SubOrderMoveForm
-                action={moveAsSellerAction}
-                subOrderId={row.subOrder.id}
-                moves={row.moves}
-                testPrefix="seller-move"
-              />
-            </li>
-          ))}
-        </ul>
+                  <SubOrderMoveForm
+                    action={moveAsSellerAction}
+                    subOrderId={row.subOrder.id}
+                    moves={row.moves}
+                    testPrefix="seller-move"
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </RecordList>
       )}
       </div>
     </PublicShell>

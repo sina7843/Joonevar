@@ -3,7 +3,6 @@ import { currentPaymentGateway } from '../../../../src/adapters/current.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { PaymentResult } from '../../../../src/ui/payment-result.tsx';
-import { Identifier } from '../../../../src/ui/status.tsx';
 import { ButtonLink } from '../../../../src/ui/button.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { env } from '../../../../src/config/env.ts';
@@ -45,21 +44,22 @@ export default async function KennelReturnPage({
       actor={guard.actor}
       title="نتیجه پرداخت ثبت کنل"
       pathname={'/kennels/' + id + '/return'}
-      header={<PageHeader title={'نتیجه پرداخت ثبت کنل'} back={{ href: '/kennels/' + id }} />}
+      header={<PageHeader level="p" size="h3" title={'نتیجه پرداخت ثبت کنل'} back={{ href: '/kennels/' + id }} />}
     >
       <div className="mx-auto w-full max-w-[560px]">
-        <PaymentResult
+        <PaymentResult paymentId={reference ?? null}
           state={outcome.state === 'UNKNOWN_REFERENCE' ? 'UNKNOWN' : outcome.state}
           title={
             outcome.state === 'PAID'
               ? 'پرداخت تأیید شد'
               : outcome.state === 'FAILED'
-                ? 'پرداخت تأیید نشد'
+                ? 'پرداخت انجام نشد'
                 : outcome.state === 'CANCELLED'
                   ? 'پرداخت لغو شد'
                   : 'این بازگشت پرداخت شناسایی نشد'
           }
-          facts={reference ? [{ key: 'شناسه پرداخت', value: <Identifier value={reference} /> }] : []}
+          facts={[{ key: 'خدمت', value: 'ثبت کنل' }]}
+          retryHref={'/kennels/' + id}
           actions={
             <>
               <ButtonLink tone="secondary" href={'/kennels/' + id} data-testid="back-to-kennel">

@@ -10,9 +10,12 @@ import { site } from '../../../../src/public/request.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { EmptyState } from '../../../../src/ui/states.tsx';
-import { StatusBadge } from '../../../../src/ui/status.tsx';
+import { StatusBadge, TrustedMark } from '../../../../src/ui/status.tsx';
 import { Button, ButtonLink } from '../../../../src/ui/button.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
+import { SearchField } from '../../../../src/ui/search-field.tsx';
+import { SelectField } from '../../../../src/ui/field.tsx';
+import { Pagination } from '../../../../src/ui/pagination.tsx';
 
 const TITLE = 'جست‌وجو';
 const DESCRIPTION = 'جست‌وجوی دامپزشک، مرکز دامپزشکی، انجمن و کلاب، نژاد، آموزش و خبر در همزیست.';
@@ -50,10 +53,6 @@ export function generateMetadata(): Metadata {
   return buildMetadata({ title: TITLE, description: DESCRIPTION, path: '/search', noindex: true }, site());
 }
 
-const CONTROL =
-  'w-full rounded-lg border border-border-default bg-bg-surface px-md py-sm text-body-sm text-text-primary ' +
-  'min-h-[var(--size-control-md)] focus:border-border-brand';
-
 function Filter({
   id,
   label,
@@ -68,19 +67,14 @@ function Filter({
   options: ReadonlyArray<{ value: string; label: string }>;
 }) {
   return (
-    <div className="space-y-xs">
-      <label htmlFor={'search-' + id} className="block text-label-md">
-        {label}
-      </label>
-      <select id={'search-' + id} name={id} defaultValue={value ?? ''} className={CONTROL} data-testid={'search-filter-' + id}>
-        <option value="">{all}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
+    <SelectField
+      label={label}
+      name={id}
+      defaultValue={value ?? ''}
+      options={options}
+      placeholder={all}
+      data-testid={'search-filter-' + id}
+    />
   );
 }
 
@@ -125,7 +119,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <Breadcrumbs items={CRUMBS} origin={origin} />
 
       <header className="space-y-sm">
-        <h1 className="text-h2 md:text-h1">{TITLE}</h1>
+        <h1 className="hz-h1">{TITLE}</h1>
         <p className="max-w-2xl text-body-md text-text-secondary">
           دامپزشک، مرکز، انجمن و کلاب، نژاد، آموزش و خبر را با هم جست‌وجو کنید. نتیجه‌های تبلیغاتی با برچسب «تبلیغ» می‌آیند و
           تبلیغ، تأیید حرفه‌ای یا معتمدبودن نمی‌سازد.
@@ -136,15 +130,19 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         method="get"
         action="/search"
         role="search"
-        className="grid gap-md rounded-xl border border-border-default bg-bg-surface p-lg sm:grid-cols-2 lg:grid-cols-4 lg:items-end"
+        className="grid gap-md rounded-xl border border-border-default bg-bg-surface p-lg md:grid-cols-2 lg:grid-cols-4 lg:items-end"
         data-testid="search-form"
       >
-        <div className="space-y-xs sm:col-span-2">
-          <label htmlFor="search-q" className="block text-label-md">
-            عبارت جست‌وجو
-          </label>
-          <input id="search-q" name="q" type="search" defaultValue={query.term} className={CONTROL} data-testid="search-input" />
-        </div>
+        <SearchField
+          id="search-q"
+          name="q"
+          size="lg"
+          label="عبارت جست‌وجو"
+          defaultValue={query.term}
+          maxLength={80}
+          className="md:col-span-2 lg:col-span-4"
+          data-testid="search-input"
+        />
         <Filter
           id="kind"
           label="نوع نتیجه"
@@ -234,7 +232,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             </h2>
             <p className="text-caption text-text-secondary" data-testid="ranking-version">
               {'نسخه رتبه‌بندی: '}
-              <bdi className="hz-ltr font-mono">{RANKING_VERSION}</bdi>
+              <bdi className="hz-id" dir="ltr">{RANKING_VERSION}</bdi>
             </p>
           </div>
 
@@ -257,7 +255,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               <li key={result.kind + result.slug}>
                 <Link
                   href={result.path}
-                  className="flex items-start gap-md rounded-xl border border-border-default bg-bg-surface p-lg transition-colors hover:border-border-control"
+                  className="flex items-start gap-md rounded-xl border border-border-default bg-bg-surface p-lg transition-colors duration-(--duration-fast) ease-(--ease-standard) hover:border-border-control"
                   data-testid={'result-' + result.kind + '-' + result.slug}
                 >
                   <span className="flex size-[40px] shrink-0 items-center justify-center rounded-md bg-bg-brand-subtle text-text-brand">
@@ -266,14 +264,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                   <span className="min-w-0 space-y-xs">
                     <span className="flex flex-wrap items-center gap-xs">
                       <span className="text-label-lg text-text-primary">{result.titleFa}</span>
-                      <StatusBadge tone="neutral">{SEARCH_KIND_FA[result.kind]}</StatusBadge>
+                      <span className="hz-tag hz-tag--neutral">{SEARCH_KIND_FA[result.kind]}</span>
                       {result.promoted ? (
                         <span data-testid={'promoted-' + result.slug}>
                           <StatusBadge tone="info">{RANK_TIER_FA.PROMOTED}</StatusBadge>
                         </span>
                       ) : null}
-                      {result.trusted ? <StatusBadge tone="success">{RANK_TIER_FA.TRUSTED}</StatusBadge> : null}
-                      {result.verified ? <StatusBadge tone="info">{RANK_TIER_FA.VERIFIED}</StatusBadge> : null}
+                      {result.trusted ? <TrustedMark /> : null}
+                      {result.verified ? <StatusBadge status="VERIFIED" /> : null}
                     </span>
                     {result.subtitleFa ? <span className="block text-caption text-text-secondary">{result.subtitleFa}</span> : null}
                     {result.placeFa ? (
@@ -288,25 +286,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             ))}
           </ul>
 
-          {answer.totalPages > 1 ? (
-            <nav aria-label="صفحه‌بندی نتیجه‌ها" className="mt-lg flex items-center justify-between gap-md">
-              {answer.page > 1 ? (
-                <ButtonLink tone="secondary" href={hrefFor(answer.page - 1)}>
-                  صفحه قبل
-                </ButtonLink>
-              ) : (
-                <span />
-              )}
-              <span className="text-body-sm text-text-secondary">{'صفحه ' + fa(answer.page) + ' از ' + fa(answer.totalPages)}</span>
-              {answer.page < answer.totalPages ? (
-                <ButtonLink tone="secondary" href={hrefFor(answer.page + 1)}>
-                  صفحه بعد
-                </ButtonLink>
-              ) : (
-                <span />
-              )}
-            </nav>
-          ) : null}
+          <Pagination
+            page={answer.page}
+            pageSize={answer.pageSize}
+            total={answer.total}
+            totalPages={answer.totalPages}
+            hrefFor={hrefFor}
+            label="صفحه‌بندی نتیجه‌ها"
+          />
         </section>
       )}
     </div>

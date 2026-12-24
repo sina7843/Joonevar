@@ -165,7 +165,7 @@ try {
   const suiteFiles = process.argv.slice(2);
   const suite = spawn(
     process.execPath,
-    ['--test', '--test-concurrency=1', ...(suiteFiles.length > 0 ? suiteFiles : ['tests/browser/*.test.ts'])],
+    ['--import', './tests/browser/settle.ts', '--test', '--test-concurrency=1', ...(suiteFiles.length > 0 ? suiteFiles : ['tests/browser/*.test.ts'])],
     { cwd: root, env: { ...childEnv, BROWSER_TEST_URL: baseUrl }, stdio: 'inherit' },
   );
   exitCode = await new Promise((resolve) => suite.on('exit', (code) => resolve(code ?? 1)));

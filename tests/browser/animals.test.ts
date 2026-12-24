@@ -149,7 +149,7 @@ async function approvedOwner(): Promise<{ context: BrowserContext; page: Page; m
 
   const ops = await operatorPage();
   try {
-    await ops.page.goto(BASE_URL + '/assoc/kyc', { waitUntil: 'load' });
+    await ops.page.goto(BASE_URL + '/assoc/kyc?sort=newest', { waitUntil: 'load' });
     await ops.page.getByTestId('open-case').first().click();
     await ops.page.getByTestId('review-form').waitFor();
     await ops.page.getByTestId('decision-APPROVED').check();
@@ -168,14 +168,12 @@ async function registerAnimalThroughForm(
   input: { name: string; sex?: 'MALE' | 'FEMALE'; microchip?: string | null },
 ): Promise<string> {
   await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-  await page.getByTestId('start-animal-draft').click();
-  await page.waitForURL('**/animals/**/edit**');
-  const animalId = new URL(page.url()).pathname.split('/')[2]!;
-
   await page.getByTestId('animal-name').fill(input.name);
   // The breed picker is a search plus a list, not a native select.
   await page.getByTestId('animal-breed-list').locator('button').first().click();
   await page.getByTestId('step-1-continue').click();
+  await page.waitForURL('**/animals/**/edit**');
+  const animalId = new URL(page.url()).pathname.split('/')[2]!;
 
   await page.getByTestId('sex-' + (input.sex ?? 'MALE')).waitFor();
   await page.getByTestId('sex-' + (input.sex ?? 'MALE')).check();
@@ -200,7 +198,7 @@ async function registerAnimalThroughForm(
   await page.getByTestId('step-5-continue').click();
 
   await page.getByTestId('register-animal').waitFor();
-  await Promise.all([page.waitForURL('**/animals/**'), page.getByTestId('register-animal').click()]);
+  await Promise.all([page.waitForURL((url) => !url.pathname.endsWith('/edit')), page.getByTestId('register-animal').click()]);
   return animalId;
 }
 
@@ -220,7 +218,7 @@ test('an owner with approved KYC registers a G0 animal without membership or an 
 
     // Nothing about membership is required to get here.
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-    await expectText(page, 'برای ثبت حیوان، عضویت انجمن لازم نیست');
+    await page.getByTestId('step-1').waitFor();
     await page.screenshot({ path: path.join(SHOTS, 'animal-new-entry.png'), fullPage: true });
 
     const animalId = await registerAnimalThroughForm(page, { name: 'سگ نمونه', microchip: '985141000000001' });
@@ -234,7 +232,7 @@ test('an owner with approved KYC registers a G0 animal without membership or an 
     assert.match((await page.getByTestId('pet-id').textContent()) ?? '', /تا صدور برگه ثبتی/);
     // The declared chip number is recorded but explicitly not official yet.
     assert.ok(body.includes('میکروچیپ اعلامی'));
-    assert.ok(body.includes('تا اسکن و تأیید دامپزشک معتمد رسمی نیست'));
+    assert.match((await page.getByTestId('identity-provenance').textContent()) ?? '', /با تأیید دامپزشک معتمد رسمی می‌شود/);
     await page.screenshot({ path: path.join(SHOTS, 'animal-profile-g0.png'), fullPage: true });
 
     // Membership is still inactive, and it never came up.
@@ -258,7 +256,7 @@ test('an account without approved KYC is refused the registration route', async 
     await Promise.all([page.waitForURL('**/dashboard'), page.getByTestId('save-identity').click()]);
 
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-    assert.equal(await page.getByTestId('start-animal-draft').count(), 0);
+    assert.equal(await page.getByTestId('animal-wizard').count(), 0);
     await expectText(page, 'برای ثبت حیوان هم‌زیست، احراز هویت لازم است');
     await page.screenshot({ path: path.join(SHOTS, 'animal-new-locked.png'), fullPage: true });
   } finally {
@@ -278,19 +276,22 @@ test('G1+ computes the generation from resolved parents and never offers to set 
     await seedPedigreeCode(damId, code('DAM'), 0);
 
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-    await page.getByTestId('start-animal-draft').click();
-    await page.waitForURL('**/animals/**/edit**');
-    const childId = new URL(page.url()).pathname.split('/')[2]!;
-
     await page.getByTestId('animal-name').fill('فرزند نمونه');
     // The breed picker is a search plus a list, not a native select.
     await page.getByTestId('animal-breed-list').locator('button').first().click();
     await page.getByTestId('step-1-continue').click();
+    await page.waitForURL('**/animals/**/edit**');
+    const childId = new URL(page.url()).pathname.split('/')[2]!;
     await page.getByTestId('sex-MALE').waitFor();
     await page.getByTestId('sex-MALE').check();
     await page.getByTestId('animal-birth-date').fill('2023-04-04');
     await page.getByTestId('step-2-continue').click();
     await page.getByTestId('step-3-continue').waitFor();
+
+    // Coming back through the entry route opens the same draft where it was left.
+    await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
+    assert.equal(new URL(page.url()).pathname, '/animals/' + childId + '/edit');
+    await expectText(page, 'پیش‌نویس ثبت حیوان در مرحله ۳ ذخیره شده است.');
     await page.getByTestId('animal-color').fill('قهوه‌ای');
     await page.getByTestId('animal-markings').fill('بدون نشانه خاص');
     await page.getByTestId('step-3-continue').click();
@@ -317,7 +318,7 @@ test('G1+ computes the generation from resolved parents and never offers to set 
     await page.reload({ waitUntil: 'load' });
     assert.equal(await page.getByTestId('computed-generation').textContent(), 'G1');
 
-    await Promise.all([page.waitForURL('**/animals/**'), page.getByTestId('register-animal').click()]);
+    await Promise.all([page.waitForURL((url) => !url.pathname.endsWith('/edit')), page.getByTestId('register-animal').click()]);
     await page.goto(BASE_URL + '/animals/' + childId, { waitUntil: 'load' });
     assert.equal(await page.getByTestId('animal-generation').textContent(), 'G1');
     assert.equal(await page.getByTestId('animal-origin').textContent(), 'نسب ثبت‌شده در هم‌زیست');
@@ -338,14 +339,12 @@ test('a missing parent gives G0 with a CTA, and the return rematches the same an
     await seedPedigreeCode(sireId, code('P2'), 1);
 
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-    await page.getByTestId('start-animal-draft').click();
-    await page.waitForURL('**/animals/**/edit**');
-    const childId = new URL(page.url()).pathname.split('/')[2]!;
-
     await page.getByTestId('animal-name').fill('فرزند بی‌مادر');
     // The breed picker is a search plus a list, not a native select.
     await page.getByTestId('animal-breed-list').locator('button').first().click();
     await page.getByTestId('step-1-continue').click();
+    await page.waitForURL('**/animals/**/edit**');
+    const childId = new URL(page.url()).pathname.split('/')[2]!;
     await page.getByTestId('sex-MALE').waitFor();
     await page.getByTestId('sex-MALE').check();
     await page.getByTestId('animal-birth-date').fill('2023-08-08');
@@ -404,7 +403,7 @@ test('a missing parent gives G0 with a CTA, and the return rematches the same an
     await page.getByTestId('has-microchip-no').waitFor();
     await page.getByTestId('has-microchip-no').check();
     await page.getByTestId('step-5-continue').click();
-    await Promise.all([page.waitForURL('**/animals/**'), page.getByTestId('register-animal').click()]);
+    await Promise.all([page.waitForURL((url) => !url.pathname.endsWith('/edit')), page.getByTestId('register-animal').click()]);
     await seedPedigreeCode(parentDraftId, code('NOBODY'), 3);
 
     // Back on the child, the rematch updates the same record.
@@ -417,8 +416,7 @@ test('a missing parent gives G0 with a CTA, and the return rematches the same an
 
     // No duplicate child was created.
     await page.goto(BASE_URL + '/animals', { waitUntil: 'load' });
-    const names = await page.locator('body').innerText();
-    assert.equal(names.split('فرزند بی‌مادر').length - 1, 1);
+    assert.equal(await page.locator('.hz-animal__name', { hasText: 'فرزند بی‌مادر' }).count(), 1);
   } finally {
     await owner.context.close();
   }

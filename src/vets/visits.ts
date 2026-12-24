@@ -17,6 +17,9 @@ import { snapshotSetting } from '../settings/service.ts';
 import { assertEligible, vetEligibilityFor } from '../domain/eligibility/service.ts';
 import { conflict, forbidden, notFound, validation } from '../domain/errors.ts';
 import { newReferralCode } from '../domain/ids.ts';
+import { toLatinDigits } from '../domain/identity.ts';
+import { assertMicrochipNumber } from '../domain/microchip.ts';
+import { microchips } from '../db/schema/clinical.ts';
 import {
   checkInRejection,
   normalizeReferralCode,
@@ -295,6 +298,16 @@ export async function vetQueue(database: DbClient, actor: Actor): Promise<readon
   return decorate(database, rows);
 }
 
+/** How many open visits wait on this vet — the «صف من» tab badge (SHL-022). */
+export async function vetQueueCount(database: DbClient, actor: Actor): Promise<number> {
+  if (actor.context !== 'TRUSTED_VET') return 0;
+  const [row] = await database
+    .select({ total: sql<string>`count(*)` })
+    .from(vetVisitRequests)
+    .where(and(eq(vetVisitRequests.vetAccountId, actor.accountId), inArray(vetVisitRequests.status, ['ACTIVE', 'CHECKED_IN'])));
+  return Number(row?.total ?? 0);
+}
+
 /** Recently finished work, so the summary stays reachable after completion. */
 export async function vetCompleted(
   database: DbClient,
@@ -530,6 +543,44 @@ export async function checkIn(
   });
 
   return outcome ? { ok: true, request: outcome } : reject('CONSUMED');
+}
+
+// ── Chip read at the desk ─────────────────────────────────────────────────
+
+export type ChipLookup =
+  /** This vet already admitted the animal: the case is theirs, so it may be named. */
+  | { readonly kind: 'ADMITTED'; readonly requestId: string; readonly animalName: string | null; readonly petId: string | null; readonly serviceType: VisitRequestRecord['serviceType'] }
+  /** The owner booked this vet, but the referral code has not been presented yet. */
+  | { readonly kind: 'NEEDS_CODE' }
+  /** Not registered, or registered with no open visit here; the desk is not told which. */
+  | { readonly kind: 'NOT_FOUND' };
+
+/**
+ * «تراشه‌خوان» — K12 (KUSR-034). A chip read finds a visit among this vet's own
+ * open ones; it never admits. The referral code stays the owner's permission
+ * (§11.3), so an animal is named only after its code was accepted here, and any
+ * other number gets the one neutral answer.
+ */
+export async function chipLookup(database: DbClient, actor: Actor, rawNumber: string): Promise<ChipLookup> {
+  if (actor.context !== 'TRUSTED_VET') throw forbidden('خواندن تراشه در میز پذیرش فقط برای دامپزشک معتمد است.');
+  const number = assertMicrochipNumber(toLatinDigits(rawNumber));
+  const rows = await database
+    .select({ request: vetVisitRequests, name: animals.name, petId: animals.petId })
+    .from(microchips)
+    .innerJoin(animals, eq(animals.id, microchips.animalId))
+    .innerJoin(vetVisitRequests, eq(vetVisitRequests.animalId, animals.id))
+    .where(
+      and(
+        eq(microchips.number, number),
+        eq(vetVisitRequests.vetAccountId, actor.accountId),
+        inArray(vetVisitRequests.status, ['ACTIVE', 'CHECKED_IN']),
+      ),
+    );
+  const admitted = rows.find((row) => row.request.status === 'CHECKED_IN');
+  if (admitted) {
+    return { kind: 'ADMITTED', requestId: admitted.request.id, animalName: admitted.name, petId: admitted.petId, serviceType: admitted.request.serviceType };
+  }
+  return { kind: rows.length > 0 ? 'NEEDS_CODE' : 'NOT_FOUND' };
 }
 
 // ── In-place service correction ───────────────────────────────────────────

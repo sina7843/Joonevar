@@ -3,7 +3,6 @@ import { guardRoute } from '../../../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../../src/ui/shell.tsx';
 import { PageHeader } from '../../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../../src/ui/page-crumbs.tsx';
 import { Card } from '../../../../../src/ui/card.tsx';
 import { ButtonLink } from '../../../../../src/ui/button.tsx';
 import { WaitingState } from '../../../../../src/ui/states.tsx';
@@ -11,6 +10,7 @@ import { KeyValueList } from '../../../../../src/ui/key-value.tsx';
 import { db } from '../../../../../src/db/client.ts';
 import { claimableCentre, myCentreClaims } from '../../../../../src/centres/claims.ts';
 import { CentreClaimForm } from '../../../../../src/suggestions/forms.tsx';
+import { SectionHeader } from '../../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,8 +35,8 @@ export default async function ClaimCentrePage({ params }: { params: Promise<{ sl
       pathname="/account/centres"
       header={
         <div>
-          <PageCrumbs items={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/centres', name: 'مراکز من' }, { name: 'درخواست مدیریت مرکز' }]} />
           <PageHeader
+            crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/centres', name: 'مراکز من' }, { name: 'درخواست مدیریت مرکز' }]}
             title="درخواست مدیریت مرکز"
             back={{ href: '/account/centres' }}
             meta={[centre.displayNameFa, (centre.cityNameFa ? centre.cityNameFa + ' · ' : '') + 'مرکز بدون مالک']}
@@ -64,16 +64,11 @@ export default async function ClaimCentrePage({ params }: { params: Promise<{ sl
         </div>
         <aside aria-label="خلاصه درخواست" className="space-y-lg lg:col-span-5">
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>مرکز</span>
-              </h2>
-            </div>
+            <SectionHeader title="مرکز" size="sm" />
             <KeyValueList
               rows={[
                 { key: 'نام مرکز', value: centre.displayNameFa },
-                { key: 'شهر', value: centre.cityNameFa, empty: 'تعیین‌نشده' },
+                { key: 'شهر', value: centre.cityNameFa },
                 { key: 'وضعیت مدیریت', value: 'بدون مالک' },
               ]}
             />

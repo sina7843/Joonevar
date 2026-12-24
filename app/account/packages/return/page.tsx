@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
@@ -37,9 +38,9 @@ export default async function PackageReturnPage({
   );
 
   return (
-    <PublicShell actor={guard.actor} title="نتیجه پرداخت بسته" pathname="/account/packages">
+    <PublicShell actor={guard.actor} title="نتیجه پرداخت بسته" pathname="/account/packages" header={<PageHeader level="p" size="h3" title="نتیجه پرداخت بسته" back={{ href: '/account/packages' }} />}>
       {outcome.state === 'PAID' ? (
-        <PaymentResult
+        <PaymentResult paymentId={reference ?? null}
           state="PAID"
           testId="package-paid"
           title="پرداخت تأیید شد و بسته فعال است"
@@ -50,15 +51,15 @@ export default async function PackageReturnPage({
           تأیید روی سرور انجام شد.
         </PaymentResult>
       ) : outcome.state === 'CANCELLED' ? (
-        <PaymentResult state="CANCELLED" testId="package-cancelled" title="پرداخت لغو شد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="CANCELLED" retryHref="/account/packages" testId="package-cancelled" title="پرداخت لغو شد" facts={facts} actions={back}>
           مبلغ این خرید ثابت مانده است و می‌توانید همان خرید را دوباره ادامه دهید.
         </PaymentResult>
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult state="FAILED" testId="package-failed" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref="/account/packages" testId="package-failed" title="پرداخت انجام نشد" facts={facts} actions={back}>
           {outcome.reasonFa}
         </PaymentResult>
       ) : (
-        <PaymentResult state="UNKNOWN" testId="package-unknown" title="این نشانی بازگشت شناخته نشد" actions={back}>
+        <PaymentResult paymentId={reference ?? null} state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} testId="package-unknown" title="این نشانی بازگشت شناخته نشد" actions={back}>
           اگر پرداختی انجام داده‌اید، از صفحه بسته‌ها وضعیت آن را ببینید.
         </PaymentResult>
       )}

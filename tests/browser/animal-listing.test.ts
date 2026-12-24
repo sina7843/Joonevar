@@ -77,7 +77,8 @@ async function setMarketSetting(key: string, value: string): Promise<void> {
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/market/settings', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?q=' + encodeURIComponent(key), { waitUntil: 'load' });
+    await page.getByTestId('market-setting-edit-' + key).click();
     await page.getByTestId('market-setting-value-' + key).fill(value);
     await page.getByTestId('market-setting-reason-' + key).fill(REASON);
     await page.getByTestId('market-setting-save-' + key).click();
@@ -91,7 +92,7 @@ async function openFlag(key: string): Promise<void> {
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?group=MARKETPLACE_OPERATIONS', { waitUntil: 'load' });
     const button = page.getByTestId('flag-toggle-' + key);
     if ((await button.innerText()).includes('بستن')) return;
     await page.getByTestId('flag-reason-' + key).fill(REASON);
@@ -118,7 +119,7 @@ async function approveTopKyc(): Promise<void> {
   const context = await contextFor(operatorState);
   try {
     const page = await context.newPage();
-    await page.goto(BASE_URL + '/assoc/kyc', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/assoc/kyc?sort=newest', { waitUntil: 'load' });
     await page.getByTestId('open-case').first().click();
     await page.getByTestId('review-form').waitFor();
     await page.getByTestId('decision-APPROVED').check();
@@ -153,13 +154,11 @@ async function payMembership(page: Page): Promise<void> {
 
 async function registerAnimal(page: Page, name: string): Promise<string> {
   await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-  await page.getByTestId('start-animal-draft').click();
-  await page.waitForURL('**/animals/**/edit**');
-  const animalId = new URL(page.url()).pathname.split('/')[2]!;
-
   await page.getByTestId('animal-name').fill(name);
   await page.getByTestId('animal-breed-list').locator('button').first().click();
   await page.getByTestId('step-1-continue').click();
+  await page.waitForURL('**/animals/**/edit**');
+  const animalId = new URL(page.url()).pathname.split('/')[2]!;
   await page.getByTestId('sex-MALE').waitFor();
   await page.getByTestId('sex-MALE').check();
   await page.getByTestId('animal-birth-date').fill('2022-05-05');
@@ -356,10 +355,9 @@ test('the advert is built, refuses to publish until it is complete, and then goe
 
     // Everything is still missing, and it is all said at once.
     const blockers = await page.getByTestId('publication-blockers').innerText();
-    assert.match(blockers, /نوع قیمت/);
+    assert.match(blockers, /مبلغ آگهی/); // Decision 7g: an amount, always negotiable
     assert.match(blockers, /تصویر/);
 
-    await page.getByTestId('listing-price-mode').selectOption('EXACT');
     await page.getByTestId('listing-price').fill('18000000');
     await page
       .getByTestId('listing-description')
@@ -387,8 +385,16 @@ test('the advert is built, refuses to publish until it is complete, and then goe
       await expectText(page, 'تصویر افزوده شد.');
     };
 
-    await addPhoto(0);
-    await addPhoto(1);
+    // Two pictures chosen together: a row and a description each, one press.
+    await page.goto(listingUrl, { waitUntil: 'load' });
+    await page
+      .getByTestId('media-file-IMAGE')
+      .setInputFiles([0, 1].map((index) => ({ name: 'photo' + index + '.png', mimeType: 'image/png', buffer: PNG })));
+    await page.getByTestId('media-alt-IMAGE').fill('SYNTHETIC تصویر 1');
+    assert.equal(await page.getByTestId('upload-media-IMAGE').isDisabled(), true, 'every picture needs its description');
+    await page.getByTestId('media-alt-IMAGE-2').fill('SYNTHETIC تصویر 2');
+    await page.getByTestId('upload-media-IMAGE').click();
+    await expectText(page, '۲ تصویر افزوده شد.');
 
     // Two photos is below the managed minimum of three. The refusal appears on
     // the publish form itself, and the advert stays a draft.
@@ -429,9 +435,9 @@ test('the advert is built, refuses to publish until it is complete, and then goe
 
     await page.getByTestId('move-reason-PAUSED').fill(REASON);
     await page.getByTestId('move-PAUSED').click();
-    await page.getByTestId('listing-status').filter({ hasText: 'متوقف‌شده توسط فروشنده' }).waitFor();
+    await page.getByTestId('listing-status').filter({ hasText: 'موقتاً متوقف' }).waitFor();
     await page.goto(listingUrl, { waitUntil: 'load' });
-    assert.equal(await page.getByTestId('listing-status').innerText(), 'متوقف‌شده توسط فروشنده');
+    assert.equal(await page.getByTestId('listing-status').innerText(), 'موقتاً متوقف');
     assert.equal(await page.getByTestId('listing-status-reason').innerText(), REASON);
 
     // Back to published, so the later tests see a live advert.
@@ -447,7 +453,7 @@ test('an advert may be published before the minimum handover age, and the page s
   try {
     const page = await context.newPage();
     await page.goto(BASE_URL + '/account/listings', { waitUntil: 'load' });
-    await page.getByTestId('listing-row-' + (await firstListingId(page))).click();
+    await page.getByTestId('listing-row-' + (await firstListingId(page))).locator('a').first().click();
     await page.waitForURL('**/account/listings/**');
     const note = await page.getByTestId('handover-note').innerText();
     // The fixture animal was born in 2022, so it is past the age; what matters
@@ -487,7 +493,7 @@ test('another account cannot open the advert, and the market banner is honest wh
     await page.goto(BASE_URL + '/account/listings/' + listingId, { waitUntil: 'load' });
     const body = await page.locator('body').innerText();
     assert.ok(
-      body.includes('پیدا نشد') || body.includes('دسترسی مجاز نیست'),
+      body.includes('پیدا نشد') || body.includes('این بخش با نقش فعلی شما باز نیست'),
       'another account must not read the advert: ' + body.slice(0, 300),
     );
   } finally {
@@ -498,7 +504,7 @@ test('another account cannot open the advert, and the market banner is honest wh
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?group=MARKETPLACE_OPERATIONS', { waitUntil: 'load' });
     await page.getByTestId('flag-reason-market.flag.animal_market_enabled').fill(REASON + ' — بستن');
     await page.getByTestId('flag-toggle-market.flag.animal_market_enabled').click();
     await expectText(page, 'مقدار ذخیره شد.');

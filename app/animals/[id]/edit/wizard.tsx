@@ -3,14 +3,18 @@
 import { useActionState, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { ActionRow, Button, ButtonLink } from '../../../../src/ui/button.tsx';
-import { Card } from '../../../../src/ui/card.tsx';
-import { Field, FileField, SelectField, TextField } from '../../../../src/ui/field.tsx';
+import { Button, ButtonLink, StickyActionBar } from '../../../../src/ui/button.tsx';
+import { Card, CardFooter } from '../../../../src/ui/card.tsx';
+import { Field, ImageField, SelectField, TextField } from '../../../../src/ui/field.tsx';
 import { Stepper } from '../../../../src/ui/stepper.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
+import type { ImageFocus } from '../../../../src/media/focus.ts';
+import { Icon } from '../../../../src/ui/icon.tsx';
+import { RecordImageFrame } from '../../../../src/ui/record-image-frame.tsx';
+import { UnsetValue } from '../../../../src/ui/unset.tsx';
 import { BreedPicker } from '../../../../src/ui/breed-picker.tsx';
-import { StatusBadge } from '../../../../src/ui/status.tsx';
+import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import {
   registerAnimalAction,
   registerMissingParentAction,
@@ -34,7 +38,8 @@ export interface WizardAnimal {
   readonly birthDateApproximate: boolean;
   readonly color: string | null;
   readonly markings: string | null;
-  readonly hasPhoto: boolean;
+  readonly photoFileId: string | null;
+  readonly photoFocus: ImageFocus | null;
   readonly declaredMicrochipNumber: string | null;
   readonly origin: 'G0' | 'INTERNAL_G1PLUS' | 'FOREIGN_PEDIGREE';
   readonly generation: number;
@@ -44,6 +49,28 @@ export interface WizardAnimal {
   readonly damPedigreeCode: string | null;
   readonly lastLineageState: string | null;
 }
+
+/** What `/animals/new` shows before the first save creates the draft row. */
+const NEW_ANIMAL: WizardAnimal = {
+  id: '',
+  name: null,
+  breedId: null,
+  sex: null,
+  birthDate: null,
+  birthDateApproximate: false,
+  color: null,
+  markings: null,
+  photoFileId: null,
+  photoFocus: null,
+  declaredMicrochipNumber: null,
+  origin: 'G0',
+  generation: 0,
+  draftStep: 1,
+  ownPedigreeCode: null,
+  sirePedigreeCode: null,
+  damPedigreeCode: null,
+  lastLineageState: null,
+};
 
 function Result({ state }: { state: FormState }) {
   if (!state.message) return null;
@@ -56,30 +83,44 @@ function Result({ state }: { state: FormState }) {
 }
 
 /** P07: the step heading inside the step card (the eye goes here, not to the Stepper). */
+const stepContext = (step: number): string => 'مرحله ' + step.toLocaleString('fa-IR') + ' از ۶، ' + STEPS[step - 1];
+
 function StepHead({ step }: { step: number }) {
   return (
     <div className="mb-lg">
       <p className="text-caption text-text-secondary">مرحله {step.toLocaleString('fa-IR')} از ۶</p>
-      <h2 className="text-h3">{STEPS[step - 1]}</h2>
+      <h2 className="hz-h3">{STEPS[step - 1]}</h2>
     </div>
   );
 }
 
 export function AnimalWizard({
-  animal,
+  animal = NEW_ANIMAL,
   breeds,
   parentOf,
+  sheetFeeFa,
+  resumed = false,
 }: {
-  animal: WizardAnimal;
+  animal?: WizardAnimal;
   breeds: ReadonlyArray<{ id: string; nameFa: string; nameEn: string }>;
   parentOf: string | null;
+  /** «۲۵۰٬۰۰۰ تومان» from the settings; null while the fee is not set (KUSR-024). */
+  sheetFeeFa: string | null;
+  /** The owner came back to an open draft: say once where it was left (P07). */
+  resumed?: boolean;
 }) {
   const [step, setStep] = useState(Math.min(Math.max(animal.draftStep, 1), 6));
+  const [firstStep] = useState(step);
   const originForm = useRef<HTMLFormElement>(null);
   const [saveState, save, savePending] = useActionState(saveAnimalStepAction, EMPTY);
   const [photoState, uploadPhoto, photoPending] = useActionState(uploadAnimalPhotoAction, EMPTY);
   const [lineageState, resolveLineage, lineagePending] = useActionState(resolveLineageAction, EMPTY);
   const [registerState, register, registerPending] = useActionState(registerAnimalAction, EMPTY);
+  // K10 hard state «خطای اعتبارسنجی نام»: an error summary that takes focus, the
+  // error under the field, and a link from the summary back to it (KUSR-022).
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [breedError, setBreedError] = useState<string | null>(null);
+  const summary = useRef<HTMLDivElement>(null);
   // A genuinely missing parent stores G0, but the owner still chose the
   // internal-lineage route: the panel, the codes and the CTA must survive a
   // reload, otherwise the way back to the missing parent disappears.
@@ -106,6 +147,23 @@ export function AnimalWizard({
     setStep(Math.min(Math.max(animal.draftStep, 1), 6));
   }
   const next = () => setStep((value) => Math.min(value + 1, 6));
+  // A saved value of a step already passed, with a way back to that step; nothing for a step not reached yet.
+  const withEdit = (target: number, value: React.ReactNode) =>
+    value === null || value === undefined || value === '' ? (
+      target === step ? <span className="hz-kv__value--empty">در همین مرحله</span> : null
+    ) : target < step ? (
+      <span className="inline-flex flex-wrap items-center gap-sm">
+        {value}
+        <button type="button" className="hz-btn hz-btn--ghost hz-btn--sm" onClick={() => setStep(target)} data-testid={'summary-edit-' + target}>
+          ویرایش
+        </button>
+      </span>
+    ) : (
+      value
+    );
+
+  const breedFa = breeds.find((breed) => breed.id === animal.breedId)?.nameFa;
+  const photo = { isPrivate: true, fileId: animal.photoFileId, focus: animal.photoFocus, altFa: 'سگ ' + (animal.name ?? 'بدون نام') };
 
   return (
     <div className="space-y-lg" data-testid="animal-wizard">
@@ -116,6 +174,12 @@ export function AnimalWizard({
           <Link href={'/animals/' + parentOf + '/edit?step=6'} className="hz-link">
             بازگشت به پرونده قبلی
           </Link>
+        </Alert>
+      ) : null}
+
+      {resumed && firstStep > 1 && step === firstStep ? (
+        <Alert tone="neutral" title={'پیش‌نویس ثبت حیوان در مرحله ' + firstStep.toLocaleString('fa-IR') + ' ذخیره شده است.'}>
+          <span data-testid="open-draft-notice">از همین‌جا ادامه دهید.</span>
         </Alert>
       ) : null}
 
@@ -132,17 +196,76 @@ export function AnimalWizard({
         <div className="min-w-0 space-y-lg lg:col-span-7">
           <Result state={saveState} />
 
+          {/* K10-M: below 1024 what is already saved stays in one line above the form (KUSR-024). */}
+          {step > 1 && step < 6 && breedFa ? (
+            <Card variant="compact" className="hz-hide-lg">
+              <div className="hz-entity items-center" data-testid="summary-compact">
+                <RecordImageFrame {...photo} variant="thumb" />
+                <div className="hz-entity__body">
+                  <span className="hz-entity__meta">گونه و نژاد</span>
+                  <span className="hz-entity__name">{'سگ، ' + breedFa}</span>
+                </div>
+                <Button tone="ghost" type="button" onClick={() => setStep(1)}>
+                  تغییر
+                </Button>
+              </div>
+            </Card>
+          ) : null}
+
           {step === 1 ? (
             <Card>
               <StepHead step={1} />
-              <form action={save} className="space-y-lg" data-testid="step-1">
+              <form
+                action={save}
+                className="space-y-lg"
+                data-testid="step-1"
+                noValidate
+                onSubmit={(event) => {
+                  const data = new FormData(event.currentTarget);
+                  const name = String(data.get('name') ?? '').trim();
+                  const problem = name === '' ? 'نام حیوان را بنویسید.' : name.length > 40 ? 'نام حیوان حداکثر ۴۰ نویسه است.' : null;
+                  const breed = String(data.get('breedId') ?? '') === '' ? 'نژاد را از فهرست انتخاب کنید.' : null;
+                  setNameError(problem);
+                  setBreedError(breed);
+                  if (problem || breed) {
+                    event.preventDefault();
+                    requestAnimationFrame(() => summary.current?.focus());
+                  }
+                }}
+              >
                 <input type="hidden" name="animalId" value={animal.id} />
                 <input type="hidden" name="step" value="2" />
+                {nameError || breedError ? (
+                  <div ref={summary} tabIndex={-1} className="hz-alert hz-alert--error" role="alert" data-testid="step-1-errors">
+                    <div className="hz-alert__body">
+                      <span className="hz-alert__title">{((nameError ? 1 : 0) + (breedError ? 1 : 0)).toLocaleString('fa-IR') + ' مورد را اصلاح کنید'}</span>
+                      <ul className="m-0 list-none p-0">
+                        {breedError ? <li>{'نژاد: ' + breedError}</li> : null}
+                        {nameError ? <li>
+                          <a
+                            className="hz-link"
+                            href="#step-1-name"
+                            onClick={(event) => {
+                              event.preventDefault();
+                              (event.currentTarget.closest('form')?.elements.namedItem('name') as HTMLInputElement | null)?.focus();
+                            }}
+                          >
+                            {'نام حیوان: ' + nameError}
+                          </a>
+                        </li> : null}
+                      </ul>
+                    </div>
+                  </div>
+                ) : null}
                 <TextField
                   label="نام حیوان"
+                  hint="همان نامی که در برگه ثبتی چاپ می‌شود."
                   name="name"
                   required
+                  maxLength={60}
                   defaultValue={animal.name ?? ''}
+                  error={nameError ?? undefined}
+                  onChange={() => (nameError ? setNameError(null) : undefined)}
                   data-testid="animal-name"
                 />
                 <Field label="گونه" required hint="در حال حاضر فقط ثبت سگ پشتیبانی می‌شود.">
@@ -158,9 +281,11 @@ export function AnimalWizard({
                   )}
                 </Field>
                 <BreedPicker breeds={breeds} defaultValue={animal.breedId} required testId="animal-breed" />
-                <Button type="submit" block disabled={savePending} data-testid="step-1-continue">
-                  ادامه
-                </Button>
+                <StickyActionBar label="کنش‌های مرحله" context={stepContext(1)}>
+                  <Button size="lg" type="submit" disabled={savePending} data-testid="step-1-continue">
+                    ادامه
+                  </Button>
+                </StickyActionBar>
               </form>
             </Card>
           ) : null}
@@ -171,7 +296,7 @@ export function AnimalWizard({
               <form action={save} className="space-y-lg" data-testid="step-2">
                 <input type="hidden" name="animalId" value={animal.id} />
                 <input type="hidden" name="step" value="3" />
-                <fieldset className="hz-fieldset">
+                <fieldset className="hz-fieldset" aria-describedby="animal-sex-hint">
                   <legend className="hz-field__label">
                     جنسیت
                     <span className="hz-field__req" aria-hidden="true">
@@ -199,6 +324,9 @@ export function AnimalWizard({
                       </label>
                     ))}
                   </div>
+                  <div className="hz-field__hint" id="animal-sex-hint">
+                    جنس در برگه ثبتی چاپ می‌شود.
+                  </div>
                 </fieldset>
                 <TextField
                   label="تاریخ تولد"
@@ -220,18 +348,14 @@ export function AnimalWizard({
                     <span className="hz-check__label">تاریخ تولد تقریبی است</span>
                   </span>
                 </label>
-                <ActionRow
-                  primary={
-                    <Button type="submit" disabled={savePending} data-testid="step-2-continue">
-                      ادامه
-                    </Button>
-                  }
-                  secondary={
-                    <Button tone="secondary" type="button" onClick={back}>
-                      مرحله قبل
-                    </Button>
-                  }
-                />
+                <StickyActionBar label="کنش‌های مرحله" context={stepContext(2)}>
+                  <Button size="lg" type="submit" disabled={savePending} data-testid="step-2-continue">
+                    ادامه
+                  </Button>
+                  <Button size="lg" tone="secondary" type="button" onClick={back}>
+                    مرحله قبل
+                  </Button>
+                </StickyActionBar>
               </form>
             </Card>
           ) : null}
@@ -254,18 +378,14 @@ export function AnimalWizard({
                   رنگ و نشانه‌های ظاهری اینجا اختیاری است و اظهار شما ثبت می‌شود. در مراجعه، دامپزشک معتمد همین‌ها را با
                   دیدن حیوان تکمیل یا اصلاح می‌کند و از آن پس رسمی و غیرقابل‌تغییر می‌شوند.
                 </Alert>
-                <ActionRow
-                  primary={
-                    <Button type="submit" disabled={savePending} data-testid="step-3-continue">
-                      ادامه
-                    </Button>
-                  }
-                  secondary={
-                    <Button tone="secondary" type="button" onClick={back}>
-                      مرحله قبل
-                    </Button>
-                  }
-                />
+                <StickyActionBar label="کنش‌های مرحله" context={stepContext(3)}>
+                  <Button size="lg" type="submit" disabled={savePending} data-testid="step-3-continue">
+                    ادامه
+                  </Button>
+                  <Button size="lg" tone="secondary" type="button" onClick={back}>
+                    مرحله قبل
+                  </Button>
+                </StickyActionBar>
               </form>
             </Card>
           ) : null}
@@ -276,32 +396,29 @@ export function AnimalWizard({
               <Result state={photoState} />
               <form action={uploadPhoto} className="space-y-lg" data-testid="step-4">
                 <input type="hidden" name="animalId" value={animal.id} />
-                <FileField
+                <ImageField
                   label="تصویر حیوان"
                   name="photo"
                   accept="image/jpeg,image/png"
                   maxBytes={5 * 1024 * 1024}
                   hint="JPG یا PNG تا ۵ مگابایت. این تصویر خصوصی است."
+                  shape="square"
                   testId="animal-photo"
                 />
-                {animal.hasPhoto ? <StatusBadge tone="success">تصویر ذخیره شده است</StatusBadge> : null}
-                <Button tone="secondary" type="submit" block disabled={photoPending} data-testid="upload-photo">
-                  {photoPending ? 'در حال بارگذاری…' : 'بارگذاری تصویر'}
+                {animal.photoFileId ? <span className="hz-tag hz-tag--neutral">تصویر ذخیره شده است</span> : null}
+                <Button tone="secondary" type="submit" block disabled={photoPending} data-testid="upload-photo" loading={photoPending} loadingLabel="در حال بارگذاری…">
+                  بارگذاری تصویر
                 </Button>
               </form>
               <div className="mt-lg">
-                <ActionRow
-                  primary={
-                    <Button type="button" onClick={next} data-testid="step-4-continue">
-                      ادامه
-                    </Button>
-                  }
-                  secondary={
-                    <Button tone="secondary" type="button" onClick={back}>
-                      مرحله قبل
-                    </Button>
-                  }
-                />
+                <StickyActionBar label="کنش‌های مرحله" context={stepContext(4)}>
+                  <Button size="lg" type="button" onClick={next} data-testid="step-4-continue">
+                    ادامه
+                  </Button>
+                  <Button size="lg" tone="secondary" type="button" onClick={back}>
+                    مرحله قبل
+                  </Button>
+                </StickyActionBar>
               </div>
             </Card>
           ) : null}
@@ -350,18 +467,14 @@ export function AnimalWizard({
                 <Alert tone="warning" title="این شماره هنوز رسمی نیست">
                   شماره میکروچیپ فقط پس از اسکن و تأیید دامپزشک معتمد رسمی می‌شود.
                 </Alert>
-                <ActionRow
-                  primary={
-                    <Button type="submit" disabled={savePending} data-testid="step-5-continue">
-                      ادامه
-                    </Button>
-                  }
-                  secondary={
-                    <Button tone="secondary" type="button" onClick={back}>
-                      مرحله قبل
-                    </Button>
-                  }
-                />
+                <StickyActionBar label="کنش‌های مرحله" context={stepContext(5)}>
+                  <Button size="lg" type="submit" disabled={savePending} data-testid="step-5-continue">
+                    ادامه
+                  </Button>
+                  <Button size="lg" tone="secondary" type="button" onClick={back}>
+                    مرحله قبل
+                  </Button>
+                </StickyActionBar>
               </form>
             </Card>
           ) : null}
@@ -477,8 +590,10 @@ export function AnimalWizard({
                       block
                       disabled={lineagePending}
                       data-testid="resolve-lineage"
+                      loading={lineagePending}
+                      loadingLabel="در حال بررسی…"
                     >
-                      {lineagePending ? 'در حال بررسی…' : 'بررسی نسب'}
+                      بررسی نسب
                     </Button>
                   </form>
 
@@ -522,49 +637,48 @@ export function AnimalWizard({
                 <Result state={registerState} />
                 <form action={register} className="mt-lg">
                   <input type="hidden" name="animalId" value={animal.id} />
-                  <Button type="submit" block disabled={registerPending} data-testid="register-animal">
-                    {registerPending ? 'در حال ثبت…' : 'ثبت حیوان هم‌زیست'}
-                  </Button>
+                  <StickyActionBar label="کنش‌های مرحله" context={stepContext(6)}>
+                    <Button size="lg" type="submit" disabled={registerPending} aria-busy={registerPending || undefined} data-testid="register-animal" loading={registerPending} loadingLabel="در حال ثبت…">
+                      ثبت حیوان هم‌زیست
+                    </Button>
+                    <Button size="lg" tone="secondary" type="button" onClick={back}>
+                      مرحله قبل
+                    </Button>
+                  </StickyActionBar>
                 </form>
-                <div className="mt-md">
-                  <Button tone="secondary" type="button" block onClick={back}>
-                    مرحله قبل
-                  </Button>
-                </div>
               </Card>
             </div>
           ) : null}
         </div>
 
         <aside className="min-w-0 space-y-xl lg:col-span-5" aria-label="خلاصه پیش‌نویس">
-          <Card>
+          {/* The last step is the review, so the full summary is there on a phone too. */}
+          <Card className={step === 6 ? '' : 'hz-show-lg'}>
             <SectionHeader size="sm" title="خلاصه پیش‌نویس" />
+            {animal.photoFileId ? <RecordImageFrame {...photo} className="mt-md" /> : null}
             <div className="mt-md">
+              {/* The summary is the review: a done step's row offers «ویرایش», which opens that step (KUSR-028); later steps never do. */}
               <KeyValueList
                 rows={[
                   { key: 'گونه', value: 'سگ' },
                   {
                     key: 'نژاد',
-                    value: breeds.find((breed) => breed.id === animal.breedId)?.nameFa,
+                    value: withEdit(1, breedFa),
                   },
-                  { key: 'نام', value: animal.name },
+                  { key: 'نام', value: withEdit(1, animal.name) },
                   {
                     key: 'جنس',
-                    value: animal.sex === 'MALE' ? 'نر' : animal.sex === 'FEMALE' ? 'ماده' : null,
+                    value: withEdit(2, animal.sex === 'MALE' ? 'نر' : animal.sex === 'FEMALE' ? 'ماده' : null),
                   },
                   {
                     key: 'تاریخ تولد',
-                    value: animal.birthDate ? (
-                      <bdi dir="ltr">{animal.birthDate + (animal.birthDateApproximate ? ' ~' : '')}</bdi>
-                    ) : null,
+                    value: withEdit(2, animal.birthDate ? formatCivilDateFa(animal.birthDate) + (animal.birthDateApproximate ? ' (تقریبی)' : '') : null),
                   },
-                  { key: 'رنگ', value: animal.color },
-                  { key: 'تصویر', value: animal.hasPhoto ? 'ذخیره شده' : null },
+                  { key: 'رنگ', value: withEdit(3, animal.color) },
+                  { key: 'تصویر', value: withEdit(4, animal.photoFileId ? 'ذخیره شده' : null) },
                   {
                     key: 'میکروچیپ اعلامی',
-                    value: animal.declaredMicrochipNumber ? (
-                      <bdi dir="ltr">{animal.declaredMicrochipNumber}</bdi>
-                    ) : null,
+                    value: withEdit(5, animal.declaredMicrochipNumber ? <bdi dir="ltr">{animal.declaredMicrochipNumber}</bdi> : null),
                   },
                 ]}
               />
@@ -575,15 +689,19 @@ export function AnimalWizard({
           </Card>
           <Card>
             <SectionHeader size="sm" title="پس از ثبت" />
-            <ol className="mt-md list-decimal space-y-sm ps-xl text-body-sm text-text-secondary">
+            <ol className="mt-md list-[persian] space-y-sm ps-xl text-body-sm text-text-secondary">
               <li>حیوان را برای کاشت یا تأیید میکروچیپ و نمونه‌گیری نزد دامپزشک معتمد ببرید.</li>
               <li>پس از تأیید دامپزشک، مشخصات رسمی ثبت می‌شود و برگه ثبتی قابل درخواست است.</li>
+              <li data-testid="after-sheet-fee">
+                هزینه صدور برگه ثبتی: {sheetFeeFa ? <b className="text-text-primary">{sheetFeeFa}</b> : <UnsetValue />}
+              </li>
             </ol>
-            <div className="hz-card__footer">
-              <Link href="/vets" className="hz-link hz-link--standalone">
+            <CardFooter>
+              <Link href="/veterinarians" className="hz-link hz-link--standalone">
                 فهرست دامپزشکان معتمد
+                <Icon name="arrowRight" size="xs" mirror />
               </Link>
-            </div>
+            </CardFooter>
           </Card>
         </aside>
       </div>

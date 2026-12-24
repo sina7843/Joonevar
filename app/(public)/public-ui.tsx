@@ -49,6 +49,51 @@ export function FilterSelect({
   );
 }
 
+/**
+ * One group of filter checkboxes (`fieldset.hz-filter-group`, P02): each value
+ * with how many results it would leave. Checked values are always listed, even
+ * at zero, so a filter can be taken off where it was put on.
+ */
+export function FilterChecks({
+  name,
+  legend,
+  values,
+  options,
+  form,
+  testId,
+}: {
+  name: string;
+  legend: string;
+  values: readonly string[];
+  options: ReadonlyArray<{ value: string; label: string; count: number }>;
+  form?: string;
+  /** Each box gets `testId-value`. */
+  testId?: string;
+}) {
+  if (options.length === 0) return null;
+  return (
+    <fieldset className="hz-filter-group">
+      <legend className="hz-filter-group__title">{legend}</legend>
+      <div className="max-h-[264px] overflow-y-auto">
+        {options.map((option) => (
+          <label key={option.value} className="hz-check">
+            <input
+              type="checkbox"
+              name={name}
+              value={option.value}
+              form={form}
+              defaultChecked={values.includes(option.value)}
+              data-testid={testId ? testId + '-' + option.value : undefined}
+            />
+            <span className="hz-check__text">{option.label}</span>
+            <span className="hz-chip__count">{option.count.toLocaleString('fa-IR')}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 /** One filter text/number input with its label. */
 export function FilterInput({
   name,
@@ -88,67 +133,6 @@ export function FilterInput({
   );
 }
 
-/**
- * The P02 filter column: a white card «فیلترها» at the start from 1024px, above
- * the results below it. It is a `<details>` that starts open, so on a phone the
- * visitor can fold it away; every control stays reachable without script.
- */
-export function FilterPanel({
-  children,
-  clearHref,
-  active,
-  footer,
-  clearTestId,
-}: {
-  children: ReactNode;
-  clearHref: string;
-  active: boolean;
-  footer?: ReactNode;
-  /** A clear link that tests address: always rendered. */
-  clearTestId?: string;
-}) {
-  return (
-    <details open className="hz-card group lg:sticky lg:top-[calc(var(--header-site)+24px)]">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-sm">
-        <span className="hz-section-header__title text-h4">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          فیلترها
-        </span>
-        <Icon name="caretDown" size="sm" className="transition-transform group-open:rotate-180" />
-      </summary>
-      <div className="mt-md flex flex-col gap-md">{children}</div>
-      <div className="mt-lg flex flex-wrap items-center justify-between gap-sm border-t border-border-subtle pt-md">
-        {footer}
-        {active || clearTestId ? (
-          <Link className="hz-link hz-body-sm" href={clearHref} data-testid={clearTestId}>
-            پاک کردن همه
-          </Link>
-        ) : (
-          <span className="hz-caption">فیلتری فعال نیست</span>
-        )}
-      </div>
-    </details>
-  );
-}
+export { FilterPanel } from './filter-panel.tsx';
 
-/** P01 row 10 — the CtaBand: «ثبت حیوان» (primary, start), «استعلام اصالت سند» (secondary). */
-export function CtaBand({ id = 'cta-title' }: { id?: string }) {
-  return (
-    <section className="hz-cta" aria-labelledby={id}>
-      <div className="hz-cta__text">
-        <h2 className="hz-cta__title" id={id}>
-          هویت حیوانت را ثبت کن
-        </h2>
-        <p className="hz-cta__body">ثبت در شش مرحله؛ هر مرحله ذخیره می‌شود و بعداً ادامه می‌دهید.</p>
-      </div>
-      <div className="hz-cta__actions">
-        <ButtonLink href="/animals/new" size="lg" iconStart="plus">
-          ثبت حیوان
-        </ButtonLink>
-        <ButtonLink tone="secondary" size="lg" href="/verify" iconStart="shieldCheck">
-          استعلام اصالت سند
-        </ButtonLink>
-      </div>
-    </section>
-  );
-}
+export { CtaBand } from '../../src/ui/cta-band.tsx';

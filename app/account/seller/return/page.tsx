@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { currentPaymentGateway } from '../../../../src/adapters/current.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
@@ -43,9 +44,9 @@ export default async function SellerPlanReturnPage({
   );
 
   return (
-    <PublicShell actor={guard.actor} title="نتیجه پرداخت پلن فروشندگی" pathname="/account/seller">
+    <PublicShell actor={guard.actor} title="نتیجه پرداخت پلن فروشندگی" pathname="/account/seller" header={<PageHeader level="p" size="h3" title="نتیجه پرداخت پلن فروشندگی" back={{ href: '/account/seller' }} />}>
       {outcome.state === 'PAID' ? (
-        <PaymentResult
+        <PaymentResult paymentId={reference ?? null}
           state="PAID"
           testId="plan-payment-result"
           title="پرداخت تأیید شد و دوره پلن آغاز شد"
@@ -54,15 +55,15 @@ export default async function SellerPlanReturnPage({
           actions={back}
         />
       ) : outcome.state === 'FAILED' ? (
-        <PaymentResult state="FAILED" testId="plan-payment-result" title="پرداخت تأیید نشد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="FAILED" retryHref="/account/seller" testId="plan-payment-result" title="پرداخت انجام نشد" facts={facts} actions={back}>
           {outcome.reasonFa} پرونده فروشگاه و مبلغ منجمدشده حفظ شده است و می‌توانید دوباره تلاش کنید.
         </PaymentResult>
       ) : outcome.state === 'CANCELLED' ? (
-        <PaymentResult state="CANCELLED" testId="plan-payment-result" title="پرداخت لغو شد" facts={facts} actions={back}>
+        <PaymentResult paymentId={reference ?? null} state="CANCELLED" retryHref="/account/seller" testId="plan-payment-result" title="پرداخت لغو شد" facts={facts} actions={back}>
           پرونده فروشگاه حفظ شده است و خرید پلن دوباره قابل انجام است.
         </PaymentResult>
       ) : (
-        <PaymentResult state="UNKNOWN" testId="plan-payment-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
+        <PaymentResult paymentId={reference ?? null} state={outcome.state === 'PENDING' ? 'PENDING' : 'UNKNOWN'} testId="plan-payment-result" title="این بازگشت از درگاه شناسایی نشد" actions={back}>
           اگر مبلغی از حساب شما کم شده است، از صفحه فروشگاه وضعیت پلن را دوباره بررسی کنید.
         </PaymentResult>
       )}

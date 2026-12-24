@@ -1,10 +1,12 @@
 'use client';
 
+import { OtpField } from '../../src/ui/otp-field.tsx';
 import { useActionState } from 'react';
 import { Alert } from '../../src/ui/alert.tsx';
 import { ActionRow, Button } from '../../src/ui/button.tsx';
-import { LocationField, TextField } from '../../src/ui/field.tsx';
+import { LocationField, MobileField, NationalIdField, TextField } from '../../src/ui/field.tsx';
 import { useState } from 'react';
+import { PlaceFields, type PlaceNames } from '../../src/ui/place-fields.tsx';
 import {
   completeProfileAction,
   confirmMobileChangeAction,
@@ -68,29 +70,12 @@ export function IdentityForm({
       <TextField label="نام" name="firstName" required defaultValue={values.firstName ?? ''} data-testid="first-name" />
       <TextField label="نام خانوادگی" name="lastName" required defaultValue={values.lastName ?? ''} data-testid="last-name" />
 
-      {nationalIdLocked ? (
-        <div className="hz-field">
-          <span className="hz-field__label">کد ملی</span>
-          <div className="hz-input hz-input--ltr flex items-center" aria-readonly="true" aria-disabled="true">
-            <bdi dir="ltr" data-testid="national-id-readonly">
-              {values.nationalId}
-            </bdi>
-          </div>
-          <div className="hz-field__hint">کد ملی پس از تأیید احراز هویت قابل تغییر نیست.</div>
-          <input type="hidden" name="nationalId" value={values.nationalId ?? ''} />
-        </div>
-      ) : (
-        <TextField
-          label="کد ملی"
-          name="nationalId"
-          required
-          ltr
-          inputMode="numeric"
-          hint="ده رقم، بدون خط تیره."
-          defaultValue={values.nationalId ?? ''}
-          data-testid="national-id"
-        />
-      )}
+      <NationalIdField
+        name="nationalId"
+        defaultValue={values.nationalId ?? ''}
+        locked={nationalIdLocked}
+        testId={nationalIdLocked ? 'national-id-readonly' : 'national-id'}
+      />
 
       <TextField
         label="تاریخ تولد"
@@ -135,8 +120,10 @@ export function IdentityForm({
 /** Residence is an optional group; an empty one blocks nothing downstream. */
 export function ResidenceForm({
   values,
+  places,
   mapAvailable = false,
 }: {
+  places: PlaceNames;
   values: { province?: string | null; city?: string | null; address?: string | null; postalCode?: string | null };
   /** True when a map key is configured; manual entry works either way. */
   mapAvailable?: boolean;
@@ -150,8 +137,7 @@ export function ResidenceForm({
       <p className="text-caption text-text-secondary">
         این بخش اختیاری است. خالی‌بودن آن، تکمیل حساب، احراز هویت و ثبت حیوان را قفل نمی‌کند.
       </p>
-      <TextField label="استان" name="province" defaultValue={values.province ?? ''} />
-      <TextField label="شهر" name="city" defaultValue={values.city ?? ''} />
+      <PlaceFields places={places} province={values.province ?? null} city={values.city ?? null} testIdPrefix="residence-" />
       <LocationField
         label="نشانی"
         mapAvailable={mapAvailable}
@@ -204,15 +190,7 @@ export function MobileChangeForm({ currentMobile }: { currentMobile: string }) {
 
       <form action={startSubmit} className="space-y-lg" data-testid="start-mobile-change">
         <Result state={startState} />
-        <TextField
-          label="شماره موبایل جدید"
-          name="mobile"
-          required
-          ltr
-          inputMode="tel"
-          hint="کد تأیید به شماره جدید ارسال می‌شود. تا تأیید موفق، شماره فعلی معتبر می‌ماند."
-          data-testid="new-mobile"
-        />
+        <MobileField label="شماره موبایل جدید" name="mobile" required hint="کد تأیید به شماره جدید ارسال می‌شود. تا تأیید موفق، شماره فعلی معتبر می‌ماند." testId="new-mobile" />
         <ActionRow
           primary={
             <Button type="submit" tone={challengeId && !done ? 'secondary' : 'primary'} loading={startPending} disabled={startPending} loadingLabel="در حال ارسال…" data-testid="send-change-code">
@@ -226,7 +204,10 @@ export function MobileChangeForm({ currentMobile }: { currentMobile: string }) {
         <form action={confirmSubmit} className="space-y-lg border-t border-border-subtle pt-xl" data-testid="confirm-mobile-change">
           <Result state={confirmState} />
           <input type="hidden" name="challengeId" value={challengeId} />
-          <TextField label="کد تأیید شماره جدید" name="code" required ltr inputMode="numeric" data-testid="change-code" />
+          <div className="hz-otp-field">
+            <p className="hz-field__label">کد تأیید شماره جدید</p>
+            <OtpField name="code" label="کد تأیید شماره جدید" testId="change-code" />
+          </div>
           <ActionRow
             primary={
               <Button type="submit" loading={confirmPending} disabled={confirmPending} loadingLabel="در حال بررسی…" data-testid="confirm-change">

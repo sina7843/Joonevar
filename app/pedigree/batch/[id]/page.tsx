@@ -9,6 +9,7 @@ import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
+import { statusOf } from '../../../../src/ui/status-dictionary.ts';
 import { db } from '../../../../src/db/client.ts';
 import { animals } from '../../../../src/db/schema/animals.ts';
 import { pedigrees } from '../../../../src/db/schema/pedigree.ts';
@@ -17,6 +18,7 @@ import { itemsOfBatch } from '../../../../src/documents/pedigree.ts';
 import { configuredMoney, formatTomanFa, tomanFromColumn } from '../../../../src/domain/money.ts';
 import { PayIssuanceForm, RetryPedigreeIssuanceForm } from '../../forms.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,14 +27,6 @@ const STATE_FA = {
   AWAITING_ISSUANCE: 'در انتظار صدور',
   ISSUED: 'صادر شد',
   BLOCKED: 'متوقف',
-} as const;
-
-const BATCH_FA = {
-  DRAFT: 'پیش‌نویس',
-  AWAITING_PAYMENT: 'در انتظار پرداخت',
-  PAID: 'پرداخت تأییدشده',
-  FAILED: 'پرداخت ناموفق',
-  CANCELLED: 'پرداخت لغوشده',
 } as const;
 
 /**
@@ -90,20 +84,15 @@ export default async function PedigreeBatchPage({ params }: { params: Promise<{ 
       actor={guard.actor}
       title="درخواست صدور شجره‌نامه"
       pathname={'/pedigree/batch/' + id}
-      header={<PageHeader title={'درخواست صدور شجره‌نامه'} back={{ href: '/pedigree' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/pedigree', name: 'شجره‌نامه' }, { name: 'درخواست صدور شجره‌نامه' }]} title={'درخواست صدور شجره‌نامه'} back={{ href: '/pedigree' }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>مرور هزینه صدور</span>
-              </h2>
-            </div>
-            <StatusBadge tone={batch.status === 'PAID' ? 'success' : batch.status === 'FAILED' ? 'warning' : 'info'}>
-              <span data-testid="pedigree-batch-status">{BATCH_FA[batch.status]}</span>
-            </StatusBadge>
+            <SectionHeader title="مرور هزینه صدور" size="sm" />
+            <span data-testid="pedigree-batch-status">
+              <StatusBadge status={batch.status} />
+            </span>
           </div>
           <ul className="mt-lg space-y-sm text-body-sm" data-testid="pedigree-breakdown">
             {items.map((item) => {
@@ -125,16 +114,11 @@ export default async function PedigreeBatchPage({ params }: { params: Promise<{ 
           <p className="mt-2xs text-caption text-text-secondary">
             این پرداخت با پرداخت مستقیم به مرکز ژنتیک یکی نیست؛ تأیید فیش مرکز جای این پرداخت را نمی‌گیرد.
           </p>
-          {payable ? <PayIssuanceForm batchId={batch.id} /> : null}
+          {payable ? <PayIssuanceForm batchId={batch.id} total={formatTomanFa(configuredMoney(total))} /> : null}
         </Card>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>وضعیت صدور هر حیوان</span>
-            </h2>
-          </div>
+          <SectionHeader title="وضعیت صدور هر حیوان" size="sm" />
           <ul className="mt-lg space-y-lg" data-testid="pedigree-items">
             {items.map((item) => {
               const name = animalRows.find((a) => a.id === item.animalId)?.name ?? 'بدون نام';
@@ -143,11 +127,14 @@ export default async function PedigreeBatchPage({ params }: { params: Promise<{ 
                 <li key={item.id} className="rounded-lg border border-border-default p-lg">
                   <div className="flex items-start justify-between gap-md">
                     <span className="text-body-sm">{name}</span>
-                    <StatusBadge
-                      tone={item.state === 'ISSUED' ? 'success' : item.state === 'BLOCKED' ? 'warning' : 'info'}
-                    >
-                      <span data-testid={'pedigree-item-state-' + item.animalId}>{STATE_FA[item.state]}</span>
-                    </StatusBadge>
+                    <span data-testid={'pedigree-item-state-' + item.animalId}>
+                      {statusOf(item.state) ? (
+                        <StatusBadge status={item.state} />
+                      ) : (
+                        // GAPS #4: no dictionary key for AWAITING_ISSUANCE, BLOCKED
+                        <StatusBadge tone={item.state === 'BLOCKED' ? 'warning' : 'info'}>{STATE_FA[item.state]}</StatusBadge>
+                      )}
+                    </span>
                   </div>
                   {item.blockedReasonFa ? (
                     <p

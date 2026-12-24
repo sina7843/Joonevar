@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 
 const percentFa = (bp: number) => (bp / 100).toLocaleString('fa-IR') + '٪';
 const when = (value: Date | null) =>
-  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(value);
+  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(value);
 
 /**
  * Seller plans — PROMPT-008.
@@ -39,11 +39,18 @@ export default async function SellerPlansPage() {
   const live = await publishedPlans(db());
 
   return (
-    <OpsShell actor={guard.actor} title="پلن‌های فروشندگی" nav={marketNav(guard.actor)} pathname="/market/plans">
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{live.length.toLocaleString('fa-IR') + ' پلن قابل خرید'}</span>
-        <span className="hz-page-header__meta-item">هر انتشار نسخه تازه می‌سازد</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="پلن‌های فروشندگی"
+      nav={marketNav(guard.actor)}
+      pathname="/market/plans"
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{live.length.toLocaleString('fa-IR') + ' پلن قابل خرید'}</span>
+          <span className="hz-page-header__meta-item">هر انتشار نسخه تازه می‌سازد</span>
+        </p>
+      }
+    >
       <Alert tone="info" title="انتشار پلن، تعرفه نمی‌سازد">
         <span data-testid="plan-page-note">
           تعرفه هر پلن در کلید تنظیمات خودش ثبت می‌شود و خالی بودن آن یعنی «تعیین‌نشده»، نه رایگان. دوره
@@ -67,7 +74,7 @@ export default async function SellerPlansPage() {
                     {plan.code}
                   </bdi>
                   <span className="hz-setting__hint">
-                    {'نسخه ' + plan.version.toLocaleString('fa-IR') + ' · ' + plan.durationDays.toLocaleString('fa-IR') + ' روز · سقف محصول: ' +
+                    {'نسخه ' + plan.version.toLocaleString('fa-IR') + '، ' + plan.durationDays.toLocaleString('fa-IR') + ' روز · سقف محصول: ' +
                       (plan.productLimit === null ? 'بدون سقف' : plan.productLimit.toLocaleString('fa-IR')) + ' · کارمزد ' + percentFa(plan.commissionPercentBp)}
                   </span>
                 </div>
@@ -96,13 +103,11 @@ export default async function SellerPlansPage() {
                     <span className="hz-setting__name">{plan.labelFa}</span>
                     <span className="hz-setting__hint">
                       <bdi dir="ltr">{plan.code}</bdi>
-                      {' — نسخه ' + plan.version.toLocaleString('fa-IR') + ' · ' + when(plan.publishedAt)}
+                      {' — نسخه ' + plan.version.toLocaleString('fa-IR') + '، ' + when(plan.publishedAt)}
                     </span>
                   </div>
                   <div className="hz-setting__end">
-                    <StatusBadge tone={plan.status === 'PUBLISHED' ? 'success' : 'neutral'} size="sm">
-                      {plan.status === 'PUBLISHED' ? 'منتشرشده' : plan.status === 'ARCHIVED' ? 'بایگانی' : 'پیش‌نویس'}
-                    </StatusBadge>
+                    <StatusBadge status={plan.status} size="sm" />
                   </div>
                 </li>
               ))}
@@ -110,7 +115,7 @@ export default async function SellerPlansPage() {
           )}
         </Panel>
         <Panel title="انتشار نسخه تازه">
-          <SellerPlanForm />
+          <SellerPlanForm versions={Object.fromEntries(history.map((plan) => [plan.code, plan.version]).sort((a, b) => (a[1] as number) - (b[1] as number)))} />
         </Panel>
       </div>
     </OpsShell>

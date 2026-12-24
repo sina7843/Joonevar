@@ -18,6 +18,7 @@ import {
   addBreedToRegistry,
   associationQueues,
   auditHistory,
+  auditHistoryPage,
   auditTargetTypes,
   breedRegistry,
   breedUsage,
@@ -295,7 +296,8 @@ test('the breed register is managed data, and retiring one keeps existing animal
     );
 
     // Retiring the breed used by a registered animal changes no animal at all.
-    await setBreedActive(ctx.testDb.db, ctx.admin.actor, { breedId: usedBreedId, active: false });
+    const breedVersion = async () => (await ctx.testDb.db.select().from(referenceBreeds).where(eq(referenceBreeds.id, usedBreedId)))[0]!.version;
+    await setBreedActive(ctx.testDb.db, ctx.admin.actor, { breedId: usedBreedId, active: false, reasonFa: 'SYNTHETIC — دلیل آزمایشی', expectedVersion: await breedVersion() });
     const [unchanged] = await ctx.testDb.db.select().from(animals).where(eq(animals.id, animal.animalId));
     assert.equal(unchanged!.breedId, usedBreedId);
     const [retired] = await ctx.testDb.db
@@ -312,7 +314,7 @@ test('the breed register is managed data, and retiring one keeps existing animal
     assert.equal((event!.before as { isActive: boolean }).isActive, true);
 
     // And it can be brought back, which is also recorded.
-    await setBreedActive(ctx.testDb.db, ctx.admin.actor, { breedId: usedBreedId, active: true });
+    await setBreedActive(ctx.testDb.db, ctx.admin.actor, { breedId: usedBreedId, active: true, reasonFa: 'SYNTHETIC — دلیل آزمایشی', expectedVersion: await breedVersion() });
     const enabled = await ctx.testDb.db
       .select()
       .from(auditEvents)
@@ -397,5 +399,33 @@ test('the audit viewer reads history and can never change it', async () => {
       again.map((row) => row.id),
       all.map((row) => row.id),
     );
+  });
+});
+
+test('the history page names the person, filters on every field and clamps the page', async () => {
+  await withCtx(async (ctx) => {
+    for (const value of ['100000', '110000']) {
+      await updateSetting(ctx.testDb.db, ctx.admin.actor, { key: 'fee.puppy_card_toman', value, reason: 'SYNTHETIC — مقدار آزمایشی' });
+    }
+    const read = (filter: Parameters<typeof auditHistoryPage>[2], page = 1) => auditHistoryPage(ctx.testDb.db, ctx.admin.actor, filter, page);
+
+    const bySubject = await read({ targetType: 'PRODUCT_SETTING', action: 'PRODUCT_SETTING_UPDATED', subject: 'puppy_card' });
+    assert.equal(bySubject.total, 2);
+    assert.equal(String((bySubject.items[0]!.after as { value: unknown }).value), '110000');
+    // A LIKE wildcard typed by a person is a character, not a pattern.
+    assert.equal((await read({ subject: 'puppy%card' })).total, 0);
+
+    const name = bySubject.items[0]!.actorNameFa;
+    if (name) assert.ok((await read({ person: name })).total >= 2);
+    assert.equal((await read({ person: 'هیچ‌کس با این نام' })).total, 0);
+
+    const day = (offset: number) => new Date(Date.now() + 12_600_000 + offset * 86_400_000).toISOString().slice(0, 10);
+    assert.equal((await read({ subject: 'puppy_card', from: day(0), to: day(0) })).total, 2);
+    assert.equal((await read({ subject: 'puppy_card', from: day(1) })).total, 0);
+    assert.equal((await read({ subject: 'puppy_card', to: day(-1) })).total, 0);
+    assert.equal((await read({ subject: 'puppy_card', from: '2026-02-31' })).total, 2, 'a day that does not exist is ignored');
+
+    assert.equal((await read({ subject: 'puppy_card' }, 99)).page, 1);
+    await assert.rejects(auditHistoryPage(ctx.testDb.db, ctx.association.actor, {}, 1));
   });
 });

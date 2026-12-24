@@ -7,6 +7,7 @@ import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
 import { StatusBadge } from '../../../src/ui/status.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
 import { db } from '../../../src/db/client.ts';
+import { directoryReferenceData } from '../../../src/vets/directory.ts';
 import { eq } from 'drizzle-orm';
 import { accounts } from '../../../src/db/schema/core.ts';
 import { findProfile, findResidence } from '../../../src/identity/account.ts';
@@ -14,7 +15,8 @@ import { findCase } from '../../../src/identity/kyc.ts';
 import { mapApiKey } from '../../../src/adapters/integration-settings.ts';
 import { IdentityForm, ResidenceForm } from '../profile-forms.tsx';
 import { signOutAction } from '../../../src/identity/sign-out-action.ts';
-import { Button } from '../../../src/ui/button.tsx';
+import { Button, ButtonLink } from '../../../src/ui/button.tsx';
+import { RoleSwitcher, hasRoleChoice } from '../../../src/ui/role-switcher.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,10 +68,10 @@ export default async function ProfilePage() {
               <bdi className="hz-setting__value" dir="ltr" data-testid="account-mobile">
                 {account?.mobile}
               </bdi>
-              <Link href="/account/profile/mobile" className="hz-btn hz-btn--ghost hz-btn--sm">
+              <ButtonLink tone="ghost" size="sm" href="/account/profile/mobile">
                 <Icon name="pencilSimple" size="xs" />
                 تغییر شماره موبایل
-              </Link>
+              </ButtonLink>
             </div>
           </div>
           <div className="hz-setting max-md:grid-cols-1">
@@ -78,19 +80,27 @@ export default async function ProfilePage() {
               <span className="hz-setting__hint">احراز هویت با عضویت انجمن یکی نیست و هیچ‌کدام دیگری را فعال نمی‌کند.</span>
             </div>
             <div className="hz-setting__end flex-wrap max-md:justify-start">
-              <StatusBadge tone={kycApproved ? 'success' : kyc ? 'info' : 'neutral'}>
-                {kycApproved ? 'احراز هویت تأییدشده' : kyc ? 'احراز هویت در جریان' : 'احراز هویت انجام نشده'}
-              </StatusBadge>
+              <StatusBadge status={!kyc ? 'NONE' : kyc.status === 'READY' ? 'READY_TO_SUBMIT' : kyc.status} />
               {kycApproved ? null : (
-                <Link href="/account/kyc" className="hz-btn hz-btn--ghost hz-btn--sm">
+                <ButtonLink tone="ghost" size="sm" href="/account/kyc">
                   {kyc ? 'پیگیری' : 'شروع'}
                   <span className="hz-visually-hidden"> احراز هویت</span>
-                </Link>
+                </ButtonLink>
               )}
             </div>
           </div>
         </div>
       </Card>
+
+      {/* Below 1024 there is no account menu: the «پروفایل» tab carries its role rows (AccountMenu › Mobile). */}
+      {hasRoleChoice(actor.activeRoles) ? (
+        <Card className="lg:hidden">
+          <SectionHeader size="sm" title="نقش‌ها و محیط‌ها" />
+          <div className="mt-sm">
+            <RoleSwitcher activeRoles={actor.activeRoles} active={actor.context} idBase="profile" />
+          </div>
+        </Card>
+      ) : null}
 
       <Card>
         <SectionHeader size="sm" title="اطلاعات هویتی" />
@@ -114,6 +124,7 @@ export default async function ProfilePage() {
         <SectionHeader size="sm" title="سکونت" />
         <div className="mt-lg">
           <ResidenceForm
+            places={await directoryReferenceData(db())}
             mapAvailable={mapKeyConfigured}
             values={{
               province: residence?.province ?? '',

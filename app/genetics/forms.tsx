@@ -44,9 +44,9 @@ export function ReceiptReviewForm({ receiptId, version }: { receiptId: string; v
       audience="به پرداخت‌کننده نمایش داده می‌شود"
       drafts={['تصویر فیش خوانا نیست', 'مبلغ فیش با هزینه مطابقت ندارد']}
       choices={[
-        { value: 'APPROVED', label: 'تأیید فیش', desc: 'دستور ارسال نمونه‌های این فیش برای دامپزشک نگهدارنده صادر می‌شود.', testId: 'receipt-decision-APPROVED' },
+        { value: 'APPROVED', label: 'تأیید', desc: 'دستور ارسال نمونه‌های این فیش برای دامپزشک نگهدارنده صادر می‌شود.', testId: 'receipt-decision-APPROVED' },
         { value: 'NEEDS_CORRECTION', label: 'نیازمند اصلاح', desc: 'فیش با دلیل به پرداخت‌کننده برمی‌گردد.', testId: 'receipt-decision-NEEDS_CORRECTION' },
-        { value: 'REJECTED', label: 'رد فیش', desc: 'فیش با دلیل بسته می‌شود.', testId: 'receipt-decision-REJECTED' },
+        { value: 'REJECTED', label: 'رد', desc: 'فیش با دلیل بسته می‌شود.', testId: 'receipt-decision-REJECTED' },
       ]}
     />
   );
@@ -111,8 +111,8 @@ export function RejectSampleForm({ sampleId }: { sampleId: string }) {
         data-testid="reject-status"
       />
       <TextField label="دلیل" name="reason" required data-testid="reject-reason" />
-      <Button tone="secondary" type="submit" block disabled={pending} data-testid="submit-reject-sample">
-        {pending ? 'در حال ثبت…' : 'ثبت نمونه غیرقابل‌استفاده'}
+      <Button tone="secondary" type="submit" block disabled={pending} data-testid="submit-reject-sample" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت نمونه غیرقابل‌استفاده
       </Button>
     </form>
   );
@@ -125,8 +125,8 @@ export function RecordResultForm({ sampleId }: { sampleId: string }) {
       <input type="hidden" name="sampleId" value={sampleId} />
       <Result state={state} />
       <TextField label="کد DNA (اختیاری)" name="note" data-testid="result-note" />
-      <Button type="submit" block disabled={pending} data-testid="submit-result">
-        {pending ? 'در حال ثبت…' : 'ثبت Parentage Result'}
+      <Button type="submit" block disabled={pending} data-testid="submit-result" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت Parentage Result
       </Button>
     </form>
   );
@@ -138,8 +138,8 @@ export function RefreshResultForm({ resultId }: { resultId: string }) {
     <form action={submit} className="mt-lg space-y-lg" data-testid="refresh-result-form">
       <input type="hidden" name="resultId" value={resultId} />
       <Result state={state} />
-      <Button tone="secondary" type="submit" block disabled={pending} data-testid="refresh-result">
-        {pending ? 'در حال بررسی…' : 'بررسی دوباره نتایج والدین'}
+      <Button tone="secondary" type="submit" block disabled={pending} data-testid="refresh-result" loading={pending} loadingLabel="در حال بررسی…">
+        بررسی دوباره نتایج والدین
       </Button>
     </form>
   );
@@ -151,8 +151,8 @@ export function TakeAppealForm({ appealId }: { appealId: string }) {
     <form action={submit} className="mt-lg space-y-lg" data-testid="take-appeal-form">
       <input type="hidden" name="appealId" value={appealId} />
       <Result state={state} />
-      <Button tone="secondary" type="submit" block disabled={pending} data-testid="take-appeal">
-        {pending ? 'در حال ثبت…' : 'شروع بررسی اعتراض'}
+      <Button tone="secondary" type="submit" block disabled={pending} data-testid="take-appeal" loading={pending} loadingLabel="در حال ثبت…">
+        شروع بررسی اعتراض
       </Button>
     </form>
   );
@@ -173,7 +173,7 @@ export function AnswerAppealForm({ appealId, version }: { appealId: string; vers
       <input type="hidden" name="version" value={version} />
       <Result state={state} />
       <TextField label="پاسخ مرکز" name="response" required data-testid="appeal-response-text" />
-      <label className="flex items-center gap-sm text-body-sm">
+      <label className="hz-check flex items-center gap-sm text-body-sm">
         <input
           type="checkbox"
           name="correct"
@@ -187,8 +187,8 @@ export function AnswerAppealForm({ appealId, version }: { appealId: string; vers
       {correct ? (
         <TextField label="کد DNA نتیجه اصلاحی" name="correctionNote" data-testid="appeal-correction-note" />
       ) : null}
-      <Button type="submit" block disabled={pending} data-testid="submit-appeal-answer">
-        {pending ? 'در حال ثبت…' : 'ثبت پاسخ'}
+      <Button type="submit" block disabled={pending} data-testid="submit-appeal-answer" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت پاسخ
       </Button>
     </form>
   );

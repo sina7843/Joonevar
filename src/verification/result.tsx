@@ -3,7 +3,6 @@ import { StatusBadge } from '../ui/status.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { KeyValueList } from '../ui/key-value.tsx';
 import { formatCivilDateFa } from '../domain/calendar.ts';
-import { VERIFICATION_STATE_FA } from './model.ts';
 import type { VerificationAnswer } from './service.ts';
 
 /** The footer every outcome carries: what this answer never shows. */
@@ -56,9 +55,37 @@ export function VerificationResult({ answer }: { answer: VerificationAnswer }) {
               سندی با این کد پیدا نشد
             </h2>
             <p className="hz-verify__summary">
-              کد را همان‌طور که روی سند نوشته شده وارد کنید. اگر سند را با QR باز کرده‌اید، نشانی کامل را وارد کنید.
+              {answer.code ? (
+                <>
+                  {'کد '}
+                  <bdi dir="ltr" className="hz-id">
+                    {answer.code}
+                  </bdi>
+                  {' در همزیست ثبت نشده است.'}
+                </>
+              ) : (
+                'کد را همان‌طور که روی سند نوشته شده وارد کنید.'
+              )}
             </p>
           </div>
+        </div>
+        {/* DS VerificationResult › not found: how to check the code, then the two ways on (CMPB-126). */}
+        <ul className="hz-verify__hints">
+          <li>پیشوند سند (مثل PET، RS، PD) و پس از آن هشت نویسه را کامل وارد کنید.</li>
+          <li>
+            {'نویسه‌های '}
+            <bdi dir="ltr">O I L 0 1</bdi>
+            {' در کدهای همزیست به کار نمی‌روند؛ شاید یکی را با دیگری اشتباه خوانده‌اید.'}
+          </li>
+          <li>اگر سند را با QR باز کرده‌اید، نشانی کامل را وارد کنید.</li>
+        </ul>
+        <div className="hz-verify__actions">
+          <a className="hz-btn hz-btn--secondary" href="/verify" data-testid="verify-again">
+            استعلام شناسه دیگر
+          </a>
+          <a className="hz-btn hz-btn--ghost" href="/contact">
+            تماس با پشتیبانی
+          </a>
         </div>
         <PrivateFoot />
       </section>
@@ -78,7 +105,7 @@ export function VerificationResult({ answer }: { answer: VerificationAnswer }) {
         </span>
         <div className="hz-verify__text">
           <span data-testid="verify-state">
-            <StatusBadge tone={valid ? 'success' : 'neutral'}>{VERIFICATION_STATE_FA[answer.state]}</StatusBadge>
+            <StatusBadge status={valid ? 'VALID' : 'SUPERSEDED'} />
           </span>
           <h2 className="hz-verify__title" id="verify-title">
             {answer.kindFa}
@@ -96,7 +123,7 @@ export function VerificationResult({ answer }: { answer: VerificationAnswer }) {
           rows={[
             {
               key: 'تاریخ صدور',
-              value: answer.issuedAt ? formatCivilDateFa(answer.issuedAt.toISOString().slice(0, 10) as never) : null,
+              value: answer.issuedAt ? formatCivilDateFa(answer.issuedAt) : null,
               testId: 'verify-issued-at',
             },
             ...(answer.animal?.speciesFa ? [{ key: 'گونه', value: answer.animal.speciesFa }] : []),

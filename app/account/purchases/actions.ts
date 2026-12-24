@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { db } from '../../../src/db/client.ts';
 import { env } from '../../../src/config/env.ts';
 import { guardRoute } from '../../../src/authz/guard.ts';
-import { AppError, validation } from '../../../src/domain/errors.ts';
+import { AppError, staleOf, validation } from '../../../src/domain/errors.ts';
 import { currentPaymentGateway, currentPaymentProvider } from '../../../src/adapters/current.ts';
 import { cancelAttempt, latestAttempt, startAttempt } from '../../../src/billing/payments.ts';
 import {
@@ -18,6 +18,7 @@ import {
   proposeOffer,
   respondToHandover,
   respondToOffer,
+  withdrawOffer,
   startDepositPayment,
 } from '../../../src/marketplace/inquiries.ts';
 import { reportInquiryMessage } from '../../../src/marketplace/listing-moderation.ts';
@@ -34,6 +35,9 @@ import {
 export interface InquiryFormState {
   readonly ok?: boolean;
   readonly message?: string;
+  /** A just-issued handover code and until when it holds (shown once, DS DeliveryCodeCard). */
+  readonly code?: string;
+  readonly untilFa?: string;
 }
 
 const text = (form: FormData, key: string): string => String(form.get(key) ?? '').trim();
@@ -46,7 +50,7 @@ function money(form: FormData, key: string): bigint {
 }
 
 const failure = (error: unknown): InquiryFormState => {
-  if (error instanceof AppError) return { ok: false, message: error.message };
+  if (error instanceof AppError) return { ok: false, message: error.message, ...staleOf(error) };
   throw error;
 };
 
@@ -105,6 +109,19 @@ export async function respondToOfferAction(
       ok: true,
       message: accept ? 'قیمت نهایی قفل شد و دیگر تغییر نمی‌کند.' : 'پیشنهاد رد شد.',
     };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function withdrawOfferAction(_previous: InquiryFormState, form: FormData): Promise<InquiryFormState> {
+  const inquiryId = text(form, 'inquiryId');
+  try {
+    const guard = await guardRoute('/account/purchases');
+    if (!guard.ok) throw guard.denied;
+    await withdrawOffer(db(), guard.actor, { inquiryId, offerId: text(form, 'offerId') });
+    revalidatePath(threadPath(inquiryId));
+    return { ok: true, message: 'پیشنهاد پس گرفته شد.' };
   } catch (error) {
     return failure(error);
   }
@@ -215,6 +232,8 @@ export async function postMessageAction(
         : null,
     });
     revalidatePath(threadPath(inquiryId));
+    // The same composer sits beside the advert's request list from 1024 (KUSR-037).
+    revalidatePath('/account/listings/[id]/requests', 'page');
     return { ok: true, message: 'پیام ثبت شد.' };
   } catch (error) {
     return failure(error);
@@ -441,11 +460,13 @@ export async function issueHandoverCodeAction(
     revalidatePath(threadPath(inquiryId));
     return {
       ok: true,
+      code: issued.code,
+      untilFa: new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(issued.expiresAt),
       message:
         'کد تحویل شما: ' +
         issued.code +
         ' — تا ' +
-        new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short' }).format(issued.expiresAt) +
+        new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(issued.expiresAt) +
         ' معتبر است و فقط باید هنگام تحویل به فروشنده گفته شود.',
     };
   } catch (error) {

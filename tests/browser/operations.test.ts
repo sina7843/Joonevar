@@ -107,7 +107,7 @@ async function approveTopKyc(): Promise<void> {
   const context = await contextFor(operatorState);
   try {
     const page = await context.newPage();
-    await page.goto(BASE_URL + '/assoc/kyc', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/assoc/kyc?sort=newest', { waitUntil: 'load' });
     await page.getByTestId('open-case').first().click();
     await page.getByTestId('review-form').waitFor();
     await page.getByTestId('decision-APPROVED').check();
@@ -159,7 +159,8 @@ async function setSetting(key: string, value: string): Promise<void> {
   const admin = await contextFor(adminState);
   try {
     const page = await admin.newPage();
-    await page.goto(BASE_URL + '/admin/settings', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/admin/settings?q=' + encodeURIComponent(key), { waitUntil: 'load' });
+    await page.getByTestId('setting-edit-' + key).click();
     await page.getByTestId('setting-value-' + key).fill(value);
     await page.getByTestId('setting-reason-' + key).fill('SYNTHETIC — مقدار آزمایشی اجرای تست ' + RUN);
     await page.getByTestId('save-setting-' + key).click();
@@ -247,13 +248,12 @@ before(async () => {
     await payMembership(page);
 
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
-    await page.getByTestId('start-animal-draft').click();
-    await page.waitForURL('**/animals/**/edit**');
-    ownerAnimalId = new URL(page.url()).pathname.split('/')[2]!;
     await page.getByTestId('animal-name').fill('سگ عملیات ' + RUN);
     // The breed picker is a search plus a list, not a native select.
     await page.getByTestId('animal-breed-list').locator('button').first().click();
     await page.getByTestId('step-1-continue').click();
+    await page.waitForURL('**/animals/**/edit**');
+    ownerAnimalId = new URL(page.url()).pathname.split('/')[2]!;
     await page.getByTestId('sex-MALE').waitFor();
     await page.getByTestId('sex-MALE').check();
     await page.getByTestId('animal-birth-date').fill('2022-05-05');
@@ -342,7 +342,7 @@ test('every panel navigation entry opens a real page, with no dead link', async 
         const response = await page.goto(BASE_URL + href, { waitUntil: 'load' });
         assert.equal(response?.status(), 200, href + ' must render');
         const body = await page.locator('body').innerText();
-        assert.ok(!body.includes('دسترسی مجاز نیست'), href + ' must be open to its own panel');
+        assert.ok(!body.includes('این بخش با نقش فعلی شما باز نیست'), href + ' must be open to its own panel');
         assert.ok(!body.includes('Application error'), href + ' must not crash');
       }
       const navHrefs = await page
@@ -363,7 +363,7 @@ test('every panel navigation entry opens a real page, with no dead link', async 
         const extra = await page.goto(BASE_URL + href, { waitUntil: 'load' });
         assert.equal(extra?.status(), 200, href + ' is offered by the ' + panel.name + ' navigation but does not render');
         const extraBody = await page.locator('body').innerText();
-        assert.ok(!extraBody.includes('دسترسی مجاز نیست'), href + ' is offered to a panel that may not open it');
+        assert.ok(!extraBody.includes('این بخش با نقش فعلی شما باز نیست'), href + ' is offered to a panel that may not open it');
         assert.ok(!extraBody.includes('Application error'), href + ' must not crash');
       }
     } finally {
@@ -382,10 +382,10 @@ test('the queues show real counts and open the case they counted', async () => {
     // Every queue reports a real number, and the KYC count is exactly the
     // number of cases the queue it opens actually lists — not a placeholder.
     for (const key of ['kyc', 'kennels', 'permits', 'foreign', 'postal']) {
-      const value = await page.getByTestId('queue-count-' + key).innerText();
+      const value = (await page.getByTestId('queue-count-' + key).getAttribute('data-count')) ?? '';
       assert.match(value, /^\d+$/, key + ' must report a real number');
     }
-    const kycCount = Number(await page.getByTestId('queue-count-kyc').innerText());
+    const kycCount = Number(await page.getByTestId('queue-count-kyc').getAttribute('data-count'));
     await page.getByTestId('open-queue-kyc').click();
     await page.waitForURL((url) => url.pathname === '/assoc/kyc');
     // The first page of the queue is capped, so the count is checked against
@@ -405,7 +405,7 @@ test('the queues show real counts and open the case they counted', async () => {
     await page.goto(BASE_URL + '/genetics', { waitUntil: 'load' });
     await page.getByTestId('genetics-queues').waitFor();
     for (const key of ['receipts', 'awaiting', 'received', 'processing', 'appeals']) {
-      assert.match(await page.getByTestId('genetics-count-' + key).innerText(), /^\d+$/);
+      assert.match((await page.getByTestId('genetics-count-' + key).getAttribute('data-count')) ?? '', /^\d+$/);
     }
     await page.getByTestId('open-genetics-receipts').click();
     await page.waitForURL((url) => url.pathname === '/genetics/receipts');
@@ -430,8 +430,10 @@ test('managed data is edited from the panel and its history is readable', async 
     assert.equal(await page.getByTestId('breed-state-' + nameEn).innerText(), 'فعال');
 
     await page.getByTestId('toggle-breed-' + nameEn).click();
+    await page.getByTestId('breed-reason-' + nameEn).fill('SYNTHETIC دلیل آزمایشی');
+    await page.getByTestId('breed-state-save-' + nameEn).click();
     await page.waitForFunction(
-      (id) => document.querySelector('[data-testid="breed-state-' + id + '"]')?.textContent?.includes('کنارگذاشته'),
+      (id) => document.querySelector('[data-testid="breed-state-' + id + '"]')?.getAttribute('data-status') === 'INACTIVE',
       nameEn,
       { timeout: 20_000 },
     );
@@ -465,7 +467,7 @@ test('a lapsed membership keeps the assigned work and closes new assignment', as
       waitUntil: 'load',
     });
     await page.getByTestId('member-list').waitFor();
-    const vetRow = page.locator('[data-testid="member-list"] > li').filter({ hasText: 'دامپزشک آزمایشی' });
+    const vetRow = page.locator('[data-testid="member-list"] tbody > tr').filter({ hasText: 'دامپزشک آزمایشی' });
     await vetRow.locator('[data-testid^="toggle-membership-"]').click();
     await vetRow.locator('[data-testid^="membership-reason-"]').fill('بررسی عملیاتی آزمایشی ' + RUN);
     await vetRow.locator('[data-testid^="submit-membership-"]').click();
@@ -486,7 +488,7 @@ test('a lapsed membership keeps the assigned work and closes new assignment', as
     await page.screenshot({ path: path.join(SHOTS, 'vet-inactive-membership.png'), fullPage: true });
 
     await page.goto(BASE_URL + '/vet/requests/' + ownerRequestId, { waitUntil: 'load' });
-    assert.equal((await page.locator('body').innerText()).includes('دسترسی مجاز نیست'), false);
+    assert.equal((await page.locator('body').innerText()).includes('این بخش با نقش فعلی شما باز نیست'), false);
   } finally {
     await vet.close();
   }
@@ -511,7 +513,7 @@ test('a lapsed membership keeps the assigned work and closes new assignment', as
     await page.goto(BASE_URL + '/assoc/members?q=' + encodeURIComponent('دامپزشک آزمایشی'), {
       waitUntil: 'load',
     });
-    const vetRow = page.locator('[data-testid="member-list"] > li').filter({ hasText: 'دامپزشک آزمایشی' });
+    const vetRow = page.locator('[data-testid="member-list"] tbody > tr').filter({ hasText: 'دامپزشک آزمایشی' });
     await vetRow.locator('[data-testid^="toggle-membership-"]').click();
     await vetRow.locator('[data-testid^="membership-reason-"]').fill('بازگردانی وضعیت آزمایشی ' + RUN);
     await vetRow.locator('[data-testid^="submit-membership-"]').click();
@@ -528,14 +530,15 @@ test('an operational environment is never reachable from a public session', asyn
 
     for (const href of ['/assoc', '/assoc/members', '/assoc/postal', '/genetics', '/admin', '/admin/audit', '/admin/breeds']) {
       await page.goto(BASE_URL + href, { waitUntil: 'load' });
-      assert.equal(await page.getByTestId('denial-code').textContent(), 'FORBIDDEN', href);
+      assert.equal(await page.getByTestId('denial-code').getAttribute('data-code'), 'FORBIDDEN', href);
     }
 
     // The public role switcher never offers an operational context either.
     await page.goto(BASE_URL + '/dashboard', { waitUntil: 'load' });
     const options = await page
-      .locator('[data-testid="role-switcher"] option')
-      .evaluateAll((nodes) => nodes.map((n) => (n as HTMLOptionElement).value));
+      .locator('[data-testid="role-switcher"] button')
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-context')));
+    assert.equal(await page.getByTestId('ops-environments').count(), 0);
     for (const forbidden of ['ASSOCIATION_OPERATOR', 'GENETICS_OPERATOR', 'SUPERADMIN']) {
       assert.ok(!options.includes(forbidden), 'the switcher must not offer ' + forbidden);
     }

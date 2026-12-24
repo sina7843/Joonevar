@@ -4,9 +4,11 @@ import { AppError } from '../../../../src/domain/errors.ts';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { breedOptions, draftOf, requireOwnedAnimal } from '../../../../src/animals/service.ts';
+import { formatTomanFa } from '../../../../src/domain/money.ts';
+import { readMoney } from '../../../../src/settings/service.ts';
+import { focusOf } from '../../../../src/media/focus-reader.ts';
 import { AnimalWizard } from './wizard.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { StatusBadge } from '../../../../src/ui/status.tsx';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +24,7 @@ export default async function EditAnimalPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ parentOf?: string }>;
+  searchParams: Promise<{ parentOf?: string; resumed?: string }>;
 }) {
   const { id } = await params;
   const guard = await guardRoute('/animals/' + id + '/edit');
@@ -37,34 +39,46 @@ export default async function EditAnimalPage({
     throw error;
   }
   const breeds = await breedOptions(db());
+  const sheetFeeFa = formatTomanFa(await readMoney(db(), 'fee.registration_sheet_toman'));
   const draft = draftOf(animal);
-  const { parentOf } = await searchParams;
+  const { parentOf, resumed } = await searchParams;
+  const isDraft = animal.status === 'DRAFT';
+  const savedDate = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(animal.updatedAt);
+  const savedTime = new Intl.DateTimeFormat('fa-IR', { timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(animal.updatedAt);
 
   return (
     <PublicShell
       actor={guard.actor}
-      title="ثبت حیوان هم‌زیست"
+      title="ثبت حیوان تازه"
       pathname={'/animals/' + id + '/edit'}
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'خانه', href: '/dashboard' },
               { name: 'حیوان‌های من', href: '/animals' },
-              { name: 'ثبت حیوان هم‌زیست' },
+              { name: 'ثبت حیوان تازه' },
             ]}
-          />
-          <PageHeader
-            title={'ثبت حیوان هم‌زیست' + (animal.name ? ' · ' + animal.name : '')}
+            title={'ثبت حیوان تازه · ' + (animal.name ?? 'بدون نام')}
             back={{ href: '/animals' }}
-            aside={animal.status === 'REGISTERED' ? null : <StatusBadge tone="neutral">پیش‌نویس</StatusBadge>}
-            meta={['هر مرحله جدا ذخیره می‌شود؛ هر وقت برگردید از همان مرحله ادامه می‌دهید.']}
+            aside={<StatusBadge status={animal.status} />}
+            meta={[
+              ...(isDraft
+                ? [
+                    'ادامه از مرحله ' + Math.min(Math.max(animal.draftStep, 1), 6).toLocaleString('fa-IR') + ' از ۶',
+                    'پیش‌نویس ذخیره شد، ' + savedDate + '، ' + savedTime,
+                  ]
+                : []),
+              'هر مرحله جدا ذخیره می‌شود؛ هر وقت برگردید از همان مرحله ادامه می‌دهید.',
+            ]}
           />
         </div>
       }
     >
       <AnimalWizard
         parentOf={parentOf ?? null}
+        sheetFeeFa={sheetFeeFa}
+        resumed={isDraft && resumed === '1'}
         breeds={breeds.map((breed) => ({
           id: breed.id,
           nameFa: breed.nameFa,
@@ -79,7 +93,8 @@ export default async function EditAnimalPage({
           birthDateApproximate: animal.birthDateApproximate,
           color: animal.color,
           markings: animal.markings,
-          hasPhoto: animal.photoFileId !== null,
+          photoFileId: animal.photoFileId,
+          photoFocus: await focusOf(animal.photoFileId),
           declaredMicrochipNumber: animal.declaredMicrochipNumber,
           origin: animal.origin,
           generation: animal.generation,

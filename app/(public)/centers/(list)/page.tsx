@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CentreCard } from '../../../../src/public/directory-cards.tsx';
 import Link from 'next/link';
 import { db } from '../../../../src/db/client.ts';
 import { centreReferenceData, publishedCentres } from '../../../../src/centres/service.ts';
@@ -108,11 +109,7 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
           <FilterPanel
             clearHref="/centers"
             active={filtered}
-            footer={
-              <Button type="submit" tone="secondary" size="sm" form={FORM}>
-                اعمال فیلترها
-              </Button>
-            }
+            formId={FORM}
           >
             <FilterSelect id="centre-type" form={FORM} name="type" label="نوع مرکز" all="همه انواع" value={query.type} testId="centre-filter-type"
               options={reference.types.map((row) => ({ value: row.code, label: row.nameFa }))} />
@@ -177,69 +174,10 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
               <h2 id="centre-results-title" className="hz-body-sm text-text-secondary" aria-live="polite" data-testid="centre-count">
                 {fa(result.total) + ' مرکز' + (filtered ? ' با این فیلترها' : '')}
               </h2>
-              <ul className="grid gap-s20 md:grid-cols-2 xl:grid-cols-3" data-testid="centre-results">
+              <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="centre-results">
                 {result.items.map((centre) => (
                   <li key={centre.slug}>
-                    <Link href={'/centers/' + centre.slug} className="hz-card hz-card--flush hz-card--interactive hz-centre h-full" data-testid={'centre-card-' + centre.slug}>
-                      <RecordImage variant="3x2" fileId={centre.imageFileId} altFa={centre.imageAltFa} />
-                      <div className="hz-card__section hz-centre__body">
-                        <span className="hz-centre__type">{centre.typeFa}</span>
-                        <h3 className="hz-centre__name">{centre.nameFa}</h3>
-                        {centre.placesFa.length > 0 ? (
-                          <span className="hz-entity__line">
-                            <Icon name="mapPin" size="xs" />
-                            {centre.placesFa.join('، ')}
-                          </span>
-                        ) : null}
-                        {centre.servicesFa.length > 0 ? (
-                          <ul className="hz-tag-list" aria-label="خدمات">
-                            {centre.servicesFa.slice(0, 4).map((service) => (
-                              <li key={service} className="hz-tag hz-tag--neutral">
-                                {service}
-                              </li>
-                            ))}
-                          </ul>
-                        ) : null}
-                        {centre.promoted || !centre.owned || centre.open24h || centre.serves ? (
-                          <span className="flex flex-wrap gap-xs">
-                            {centre.promoted ? (
-                              <span data-testid={'promoted-' + centre.slug}>
-                                <StatusBadge tone="info" size="sm">
-                                  تبلیغ
-                                </StatusBadge>
-                              </span>
-                            ) : null}
-                            {centre.owned ? null : (
-                              <StatusBadge tone="warning" size="sm">
-                                بدون مالک
-                              </StatusBadge>
-                            )}
-                            {centre.open24h ? (
-                              <StatusBadge tone="neutral" size="sm">
-                                شبانه‌روزی
-                              </StatusBadge>
-                            ) : null}
-                            {centre.serves ? (
-                              <StatusBadge tone="success" size="sm">
-                                همکار خدمات همزیست
-                              </StatusBadge>
-                            ) : null}
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="hz-card__section hz-centre__foot">
-                        پروانه فعالیت
-                        {centre.verified ? (
-                          <StatusBadge tone="success" size="sm">
-                            مجوز معتبر
-                          </StatusBadge>
-                        ) : (
-                          <StatusBadge tone="neutral" size="sm">
-                            ثبت نشده
-                          </StatusBadge>
-                        )}
-                      </div>
-                    </Link>
+                    <CentreCard centre={centre} testId={'centre-card-' + centre.slug} />
                   </li>
                 ))}
               </ul>

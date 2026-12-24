@@ -22,7 +22,7 @@ import {
   updateCommunityProfile,
   type CommunityRow,
 } from '../../src/communities/service.ts';
-import { mergeCandidates, mergeRecord, mergedRecords } from '../../src/admin/merge.ts';
+import { mergeCandidates, mergePair, mergeRecord, mergedRecords } from '../../src/admin/merge.ts';
 import type { Actor } from '../../src/authz/actor.ts';
 
 let testDb: TestDb;
@@ -219,4 +219,45 @@ test('the panel lists what was merged and where it points', async () => {
   // A merged record is never offered as a choice for the next merge.
   const candidates = await mergeCandidates(testDb.db, admin, 'COMMUNITY');
   assert.equal(candidates.some((row) => merged.some((m) => m.id === row.id)), false);
+});
+
+test('the operator’s choices land on the primary, and only for fields the records disagree on', async () => {
+  const duplicate = await publishedClub('کلاب انتخاب');
+  const primary = await publishedClub('کلاب مقصد');
+  await testDb.db.update(communities).set({ contactPhone: '02188888888', websiteUrl: 'https://example.invalid/dup', registrationNumber: '777' }).where(eq(communities.id, duplicate.id));
+  await testDb.db.update(communities).set({ membershipInfoFa: 'فقط در اصلی' }).where(eq(communities.id, primary.id));
+
+  await assert.rejects(() => mergePair(testDb.db, user, 'COMMUNITY', primary.id, duplicate.id));
+  assert.equal(await mergePair(testDb.db, admin, 'COMMUNITY', primary.id, primary.id), null);
+  const pair = (await mergePair(testDb.db, admin, 'COMMUNITY', primary.id, duplicate.id))!;
+  const row = (key: string) => pair.fields.find((field) => field.key === key)!;
+  assert.deepEqual([row('displayNameFa').state, row('displayNameFa').preset], ['CHOOSE', null]);
+  assert.deepEqual([row('websiteUrl').state, row('websiteUrl').preset], ['CHOOSE', 'DUPLICATE']);
+  assert.deepEqual([row('membershipInfoFa').state, row('membershipInfoFa').preset], ['CHOOSE', 'KEPT']);
+  assert.equal(row('aboutFa').state, 'SAME');
+  assert.equal(row('registrationNumber').state, 'LOCKED');
+
+  const merge = (choices: Record<string, string>, expectedPrimaryVersion = primary.version) =>
+    mergeRecord(testDb.db, admin, { kind: 'COMMUNITY', duplicateId: duplicate.id, primaryId: primary.id, expectedVersion: duplicate.version, expectedPrimaryVersion, reason: 'یکی هستند', choices });
+  const good = { displayNameFa: 'KEPT', contactPhone: 'DUPLICATE', websiteUrl: 'DUPLICATE', membershipInfoFa: 'KEPT' };
+
+  // An open conflict, an empty value over a filled one and a stale primary are all refused, and change nothing.
+  await assert.rejects(() => merge({ ...good, displayNameFa: '' }), /یکی از دو مقدار/);
+  await assert.rejects(() => merge({ ...good, membershipInfoFa: 'DUPLICATE' }), /خالی است/);
+  await assert.rejects(() => merge(good, primary.version + 5), /هم‌زمان تغییر/);
+  const untouched = (await mergeCandidates(testDb.db, admin, 'COMMUNITY')).map((candidate) => candidate.id);
+  assert.ok(untouched.includes(duplicate.id), 'a refused merge leaves the duplicate unmerged');
+
+  // A locked field is ignored even when a crafted request names it.
+  await merge({ ...good, registrationNumber: 'DUPLICATE' });
+  const [after] = await testDb.db.select().from(communities).where(eq(communities.id, primary.id));
+  assert.equal(after!.displayNameFa, primary.displayNameFa);
+  assert.equal(after!.contactPhone, '02188888888');
+  assert.equal(after!.websiteUrl, 'https://example.invalid/dup');
+  assert.equal(after!.membershipInfoFa, 'فقط در اصلی');
+  assert.equal(after!.registrationNumber, null);
+  const [other] = await testDb.db.select().from(communities).where(eq(communities.id, duplicate.id));
+  assert.equal(other!.contactPhone, '02188888888', 'the duplicate keeps its own row as it was');
+  const trail = await testDb.db.select().from(auditEvents).where(and(eq(auditEvents.action, 'COMMUNITY_MERGED_FIELDS'), eq(auditEvents.targetId, primary.id)));
+  assert.equal(trail.length, 1);
 });

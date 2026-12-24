@@ -2,7 +2,8 @@ import { guardRoute } from '../../src/authz/guard.ts';
 import { AccessDenied } from '../../src/ui/access-denied.tsx';
 import { OpsShell, ADMIN_NAV } from '../../src/ui/shell.tsx';
 import { ButtonLink } from '../../src/ui/button.tsx';
-import { CountTiles, StatTiles } from '../../src/ui/desk.tsx';
+import { StatTiles } from '../../src/ui/desk.tsx';
+import { QueueBoard } from '../../src/ui/queue-board.tsx';
 import { SectionHeader } from '../../src/ui/section-header.tsx';
 import { db } from '../../src/db/client.ts';
 import { healthReport } from '../../src/health/service.ts';
@@ -25,23 +26,29 @@ export default async function AdminPage() {
   const unset = report.settings.notConfigured.length;
 
   return (
-    <OpsShell actor={guard.actor} title="مرور" pathname="/admin" nav={ADMIN_NAV}>
-      <div className="flex flex-wrap items-center justify-between gap-sm">
+    <OpsShell
+      actor={guard.actor}
+      title="مرور"
+      pathname="/admin"
+      nav={ADMIN_NAV}
+      meta={
         <p className="hz-page-header__meta">
           <span className="hz-page-header__meta-item">
-            {report.settings.total.toLocaleString('fa-IR') + ' کلید تنظیم · ' + unset.toLocaleString('fa-IR') + ' مورد «تعیین‌نشده»'}
+            {report.settings.total.toLocaleString('fa-IR') + ' کلید تنظیم، ' + unset.toLocaleString('fa-IR') + ' مورد «تعیین‌نشده»'}
           </span>
         </p>
-        <div className="flex flex-wrap gap-sm">
+      }
+      actions={
+        <>
           <ButtonLink tone="secondary" size="sm" href="/admin/settings">
             مدیریت تنظیمات
           </ButtonLink>
           <ButtonLink tone="secondary" size="sm" href="/admin/merge">
             ادغام رکورد تکراری
           </ButtonLink>
-        </div>
-      </div>
-
+        </>
+      }
+    >
       <section className="space-y-md" aria-labelledby="admin-data-title">
         <SectionHeader title="وضعیت داده مدیریتی" size="sm" id="admin-data-title" />
         <StatTiles
@@ -69,11 +76,7 @@ export default async function AdminPage() {
         {queues.length === 0 ? (
           <EmptyState title="صفی در دسترس این نقش نیست" description="هر صف با مجوز خودش باز می‌شود." />
         ) : (
-          <CountTiles
-            testId="queue-board"
-            linkTestId="queue-"
-            queues={queues.map((queue) => ({ key: queue.key, titleFa: queue.labelFa, href: queue.href, waiting: queue.waiting }))}
-          />
+          <QueueBoard queues={queues} />
         )}
       </section>
     </OpsShell>

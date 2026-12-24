@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { db } from '../../src/db/client.ts';
 import { env } from '../../src/config/env.ts';
+import { focusFrom } from '../../src/media/focus.ts';
 import { guardRoute } from '../../src/authz/guard.ts';
 import {
   applyLineage,
@@ -20,7 +21,7 @@ import {
   setForeignDetails,
   submitForeignCase,
 } from '../../src/animals/foreign-pedigree.ts';
-import { AppError } from '../../src/domain/errors.ts';
+import { AppError, staleOf } from '../../src/domain/errors.ts';
 
 export interface FormState {
   readonly ok?: boolean;
@@ -35,7 +36,7 @@ async function requireActor(pathname: string) {
 }
 
 function failure(error: unknown): FormState {
-  if (error instanceof AppError) return { ok: false, message: error.message, tone: 'error' };
+  if (error instanceof AppError) return { ok: false, message: error.message, tone: 'error', ...staleOf(error) };
   throw error;
 }
 
@@ -45,19 +46,6 @@ const optional = (form: FormData, key: string): string | null => {
   return value === '' ? null : value;
 };
 
-/** Starts or resumes the draft and takes the owner to the form. */
-export async function startAnimalDraftAction(): Promise<void> {
-  let destination: string;
-  try {
-    const actor = await requireActor('/animals/new');
-    const draft = await startDraft(db(), actor);
-    destination = '/animals/' + draft.id + '/edit';
-  } catch (error) {
-    if (error instanceof AppError) redirect('/animals/new?error=' + encodeURIComponent(error.message));
-    throw error;
-  }
-  redirect(destination);
-}
 
 /**
  * Save one step.
@@ -66,9 +54,18 @@ export async function startAnimalDraftAction(): Promise<void> {
  * resolvable parents, so nothing posted here can raise or lower it (§9.3).
  */
 export async function saveAnimalStepAction(_previous: FormState, form: FormData): Promise<FormState> {
-  const animalId = text(form, 'animalId');
+  let animalId = text(form, 'animalId');
+  // `/animals/new` shows step 1 before any row exists: the draft is created by
+  // its first save, never by opening the page (KUSR-026).
+  const isNew = animalId === '';
   try {
-    const actor = await requireActor('/animals/' + animalId + '/edit');
+    const actor = await requireActor(isNew ? '/animals/new' : '/animals/' + animalId + '/edit');
+    if (isNew) {
+      let draft = await startDraft(db(), actor);
+      // Another tab may already hold a filled draft; its answers are not overwritten.
+      if (draft.name !== null || draft.draftStep > 1) draft = await startDraft(db(), actor, { forceNew: true });
+      animalId = draft.id;
+    }
     const step = Number(text(form, 'step') || '1');
     const sexValue = optional(form, 'sex');
 
@@ -92,10 +89,11 @@ export async function saveAnimalStepAction(_previous: FormState, form: FormData)
       step: Number.isFinite(step) ? step : undefined,
     });
     revalidatePath('/animals/' + animalId + '/edit');
-    return { ok: true };
   } catch (error) {
     return failure(error);
   }
+  if (isNew) redirect('/animals/' + animalId + '/edit');
+  return { ok: true };
 }
 
 export async function uploadAnimalPhotoAction(_previous: FormState, form: FormData): Promise<FormState> {
@@ -109,6 +107,7 @@ export async function uploadAnimalPhotoAction(_previous: FormState, form: FormDa
     await attachAnimalPhoto(db(), env().PRIVATE_STORAGE_DIR, actor, animalId, {
       bytes: new Uint8Array(await file.arrayBuffer()),
       originalName: file.name,
+      focus: focusFrom(form, 'photo'),
     });
     revalidatePath('/animals/' + animalId + '/edit');
     return { ok: true, message: 'تصویر حیوان ذخیره شد.', tone: 'success' };

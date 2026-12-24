@@ -3,6 +3,7 @@ import { notFound as pageNotFound } from 'next/navigation';
 import { isUuid } from '../../../src/domain/ids.ts';
 import Link from 'next/link';
 import { eq } from 'drizzle-orm';
+import QRCode from 'qrcode';
 import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied, RecordNotFound } from '../../../src/ui/access-denied.tsx';
 import { AppError } from '../../../src/domain/errors.ts';
@@ -10,8 +11,9 @@ import { PublicShell } from '../../../src/ui/shell.tsx';
 import { Card } from '../../../src/ui/card.tsx';
 import { Identifier, StatusBadge } from '../../../src/ui/status.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
+import { PrintButton } from '../../../src/ui/print-button.tsx';
+import { StickyActionBar } from '../../../src/ui/button.tsx';
 import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../src/ui/page-crumbs.tsx';
 import { db } from '../../../src/db/client.ts';
 import { animals } from '../../../src/db/schema/animals.ts';
 import { referenceBreeds } from '../../../src/db/schema/core.ts';
@@ -20,6 +22,7 @@ import { postalRequestsForDocument, savedAddress } from '../../../src/documents/
 import { PostalRequestForm } from '../../pedigree/forms.tsx';
 import { formatCivilDateFa } from '../../../src/domain/calendar.ts';
 import { generationLabel } from '../../../src/domain/lineage.ts';
+import { site } from '../../../src/public/request.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,7 +58,10 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
     : [];
 
   const name = animal?.name ?? 'بدون نام';
-  const issuedFa = formatCivilDateFa(sheet.issuedAt.toISOString().slice(0, 10));
+  const issuedFa = formatCivilDateFa(sheet.issuedAt);
+  const printedFa = formatCivilDateFa(new Date());
+  const verifyUrl = site().origin + '/verify?code=' + encodeURIComponent(sheet.sheetNo);
+  const qrSrc = 'data:image/svg+xml;utf8,' + encodeURIComponent(await QRCode.toString(verifyUrl, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }));
   const row = (key: string, value: React.ReactNode, testId?: string) => (
     <div className="hz-kv__row">
       <dt className="hz-kv__key">{key}</dt>
@@ -72,28 +78,30 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
       pathname={'/documents/' + id}
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'خانه', href: '/dashboard' },
               { name: 'حیوان‌های من', href: '/animals' },
               { name: name, href: '/animals/' + sheet.animalId },
               { name: 'برگه ثبتی' },
             ]}
-          />
-          <PageHeader
             title={'برگه ثبتی ' + name}
             back={{ href: '/animals/' + sheet.animalId }}
-            aside={<StatusBadge tone="success">صادر شد</StatusBadge>}
+            aside={<StatusBadge status="ISSUED" />}
             meta={[<Identifier key="no" value={sheet.sheetNo} />, 'صادرشده در ' + issuedFa]}
             actions={
-              <a
-                href={'/api/documents/registration-sheet/' + id + '/pdf'}
-                className="hz-btn hz-btn--primary"
-                data-testid="download-pdf"
-              >
-                <Icon name="downloadSimple" size="sm" />
-                دریافت نسخه PDF این سند
-              </a>
+              // DS document toolbar; below 768 it moves to the sticky bar at the foot (CMPA1-005).
+              <span className="contents max-md:hidden">
+                <PrintButton />
+                <a
+                  href={'/api/documents/registration-sheet/' + id + '/pdf'}
+                  className="hz-btn hz-btn--primary"
+                  data-testid="download-pdf"
+                >
+                  <Icon name="downloadSimple" size="sm" />
+                  دریافت نسخه PDF این سند
+                </a>
+              </span>
             }
           />
         </div>
@@ -116,7 +124,17 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
           </div>
         </header>
         <div className="hz-a4__titlebar">
-          <h2 className="hz-a4__title">برگه ثبتی هم‌زیست</h2>
+          <div>
+            <h2 className="hz-a4__title">برگه ثبتی حیوان</h2>
+            <p className="hz-a4__lead">
+              این سند ثبت اولیه «{name}» را گواهی می‌کند و با شماره بالا قابل استعلام است.{' '}
+              <span data-testid="document-parentage-note">{SAMPLE_TAKEN_NOTE_FA}</span>
+            </p>
+          </div>
+          <div className="hz-a4__qr max-md:hidden">
+            <img src={qrSrc} alt="" width={104} height={104} />
+            <span className="hz-a4__qr-cap">استعلام اصالت</span>
+          </div>
         </div>
         <section className="hz-a4__section">
           <h3 className="hz-a4__section-title">مشخصات حیوان</h3>
@@ -127,26 +145,53 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
               ) : (
                 <div className="hz-media__empty">
                   <img src="/brand/logo/symbol.svg" alt="" />
+                  <span className="hz-media__alt">تصویر ثبت نشده</span>
                 </div>
               )}
             </div>
             <dl className="hz-kv hz-a4__kv2 max-md:grid-cols-1" data-testid="sheet-document">
-              {row('شماره برگه', <Identifier value={sheet.sheetNo} />, 'sheet-no')}
-              {row('شناسه رسمی (Pet ID)', <Identifier value={sheet.petId} />, 'sheet-pet-id')}
               {row('نام حیوان', name)}
               {row('نژاد', breed?.nameFa ?? '—')}
               {row('نسل', animal ? generationLabel(animal.generation) : '—')}
-              {row('شماره میکروچیپ', <Identifier value={sheet.microchipNumber} />)}
-              {row('کد رهگیری نمونه', <Identifier value={sheet.sampleTrackingCode} />)}
               {row('تاریخ صدور', issuedFa)}
             </dl>
           </div>
         </section>
+        <section className="hz-a4__section">
+          <h3 className="hz-a4__section-title">شناسه‌ها</h3>
+          <dl className="hz-kv hz-a4__kv2 max-md:grid-cols-1">
+            {row('شماره برگه', <Identifier value={sheet.sheetNo} />, 'sheet-no')}
+            {row('شناسه رسمی (Pet ID)', <Identifier value={sheet.petId} />, 'sheet-pet-id')}
+            {row('شماره میکروچیپ', <Identifier value={sheet.microchipNumber} />)}
+            {row('کد رهگیری نمونه', <Identifier value={sheet.sampleTrackingCode} />)}
+          </dl>
+        </section>
+        {/* The issuance record names no signer (GAPS), so the slots stay open for the printed copy. */}
+        <div className="hz-a4__sign max-md:grid-cols-1">
+          <div className="hz-a4__sign-slot">
+            <span className="hz-a4__sign-line" />
+            <span className="hz-a4__sign-role">بررسی و صدور — انجمن</span>
+            <span className="hz-a4__sign-name">—</span>
+          </div>
+          <div className="hz-a4__sign-slot">
+            <span className="hz-a4__sign-line" />
+            <span className="hz-a4__sign-role">تأیید هویت و میکروچیپ — دامپزشک معتمد</span>
+            <span className="hz-a4__sign-name">—</span>
+          </div>
+          <span className="hz-a4__seal">مهر انجمن</span>
+        </div>
         <footer className="hz-a4__foot">
           <p className="hz-a4__verify">
-            <Icon name="info" size="sm" />
-            <span data-testid="document-parentage-note">{SAMPLE_TAKEN_NOTE_FA}</span>
+            <Icon name="shieldCheck" size="sm" />
+            <span>
+              برای استعلام اصالت، شماره{' '}
+              <b>
+                <bdi dir="ltr">{sheet.sheetNo}</bdi>
+              </b>{' '}
+              را در «استعلام اصالت» همزیست وارد کنید یا کد QR را اسکن کنید.
+            </span>
           </p>
+          <span className="whitespace-nowrap">{'صفحه ۱ از ۱، چاپ ' + printedFa}</span>
         </footer>
       </article>
 
@@ -166,7 +211,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
               {postal.map((row) => (
                 <li key={row.id}>
                   <Link href={'/documents/postal/' + row.id} className="hz-link">
-                    درخواست {formatCivilDateFa(row.createdAt.toISOString().slice(0, 10))} — {row.recipientNameFa}
+                    درخواست {formatCivilDateFa(row.createdAt)} — {row.recipientNameFa}
                   </Link>
                 </li>
               ))}
@@ -180,6 +225,13 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
           prefill={address ? { provinceFa: address.province, cityFa: address.city, addressFa: address.address } : null}
         />
       </div>
+      <StickyActionBar label="کنش‌های سند" context={sheet.sheetNo} className="md:hidden" overTabs>
+        <PrintButton />
+        <a href={'/api/documents/registration-sheet/' + id + '/pdf'} className="hz-btn hz-btn--primary">
+          <Icon name="downloadSimple" size="sm" />
+          دریافت PDF
+        </a>
+      </StickyActionBar>
     </PublicShell>
   );
 }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addCalendarMonths, addDays, cooldownWindow, daysInMonth, isLeapYear } from '../../src/domain/calendar.ts';
+import { readFileSync, readdirSync } from 'node:fs';
+import { addCalendarMonths, addDays, cooldownWindow, daysInMonth, formatCivilDateFa, isLeapYear } from '../../src/domain/calendar.ts';
 
 const POLICY = { maleDays: 14, femaleMonths: 6 };
 
@@ -53,4 +54,25 @@ test('invalid civil dates are rejected rather than coerced', () => {
   assert.throws(() => addCalendarMonths('2026-02-30', 1), RangeError);
   assert.throws(() => addDays('2026-13-01', 1), RangeError);
   assert.throws(() => addDays('not-a-date', 1), RangeError);
+});
+
+test('a moment is shown on its day in Iran, not its UTC day', () => {
+  // 21:00 UTC is 00:30 the next day in Tehran.
+  assert.equal(formatCivilDateFa(new Date('2026-12-22T21:00:00Z')), formatCivilDateFa('2026-12-23'));
+  assert.equal(formatCivilDateFa(new Date('2026-12-22T20:00:00Z')), formatCivilDateFa('2026-12-22'));
+  // A day stored as UTC midnight keeps its day.
+  assert.equal(formatCivilDateFa(new Date('2026-12-22T00:00:00Z')), formatCivilDateFa('2026-12-22'));
+});
+
+test('no screen derives a day in UTC or in the server time zone', () => {
+  const root = new URL('../../', import.meta.url);
+  const offenders: string[] = [];
+  for (const dir of ['app', 'src']) {
+    for (const name of readdirSync(new URL(dir + '/', root), { recursive: true, encoding: 'utf8' })) {
+      if (!/\.tsx?$/.test(name)) continue;
+      const text = readFileSync(new URL(dir + '/' + name.replaceAll('\\', '/'), root), 'utf8');
+      if (/new Date\(\)\.toISOString\(\)\.slice\(0, 10\)|formatCivilDateFa\([^\n]*toISOString|toLocale(Date|Time)String\('[^']+'\)/.test(text)) offenders.push(dir + '/' + name);
+    }
+  }
+  assert.deepEqual(offenders, []);
 });

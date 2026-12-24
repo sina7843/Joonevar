@@ -16,7 +16,6 @@ import { DeclareDateForm, RespondToDateForm } from '../../../../mating/dates-for
 import { DateHistory } from '../../../../mating/date-history.tsx';
 import { ActionOwner } from '../../../../../src/ui/status.tsx';
 import { PageHeader, SectionHeader } from '../../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../../src/ui/page-crumbs.tsx';
 import { Icon } from '../../../../../src/ui/icon.tsx';
 
 export const dynamic = 'force-dynamic';
@@ -61,14 +60,12 @@ export default async function PersonalMatingPage({ params }: { params: Promise<{
       pathname="/account/mating-finder"
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'جفت‌یابی', href: '/account/mating-finder' },
               { name: 'درخواست', href: '/account/mating-finder/requests/' + mating.requestId },
               { name: 'جفت‌گیری شخصی' },
             ]}
-          />
-          <PageHeader
             title={content.animals.sire.nameFa + ' × ' + content.animals.dam.nameFa}
             back={{ href: '/account/mating-finder/requests/' + mating.requestId, label: 'بازگشت به درخواست' }}
             aside={

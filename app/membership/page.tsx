@@ -5,7 +5,7 @@ import { PublicShell } from '../../src/ui/shell.tsx';
 import { Card, LockedServiceCard } from '../../src/ui/card.tsx';
 import { PageHeader, SectionHeader } from '../../src/ui/section-header.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
-import { Identifier, StatusBadge, type StatusTone } from '../../src/ui/status.tsx';
+import { Identifier, StatusBadge } from '../../src/ui/status.tsx';
 import { db } from '../../src/db/client.ts';
 import {
   membershipApplicationHistory,
@@ -46,15 +46,10 @@ const BENEFITS: readonly string[] = [
   'شرط لازم برای درخواست دامپزشک معتمد و شروط کلاب',
 ];
 
-const TONE: Partial<Record<MembershipStatus, StatusTone>> = {
-  ACTIVE: 'success',
-  APPROVED_AWAITING_PAYMENT: 'info',
-  PENDING_REVIEW: 'info',
-  NEEDS_CORRECTION: 'warning',
-  EXPIRED: 'warning',
-  SUSPENDED: 'error',
-  REVOKED: 'error',
-  REJECTED: 'error',
+/** Membership status → status-dictionary key where the model's name differs. */
+const STATUS_KEY: Partial<Record<MembershipStatus, string>> = {
+  APPROVED_AWAITING_PAYMENT: 'AWAITING_PAYMENT',
+  PAYMENT_PENDING: 'PENDING_PAYMENT',
 };
 
 export default async function MembershipPage() {
@@ -88,12 +83,7 @@ export default async function MembershipPage() {
           <Card>
             <div className="flex flex-wrap items-start justify-between gap-md">
               <div className="min-w-0">
-                <div className="hz-section-header hz-section-header--sm">
-                  <h2 className="hz-section-header__title">
-                    <span className="hz-section-header__bar" aria-hidden="true" />
-                    <span>عضویت انجمن</span>
-                  </h2>
-                </div>
+                <SectionHeader title="عضویت انجمن" size="sm" />
                 <p className="mt-sm text-body-sm text-text-secondary">
                   {standing.lifetime
                     ? 'عضویت شما پیش از دوره‌ای شدن عضویت فعال شده است و مادام‌العمر می‌ماند؛ تاریخ پایانی برای آن ساخته نمی‌شود.'
@@ -101,7 +91,7 @@ export default async function MembershipPage() {
                 </p>
               </div>
               <span data-testid="membership-status">
-                <StatusBadge tone={TONE[standing.status] ?? 'neutral'}>{standing.statusFa}</StatusBadge>
+                <StatusBadge status={STATUS_KEY[standing.status] ?? standing.status} />
               </span>
             </div>
 
@@ -123,7 +113,7 @@ export default async function MembershipPage() {
                     <dd className="hz-kv__value" data-testid="membership-ends-at">
                       {formatCivilDateFa(standing.endsAt.slice(0, 10))}
                       {standing.daysLeft !== null && standing.valid
-                        ? ' · ' + standing.daysLeft.toLocaleString('fa-IR') + ' روز مانده'
+                        ? '، ' + standing.daysLeft.toLocaleString('fa-IR') + ' روز مانده'
                         : ''}
                     </dd>
                   </div>
@@ -163,12 +153,7 @@ export default async function MembershipPage() {
 
           {eligibility.allowed && standing.canApply ? (
             <Card>
-              <div className="hz-section-header hz-section-header--sm">
-                <h3 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>درخواست عضویت</span>
-                </h3>
-              </div>
+              <SectionHeader title="درخواست عضویت" size="sm" as="h3" />
               <p className="mt-sm text-body-sm text-text-secondary">
                 درخواست شما را ادمین انجمن بررسی می‌کند. پرداخت فقط پس از تأیید باز می‌شود و درخواست دادن هزینه‌ای
                 ندارد.
@@ -189,12 +174,7 @@ export default async function MembershipPage() {
 
           {application && application.status === 'NEEDS_CORRECTION' ? (
             <Card>
-              <div className="hz-section-header hz-section-header--sm">
-                <h3 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>اصلاح درخواست</span>
-                </h3>
-              </div>
+              <SectionHeader title="اصلاح درخواست" size="sm" as="h3" />
               <div className="mt-sm" data-testid="membership-review-note">
                 <Alert tone="warning" title="انجمن اصلاح خواسته است">
                   {application.reviewNoteFa ?? '—'}
@@ -238,6 +218,12 @@ export default async function MembershipPage() {
                     <PayMembershipForm
                       label={standing.kind === 'RENEWAL' ? 'تمدید و پرداخت دوره تازه' : 'پرداخت و فعال‌سازی عضویت'}
                       testId={standing.kind === 'RENEWAL' ? 'renew-membership' : 'pay-membership'}
+                      context={standing.kind === 'RENEWAL' ? 'تمدید عضویت انجمن' : 'عضویت انجمن'}
+                      total={
+                        standing.pendingAmountToman
+                          ? formatTomanFa({ configured: true, toman: toman(standing.pendingAmountToman) })
+                          : feeLabel
+                      }
                     />
                   </div>
                 </>
@@ -260,12 +246,7 @@ export default async function MembershipPage() {
           {standing.status === 'NONE' || standing.canApply ? (
             <>
               <Card>
-                <div className="hz-section-header hz-section-header--sm">
-                  <h3 className="hz-section-header__title">
-                    <span className="hz-section-header__bar" aria-hidden="true" />
-                    <span>پیش‌نیازها</span>
-                  </h3>
-                </div>
+                <SectionHeader title="پیش‌نیازها" size="sm" as="h3" />
                 <ul className="mt-md space-y-xs text-body-sm text-text-secondary">
                   <li>احراز هویت تأییدشده</li>
                   <li>تأیید درخواست عضویت توسط انجمن</li>
@@ -280,12 +261,7 @@ export default async function MembershipPage() {
               </Card>
 
               <Card>
-                <div className="hz-section-header hz-section-header--sm">
-                  <h3 className="hz-section-header__title">
-                    <span className="hz-section-header__bar" aria-hidden="true" />
-                    <span>با عضویت چه چیزی باز می‌شود</span>
-                  </h3>
-                </div>
+                <SectionHeader title="با عضویت چه چیزی باز می‌شود" size="sm" as="h3" />
                 <ul className="mt-md list-disc space-y-xs ps-xl text-body-sm text-text-secondary">
                   {BENEFITS.map((benefit) => (
                     <li key={benefit}>{benefit}</li>
@@ -297,12 +273,7 @@ export default async function MembershipPage() {
 
           {paidPeriods.length > 0 ? (
             <Card>
-              <div className="hz-section-header hz-section-header--sm">
-                <h3 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>دوره‌های پرداخت‌شده</span>
-                </h3>
-              </div>
+              <SectionHeader title="دوره‌های پرداخت‌شده" size="sm" as="h3" />
               <ol className="mt-md space-y-sm text-body-sm" data-testid="membership-receipts">
                 {paidPeriods.map((period) => (
                   <li key={period.id}>
@@ -310,9 +281,9 @@ export default async function MembershipPage() {
                       ' · ' +
                       formatTomanFa({ configured: true, toman: toman(period.amountToman) }) +
                       ' · از ' +
-                      formatCivilDateFa(period.startsAt!.toISOString().slice(0, 10)) +
+                      formatCivilDateFa(period.startsAt!) +
                       ' تا ' +
-                      formatCivilDateFa(period.endsAt!.toISOString().slice(0, 10))}
+                      formatCivilDateFa(period.endsAt!)}
                   </li>
                 ))}
               </ol>
@@ -321,12 +292,7 @@ export default async function MembershipPage() {
 
           {applications.length > 0 ? (
             <Card>
-              <div className="hz-section-header hz-section-header--sm">
-                <h3 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>تاریخچه درخواست‌ها</span>
-                </h3>
-              </div>
+              <SectionHeader title="تاریخچه درخواست‌ها" size="sm" as="h3" />
               <ol className="mt-md space-y-sm text-body-sm" data-testid="membership-application-history">
                 {applications.map((row) => (
                   <li key={row.id}>

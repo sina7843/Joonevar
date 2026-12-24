@@ -16,6 +16,7 @@ import { formatCivilDateFa } from '../../../../../src/domain/calendar.ts';
 import { DeclareDateForm, RespondToDateForm } from '../../../dates-forms.tsx';
 import { DateHistory } from '../../../date-history.tsx';
 import { PageHeader } from '../../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,7 +48,7 @@ export default async function PermitDatesPage({ params }: { params: Promise<{ id
         actor={guard.actor}
         title="تاریخ‌های جفت‌گیری"
         pathname={'/mating/permits/' + id + '/dates'}
-        header={<PageHeader title={'تاریخ‌های جفت‌گیری'} back={{ href: '/mating/permits/' + id }} />}
+        header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + id, name: 'پرونده مجوز' }, { name: 'تاریخ‌های جفت‌گیری' }]} title={'تاریخ‌های جفت‌گیری'} back={{ href: '/mating/permits/' + id }} />}
       >
         <Card>
           <Alert tone="info" title="این پرونده هنوز مجوز صادرشده ندارد">
@@ -84,18 +85,13 @@ export default async function PermitDatesPage({ params }: { params: Promise<{ id
       actor={guard.actor}
       title="تاریخ‌های جفت‌گیری"
       pathname={'/mating/permits/' + id + '/dates'}
-      header={<PageHeader title={'تاریخ‌های جفت‌گیری'} back={{ href: '/mating/permits/' + id }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { href: '/mating/permits/' + id, name: 'پرونده مجوز' }, { name: 'تاریخ‌های جفت‌گیری' }]} title={'تاریخ‌های جفت‌گیری'} back={{ href: '/mating/permits/' + id }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>تاریخ‌های رسمی این پرونده</span>
-                </h2>
-              </div>
+              <SectionHeader title="تاریخ‌های رسمی این پرونده" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 مجوز {permit.permitNo ?? '—'} ·{' '}
                 <Link href={'/mating/permits/' + id} className="hz-link">
@@ -103,6 +99,7 @@ export default async function PermitDatesPage({ params }: { params: Promise<{ id
                 </Link>
               </p>
             </div>
+            {/* GAPS #4: no dictionary key for the derived official-basis state */}
             <StatusBadge tone={basis ? 'success' : 'info'}>
               <span data-testid="official-basis">
                 {basis ? 'مبنای رسمی: ' + formatCivilDateFa(basis) : 'هنوز تاریخ تأییدشده‌ای نیست'}

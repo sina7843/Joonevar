@@ -4,7 +4,8 @@ import { useActionState } from 'react';
 import { Card } from '../../../src/ui/card.tsx';
 import { Button } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
-import { SelectField, TextField } from '../../../src/ui/field.tsx';
+import { MobileField, SelectField, TextField } from '../../../src/ui/field.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 import {
   addLocationAction,
   saveVetAction,
@@ -82,13 +83,13 @@ export function VetProfileForm() {
   const [state, submit, pending] = useActionState(saveVetAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>ثبت دامپزشک معتمد موجود</span></h2></div>
+      <SectionHeader title="ثبت دامپزشک معتمد موجود" size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         این فرم درخواست معتمدشدن نیست. فقط داده دامپزشکی که قبلاً تأیید شده و نقشش ثبت است، وارد می‌شود.
       </p>
       <form action={submit} className="mt-lg space-y-lg" data-testid="vet-profile-form">
         <Result state={state} />
-        <TextField label="شماره موبایل حساب" name="mobile" required ltr data-testid="vet-mobile" />
+        <MobileField label="شماره موبایل حساب" name="mobile" required testId="vet-mobile" />
         <TextField label="نام نمایشی" name="displayNameFa" required data-testid="vet-name" />
         <TextField
           label="کد نظام دامپزشکی"
@@ -111,7 +112,7 @@ export function AddLocationForm({ vets }: { vets: ReadonlyArray<{ accountId: str
   const [state, submit, pending] = useActionState(addLocationAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>افزودن مرکز</span></h2></div>
+      <SectionHeader title="افزودن مرکز" size="sm" />
       <form action={submit} className="mt-lg space-y-lg" data-testid="add-location-form">
         <Result state={state} />
         <SelectField

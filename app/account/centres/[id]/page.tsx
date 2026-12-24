@@ -3,7 +3,6 @@ import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { centreEditor } from '../../../../src/centres/service.ts';
 import { CentreEditor } from '../../../../src/centres/editor.tsx';
@@ -28,8 +27,8 @@ export default async function AccountCentrePage({ params }: { params: Promise<{ 
       pathname="/account/centres"
       header={
         <div>
-          <PageCrumbs items={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/centres', name: 'مراکز من' }, { name }]} />
-          <PageHeader title={name} back={{ href: '/account/centres', label: 'بازگشت به مراکز من' }} />
+          <PageHeader
+            crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/centres', name: 'مراکز من' }, { name }]} title={name} back={{ href: '/account/centres', label: 'بازگشت به مراکز من' }} />
         </div>
       }
     >

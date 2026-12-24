@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Card } from '../../src/ui/card.tsx';
-import { Button } from '../../src/ui/button.tsx';
+import { Button, StickyActionBar } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { SelectField, TextField } from '../../src/ui/field.tsx';
 import {
@@ -16,6 +16,7 @@ import {
   type PermitFormState,
 } from './actions.ts';
 import { PRE_BIRTH_RULE_NOTE_FA, RULE_TYPE_FA, type AllocationRuleType } from '../../src/domain/allocation.ts';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 const EMPTY: PermitFormState = {};
 
@@ -38,12 +39,7 @@ export function StartPermitForm({ animals }: { animals: readonly { id: string; l
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>شروع مجوز رسمی جفت‌گیری</span>
-        </h2>
-      </div>
+      <SectionHeader title="شروع مجوز رسمی جفت‌گیری" size="sm" />
       <p className="mt-md text-caption text-text-secondary">
         این مسیر رسمی است و پرونده، شناسه و وضعیت جدا از «اعلام توافق شخصی» دارد.
       </p>
@@ -68,8 +64,8 @@ export function StartPermitForm({ animals }: { animals: readonly { id: string; l
           onChange={(event) => setCode(event.target.value)}
           data-testid="counterparty-code"
         />
-        <Button type="submit" block disabled={resolving} data-testid="resolve-party">
-          {resolving ? 'در حال شناسایی…' : 'شناسایی حیوان و طرف مقابل'}
+        <Button type="submit" block disabled={resolving} data-testid="resolve-party" loading={resolving} loadingLabel="در حال شناسایی…">
+          شناسایی حیوان و طرف مقابل
         </Button>
       </form>
 
@@ -103,8 +99,8 @@ export function StartPermitForm({ animals }: { animals: readonly { id: string; l
             <Result state={startState} />
             <input type="hidden" name="ownAnimalId" value={ownAnimalId} />
             <input type="hidden" name="pedigreeCode" value={code} />
-            <Button type="submit" block disabled={starting} data-testid="invite-party">
-              {starting ? 'در حال ارسال دعوت…' : 'ارسال دعوت به طرف مقابل'}
+            <Button type="submit" block disabled={starting} data-testid="invite-party" loading={starting} loadingLabel="در حال ارسال دعوت…">
+              ارسال دعوت به طرف مقابل
             </Button>
           </form>
         </div>
@@ -148,8 +144,8 @@ export function ConfirmPartyForm({ permitId }: { permitId: string }) {
       {decision === 'DECLINE' ? (
         <TextField label="دلیل" name="reason" required data-testid="party-decline-reason" />
       ) : null}
-      <Button type="submit" block disabled={pending} data-testid="submit-party-decision">
-        {pending ? 'در حال ثبت…' : 'ثبت پاسخ'}
+      <Button type="submit" block disabled={pending} data-testid="submit-party-decision" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت پاسخ
       </Button>
     </form>
   );
@@ -173,13 +169,8 @@ export function AllocationRuleForm({
   const [type, setType] = useState<AllocationRuleType>(ruleType ?? 'PERCENTAGE');
 
   return (
-    <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>توافق تقسیم (Allocation Rule)</span>
-        </h2>
-      </div>
+    <Card id="correction" className="scroll-mt-s80">
+      <SectionHeader title="توافق تقسیم (Allocation Rule)" size="sm" />
       <p className="mt-md text-caption text-text-secondary" data-testid="pre-birth-note">
         {PRE_BIRTH_RULE_NOTE_FA}
       </p>
@@ -242,24 +233,26 @@ export function AllocationRuleForm({
           </div>
         )}
         <TextField label="توضیح توافق (اختیاری)" name="ruleNote" defaultValue={note ?? ''} data-testid="rule-note" />
-        <Button type="submit" block disabled={pending} data-testid="save-rule">
-          {pending ? 'در حال ثبت…' : 'ثبت توافق تقسیم'}
+        <Button type="submit" block disabled={pending} data-testid="save-rule" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت توافق تقسیم
         </Button>
       </form>
     </Card>
   );
 }
 
-export function PayPermitForm({ permitId, batchId }: { permitId: string; batchId: string | null }) {
+export function PayPermitForm({ permitId, batchId, total }: { permitId: string; batchId: string | null; total?: string }) {
   const [state, submit, pending] = useActionState(payPermitAction, EMPTY);
   return (
     <div className="mt-lg space-y-md">
       <form action={submit} data-testid="pay-permit-form">
         <input type="hidden" name="permitId" value={permitId} />
         <Result state={state} />
-        <Button type="submit" block disabled={pending} data-testid="pay-permit">
-          {pending ? 'در حال انتقال به درگاه…' : 'پرداخت هزینه مجوز'}
-        </Button>
+        <StickyActionBar label="پرداخت" context="مجوز جفت‌گیری" total={total} note="به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید.">
+          <Button type="submit" size="lg" disabled={pending} aria-busy={pending || undefined} data-testid="pay-permit" loading={pending} loadingLabel="در حال انتقال به درگاه…">
+            {total ? 'پرداخت ' + total : 'پرداخت هزینه مجوز'}
+          </Button>
+        </StickyActionBar>
       </form>
       {batchId ? (
         <form action={cancelPermitPaymentAction} data-testid="cancel-permit-payment-form">
@@ -281,8 +274,8 @@ export function SubmitPermitForm({ permitId }: { permitId: string }) {
     <form action={submit} className="mt-lg space-y-lg" data-testid="submit-permit-form">
       <input type="hidden" name="permitId" value={permitId} />
       <Result state={state} />
-      <Button type="submit" block disabled={pending} data-testid="submit-permit">
-        {pending ? 'در حال ارسال…' : 'ارسال نهایی برای بررسی'}
+      <Button type="submit" block disabled={pending} data-testid="submit-permit" loading={pending} loadingLabel="در حال ارسال…">
+        ارسال نهایی برای بررسی
       </Button>
     </form>
   );

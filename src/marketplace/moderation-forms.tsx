@@ -80,8 +80,8 @@ export function MarketReportForm({
         hint="برای «دلیل دیگر» نوشتن توضیح لازم است."
         data-testid="report-details"
       />
-      <Button type="submit" disabled={pending} data-testid="submit-market-report">
-        {pending ? 'در حال ثبت…' : 'ثبت گزارش'}
+      <Button type="submit" disabled={pending} data-testid="submit-market-report" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت گزارش
       </Button>
     </form>
   );
@@ -131,8 +131,8 @@ export function ListingDecisionForm({
         required
         data-testid={'decision-reason-' + listingId}
       />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'save-decision-' + listingId}>
-        {pending ? 'در حال ثبت…' : 'ثبت تصمیم'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'save-decision-' + listingId} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت تصمیم
       </Button>
     </form>
   );
@@ -150,8 +150,8 @@ export function AppealForm({ reportId }: { reportId: string }) {
         </div>
       ) : null}
       <TextAreaField label="توضیح اعتراض" name="statement" rows={3} required data-testid={'appeal-statement-' + reportId} />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'submit-appeal-' + reportId}>
-        {pending ? 'در حال ثبت…' : 'ثبت اعتراض'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'submit-appeal-' + reportId} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت اعتراض
       </Button>
     </form>
   );
@@ -179,8 +179,8 @@ export function AppealDecisionForm({ appealId }: { appealId: string }) {
         data-testid={'appeal-outcome-' + appealId}
       />
       <TextAreaField label="دلیل" name="reason" rows={2} required data-testid={'appeal-decision-reason-' + appealId} />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'save-appeal-' + appealId}>
-        {pending ? 'در حال ثبت…' : 'ثبت پاسخ'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'save-appeal-' + appealId} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت پاسخ
       </Button>
     </form>
   );
@@ -218,8 +218,8 @@ export function MessageDecisionForm({ reportId }: { reportId: string }) {
         پنهان‌کردن پیام آن را حذف نمی‌کند؛ متن برای بررسی اختلاف و در تاریخچه باقی می‌ماند.
       </p>
       <TextAreaField label="دلیل" name="reason" rows={2} required data-testid={'message-decision-reason-' + reportId} />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid={'save-message-decision-' + reportId}>
-        {pending ? 'در حال ثبت…' : 'ثبت تصمیم'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid={'save-message-decision-' + reportId} loading={pending} loadingLabel="در حال ثبت…">
+        ثبت تصمیم
       </Button>
     </form>
   );

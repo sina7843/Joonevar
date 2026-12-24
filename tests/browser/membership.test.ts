@@ -73,7 +73,7 @@ test('membership shows the fee from managed data and stays inactive before payme
     await approveMembershipApplication(browser, page, operatorState);
     body = await page.locator('body').innerText();
     assert.ok(body.includes('مرور هزینه عضویت'));
-    assert.equal(await page.getByTestId('membership-status').textContent(), 'تأییدشده، در انتظار پرداخت');
+    assert.equal(await page.getByTestId('membership-status').textContent(), 'در انتظار پرداخت');
     assert.equal(await page.getByTestId('membership-fee').textContent(), '۳۰۰٬۰۰۰ تومان');
     await page.screenshot({ path: path.join(SHOTS, 'membership-before-payment.png'), fullPage: true });
   } finally {
@@ -97,7 +97,7 @@ test('a browser that returns from the gateway without paying activates nothing',
       waitUntil: 'load',
     });
 
-    await expectText(page, 'پرداخت تأیید نشد');
+    await expectText(page, 'پرداخت انجام نشد');
     await page.screenshot({ path: path.join(SHOTS, 'payment-not-verified.png'), fullPage: true });
 
     await page.goto(BASE_URL + '/membership', { waitUntil: 'load' });
@@ -128,7 +128,7 @@ test('a failed gateway decision leaves the account able to retry', async () => {
     await page.getByTestId('gateway-fail').click();
 
     await page.waitForURL('**/membership/return**');
-    await expectText(page, 'پرداخت تأیید نشد');
+    await expectText(page, 'پرداخت انجام نشد');
 
     await page.goto(BASE_URL + '/membership', { waitUntil: 'load' });
     assert.notEqual(await page.getByTestId('membership-status').textContent(), 'فعال');

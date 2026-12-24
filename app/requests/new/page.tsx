@@ -10,7 +10,6 @@ import { selectableAnimals } from '../../../src/vets/visits.ts';
 import { CONTEXT_FA, SERVICES_BY_CONTEXT, type VisitContextName } from '../../../src/domain/referral.ts';
 import { SelectAnimalsForm } from './select-form.tsx';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../src/ui/page-crumbs.tsx';
 import { Stepper } from '../../../src/ui/stepper.tsx';
 
 export const dynamic = 'force-dynamic';
@@ -53,14 +52,12 @@ export default async function NewRequestPage({ searchParams }: { searchParams: P
       pathname="/requests/new"
       header={
         <div>
-          <PageCrumbs
-            items={[
+          <PageHeader
+            crumbs={[
               { name: 'خانه', href: '/dashboard' },
               { name: 'درخواست‌ها', href: '/requests' },
               { name: 'درخواست مراجعه' },
-            ]}
-          />
-          <PageHeader title={'درخواست مراجعه · ' + CONTEXT_FA[context]} back={{ href: '/requests' }} />
+            ]} title={'درخواست مراجعه · ' + CONTEXT_FA[context]} back={{ href: '/requests' }} />
         </div>
       }
     >

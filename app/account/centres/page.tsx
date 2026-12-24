@@ -8,14 +8,16 @@ import { EmptyState } from '../../../src/ui/states.tsx';
 import { StatusBadge } from '../../../src/ui/status.tsx';
 import { db } from '../../../src/db/client.ts';
 import { manageableCentres } from '../../../src/centres/service.ts';
-import { CENTRE_STATUS_FA, type CentreStatus } from '../../../src/centres/model.ts';
+import { RecordList, type RawSearch } from '../../../src/ui/record-list.tsx';
+import { familyOfRow } from '../../../src/ui/record-list-model.ts';
 
 export const dynamic = 'force-dynamic';
 
 /** The centres this account manages — Requirements-Phase-2 §9, P2-D07 (PROMPT-008). P05 list. */
-export default async function AccountCentresPage() {
+export default async function AccountCentresPage({ searchParams }: { searchParams: Promise<RawSearch> }) {
   const guard = await guardRoute('/account/centres');
   if (!guard.ok) return <AccessDenied error={guard.denied} />;
+  const search = await searchParams;
   const centres = await manageableCentres(db(), guard.actor);
 
   return (
@@ -51,31 +53,33 @@ export default async function AccountCentresPage() {
           }
         />
       ) : (
-        <ul className="hz-cardlist" data-testid="my-centres">
-          {centres.map((row) => (
-            <li key={row.centre.id} className="hz-cardlist__item">
-              <div className="hz-cardlist__row">
-                <Link
-                  href={'/account/centres/' + row.centre.id}
-                  className="hz-cardlist__title min-w-0 hover:underline"
-                  data-testid={'my-centre-' + row.centre.id}
-                >
-                  {row.centre.displayNameFa}
-                </Link>
-                <StatusBadge tone={row.centre.publicStatus === 'PUBLISHED' ? 'success' : row.centre.publicStatus === 'HIDDEN' ? 'warning' : 'neutral'}>
-                  {CENTRE_STATUS_FA[row.centre.publicStatus as CentreStatus]}
-                </StatusBadge>
-              </div>
-              <div className="hz-cardlist__row">
-                <span className="hz-cardlist__meta">{[row.typeNameFa, row.cityNameFa].filter(Boolean).join(' · ') || 'تعیین‌نشده'}</span>
-                <ButtonLink tone="secondary" size="sm" href={'/account/centres/' + row.centre.id}>
-                  مدیریت مرکز
-                  <span className="hz-visually-hidden"> {row.centre.displayNameFa}</span>
-                </ButtonLink>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <RecordList path="/account/centres" search={search} label="مراکز" familyOf={(row) => familyOfRow(row.centre.publicStatus)} rows={centres}>
+          {(items) => (
+            <ul className="hz-cardlist" data-testid="my-centres">
+              {items.map((row) => (
+                <li key={row.centre.id} className="hz-cardlist__item">
+                  <div className="hz-cardlist__row">
+                    <Link
+                      href={'/account/centres/' + row.centre.id}
+                      className="hz-cardlist__title min-w-0 hover:underline"
+                      data-testid={'my-centre-' + row.centre.id}
+                    >
+                      {row.centre.displayNameFa}
+                    </Link>
+                    <StatusBadge status={row.centre.publicStatus} />
+                  </div>
+                  <div className="hz-cardlist__row">
+                    <span className="hz-cardlist__meta">{[row.typeNameFa, row.cityNameFa].filter(Boolean).join(' · ') || '—'}</span>
+                    <ButtonLink tone="secondary" size="sm" href={'/account/centres/' + row.centre.id}>
+                      مدیریت مرکز
+                      <span className="hz-visually-hidden"> {row.centre.displayNameFa}</span>
+                    </ButtonLink>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </RecordList>
       )}
     </PublicShell>
   );

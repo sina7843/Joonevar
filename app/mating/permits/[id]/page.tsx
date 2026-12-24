@@ -7,7 +7,8 @@ import { AppError } from '../../../../src/domain/errors.ts';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { StatusBadge, Identifier } from '../../../../src/ui/status.tsx';
+import { ActionOwner, Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
+import { NeedsCorrectionState } from '../../../../src/ui/states.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { readMoney } from '../../../../src/settings/service.ts';
 import { formatTomanFa } from '../../../../src/domain/money.ts';
@@ -19,7 +20,6 @@ import {
   permitReadiness,
   permitView,
   PERMIT_FEE_KEY,
-  PERMIT_STATUS_FA,
 } from '../../../../src/mating/permits.ts';
 import {
   describeShare,
@@ -31,8 +31,24 @@ import {
 import { NO_BASIS_NOTE_FA } from '../../../../src/mating/cooldown.ts';
 import { AllocationRuleForm, ConfirmPartyForm, PayPermitForm, SubmitPermitForm } from '../../forms.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
+import { CaseHistory } from '../../../../src/ui/desk.tsx';
+import { historyFromAudit, memberSteps } from '../../../assoc/audit-history.ts';
+import { permitOwner } from '../../../../src/mating/owner.ts';
 
 export const dynamic = 'force-dynamic';
+
+/** What each recorded step of a permit case is called on its timeline (CMPB-102). */
+const PERMIT_STEP_FA: Readonly<Record<string, string>> = {
+  MATING_PERMIT_STARTED: 'پرونده شروع شد',
+  MATING_PERMIT_CONFIRMED: 'طرف مقابل تأیید کرد',
+  MATING_PERMIT_DECLINED: 'طرف مقابل رد کرد',
+  MATING_PERMIT_RULE_SAVED: 'توافق تقسیم ثبت شد',
+  MATING_PERMIT_PAYMENT_VERIFIED: 'پرداخت تأیید شد',
+  MATING_PERMIT_SUBMITTED: 'برای بررسی ارسال شد',
+  MATING_PERMIT_REVIEWED: 'انجمن تصمیم گرفت',
+  MATING_PERMIT_ISSUED: 'مجوز صادر شد',
+};
 
 const EDITABLE = ['DRAFT', 'AWAITING_COUNTERPARTY', 'AWAITING_PAYMENT', 'NEEDS_CORRECTION'];
 
@@ -60,16 +76,19 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
     throw error;
   }
 
-  const [view, readiness, batch, fee, cooldown] = await Promise.all([
+  // permitForParty has authorized this case, so its steps are both parties' to read.
+  const [view, readiness, batch, fee, cooldown, steps] = await Promise.all([
     permitView(db(), permit),
     permitReadiness(db(), permit),
     permitBatch(db(), permit),
     readMoney(db(), PERMIT_FEE_KEY),
     cooldownAdvisory(db(), permit),
+    memberSteps('MATING_CASE', permit.id),
   ]);
   const feeLabel = formatTomanFa(fee);
 
   const isInitiator = permit.initiatorAccountId === guard.actor.accountId;
+  const owner = permitOwner(permit, guard.actor.accountId);
   const awaitingMyConfirmation =
     permit.status === 'AWAITING_COUNTERPARTY' && permit.counterpartyAccountId === guard.actor.accountId;
   const shareOf = (side: AllocationSide) => view.shares.find((row) => row.side === side) ?? null;
@@ -85,41 +104,45 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
       actor={guard.actor}
       title="پرونده مجوز جفت‌گیری"
       pathname={'/mating/permits/' + id}
-      header={<PageHeader title={'پرونده مجوز جفت‌گیری'} back={{ href: '/mating/permits' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/mating/permits', name: 'مجوز رسمی جفت‌گیری' }, { name: 'پرونده مجوز جفت‌گیری' }]} title={'پرونده مجوز جفت‌گیری'} back={{ href: '/mating/permits' }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>مجوز رسمی جفت‌گیری</span>
-                </h2>
-              </div>
+              <SectionHeader title="مجوز رسمی جفت‌گیری" size="sm" />
               <p className="mt-2xs text-caption text-text-secondary" data-testid="permit-route-note">
                 مسیر رسمی هم‌زیست؛ این پرونده با «اعلام توافق شخصی» یکی نیست و شناسه و وضعیت جداگانه دارد.
               </p>
             </div>
-            <StatusBadge
-              tone={
-                permit.status === 'ISSUED'
-                  ? 'success'
-                  : permit.status === 'REJECTED' || permit.status === 'NEEDS_CORRECTION'
-                    ? 'warning'
-                    : 'info'
-              }
-            >
-              <span data-testid="permit-status">{PERMIT_STATUS_FA[permit.status]}</span>
-            </StatusBadge>
+            <span data-testid="permit-status">
+              <StatusBadge status={permit.status} />
+            </span>
           </div>
 
+          {/* P06: who moves next, from the case state (RTU-011); a closed case names nobody. */}
+          {owner ? (
+            <div className="mt-lg" data-testid="permit-owner">
+              <ActionOwner owner={owner} />
+            </div>
+          ) : null}
           {permit.permitNo ? (
             <div className="mt-lg" data-testid="permit-no">
               <Identifier label="شماره مجوز" value={permit.permitNo} />
             </div>
           ) : null}
-          {permit.reasonFa ? (
+          {permit.status === 'NEEDS_CORRECTION' ? (
+            <div className="mt-lg">
+              <NeedsCorrectionState
+                reason={permit.reasonFa ?? 'دلیل ثبت نشده است.'}
+                reasonTestId="permit-reason"
+                reviewer="انجمن"
+                reviewedAt={permit.reviewedAt}
+                note="توافق و پرداخت این پرونده حفظ شده است؛ همین پرونده را اصلاح و دوباره ارسال کنید."
+                correctionHref={isInitiator ? '#correction' : undefined}
+              />
+            </div>
+          ) : permit.reasonFa ? (
             <p className="mt-lg text-body-sm" data-testid="permit-reason">
               {permit.reasonFa}
             </p>
@@ -137,12 +160,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
 
         {/* §16 step 6: both parties, both animals and the agreed rule in one review. */}
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>مرور طرفین و حیوان‌ها</span>
-            </h2>
-          </div>
+          <SectionHeader title="مرور طرفین و حیوان‌ها" size="sm" />
           <dl className="hz-kv mt-lg" data-testid="permit-parties">
             <div className="hz-kv__row">
               <dt className="hz-kv__key">آغازکننده</dt>
@@ -163,9 +181,9 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
                   {view.sire.name ?? 'بدون نام'}
                 </Link>
                 {view.sire.pedigreeCode ? (
-                  <span dir="ltr" className="ms-sm font-mono text-caption">
+                  <bdi dir="ltr" className="ms-sm hz-id text-caption">
                     {view.sire.pedigreeCode}
-                  </span>
+                  </bdi>
                 ) : null}
                 <span className="ms-sm text-caption text-text-secondary">{view.sire.ownerName}</span>
               </dd>
@@ -177,9 +195,9 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
                   {view.dam.name ?? 'بدون نام'}
                 </Link>
                 {view.dam.pedigreeCode ? (
-                  <span dir="ltr" className="ms-sm font-mono text-caption">
+                  <bdi dir="ltr" className="ms-sm hz-id text-caption">
                     {view.dam.pedigreeCode}
-                  </span>
+                  </bdi>
                 ) : null}
                 <span className="ms-sm text-caption text-text-secondary">{view.dam.ownerName}</span>
               </dd>
@@ -188,7 +206,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
               <dt className="hz-kv__key">تأیید طرف مقابل</dt>
               <dd className="hz-kv__value" data-testid="counterparty-confirmed">
                 {permit.counterpartyConfirmedAt
-                  ? formatCivilDateFa(permit.counterpartyConfirmedAt.toISOString().slice(0, 10))
+                  ? formatCivilDateFa(permit.counterpartyConfirmedAt)
                   : 'ثبت نشده'}
               </dd>
             </div>
@@ -196,7 +214,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
 
           {permit.ruleType ? (
             <div className="mt-lg" data-testid="permit-rule-summary">
-              <h3 className="text-label-md">{'توافق تقسیم: ' + RULE_TYPE_FA[permit.ruleType]}</h3>
+              <h3 className="text-label-sm">{'توافق تقسیم: ' + RULE_TYPE_FA[permit.ruleType]}</h3>
               <dl className="hz-kv mt-sm">
                 {(['SIRE_SIDE', 'DAM_SIDE'] as const).map((side) => (
                   <div key={side} className="contents">
@@ -223,12 +241,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
 
         {awaitingMyConfirmation ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>تأیید مشارکت شما</span>
-              </h2>
-            </div>
+            <SectionHeader title="تأیید مشارکت شما" size="sm" />
             <p className="mt-md text-caption text-text-secondary">
               این پرونده برای حیوان شما باز شده است. تأیید یا رد آن فقط از حساب خود شما ثبت می‌شود.
             </p>
@@ -254,12 +267,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
 
         {needsPayment ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>پرداخت هزینه مجوز</span>
-              </h2>
-            </div>
+            <SectionHeader title="پرداخت هزینه مجوز" size="sm" />
             <p className="mt-md text-body-sm">
               هزینه مجوز جفت‌گیری: <span data-testid="permit-fee">{feeLabel ?? 'تعیین‌نشده'}</span>
             </p>
@@ -273,7 +281,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
                 </span>
               </Alert>
             ) : readiness.ready ? (
-              <PayPermitForm permitId={permit.id} batchId={batch?.id ?? null} />
+              <PayPermitForm permitId={permit.id} batchId={batch?.id ?? null} total={feeLabel} />
             ) : (
               <Alert tone="warning" title="برای پرداخت، پرونده کامل نیست">
                 <span data-testid="permit-not-ready">{readiness.reasonFa}</span>
@@ -284,12 +292,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
 
         {canSubmit ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>ارسال برای بررسی عملیاتی</span>
-              </h2>
-            </div>
+            <SectionHeader title="ارسال برای بررسی عملیاتی" size="sm" />
             <p className="mt-md text-caption text-text-secondary">
               پرداخت این پرونده روی سرور تأیید شده است. تصمیم نهایی و صدور مجوز با بررسی انجمن/هم‌زیست است.
             </p>
@@ -299,12 +302,7 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
 
         {permit.status === 'ISSUED' ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>پرونده رسمی جفت‌گیری</span>
-              </h2>
-            </div>
+            <SectionHeader title="پرونده رسمی جفت‌گیری" size="sm" />
             <p className="mt-md text-body-sm">
               <Link href={'/mating/permits/' + permit.id + '/dates'} className="hz-link" data-testid="open-dates">
                 ثبت و تأیید تاریخ‌های جفت‌گیری
@@ -335,6 +333,13 @@ export default async function PermitCasePage({ params }: { params: Promise<{ id:
             <p className="mt-sm text-caption text-text-secondary">{PRE_BIRTH_RULE_NOTE_FA}</p>
           </Card>
         ) : null}
+
+        <Card>
+          <SectionHeader title="تاریخچه پرونده" size="sm" />
+          <div className="mt-md" data-testid="permit-history">
+            <CaseHistory entries={historyFromAudit(steps, PERMIT_STEP_FA, owner !== null)} />
+          </div>
+        </Card>
       </div>
     </PublicShell>
   );

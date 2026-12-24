@@ -1,13 +1,19 @@
 'use client';
 
-import { useActionState, useState } from 'react';
-import { Button } from '../../../src/ui/button.tsx';
+import { OtpField } from '../../../src/ui/otp-field.tsx';
+import { ConfirmAction, Overlay } from '../../../src/ui/overlay.tsx';
+import { MB, PURPOSE_RULES } from '../../../src/files/signature.ts';
+import { useActionState, useEffect, useState } from 'react';
+import { MoneyField } from '../../../src/ui/money-field.tsx';
+import { ActionRow, Button, ButtonLink, StickyActionBar } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { Card } from '../../../src/ui/card.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
+import { ActionOwner } from '../../../src/ui/status.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../../../src/ui/field.tsx';
 import { REASON_FA, REPORT_REASONS } from '../../../src/moderation/model.ts';
 import { DELIVERY_METHODS, DELIVERY_METHOD_FA } from '../../../src/marketplace/listing-model.ts';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 import {
   canGiveReason,
   CANCELLATION_REASONS,
@@ -37,6 +43,7 @@ import {
   reportMessageAction,
   respondToHandoverAction,
   respondToOfferAction,
+  withdrawOfferAction,
   type InquiryFormState,
 } from './actions.ts';
 
@@ -53,12 +60,36 @@ function Result({ state }: { state: InquiryFormState }) {
  * A negotiable advert may be opened with a first offer; an exact-price one
  * takes the price from the advert, so there is nothing to type.
  */
-export function AskToBuyForm({ listingId, negotiable }: { listingId: string; negotiable: boolean }) {
+/**
+ * K6's one action (KPUB-027): «پیام به فروشنده». A visitor is sent to sign in
+ * and back to the advert; a signed-in reader gets the request form in an
+ * overlay. `compact` is the phone bar's copy of the same action.
+ */
+export function MessageSeller({ listingId, loginHref, compact = false }: { listingId: string; loginHref: string | null; compact?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const testId = compact ? undefined : 'message-seller';
+  if (loginHref)
+    return (
+      <ButtonLink href={loginHref} size="lg" block={!compact} iconStart="chatCircle" data-testid={testId}>
+        پیام به فروشنده
+      </ButtonLink>
+    );
+  return (
+    <>
+      <Button size="lg" block={!compact} iconStart="chatCircle" aria-haspopup="dialog" onClick={() => setOpen(true)} data-testid={testId}>
+        پیام به فروشنده
+      </Button>
+      <Overlay open={open} onClose={() => setOpen(false)} title="پیام به فروشنده" subtitle="گفت‌وگو و پیشنهاد قیمت در همزیست ثبت می‌شود." testId="message-seller-dialog">
+        <AskToBuyForm listingId={listingId} />
+      </Overlay>
+    </>
+  );
+}
+
+function AskToBuyForm({ listingId }: { listingId: string }) {
   const [state, submit, pending] = useActionState(createInquiryAction, EMPTY);
   return (
-    <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>درخواست خرید</span></h2></div>
-      <form action={submit} className="mt-lg space-y-md" data-testid="ask-to-buy">
+      <form action={submit} className="space-y-md" data-testid="ask-to-buy">
         <input type="hidden" name="listingId" value={listingId} />
         <Result state={state} />
         <TextAreaField
@@ -68,21 +99,16 @@ export function AskToBuyForm({ listingId, negotiable }: { listingId: string; neg
           hint="تا پیش از پرداخت بیعانه، شماره تماس و شماره کارت در گفت‌وگو رد و بدل نمی‌شود."
           data-testid="inquiry-message"
         />
-        {negotiable ? (
-          <TextField
-            label="پیشنهاد قیمت شما (تومان)"
-            name="offerToman"
-            ltr
-            inputMode="numeric"
-            hint="اختیاری. با رقم انگلیسی و بدون جداکننده."
-            data-testid="inquiry-offer"
-          />
-        ) : null}
-        <Button type="submit" disabled={pending} data-testid="ask-to-buy-submit">
-          {pending ? 'در حال ثبت…' : 'ثبت درخواست خرید'}
+        <MoneyField
+          label="پیشنهاد قیمت شما"
+          name="offerToman"
+          hint="اختیاری. بدون پیشنهاد، درخواست با همان مبلغ آگهی ثبت می‌شود."
+          testId="inquiry-offer"
+        />
+        <Button type="submit" disabled={pending} data-testid="ask-to-buy-submit" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت درخواست خرید
         </Button>
       </form>
-    </Card>
   );
 }
 
@@ -92,29 +118,71 @@ export function OfferForm({ inquiryId }: { inquiryId: string }) {
     <form action={submit} className="space-y-sm" data-testid="offer-form">
       <input type="hidden" name="inquiryId" value={inquiryId} />
       <Result state={state} />
-      <TextField label="پیشنهاد قیمت (تومان)" name="amountToman" ltr inputMode="numeric" required data-testid="offer-amount" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="offer-submit">
-        {pending ? 'در حال ثبت…' : 'ثبت پیشنهاد'}
+      <MoneyField label="پیشنهاد قیمت" name="amountToman" required testId="offer-amount" />
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="offer-submit" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت پیشنهاد
       </Button>
     </form>
   );
 }
 
-export function OfferAnswerForm({ inquiryId, offerId }: { inquiryId: string; offerId: string }) {
-  const [state, submit, pending] = useActionState(respondToOfferAction, EMPTY);
+/** The author of the live offer may take it back until it is answered (DS *OfferCard*, CMPB-043). */
+export function WithdrawOfferForm({ inquiryId, offerId }: { inquiryId: string; offerId: string }) {
+  const [state, submit, pending] = useActionState(withdrawOfferAction, EMPTY);
   return (
-    <form action={submit} className="space-y-sm" data-testid="offer-answer">
+    <form action={submit} className="space-y-sm" data-testid="offer-withdraw-form">
       <input type="hidden" name="inquiryId" value={inquiryId} />
       <input type="hidden" name="offerId" value={offerId} />
       <Result state={state} />
-      <div className="flex gap-sm">
-        <Button type="submit" name="answer" value="ACCEPT" disabled={pending} data-testid="offer-accept">
-          پذیرش این قیمت
-        </Button>
-        <Button type="submit" name="answer" value="REJECT" tone="secondary" disabled={pending} data-testid="offer-reject">
-          رد پیشنهاد
-        </Button>
-      </div>
+      <Button type="submit" tone="ghost" disabled={pending} data-testid="offer-withdraw" loading={pending} loadingLabel="در حال ثبت…">
+        پس گرفتن پیشنهاد
+      </Button>
+    </form>
+  );
+}
+
+/**
+ * DS *OfferCard* actions: «پذیرش پیشنهاد» / «رد پیشنهاد». Rejecting is final
+ * for this offer, so it asks once more in place before it is sent (CMPB-043).
+ */
+export function OfferAnswerForm({ inquiryId, offerId }: { inquiryId: string; offerId: string }) {
+  const [state, submit, pending] = useActionState(respondToOfferAction, EMPTY);
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <form action={submit} className="space-y-sm" data-testid="offer-answer" aria-busy={pending || undefined}>
+      <input type="hidden" name="inquiryId" value={inquiryId} />
+      <input type="hidden" name="offerId" value={offerId} />
+      <Result state={state} />
+      {confirming ? (
+        <div className="space-y-sm" role="group" aria-label="تأیید رد پیشنهاد">
+          <p className="text-body-sm">این پیشنهاد رد می‌شود و دیگر قابل پذیرش نیست. طرف مقابل می‌تواند پیشنهاد تازه بدهد.</p>
+          <ActionRow
+            primary={
+              <Button type="submit" name="answer" value="REJECT" tone="destructive" disabled={pending} data-testid="offer-reject-confirm" loading={pending} loadingLabel="در حال ثبت…">
+                رد پیشنهاد
+              </Button>
+            }
+            secondary={
+              <Button type="button" tone="secondary" disabled={pending} onClick={() => setConfirming(false)}>
+                انصراف
+              </Button>
+            }
+          />
+        </div>
+      ) : (
+        <ActionRow
+          primary={
+            <Button type="submit" name="answer" value="ACCEPT" disabled={pending} data-testid="offer-accept" loading={pending} loadingLabel="در حال ثبت…">
+              پذیرش پیشنهاد
+            </Button>
+          }
+          secondary={
+            <Button type="button" tone="secondary" disabled={pending} onClick={() => setConfirming(true)} data-testid="offer-reject">
+              رد پیشنهاد
+            </Button>
+          }
+        />
+      )}
     </form>
   );
 }
@@ -135,8 +203,8 @@ export function AcceptInquiryForm({
       <input type="hidden" name="listingId" value={listingId} />
       <input type="hidden" name="version" value={version} />
       <Result state={state} />
-      <Button type="submit" disabled={pending} data-testid={'accept-inquiry-button-' + inquiryId}>
-        {pending ? 'در حال ثبت…' : 'پذیرش این خریدار'}
+      <Button type="submit" disabled={pending} data-testid={'accept-inquiry-button-' + inquiryId} loading={pending} loadingLabel="در حال ثبت…">
+        پذیرش این خریدار
       </Button>
     </form>
   );
@@ -178,19 +246,20 @@ export function PayDepositForm({ inquiryId, amountFa }: { inquiryId: string; amo
     <form action={submit} className="space-y-sm" data-testid="pay-deposit">
       <input type="hidden" name="inquiryId" value={inquiryId} />
       <Result state={state} />
-      <Button
-        type="submit"
-        size="lg"
-        block
-        iconStart="lockSimple"
-        loading={pending}
-        loadingLabel="در حال انتقال به درگاه…"
-        disabled={pending}
-        data-testid="pay-deposit-button"
-      >
-        {'پرداخت بیعانه ' + amountFa + ' تومان'}
-      </Button>
       <p className="text-caption text-text-secondary">به درگاه بانک منتقل می‌شوید. پس از پرداخت به همزیست برمی‌گردید.</p>
+      <StickyActionBar label="پرداخت" context="بیعانه" total={amountFa + ' تومان'}>
+        <Button
+          type="submit"
+          size="lg"
+          iconStart="lockSimple"
+          loading={pending}
+          loadingLabel="در حال انتقال به درگاه…"
+          disabled={pending}
+          data-testid="pay-deposit-button"
+        >
+          {'پرداخت بیعانه ' + amountFa + ' تومان'}
+        </Button>
+      </StickyActionBar>
     </form>
   );
 }
@@ -202,6 +271,16 @@ export function PayDepositForm({ inquiryId, amountFa }: { inquiryId: string; amo
 export function MessageForm({ inquiryId }: { inquiryId: string }) {
   const [state, submit, pending] = useActionState(postMessageAction, EMPTY);
   const [fileName, setFileName] = useState<string | null>(null);
+  // Nothing to send = the send button stays disabled (CMPB-113).
+  const [text, setText] = useState('');
+  const empty = text.trim() === '' && fileName === null;
+  useEffect(() => {
+    // A sent message clears the composer (the form reset does not clear a controlled field).
+    if (state.ok) {
+      setText('');
+      setFileName(null);
+    }
+  }, [state]);
   return (
     <form action={submit} className="hz-composer" data-testid="message-form">
       <input type="hidden" name="inquiryId" value={inquiryId} />
@@ -222,6 +301,7 @@ export function MessageForm({ inquiryId }: { inquiryId: string }) {
             name="attachment"
             accept="image/jpeg,image/png,application/pdf"
             className="hz-visually-hidden"
+            aria-label="پیوست تصویر یا سند"
             onChange={(event) => setFileName(event.target.files?.[0]?.name ?? null)}
             data-testid="message-attachment"
           />
@@ -230,14 +310,31 @@ export function MessageForm({ inquiryId }: { inquiryId: string }) {
           <label htmlFor="message-body" className="hz-visually-hidden">
             پیام تازه
           </label>
-          <textarea id="message-body" name="body" rows={1} className="hz-composer__input" placeholder="پیام خود را بنویسید" data-testid="message-body" />
+          <textarea
+            id="message-body"
+            name="body"
+            rows={1}
+            className="hz-composer__input"
+            placeholder="پیام خود را بنویسید"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            data-testid="message-body"
+          />
         </div>
-        <button type="submit" className="hz-composer__send" disabled={pending} aria-busy={pending || undefined} aria-label="ارسال پیام" data-testid="message-submit">
+        <button
+          type="submit"
+          className="hz-composer__send"
+          disabled={pending || empty}
+          aria-busy={pending || undefined}
+          aria-label="ارسال پیام"
+          data-testid="message-submit"
+        >
           {pending ? <span className="hz-spinner" aria-hidden="true" /> : <Icon name="paperPlaneRight" size="md" mirror />}
         </button>
       </div>
       <div className="hz-composer__meta">
-        <span>فقط تصویر و PDF، حداکثر ۱۰ مگابایت</span>
+        {/* The limit is the file rule the server enforces, not a copy of it (CMPB-113). */}
+        <span>{'فقط تصویر و PDF، حداکثر ' + (PURPOSE_RULES.INQUIRY_ATTACHMENT.maxBytes / MB).toLocaleString('fa-IR') + ' مگابایت'}</span>
       </div>
     </form>
   );
@@ -258,8 +355,8 @@ export function HandoverForm({ inquiryId }: { inquiryId: string }) {
       />
       <TextField label="زمان پیشنهادی" name="proposedAt" type="datetime-local" required ltr data-testid="handover-at" />
       <TextField label="محل تحویل" name="place" data-testid="handover-place" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="handover-submit">
-        {pending ? 'در حال ثبت…' : 'پیشنهاد زمان و محل تحویل'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="handover-submit" loading={pending} loadingLabel="در حال ثبت…">
+        پیشنهاد زمان و محل تحویل
       </Button>
     </form>
   );
@@ -272,14 +369,18 @@ export function HandoverAnswerForm({ inquiryId, proposalId }: { inquiryId: strin
       <input type="hidden" name="inquiryId" value={inquiryId} />
       <input type="hidden" name="proposalId" value={proposalId} />
       <Result state={state} />
-      <div className="flex gap-sm">
-        <Button type="submit" name="answer" value="ACCEPT" disabled={pending} data-testid="handover-accept">
-          پذیرش
-        </Button>
-        <Button type="submit" name="answer" value="REJECT" tone="secondary" disabled={pending} data-testid="handover-reject">
-          رد
-        </Button>
-      </div>
+      <ActionRow
+        primary={
+          <Button type="submit" name="answer" value="ACCEPT" disabled={pending} data-testid="handover-accept">
+            پذیرش
+          </Button>
+        }
+        secondary={
+          <Button type="submit" name="answer" value="REJECT" tone="secondary" disabled={pending} data-testid="handover-reject">
+            رد
+          </Button>
+        }
+      />
     </form>
   );
 }
@@ -291,8 +392,8 @@ export function BlockThreadForm({ inquiryId }: { inquiryId: string }) {
       <input type="hidden" name="inquiryId" value={inquiryId} />
       <Result state={state} />
       <TextField label="دلیل بستن گفت‌وگو" name="reason" required data-testid="block-reason" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="block-submit">
-        {pending ? 'در حال ثبت…' : 'بستن گفت‌وگو'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="block-submit" loading={pending} loadingLabel="در حال ثبت…">
+        بستن گفت‌وگو
       </Button>
     </form>
   );
@@ -320,8 +421,8 @@ export function ReportMessageForm({ inquiryId, messages }: { inquiryId: string; 
         data-testid="report-message-reason"
       />
       <TextAreaField label="توضیح" name="details" rows={2} data-testid="report-message-details" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="report-message-submit">
-        {pending ? 'در حال ثبت…' : 'گزارش پیام به ناظر'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="report-message-submit" loading={pending} loadingLabel="در حال ثبت…">
+        گزارش پیام به ناظر
       </Button>
     </form>
   );
@@ -340,7 +441,7 @@ export function CancelDealForm({ inquiryId, party }: { inquiryId: string; party:
   const [state, submit, pending] = useActionState(cancelDealAction, EMPTY);
   const reasons = CANCELLATION_REASONS.filter((reason) => canGiveReason(reason, party));
   return (
-    <form action={submit} className="space-y-sm" data-testid="cancel-deal-form">
+    <form id={"cancel-deal-" + inquiryId} action={submit} className="space-y-sm" data-testid="cancel-deal-form">
       <input type="hidden" name="inquiryId" value={inquiryId} />
       <Result state={state} />
       <SelectField
@@ -357,9 +458,15 @@ export function CancelDealForm({ inquiryId, party }: { inquiryId: string; party:
         hint="برای دلیل‌هایی که ادعا درباره حیوان، آگهی یا جلسه تحویل‌اند، این شرح لازم است و داور بر اساس آن تصمیم می‌گیرد."
         data-testid="cancel-statement"
       />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="cancel-deal-submit">
-        {pending ? 'در حال ثبت…' : 'لغو معامله'}
-      </Button>
+      <ConfirmAction
+        label="لغو معامله"
+        title="این معامله لغو شود؟"
+        consequence="معامله برای هر دو طرف بسته می‌شود و تکلیف بیعانه طبق قاعدهٔ همین معامله و دلیلی که انتخاب کردید روشن می‌شود. لغو برگشت‌پذیر نیست."
+        confirmLabel="لغو معامله"
+        formId={'cancel-deal-' + inquiryId}
+        pending={pending}
+        testId="cancel-deal-submit"
+      />
     </form>
   );
 }
@@ -381,8 +488,8 @@ export function OpenDisputeForm({ inquiryId }: { inquiryId: string }) {
       <p className="text-caption text-text-secondary" data-testid="dispute-scope-note">
         {OUT_OF_SCOPE_FA}
       </p>
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="open-dispute-submit">
-        {pending ? 'در حال ثبت…' : 'باز کردن پرونده اختلاف'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="open-dispute-submit" loading={pending} loadingLabel="در حال ثبت…">
+        باز کردن پرونده اختلاف
       </Button>
     </form>
   );
@@ -403,8 +510,8 @@ export function DisputeEvidenceForm({ inquiryId, disputeId }: { inquiryId: strin
         maxBytes={10 * 1024 * 1024}
         testId="evidence-file"
       />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="evidence-submit">
-        {pending ? 'در حال افزودن…' : 'افزودن مدرک'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="evidence-submit" loading={pending} loadingLabel="در حال افزودن…">
+        افزودن مدرک
       </Button>
     </form>
   );
@@ -418,8 +525,8 @@ export function WithdrawDisputeForm({ inquiryId, disputeId }: { inquiryId: strin
       <input type="hidden" name="disputeId" value={disputeId} />
       <Result state={state} />
       <TextField label="دلیل پس‌گرفتن" name="reason" required data-testid="withdraw-reason" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="withdraw-dispute-submit">
-        {pending ? 'در حال ثبت…' : 'پس‌گرفتن پرونده'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="withdraw-dispute-submit" loading={pending} loadingLabel="در حال ثبت…">
+        پس‌گرفتن پرونده
       </Button>
     </form>
   );
@@ -477,8 +584,8 @@ export function ScheduleHandoverForm({
       ) : null}
       <TextField label="زمان تحویل" name="scheduledAt" type="datetime-local" required ltr data-testid="schedule-at" />
       <TextField label="نشانی یا توضیح محل" name="place" data-testid="schedule-place" />
-      <Button type="submit" tone="secondary" disabled={pending} data-testid="schedule-handover-submit">
-        {pending ? 'در حال ثبت…' : 'ثبت زمان و محل تحویل'}
+      <Button type="submit" tone="secondary" disabled={pending} data-testid="schedule-handover-submit" loading={pending} loadingLabel="در حال ثبت…">
+        ثبت زمان و محل تحویل
       </Button>
     </form>
   );
@@ -490,14 +597,35 @@ export function IssueHandoverCodeForm({ inquiryId }: { inquiryId: string }) {
   return (
     <form action={submit} className="space-y-sm" data-testid="issue-code-form">
       <input type="hidden" name="inquiryId" value={inquiryId} />
-      {state.message ? (
+      {state.ok && state.code ? (
+        // DS DeliveryCodeCard, buyer view (CMPA2-014): the code in its own box, Latin and LTR, with copy.
+        <div className="hz-handover" data-testid="issued-code">
+          <h3 className="hz-handover__title">
+            <Icon name="key" size="sm" />
+            کد تحویل
+          </h3>
+          <p className="hz-handover__lead">
+            این کد را <b>فقط هنگام تحویل حضوری</b> و پس از دیدن حیوان به فروشنده بگویید.
+          </p>
+          <div className="hz-handover__code">
+            <span className="hz-visually-hidden">کد تحویل:</span>
+            <bdi className="hz-handover__digits" dir="ltr">
+              {state.code}
+            </bdi>
+          </div>
+          <p className="hz-handover__lead">{'تا ساعت ' + state.untilFa + ' معتبر است.'}</p>
+          <ActionOwner owner="USER" />
+        </div>
+      ) : state.message ? (
         <div data-testid="issued-code">
           <Alert tone={state.ok ? 'success' : 'error'} title={state.message} />
         </div>
       ) : null}
-      <Button type="submit" disabled={pending} data-testid="issue-code-submit">
-        {pending ? 'در حال صدور…' : 'گرفتن کد تحویل'}
-      </Button>
+      {state.ok && state.code ? null : (
+        <Button type="submit" disabled={pending} data-testid="issue-code-submit" loading={pending} loadingLabel="در حال صدور…">
+          گرفتن کد تحویل
+        </Button>
+      )}
       <p className="text-caption text-text-secondary">
         کد فقط همین یک بار نشان داده می‌شود و در اعلان یا تاریخچه ثبت نمی‌شود. آن را جز هنگام تحویل به
         کسی نگویید.
@@ -512,17 +640,14 @@ export function EnterHandoverCodeForm({ inquiryId }: { inquiryId: string }) {
     <form action={submit} className="space-y-sm" data-testid="enter-code-form">
       <input type="hidden" name="inquiryId" value={inquiryId} />
       <Result state={state} />
-      <TextField
-        label="کد تحویل خریدار"
-        name="code"
-        required
-        ltr
-        inputMode="numeric"
-        hint="کد شش‌رقمی را هنگام تحویل از خریدار بپرسید."
-        data-testid="handover-code"
-      />
-      <Button type="submit" disabled={pending} data-testid="enter-code-submit">
-        {pending ? 'در حال بررسی…' : 'ثبت کد تحویل'}
+      {/* DS DeliveryCodeCard, seller view: six LTR boxes (OtpField). */}
+      <div className="hz-otp-field">
+        <p className="hz-field__label">کد تحویل خریدار</p>
+        <OtpField name="code" label="کد تحویل خریدار" testId="handover-code" />
+        <p className="hz-field__hint">کد شش‌رقمی را هنگام تحویل از خریدار بپرسید.</p>
+      </div>
+      <Button type="submit" disabled={pending} data-testid="enter-code-submit" loading={pending} loadingLabel="در حال بررسی…">
+        ثبت کد تحویل
       </Button>
     </form>
   );
@@ -550,8 +675,8 @@ export function ConfirmHandoverForm({
       >
         {statementFa}
       </pre>
-      <Button type="submit" disabled={pending} data-testid="confirm-handover-submit">
-        {pending ? 'در حال ثبت…' : 'تأیید تحویل و انتقال مالکیت'}
+      <Button type="submit" disabled={pending} data-testid="confirm-handover-submit" loading={pending} loadingLabel="در حال ثبت…">
+        تأیید تحویل و انتقال مالکیت
       </Button>
     </form>
   );

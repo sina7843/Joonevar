@@ -17,7 +17,7 @@ import { and, eq } from 'drizzle-orm';
 import { createTestAccount, createTestDb, type TestDb } from '../helpers/db.ts';
 import { JPEG, actorFor } from '../helpers/mating.ts';
 import { seedBaseline } from '../../src/db/seed/index.ts';
-import { accountRoles, auditEvents, referenceBreeds } from '../../src/db/schema/core.ts';
+import { storedFiles, accountRoles, auditEvents, referenceBreeds } from '../../src/db/schema/core.ts';
 import { contentItems } from '../../src/db/schema/content.ts';
 import { contentRoleHolders, setContentRole } from '../../src/content/roles.ts';
 import {
@@ -108,6 +108,19 @@ async function readyDraft(actor: Actor, kind: 'ARTICLE' | 'NEWS' | 'ANNOUNCEMENT
 
 const publish = (actor: Actor, row: ContentRow, publishAt: Date | null = null, now?: Date) =>
   changeContentStatus(testDb.db, actor, { contentId: row.id, expectedVersion: row.version, to: 'PUBLISHED', publishAt }, now);
+
+test('a picture caption and credit are stored, kept when left out, and bounded', async () => {
+  const draft = await readyDraft(author, 'NEWS', 'زیرنویس');
+  const saved = await updateContent(testDb.db, author, fields(draft, { imageCaptionFa: ' SYNTHETIC زیرنویس ', imageCreditFa: 'SYNTHETIC آرشیو' }));
+  assert.equal(saved.imageCaptionFa, 'SYNTHETIC زیرنویس');
+  assert.equal(saved.imageCreditFa, 'SYNTHETIC آرشیو');
+  const kept = await updateContent(testDb.db, author, fields(saved, { titleFa: saved.titleFa + ' ویرایش' }));
+  assert.equal(kept.imageCaptionFa, saved.imageCaptionFa);
+  const cleared = await updateContent(testDb.db, author, fields(kept, { imageCaptionFa: null }));
+  assert.equal(cleared.imageCaptionFa, null);
+  assert.equal(cleared.imageCreditFa, saved.imageCreditFa);
+  await assert.rejects(() => updateContent(testDb.db, author, fields(cleared, { imageCaptionFa: 'ا'.repeat(301) })), code('VALIDATION'));
+});
 
 test('the superadmin grants and suspends content roles with a reason, and nobody else can', async () => {
   await assert.rejects(
@@ -225,7 +238,10 @@ test('publishing needs content; scheduled content stays out of sight until its t
     bytes: JPEG,
     originalName: 'a.jpg',
     altFa: 'توله در برف',
+    focus: { x: 58, y: 30 },
   });
+  const [picture] = await testDb.db.select().from(storedFiles).where(eq(storedFiles.id, withImage.imageFileId!));
+  assert.deepEqual([picture!.focusX, picture!.focusY], [58, 30], 'the focal point is kept with the picture');
   assert.equal(await publicContentImage(testDb.db, storage, withImage.imageFileId!), null, 'a draft image is not public');
 
   const live = await publish(author, withImage);
@@ -382,7 +398,7 @@ test('categories belong to the content admin and to one content type', async () 
   );
   assert.equal(filtered.category?.id, nutrition.id);
 
-  await setCategoryActive(testDb.db, contentAdmin, { categoryId: nutrition.id, active: false });
+  await setCategoryActive(testDb.db, contentAdmin, { categoryId: nutrition.id, active: false, reasonFa: 'SYNTHETIC — دلیل آزمایشی', expectedVersion: nutrition.version });
   assert.equal((await allCategories(testDb.db, contentAdmin)).find((row) => row.id === nutrition.id)?.isActive, false);
   const editing = await contentForEditing(testDb.db, author, categorised.id);
   assert.ok(editing?.categories.some((row) => row.id === nutrition.id), 'a retired category stays selectable where it is already used');

@@ -2,9 +2,12 @@
 
 import { startTransition, useActionState } from 'react';
 import { Card } from '../../../../src/ui/card.tsx';
-import { Button } from '../../../../src/ui/button.tsx';
+import { ActionRow, Button } from '../../../../src/ui/button.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { SelectField, TextAreaField, TextField } from '../../../../src/ui/field.tsx';
+import { ImageField, SelectField, TextAreaField, TextField } from '../../../../src/ui/field.tsx';
+import { RecordImageFrame } from '../../../../src/ui/record-image-frame.tsx';
+import { ReasonField } from '../../../../src/ui/decision.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import {
   BREED_CLAIM_KINDS,
   BREED_COATS,
@@ -23,6 +26,7 @@ import {
 import {
   addMedicalClaimAction,
   archiveMedicalClaimAction,
+  attachBreedImageAction,
   changeBreedStatusAction,
   markBreedDuplicateAction,
   updateBreedProfileAction,
@@ -78,7 +82,7 @@ export function BreedProfileForm({
   const [state, submit, pending] = useActionState(updateBreedProfileAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>مشخصات و محتوای نژاد</span></h2></div>
+      <SectionHeader title="مشخصات و محتوای نژاد" size="sm" />
       {/*
         Submitted from onSubmit rather than the `action` prop. React resets a
         form after its action, and a reset <select> falls back to its first
@@ -192,11 +196,13 @@ export function BreedProfileForm({
           data-testid="profile-standard-url"
         />
 
-        <div className="hz-action-row">
-          <Button type="submit" loading={pending} loadingLabel="در حال ذخیره…" disabled={pending} data-testid="save-breed-profile">
-            ذخیره پرونده نژاد
-          </Button>
-        </div>
+        <ActionRow
+          primary={
+            <Button type="submit" loading={pending} loadingLabel="در حال ذخیره…" disabled={pending} data-testid="save-breed-profile">
+              ذخیره پرونده نژاد
+            </Button>
+          }
+        />
       </form>
     </Card>
   );
@@ -215,7 +221,7 @@ export function BreedStatusForm({
   const targets = BREED_PROFILE_STATUSES.filter((to) => canTransition(status, to));
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>وضعیت صفحه عمومی</span></h2></div>
+      <SectionHeader title="وضعیت صفحه عمومی" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary" data-testid="breed-profile-status">
         {'وضعیت فعلی: ' + STATUS_FA[status]}
       </p>
@@ -230,11 +236,34 @@ export function BreedStatusForm({
           options={targets.map((to) => ({ value: to, label: STATUS_FA[to] }))}
           data-testid="breed-status-to"
         />
-        <TextAreaField label="دلیل" name="reason" rows={2} required data-testid="breed-status-reason" />
-        <Button type="submit" tone="secondary" disabled={pending} data-testid="change-breed-status">
-          {pending ? 'در حال ثبت…' : 'ثبت وضعیت'}
+        <ReasonField name="reason" label="دلیل" required rows={2} audience={null} testId="breed-status-reason" />
+        <Button type="submit" tone="secondary" disabled={pending} data-testid="change-breed-status" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت وضعیت
         </Button>
       </form>
+    </Card>
+  );
+}
+
+/** DS ImageUploader for the breed's one photo; the alternative text is mandatory (RTO-025). */
+export function BreedImageForm({ breedId, version, current }: { breedId: string; version: number; current: { fileId: string; altFa: string | null } | null }) {
+  const [state, submit, pending] = useActionState(attachBreedImageAction, EMPTY);
+  return (
+    <Card>
+      <SectionHeader title="تصویر نژاد" size="sm" />
+      <div className="mt-lg space-y-lg">
+        {current ? <RecordImageFrame variant="4x3" fileId={current.fileId} altFa={current.altFa} className="max-w-[320px]" /> : null}
+        <form action={submit} className="space-y-lg" data-testid="breed-image-form">
+          <input type="hidden" name="breedId" value={breedId} />
+          <input type="hidden" name="expectedVersion" value={version} />
+          <Result state={state} testId="breed-image-result" />
+          <ImageField label={current ? 'تصویر تازه' : 'تصویر'} name="image" maxBytes={5 * 1024 * 1024} shape="cover" required testId="breed-image-file" />
+          <TextField label="متن جایگزین تصویر" name="altFa" required maxLength={200} hint="آنچه در تصویر دیده می‌شود، برای کسی که آن را نمی‌بیند." data-testid="breed-image-alt" />
+          <Button type="submit" tone="secondary" disabled={pending} loading={pending} loadingLabel="در حال بارگذاری…" data-testid="save-breed-image">
+            ذخیره تصویر
+          </Button>
+        </form>
+      </div>
     </Card>
   );
 }
@@ -243,7 +272,7 @@ export function MedicalClaimForm({ breedId }: { breedId: string }) {
   const [state, submit, pending] = useActionState(addMedicalClaimAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>افزودن مطلب سلامت و ژنتیک</span></h2></div>
+      <SectionHeader title="افزودن مطلب سلامت و ژنتیک" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         هر مطلب سلامت منبع و تاریخ بازبینی لازم دارد. آزمایش پیشنهادی فقط اطلاع‌رسانی است و درخواستی نمی‌سازد.
       </p>
@@ -264,8 +293,8 @@ export function MedicalClaimForm({ breedId }: { breedId: string }) {
           <TextField label="پیوند منبع" name="sourceUrl" type="url" ltr data-testid="claim-source-url" />
           <TextField label="تاریخ بازبینی" name="reviewedOn" type="date" ltr required data-testid="claim-reviewed-on" />
         </div>
-        <Button type="submit" tone="secondary" disabled={pending} data-testid="add-claim">
-          {pending ? 'در حال ثبت…' : 'ثبت مطلب'}
+        <Button type="submit" tone="secondary" disabled={pending} data-testid="add-claim" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت مطلب
         </Button>
       </form>
     </Card>
@@ -279,9 +308,9 @@ export function ArchiveClaimForm({ breedId, claimId }: { breedId: string; claimI
       <input type="hidden" name="breedId" value={breedId} />
       <input type="hidden" name="claimId" value={claimId} />
       <Result state={state} testId="archive-claim-result" />
-      <TextField label="دلیل برداشتن از صفحه" name="reason" required data-testid="archive-claim-reason" />
-      <Button type="submit" tone="ghost" disabled={pending} data-testid="archive-claim">
-        {pending ? 'در حال ثبت…' : 'برداشتن از صفحه عمومی'}
+      <ReasonField name="reason" label="دلیل برداشتن از صفحه" required rows={2} audience={null} testId="archive-claim-reason" />
+      <Button type="submit" tone="ghost" disabled={pending} data-testid="archive-claim" loading={pending} loadingLabel="در حال ثبت…">
+        برداشتن از صفحه عمومی
       </Button>
     </form>
   );
@@ -299,7 +328,7 @@ export function DuplicateForm({
   const [state, submit, pending] = useActionState(markBreedDuplicateAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>ثبت به‌عنوان نژاد تکراری</span></h2></div>
+      <SectionHeader title="ثبت به‌عنوان نژاد تکراری" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         نژاد تکراری از انتخاب‌های جدید کنار می‌رود و صفحه‌اش به نژاد اصلی اشاره می‌کند. حیوان‌ها و کنل‌هایی که با این
         نژاد ثبت شده‌اند تغییر نمی‌کنند.
@@ -315,9 +344,9 @@ export function DuplicateForm({
           options={targets.map((target) => ({ value: target.id, label: target.nameFa + ' — ' + target.nameEn }))}
           data-testid="duplicate-primary"
         />
-        <TextAreaField label="دلیل" name="reason" rows={2} required data-testid="duplicate-reason" />
-        <Button type="submit" tone="secondary" disabled={pending} data-testid="mark-duplicate">
-          {pending ? 'در حال ثبت…' : 'ثبت تکراری'}
+        <ReasonField name="reason" label="دلیل" required rows={2} audience={null} testId="duplicate-reason" />
+        <Button type="submit" tone="secondary" disabled={pending} data-testid="mark-duplicate" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت تکراری
         </Button>
       </form>
     </Card>

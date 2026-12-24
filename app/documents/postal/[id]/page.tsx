@@ -11,6 +11,7 @@ import { db } from '../../../../src/db/client.ts';
 import { ownerPostalRequest, POSTAL_DOCUMENT_FA } from '../../../../src/documents/postal.ts';
 import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,7 +47,7 @@ export default async function PostalRequestPage({ params }: { params: Promise<{ 
       actor={guard.actor}
       title="درخواست ارسال پستی"
       pathname={'/documents/postal/' + id}
-      header={<PageHeader title={'درخواست ارسال پستی'} back={{ href: documentHref }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/documents', name: 'اسناد من' }, { href: documentHref, name: 'سند' }, { name: 'درخواست ارسال پستی' }]} title={'درخواست ارسال پستی'} back={{ href: documentHref }} />}
     >
       <div className="space-y-lg">
         <Alert tone="success" title="درخواست ارسال ثبت شد">
@@ -57,12 +58,7 @@ export default async function PostalRequestPage({ params }: { params: Promise<{ 
         </Alert>
 
         <Card>
-          <div className="hz-section-header hz-section-header--sm">
-            <h2 className="hz-section-header__title">
-              <span className="hz-section-header__bar" aria-hidden="true" />
-              <span>مشخصات درخواست</span>
-            </h2>
-          </div>
+          <SectionHeader title="مشخصات درخواست" size="sm" />
           <dl className="hz-kv mt-lg" data-testid="postal-detail">
             <div className="hz-kv__row">
               <dt className="hz-kv__key">سند</dt>
@@ -94,7 +90,7 @@ export default async function PostalRequestPage({ params }: { params: Promise<{ 
             </div>
             <div className="hz-kv__row">
               <dt className="hz-kv__key">زمان ثبت</dt>
-              <dd className="hz-kv__value">{formatCivilDateFa(request.createdAt.toISOString().slice(0, 10))}</dd>
+              <dd className="hz-kv__value">{formatCivilDateFa(request.createdAt)}</dd>
             </div>
           </dl>
           <p className="mt-lg text-body-sm">

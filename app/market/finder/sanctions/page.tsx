@@ -27,11 +27,18 @@ export default async function FinderSanctionsPage() {
   const now = new Date();
   const active = rows.filter((row) => !row.liftedAt && (!row.endsAt || row.endsAt > now)).length;
   return (
-    <OpsShell actor={guard.actor} title="تعلیق و محدودیت" nav={marketNav(guard.actor)} pathname="/market/finder/sanctions">
-      <p className="hz-page-header__meta">
-        <span className="hz-page-header__meta-item">{active.toLocaleString('fa-IR') + ' محدودیت فعال'}</span>
-        <span className="hz-page-header__meta-item">{rows.length.toLocaleString('fa-IR') + ' مورد در سابقه'}</span>
-      </p>
+    <OpsShell
+      actor={guard.actor}
+      title="تعلیق و محدودیت"
+      nav={marketNav(guard.actor)}
+      pathname="/market/finder/sanctions"
+      meta={
+        <p className="hz-page-header__meta">
+          <span className="hz-page-header__meta-item">{active.toLocaleString('fa-IR') + ' محدودیت فعال'}</span>
+          <span className="hz-page-header__meta-item">{rows.length.toLocaleString('fa-IR') + ' مورد در سابقه'}</span>
+        </p>
+      }
+    >
       <Alert tone="warning" title="بدون بازپرداخت">
         {NO_REFUND_FA}
       </Alert>
@@ -47,6 +54,7 @@ export default async function FinderSanctionsPage() {
                 <li key={s.id} className="space-y-xs py-md first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-sm">
                     <h3 className="text-label-lg">{s.scope === 'ACCOUNT' ? 'محدودیت حساب' : 'تعلیق جفت‌یابی'}</h3>
+                    {/* GAPS #4: no dictionary key for a live/ended sanction (ACTIVE would read as success). */}
                     <StatusBadge tone={live ? 'warning' : 'neutral'} size="sm">
                       {live ? 'فعال' : 'پایان‌یافته'}
                     </StatusBadge>

@@ -6,6 +6,7 @@ import { Button } from '../../../../src/ui/button.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { SelectField, TextField } from '../../../../src/ui/field.tsx';
 import { recordIdentityAction, type VetFormState } from '../../actions.ts';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 const EMPTY: VetFormState = {};
 
@@ -45,14 +46,9 @@ export function IdentityPanel({
   if (verified) {
     return (
       <Card>
-        <div className="hz-section-header hz-section-header--sm">
-          <h3 className="hz-section-header__title">
-            <span className="hz-section-header__bar" aria-hidden="true" />
-            <span>مشخصات رسمی حیوان</span>
-          </h3>
-        </div>
+        <SectionHeader title="مشخصات رسمی حیوان" size="sm" as="h3" />
         <p className="mt-md text-caption text-text-secondary" data-testid="identity-locked">
-          این مشخصات در {verified.at.toLocaleDateString('fa-IR')} ثبت شده‌اند و تغییر نمی‌کنند. اصلاح آن‌ها از همان
+          این مشخصات در {verified.at.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' })} ثبت شده‌اند و تغییر نمی‌کنند. اصلاح آن‌ها از همان
           مسیری انجام می‌شود که آن‌ها را ساخته است.
         </p>
         <dl className="hz-kv mt-lg" data-testid="identity-summary">
@@ -92,12 +88,7 @@ export function IdentityPanel({
 
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h3 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>مشخصات رسمی حیوان</span>
-        </h3>
-      </div>
+      <SectionHeader title="مشخصات رسمی حیوان" size="sm" as="h3" />
       <Alert tone="warning" title="پیش از ثبت میکروچیپ تکمیل شود">
         آنچه مالک وارد کرده اظهار اوست. مشخصات رسمی همین‌جا و با دیدن حیوان ثبت می‌شود و پس از ثبت تغییر نمی‌کند؛
         میکروچیپ هم تا آن زمان ثبت نمی‌شود.
@@ -162,8 +153,8 @@ export function IdentityPanel({
           data-testid="identity-markings"
         />
 
-        <Button type="submit" block disabled={pending} data-testid="identity-submit">
-          {pending ? 'در حال ثبت…' : 'ثبت نهایی مشخصات رسمی'}
+        <Button type="submit" block disabled={pending} data-testid="identity-submit" loading={pending} loadingLabel="در حال ثبت…">
+          ثبت نهایی مشخصات رسمی
         </Button>
       </form>
     </Card>

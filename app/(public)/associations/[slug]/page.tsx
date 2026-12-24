@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ArticleCard } from '../../../../src/ui/article-card.tsx';
 import { RecordImage } from '../../../../src/ui/record-image.tsx';
 import Link from 'next/link';
 import { cache } from 'react';
@@ -12,7 +13,7 @@ import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
 import { DUPLICATE_NOTICE_FA } from '../../../../src/admin/merge-model.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { StatusBadge } from '../../../../src/ui/status.tsx';
+import { Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
@@ -88,18 +89,19 @@ export default async function CommunityPage({ params }: Params) {
         <div className="space-y-md">
           <Breadcrumbs items={crumbs} origin={origin} />
           <header className="hz-entity items-center">
-            <RecordImage priority variant="avatar" fileId={page.imageFileId} altFa={page.imageAltFa} className="size-[88px]" />
+            <RecordImage priority variant="avatar" fileId={page.imageFileId} altFa={page.imageAltFa} className="size-[80px]" />
             <div className="hz-entity__body gap-xs">
               <h1 className="hz-h2">{page.nameFa}</h1>
               <p className="hz-body text-text-secondary">{kindFa + '، حوزه ' + COMMUNITY_SCOPE_FA[page.scope]}</p>
               {/* Each axis is its own badge; a registration does not verify content and a badge never sells (P2-D05). */}
               <div className="flex flex-wrap gap-xs" data-testid="community-badges">
                 {page.registration ? (
-                  <span data-testid="community-registration">
-                    <StatusBadge tone="info">{page.registration.statusFa + (page.registration.number ? '، ' + page.registration.number : '')}</StatusBadge>
+                  <span className="flex flex-wrap items-center gap-xs" data-testid="community-registration">
+                    <StatusBadge status={page.registration.status} />
+                    {page.registration.number ? <Identifier label="شماره ثبت:" value={page.registration.number} /> : null}
                   </span>
                 ) : null}
-                {page.placeFa ? <StatusBadge tone="neutral">{page.placeFa}</StatusBadge> : null}
+                {page.placeFa ? <span className="hz-tag hz-tag--neutral">{page.placeFa}</span> : null}
               </div>
             </div>
           </header>
@@ -142,15 +144,16 @@ export default async function CommunityPage({ params }: Params) {
                       <div className="flex flex-wrap items-start justify-between gap-sm">
                         <h3 className="hz-card__title">{event.titleFa}</h3>
                         {event.cancelled ? (
-                          <StatusBadge tone="warning">لغو شد</StatusBadge>
+                          <StatusBadge status="CANCELLED" />
                         ) : event.upcoming ? (
-                          <StatusBadge tone="success">پیش‌رو</StatusBadge>
+                          <StatusBadge status="SCHEDULED" />
                         ) : (
+                          // GAPS #4: no dictionary key for a held (past) event
                           <StatusBadge tone="neutral">برگزارشده</StatusBadge>
                         )}
                       </div>
                       <p className="hz-entity__line hz-body-sm text-text-secondary">
-                        <Icon name="calendarDots" size="xs" />
+                        <Icon name="calendarBlank" size="xs" />
                         {dateFa(event.startsOn) + (event.endsOn ? ' تا ' + dateFa(event.endsOn) : '')}
                         {event.cityNameFa || event.placeFa ? '، ' + [event.cityNameFa, event.placeFa].filter(Boolean).join('، ') : ''}
                       </p>
@@ -164,6 +167,7 @@ export default async function CommunityPage({ params }: Params) {
                         <p className="hz-body-sm">
                           <a href={event.registrationUrl} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
                             ثبت‌نام رویداد
+                            <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                           </a>
                         </p>
                       ) : null}
@@ -195,6 +199,7 @@ export default async function CommunityPage({ params }: Params) {
                     <dd className="hz-kv__value truncate" dir="ltr">
                       <a href={page.websiteUrl} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
                         {page.websiteUrl}
+                        <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                       </a>
                     </dd>
                   </div>
@@ -206,7 +211,7 @@ export default async function CommunityPage({ params }: Params) {
                       {page.speciesFa.join('، ')}
                     </dd>
                   ) : (
-                    <dd className="hz-kv__value hz-kv__value--empty">تعیین‌نشده</dd>
+                    <dd className="hz-kv__value hz-kv__value--empty">—</dd>
                   )}
                 </div>
                 {page.breedNamesFa.length > 0 ? (
@@ -231,8 +236,9 @@ export default async function CommunityPage({ params }: Params) {
                   className="hz-btn hz-btn--secondary hz-btn--block"
                   data-testid="community-membership-link"
                 >
-                  <Icon name="arrowSquareOut" size="sm" />
+                  <Icon name="arrowSquareOut" size="sm" mirror />
                   صفحه عضویت {kindFa}
+                  <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
                 </a>
               ) : null}
               {/* Membership is the community's own register; Hamzist neither takes the request nor confirms it (DEC-0170). */}
@@ -264,20 +270,14 @@ export default async function CommunityPage({ params }: Params) {
           <ul className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3" data-testid="community-posts">
             {page.posts.map((post) => (
               <li key={post.slug}>
-                <Link href={path + '/posts/' + post.slug} className="hz-card hz-card--feature hz-card--interactive hz-article h-full" data-testid={'community-post-' + post.slug}>
-                  <div className="hz-article__body">
-                    <span className="hz-tag">نوشته {kindFa}</span>
-                    <h3 className="hz-article__title">{post.titleFa}</h3>
-                    <p className="hz-article__summary">{post.summaryFa}</p>
-                    {post.publishedAt ? (
-                      <div className="hz-meta">
-                        <time className="hz-meta__item" dateTime={post.publishedAt.toISOString()}>
-                          {formatCivilDateFa(post.publishedAt.toISOString().slice(0, 10) as never)}
-                        </time>
-                      </div>
-                    ) : null}
-                  </div>
-                </Link>
+                <ArticleCard
+                  href={path + '/posts/' + post.slug}
+                  title={post.titleFa}
+                  summary={post.summaryFa}
+                  tag={'نوشته ' + kindFa}
+                  date={post.publishedAt}
+                  testId={'community-post-' + post.slug}
+                />
               </li>
             ))}
           </ul>

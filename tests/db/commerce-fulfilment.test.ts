@@ -39,9 +39,12 @@ import {
 } from '../../src/commerce/catalog.ts';
 import { addSku, createOffer, loadSku, moveOffer } from '../../src/commerce/inventory.ts';
 import { addShippingMethod, setSkuWeight } from '../../src/commerce/shipping.ts';
+import { parseShopFilter, publicProduct, shopPage } from '../../src/commerce/shop-discovery.ts';
+import { marketQueueBoard } from '../../src/admin/queues.ts';
+import { orderForBuyer } from '../../src/commerce/orders.ts';
 import { placeOrder, setCartLine, viewCart } from '../../src/commerce/cart.ts';
 import { moveSubOrder, startOrderPayment } from '../../src/commerce/orders.ts';
-import { moveReturn, publishReturnPolicy, requestReturn } from '../../src/commerce/returns.ts';
+import { moveReturn, policyVersionCount, publishReturnPolicy, requestReturn } from '../../src/commerce/returns.ts';
 import {
   balancesFor,
   clearDueHolds,
@@ -92,6 +95,8 @@ async function openShop(ctx: MatingCtx): Promise<void> {
   await ensureCategories(ctx.testDb.db);
   await ensureLaunchPlans(ctx.testDb.db, ctx.admin.actor);
   await publishReturnPolicy(ctx.testDb.db, marketAdmin(ctx), {
+    reasonFa: 'SYNTHETIC — دلیل آزمایشی',
+    expectedVersion: await policyVersionCount(ctx.testDb.db),
     version: 'SYNTHETIC-RETURN-1',
     windowDays: 7,
     bodyFa: 'SYNTHETIC — متن آزمایشی سیاست مرجوعی برای تست خودکار این فاز.',
@@ -374,6 +379,16 @@ test('the chosen delivery and its promise are frozen onto the sub-order', async 
       shippingFeeToman: 45_000n,
     });
     const { sku } = await sellable(ctx, ctx.first.actor, shop.id, 'SYNTHETIC غذا', 6, 200_000n, 'B-2KG');
+
+    // The public seller card reads the same method the basket will charge (CMPB-060).
+    const [listed] = (await shopPage(ctx.testDb.db, parseShopFilter({}))).items;
+    const facts = (await publicProduct(ctx.testDb.db, listed!.slug))!.sellers.get(shop.id)!;
+    assert.deepEqual(
+      { kind: facts.kind, fee: facts.shippingFromToman, varies: facts.shippingVaries, free: facts.freeShippingFromToman },
+      { kind: 'PET_SHOP', fee: 45_000n, varies: false, free: null },
+    );
+    assert.ok(facts.cityFa);
+
     await setCartLine(ctx.testDb.db, buyer, { skuId: sku.id, quantity: 1 });
 
     const view = await viewCart(ctx.testDb.db, buyer, { provinceFa: DELIVERY.provinceFa });
@@ -384,6 +399,18 @@ test('the chosen delivery and its promise are frozen onto the sub-order', async 
       chosenMethods: { [shop.id]: chosen },
     });
     await payFor(ctx, buyer, placed.order.id);
+
+    // The buyer's card names the shop's city and shows a picture per product (CMPB-065).
+    const mine = (await orderForBuyer(ctx.testDb.db, buyer, placed.order.id)).parts[0]!;
+    assert.equal(mine.sellerCityFa, facts.cityFa);
+    assert.ok(mine.imageOf.has(mine.items[0]!.productId!));
+
+    // A role's market board leaves out what it may not read, rather than showing zero (RTO-014).
+    assert.deepEqual(
+      (await marketQueueBoard(ctx.testDb.db, reviewer(ctx))).map((queue) => queue.key),
+      ['sellers', 'catalog'],
+    );
+    assert.deepEqual(await marketQueueBoard(ctx.testDb.db, buyer), []);
 
     const [part] = await ctx.testDb.db
       .select()
@@ -422,6 +449,8 @@ test('a category exception is frozen onto the line and refuses the return by its
 
     // The policy in force forbids returning this category at all.
     await publishReturnPolicy(ctx.testDb.db, marketAdmin(ctx), {
+    reasonFa: 'SYNTHETIC — دلیل آزمایشی',
+    expectedVersion: await policyVersionCount(ctx.testDb.db),
       version: 'SYNTHETIC-RETURN-2',
       windowDays: 7,
       bodyFa: 'SYNTHETIC — نسخه دوم سیاست مرجوعی برای تست استثناها.',
@@ -456,6 +485,8 @@ test('a category exception is frozen onto the line and refuses the return by its
     // A policy published afterwards does not reach backwards: the line was
     // bought under the old terms and keeps them.
     await publishReturnPolicy(ctx.testDb.db, marketAdmin(ctx), {
+    reasonFa: 'SYNTHETIC — دلیل آزمایشی',
+    expectedVersion: await policyVersionCount(ctx.testDb.db),
       version: 'SYNTHETIC-RETURN-3',
       windowDays: 7,
       bodyFa: 'SYNTHETIC — نسخه سوم، بدون هیچ استثنایی.',
@@ -541,6 +572,8 @@ test('goods returned opened where only sealed ones were allowed refund nothing',
     });
     const { sku, categoryId } = await sellable(ctx, ctx.first.actor, shop.id, 'SYNTHETIC غذا', 4, 250_000n, 'E-2KG');
     await publishReturnPolicy(ctx.testDb.db, marketAdmin(ctx), {
+    reasonFa: 'SYNTHETIC — دلیل آزمایشی',
+    expectedVersion: await policyVersionCount(ctx.testDb.db),
       version: 'SYNTHETIC-RETURN-SEALED',
       windowDays: 7,
       bodyFa: 'SYNTHETIC — نسخه با محدودیت پلمب برای تست.',

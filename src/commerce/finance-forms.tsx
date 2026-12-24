@@ -1,8 +1,10 @@
 'use client';
 
+import { MoneyField } from '../ui/money-field.tsx';
 import { useActionState } from 'react';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
+import { announced } from '../ui/toast.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { CADENCES, CADENCE_FA, RETURNED_CONDITIONS, RETURNED_CONDITION_FA, RETURN_STATUS_FA, type ReturnStatus } from './fulfilment-model.ts';
 
@@ -61,7 +63,7 @@ export function ReturnRequestForm({
           {returnable.map((item) => (
             <fieldset key={item.id} className="space-y-2xs rounded-lg border border-border-default p-md">
               <legend className="text-label-sm">{item.labelFa}</legend>
-              <label className="flex items-center gap-sm text-body-sm">
+              <label className="hz-check">
                 <input type="checkbox" name="items" value={item.id} data-testid={'return-line-' + item.id} />
                 این قلم را برمی‌گردانم
               </label>
@@ -114,7 +116,7 @@ export function ReturnMoveForm({
   moves: readonly ReturnStatus[];
   testPrefix: string;
 }) {
-  const [state, submit, pending] = useActionState(action, EMPTY);
+  const [state, submit, pending] = useActionState(announced(action), EMPTY);
   if (moves.length === 0) return null;
   return (
     <form action={submit} className="space-y-sm" data-testid={testPrefix + '-form-' + returnId}>
@@ -292,15 +294,7 @@ export function LedgerEntryForm({ action, sellerId }: { action: Action; sellerId
         ]}
         data-testid={'ledger-kind-' + sellerId}
       />
-      <TextField
-        label="مبلغ (تومان)"
-        name="amount"
-        required
-        ltr
-        inputMode="numeric"
-        hint="برای اصلاح دستی، عدد منفی هم پذیرفته است."
-        data-testid={'ledger-amount-' + sellerId}
-      />
+      <MoneyField label="مبلغ" name="amount" hint="برای اصلاح دستی، عدد منفی هم پذیرفته است." required testId={'ledger-amount-' + sellerId} />
       <TextAreaField
         label="دلیل"
         name="reason"

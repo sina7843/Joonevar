@@ -12,6 +12,7 @@ import { animals } from '../db/schema/animals.ts';
 import { referenceBreeds } from '../db/schema/core.ts';
 import { recordAudit } from '../audit/service.ts';
 import { putPrivateFile } from '../files/storage.ts';
+import type { ImageFocus } from '../media/focus.ts';
 import { assertEligible } from '../domain/eligibility/service.ts';
 import { conflict, forbidden, notFound, validation, versionStale } from '../domain/errors.ts';
 import { todayCivil } from '../domain/calendar.ts';
@@ -532,7 +533,7 @@ export async function attachAnimalPhoto(
   storageRoot: string,
   actor: Actor,
   animalId: string,
-  file: { bytes: Uint8Array; originalName?: string | null },
+  file: { bytes: Uint8Array; originalName?: string | null; focus?: ImageFocus | null },
 ): Promise<AnimalRecord> {
   const record = await requireOwnedAnimal(database, actor, animalId);
   return database.transaction(async (tx) => {
@@ -541,6 +542,7 @@ export async function attachAnimalPhoto(
       purpose: 'ANIMAL_PHOTO',
       bytes: file.bytes,
       originalName: file.originalName ?? null,
+      focus: file.focus,
     });
     const [updated] = await tx
       .update(animals)

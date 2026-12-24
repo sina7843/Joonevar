@@ -8,7 +8,9 @@ import { AppError } from '../../../../src/domain/errors.ts';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
+import { Identifier } from '../../../../src/ui/status.tsx';
+import { RequestStatusBadge } from '../../../requests/status-badges.tsx';
+import { SampleStatusBadge } from '../../sample-status-badge.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { env } from '../../../../src/config/env.ts';
 import { integrationSettings } from '../../../../src/adapters/integration-settings.ts';
@@ -18,7 +20,7 @@ import { animalChipView, procedureOf } from '../../../../src/clinical/microchip.
 import { breedOptions } from '../../../../src/animals/service.ts';
 import { IdentityPanel } from './identity.tsx';
 import { eventsOfSample, samplesOfRequest } from '../../../../src/clinical/samples.ts';
-import { isUnusable, READ_METHOD_FA, SAMPLE_STATUS_FA } from '../../../../src/domain/microchip.ts';
+import { isUnusable, READ_METHOD_FA } from '../../../../src/domain/microchip.ts';
 import {
   CONTEXT_FA,
   REQUEST_STATUS_FA,
@@ -30,6 +32,7 @@ import { checkOfRequest, resultsOfCheck } from '../../../../src/mating/pregnancy
 import { CorrectServiceForm } from './correct-form.tsx';
 import { ChipPanel, PregnancyPanel, SamplePanel, UnusableSampleForm } from './procedure.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -112,25 +115,20 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
       actor={guard.actor}
       title="پرونده مراجعه"
       pathname={'/vet/requests/' + id}
-      header={<PageHeader title={'پرونده مراجعه'} back={{ href: '/vet' }} />}
+      header={<PageHeader crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/vet', name: 'پنل دامپزشک' }, { name: 'پرونده مراجعه' }]} title={'پرونده مراجعه'} back={{ href: '/vet' }} />}
     >
       <div className="space-y-lg">
         <Card>
           <div className="flex items-start justify-between gap-md">
             <div className="min-w-0">
-              <div className="hz-section-header hz-section-header--sm">
-                <h2 className="hz-section-header__title">
-                  <span className="hz-section-header__bar" aria-hidden="true" />
-                  <span>{SERVICE_TYPE_FA[request.serviceType]}</span>
-                </h2>
-              </div>
+              <SectionHeader title={SERVICE_TYPE_FA[request.serviceType]} size="sm" />
               <p className="mt-2xs text-caption text-text-secondary">
                 {CONTEXT_FA[request.context]} · {view.locationNameFa}
               </p>
             </div>
-            <StatusBadge tone={done ? 'success' : open ? 'success' : 'info'}>
-              <span data-testid="vet-request-status">{REQUEST_STATUS_FA[request.status]}</span>
-            </StatusBadge>
+            <span data-testid="vet-request-status">
+              <RequestStatusBadge status={request.status} />
+            </span>
           </div>
 
           {visible ? (
@@ -144,11 +142,12 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
                   data-testid="vet-animal-photo"
                 />
               ) : (
-                <div
-                  className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-bg-subtle text-caption text-text-secondary"
-                  data-testid="vet-animal-photo-missing"
-                >
-                  بدون تصویر
+                // DS RecordImage empty state, never a grey box (FND-026).
+                <div className="hz-media hz-media--thumb-lg shrink-0" data-testid="vet-animal-photo-missing">
+                  <div className="hz-media__empty">
+                    <img src="/brand/logo/symbol.svg" alt="" />
+                    <span className="hz-visually-hidden">{'تصویر ' + (animal?.name ?? 'حیوان') + ' ثبت نشده'}</span>
+                  </div>
                 </div>
               )}
               <dl className="grid flex-1 grid-cols-2 gap-sm text-body-sm">
@@ -157,9 +156,9 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
                 <dt className="text-text-secondary">کاربر مرتبط</dt>
                 <dd data-testid="vet-owner-name">{view.ownerNameFa ?? '—'}</dd>
                 <dt className="text-text-secondary">کد مراجعه</dt>
-                <dd>{view.referral ? <Identifier value={view.referral.code} /> : '—'}</dd>
+                <dd>{view.referral ? <Identifier value={view.referral.code} copy /> : '—'}</dd>
                 <dt className="text-text-secondary">زمان پذیرش</dt>
-                <dd>{request.checkedInAt ? formatCivilDateFa(request.checkedInAt.toISOString().slice(0, 10)) : '—'}</dd>
+                <dd>{request.checkedInAt ? formatCivilDateFa(request.checkedInAt) : '—'}</dd>
               </dl>
             </div>
           ) : (
@@ -218,12 +217,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
 
         {chip ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>شماره رسمی میکروچیپ</span>
-              </h3>
-            </div>
+            <SectionHeader title="شماره رسمی میکروچیپ" size="sm" as="h3" />
             <p className="mt-md text-body-sm" data-testid="bound-chip-number">
               <Identifier value={chip.number} />
             </p>
@@ -243,25 +237,18 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
 
         {sampleRows.length > 0 ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>نمونه و Custody</span>
-              </h3>
-            </div>
+            <SectionHeader title="نمونه و Custody" size="sm" as="h3" />
             <ul className="mt-md space-y-lg" data-testid="sample-list">
               {sampleRows.map((sample) => (
                 <li key={sample.id} className="rounded-lg border border-border-default p-lg">
                   <div className="flex items-start justify-between gap-md">
                     <p className="text-body-sm">
-                      <Identifier label="کد رهگیری نمونه:" value={sample.trackingCode} />
+                      <Identifier label="کد رهگیری نمونه:" value={sample.trackingCode} copy />
                     </p>
-                    <StatusBadge tone={isUnusable(sample.status) ? 'warning' : 'info'}>
-                      {SAMPLE_STATUS_FA[sample.status]}
-                    </StatusBadge>
+                    <SampleStatusBadge status={sample.status} />
                   </div>
                   <p className="mt-sm text-caption text-text-secondary">
-                    زمان نمونه‌گیری: {formatCivilDateFa(sample.collectedAt.toISOString().slice(0, 10))} · نگهدارنده:{' '}
+                    زمان نمونه‌گیری: {formatCivilDateFa(sample.collectedAt)} · نگهدارنده:{' '}
                     {vet?.displayNameFa ?? '—'}
                   </p>
                   {sample.unusableReasonFa ? (
@@ -279,7 +266,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
                 {events.map((event) => (
                   <li key={event.id}>
                     {EVENT_FA[event.kind] ?? event.kind} —{' '}
-                    {formatCivilDateFa(event.occurredAt.toISOString().slice(0, 10))}
+                    {formatCivilDateFa(event.occurredAt)}
                     {event.noteFa ? ' · ' + event.noteFa : ''}
                   </li>
                 ))}
@@ -294,12 +281,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
 
         {done && chip ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>مرور نهایی خدمت</span>
-              </h3>
-            </div>
+            <SectionHeader title="مرور نهایی خدمت" size="sm" as="h3" />
             <dl className="hz-kv mt-md" data-testid="service-summary">
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">حیوان</dt>
@@ -334,7 +316,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">زمان انجام خدمت</dt>
                 <dd className="hz-kv__value">
-                  {latest ? formatCivilDateFa(latest.collectedAt.toISOString().slice(0, 10)) : '—'}
+                  {latest ? formatCivilDateFa(latest.collectedAt) : '—'}
                 </dd>
               </div>
               <div className="hz-kv__row">
@@ -357,12 +339,7 @@ export default async function VetRequestPage({ params }: { params: Promise<{ id:
 
         {request.status === 'SUPERSEDED' && request.supersededByRequestId ? (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h3 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>این درخواست جایگزین شد</span>
-              </h3>
-            </div>
+            <SectionHeader title="این درخواست جایگزین شد" size="sm" as="h3" />
             <p className="mt-md text-body-sm">{request.supersedeReasonFa}</p>
             <p className="mt-md text-body-sm">
               <Link

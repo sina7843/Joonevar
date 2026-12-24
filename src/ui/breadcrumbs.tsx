@@ -13,7 +13,7 @@ export function Breadcrumbs({ items, origin }: { items: readonly Crumb[]; origin
   const parent = items.length > 1 ? items[items.length - 2] : undefined;
   return (
     <>
-      <nav aria-label="مسیر صفحه" data-testid="breadcrumbs">
+      <nav aria-label="مسیر" data-testid="breadcrumbs">
         <ol className="hz-breadcrumbs hz-show-md">
           {items.map((item, index) => {
             const last = index === items.length - 1;
@@ -24,7 +24,16 @@ export function Breadcrumbs({ items, origin }: { items: readonly Crumb[]; origin
                 </li>
               ) : null,
               <li key={item.path}>
-                {last ? <span aria-current="page">{item.name}</span> : <Link href={item.path}>{item.name}</Link>}
+                {/* A long name is cut with «…»; the full text stays in the DOM and in title (CMPA1-030). */}
+                {last ? (
+                  <span aria-current="page" className="hz-breadcrumbs__text" title={item.name}>
+                    {item.name}
+                  </span>
+                ) : (
+                  <Link href={item.path} title={item.name}>
+                    <span className="hz-breadcrumbs__text">{item.name}</span>
+                  </Link>
+                )}
               </li>,
             ];
           })}
@@ -32,7 +41,8 @@ export function Breadcrumbs({ items, origin }: { items: readonly Crumb[]; origin
         {parent ? (
           <Link className="hz-breadcrumbs-back hz-hide-md" href={parent.path} aria-label={'بازگشت به ' + parent.name}>
             <Icon name="arrowLeft" size="sm" mirror />
-            بازگشت
+            {/* The key screens name the parent («مجله», «دامپزشکان»), not a bare «بازگشت» (KPUB-044). */}
+            {parent.name}
           </Link>
         ) : null}
       </nav>

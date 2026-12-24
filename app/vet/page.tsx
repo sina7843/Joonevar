@@ -6,12 +6,13 @@ import { Card } from '../../src/ui/card.tsx';
 import { EmptyState } from '../../src/ui/states.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { ButtonLink } from '../../src/ui/button.tsx';
-import { StatusBadge } from '../../src/ui/status.tsx';
+import { RequestStatusBadge } from '../requests/status-badges.tsx';
 import { db } from '../../src/db/client.ts';
 import { vetCompleted, vetQueue } from '../../src/vets/visits.ts';
 import { vetEligibilityFor } from '../../src/domain/eligibility/service.ts';
-import { REQUEST_STATUS_FA, REQUEST_STATUS_TONE, SERVICE_TYPE_FA } from '../../src/domain/referral.ts';
+import { SERVICE_TYPE_FA } from '../../src/domain/referral.ts';
 import { formatCivilDateFa } from '../../src/domain/calendar.ts';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,13 +70,11 @@ export default async function VetPage() {
                       <p className="mt-2xs text-caption text-text-secondary">{row.locationNameFa}</p>
                       {row.referral ? (
                         <p className="mt-2xs text-caption text-text-secondary">
-                          مهلت مراجعه تا {formatCivilDateFa(row.referral.expiresAt.toISOString().slice(0, 10))}
+                          مهلت مراجعه تا {formatCivilDateFa(row.referral.expiresAt)}
                         </p>
                       ) : null}
                     </div>
-                    <StatusBadge tone={REQUEST_STATUS_TONE[row.request.status]!}>
-                      {REQUEST_STATUS_FA[row.request.status]}
-                    </StatusBadge>
+                    <RequestStatusBadge status={row.request.status} />
                   </div>
                   <p className="mt-lg text-body-sm">
                     <Link href={'/vet/requests/' + row.request.id} className="hz-link" data-testid="open-vet-request">
@@ -90,12 +89,7 @@ export default async function VetPage() {
 
         {completed.length === 0 ? null : (
           <Card>
-            <div className="hz-section-header hz-section-header--sm">
-              <h2 className="hz-section-header__title">
-                <span className="hz-section-header__bar" aria-hidden="true" />
-                <span>پرونده‌های تکمیل‌شده اخیر</span>
-              </h2>
-            </div>
+            <SectionHeader title="پرونده‌های تکمیل‌شده اخیر" size="sm" />
             <ul className="mt-md space-y-sm text-body-sm" data-testid="vet-completed">
               {completed.map((row) => (
                 <li key={row.request.id}>

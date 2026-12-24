@@ -6,6 +6,7 @@ import { db } from '../../../src/db/client.ts';
 import { findProfile } from '../../../src/identity/account.ts';
 import { IdentityForm } from '../profile-forms.tsx';
 import { Logo } from '../../../src/ui/logo.tsx';
+import { Icon } from '../../../src/ui/icon.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,19 +35,28 @@ export default async function CompleteAccountPage({
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg-page">
+      <a className="hz-skip-link" href="#main">
+        رفتن به محتوای اصلی
+      </a>
       <header className="hz-site-header">
         <div className="hz-container">
           <div className="hz-site-header__bar">
             <Link href="/" aria-label="همزیست — صفحه اصلی">
               <Logo size="responsive" />
             </Link>
+            <div className="hz-site-header__end">
+              <Link href="/" className="hz-link hz-link--standalone">
+                <Icon name="arrowLeft" size="xs" mirror />
+                بازگشت به همزیست
+              </Link>
+            </div>
           </div>
         </div>
       </header>
 
       <main id="main" tabIndex={-1} className="hz-container flex flex-1 flex-col items-center gap-xl py-s40 outline-none">
         <div className="flex max-w-(--size-content-lg) flex-col items-center gap-md text-center">
-          <Logo variant="symbol" height={64} />
+          <Logo variant="symbol" size="symbol" decorative />
           <h1 className="hz-h1">تکمیل حساب</h1>
           <p className="hz-body-lg">برای ادامه، اطلاعات هویتی خود را وارد کنید. احراز هویت مرحله جداگانه‌ای است.</p>
         </div>

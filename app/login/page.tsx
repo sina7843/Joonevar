@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { db } from '../../src/db/client.ts';
 import { currentActor } from '../../src/authz/request-actor.ts';
 import { LoginForm } from './login-form.tsx';
+import { readSetting } from '../../src/settings/service.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,5 +24,7 @@ export default async function LoginPage({
   const actor = await currentActor(db());
   if (actor !== null) redirect(safeNext ?? '/dashboard');
 
-  return <LoginForm next={safeNext} />;
+  // K8 footer «پشتیبانی: …»: only the hours an operator entered (KPUB-043).
+  const hours = await readSetting(db(), 'contact.hours_fa').catch(() => null);
+  return <LoginForm next={safeNext} supportHoursFa={hours?.configured ? String(hours.value) : null} />;
 }

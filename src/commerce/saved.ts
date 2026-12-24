@@ -17,6 +17,7 @@ import { animals } from '../db/schema/animals.ts';
 import { readInt } from '../settings/service.ts';
 import { forbidden, notFound, validation } from '../domain/errors.ts';
 import type { Actor } from '../authz/actor.ts';
+import { productImages } from './cart.ts';
 import { comparisonRefusal, COMPARISON_REFUSAL_FA, type ComparisonRefusal } from './trust-model.ts';
 
 export const RETENTION_KEY = 'market.shop.recent_view_retention_days';
@@ -358,6 +359,8 @@ export interface ComparisonRow {
   readonly productId: string;
   readonly nameFa: string;
   readonly brandFa: string | null;
+  readonly slug: string | null;
+  readonly imageFileId: string | null;
   readonly lowestPriceToman: bigint | null;
   readonly specifications: Record<string, unknown>;
 }
@@ -401,12 +404,16 @@ export async function compare(
     .filter(([, definition]) => definition.kind !== 'VARIANT')
     .map(([name]) => name);
 
+  const images = await productImages(database, rows.map((row) => row.product.id));
   const products: ComparisonRow[] = [];
-  for (const row of rows) {
+  // In the order the reader chose, which is the order of the address.
+  for (const row of [...rows].sort((a, b) => unique.indexOf(a.product.id) - unique.indexOf(b.product.id))) {
     products.push({
       productId: row.product.id,
       nameFa: row.product.nameFa,
       brandFa: row.product.brandFa,
+      slug: row.product.slug,
+      imageFileId: images.get(row.product.id) ?? null,
       lowestPriceToman: await lowestPriceOf(database, row.product.id),
       specifications: (row.product.specifications ?? {}) as Record<string, unknown>,
     });

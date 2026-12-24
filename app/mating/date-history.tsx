@@ -3,6 +3,7 @@ import { EmptyState } from '../../src/ui/states.tsx';
 import { StatusBadge } from '../../src/ui/status.tsx';
 import { DATE_STATUS_FA, type DateRecord } from '../../src/mating/dates.ts';
 import { formatCivilDateFa } from '../../src/domain/calendar.ts';
+import { SectionHeader } from '../../src/ui/section-header.tsx';
 
 /**
  * Every version of the date protocol, newest first, with its declarer, time and
@@ -21,12 +22,7 @@ export function DateHistory({
 }) {
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm">
-        <h2 className="hz-section-header__title">
-          <span className="hz-section-header__bar" aria-hidden="true" />
-          <span>تاریخچه اعلام‌ها</span>
-        </h2>
-      </div>
+      <SectionHeader title="تاریخچه اعلام‌ها" size="sm" />
       {rows.length === 0 ? (
         <div className="mt-lg">
           <EmptyState
@@ -44,19 +40,16 @@ export function DateHistory({
             >
               <div className="flex items-start justify-between gap-md">
                 <div className="min-w-0">
-                  <p className="text-label-md">
-                    نسخه {row.version} ·{' '}
-                    <span dir="ltr" className="font-mono">
-                      {row.matedOn}
-                    </span>
+                  <p className="text-label-sm">
+                    {'نسخه ' + row.version.toLocaleString('fa-IR') + '، ' + formatCivilDateFa(row.matedOn)}
                   </p>
                   <p className="mt-2xs text-caption text-text-secondary">
                     اعلام‌کننده: {names[row.declaredByAccountId] ?? '—'} ·{' '}
-                    {formatCivilDateFa(row.declaredAt.toISOString().slice(0, 10))}
+                    {formatCivilDateFa(row.declaredAt)}
                   </p>
                   {row.replacesVersion !== null ? (
                     <p className="mt-2xs text-caption text-text-secondary">
-                      نسخه اصلاحی برای نسخه {row.replacesVersion}
+                      {'نسخه اصلاحی برای نسخه ' + row.replacesVersion.toLocaleString('fa-IR')}
                     </p>
                   ) : null}
                   {row.conflictsWithId ? (
@@ -66,19 +59,16 @@ export function DateHistory({
                   ) : null}
                   {row.noteFa ? <p className="mt-sm text-body-sm">{row.noteFa}</p> : null}
                 </div>
-                <StatusBadge
-                  tone={
-                    row.status === 'CONFIRMED'
-                      ? 'success'
-                      : row.status === 'CONFLICTED'
-                        ? 'warning'
-                        : row.status === 'SUPERSEDED'
-                          ? 'neutral'
-                          : 'info'
-                  }
-                >
-                  <span data-testid={'date-status-' + row.version}>{DATE_STATUS_FA[row.status]}</span>
-                </StatusBadge>
+                <span data-testid={'date-status-' + row.version}>
+                  {row.status === 'CONFLICTED' || row.status === 'CONFIRMED' ? (
+                    // GAPS #4: no dictionary key for CONFLICTED; dictionary CONFIRMED («وجود توافق تأیید شد») is the declaration label, not a mutually confirmed date
+                    <StatusBadge tone={row.status === 'CONFIRMED' ? 'success' : 'warning'}>
+                      {DATE_STATUS_FA[row.status]}
+                    </StatusBadge>
+                  ) : (
+                    <StatusBadge status={row.status} />
+                  )}
+                </span>
               </div>
               {row.status === 'CONFIRMED' && row.matedOn === basis ? (
                 <p className="mt-sm text-caption text-text-brand" data-testid="basis-marker">

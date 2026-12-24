@@ -1,11 +1,11 @@
 import Link from 'next/link';
+import { ButtonLink } from '../../../../src/ui/button.tsx';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied, RecordNotFound } from '../../../../src/ui/access-denied.tsx';
 import { PublicShell } from '../../../../src/ui/shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
-import { PageCrumbs } from '../../../../src/ui/page-crumbs.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { ActionOwner, StatusBadge } from '../../../../src/ui/status.tsx';
@@ -24,7 +24,7 @@ import {
   type Disclosure,
   type ListingStatus,
 } from '../../../../src/marketplace/listing-model.ts';
-import { AddMediaForm, ListingContentForm, MoveListingForm, PromotionForm, RemoveMediaForm } from '../forms.tsx';
+import { AddImagesForm, AddVideoForm, ListingContentForm, MoveListingForm, PromotionForm, RemoveMediaForm } from '../forms.tsx';
 import { promotionPackages, promotionsOfListing } from '../../../../src/marketplace/promotions.ts';
 import { appealableReports, myAppeals } from '../../../../src/marketplace/listing-moderation.ts';
 import { AppealForm } from '../../../../src/marketplace/moderation-forms.tsx';
@@ -38,7 +38,7 @@ const MOVE_LABEL: Partial<Record<ListingStatus, string>> = {
 };
 
 const dateFa = (value: Date | null) =>
-  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(value);
+  value === null ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(value);
 
 /**
  * One advert — PROMPT-003. P06 record file: the advert's sections in the main
@@ -77,7 +77,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
   const listingAppeals = appeals.filter((appeal) => appeal.listingId === listing.id);
   const moves = movesFrom(status, 'SELLER');
   const name = animal.nameFa ?? 'بدون نام';
-  const statusTone = status === 'PUBLISHED' ? 'success' : 'neutral';
+  const now = new Date();
 
   return (
     <PublicShell
@@ -86,14 +86,14 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
       pathname="/account/listings"
       header={
         <div>
-          <PageCrumbs items={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/listings', name: 'آگهی‌های من' }, { name }]} />
           <PageHeader
+            crumbs={[{ href: '/dashboard', name: 'خانه' }, { href: '/account/listings', name: 'آگهی‌های من' }, { name }]}
             title={'آگهی فروش · ' + name}
             back={{ href: '/account/listings', label: 'آگهی‌های من' }}
             aside={
-              <StatusBadge tone={statusTone}>
-                <span data-testid="listing-status">{LISTING_STATUS_FA[status]}</span>
-              </StatusBadge>
+              <span data-testid="listing-status">
+                <StatusBadge status={status} />
+              </span>
             }
             meta={[
               'نسخه ' + listing.version.toLocaleString('fa-IR'),
@@ -102,10 +102,10 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             ]}
             actions={
               <>
-                <Link href={'/account/listings/' + listing.id + '/requests'} className="hz-btn hz-btn--secondary" data-testid="listing-requests-link">
+                <ButtonLink tone="secondary" href={'/account/listings/' + listing.id + '/requests'} data-testid="listing-requests-link">
                   <Icon name="chatCircleDots" size="sm" />
                   درخواست‌های خرید این آگهی
-                </Link>
+                </ButtonLink>
                 <Link href="/account/listings" className="hz-link hz-link--standalone hz-show-md" data-testid="back-to-listings">
                   بازگشت به آگهی‌های من
                 </Link>
@@ -188,9 +188,9 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
               </ul>
             )}
             {editable ? (
-              <div className="mt-lg grid gap-lg md:grid-cols-2">
-                <AddMediaForm listingId={listing.id} kind="IMAGE" />
-                <AddMediaForm listingId={listing.id} kind="VIDEO" />
+              <div className="mt-lg space-y-xl">
+                <AddImagesForm listingId={listing.id} />
+                <AddVideoForm listingId={listing.id} />
               </div>
             ) : null}
           </Card>
@@ -259,7 +259,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                   <li key={promotion.id} className="hz-cardlist__item" data-testid={'promotion-row-' + promotion.id}>
                     <div className="hz-cardlist__row">
                       <span className="text-body-sm">{promotion.packageLabelFa}</span>
-                      <StatusBadge tone={promotion.stateFa === 'فعال' ? 'success' : 'neutral'}>{promotion.stateFa}</StatusBadge>
+                      <StatusBadge status={promotion.status === 'ACTIVE' && promotion.endsAt !== null && promotion.endsAt.getTime() <= now.getTime() ? 'EXPIRED' : promotion.status} />
                     </div>
                   </li>
                 ))}
@@ -329,7 +329,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                       نسخه {revision.number.toLocaleString('fa-IR')} — <bdi dir="ltr">{revision.action}</bdi>
                     </span>
                     <span className="hz-setting__hint">
-                      {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(revision.createdAt)}
+                      {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(revision.createdAt)}
                       {revision.reasonFa ? ' — ' + revision.reasonFa : ''}
                     </span>
                   </div>
@@ -345,7 +345,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             <div className="mt-md space-y-md">
               <div className="flex items-center justify-between gap-sm">
                 <span className="text-caption text-text-secondary">وضعیت</span>
-                <StatusBadge tone={statusTone}>{LISTING_STATUS_FA[status]}</StatusBadge>
+                <StatusBadge status={status} />
               </div>
               {listing.statusReasonFa ? (
                 <p className="text-body-sm" data-testid="listing-status-reason">
@@ -392,7 +392,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             <span data-testid="handover-note">
               {detail.handover.allowed ? 'این حیوان به حداقل سن مجاز تحویل رسیده است.' : (detail.handover.reasonFa ?? '')}
               {detail.handover.from !== null
-                ? ' زودترین تاریخ تحویل: ' + new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(detail.handover.from) + '.'
+                ? ' زودترین تاریخ تحویل: ' + new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(detail.handover.from) + '.'
                 : ''}
             </span>
           </Alert>

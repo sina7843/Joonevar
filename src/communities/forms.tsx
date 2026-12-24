@@ -1,13 +1,15 @@
 'use client';
 
+import { ReasonField as SharedReasonField } from '../ui/decision.tsx';
 import { useActionState } from 'react';
 import { Card } from '../ui/card.tsx';
 import { Button } from '../ui/button.tsx';
 import { Alert } from '../ui/alert.tsx';
-import { SelectField, TextAreaField, TextField } from '../ui/field.tsx';
+import { MobileField, SelectField, TextAreaField, TextField } from '../ui/field.tsx';
 import { Check, PlacePicker, Result, submitWith, type CityOption, type Option } from '../vets/directory-forms.tsx';
 import { LICENCE_STATUSES, LICENCE_STATUS_FA, type LicenceStatusName } from '../centres/model.ts';
 import { VET_PUBLIC_STATUS_FA, type VetPublicStatus } from '../vets/directory-model.ts';
+import { SectionHeader } from '../ui/section-header.tsx';
 import {
   COMMUNITY_KINDS,
   COMMUNITY_KIND_FA,
@@ -45,11 +47,12 @@ const Hidden = ({ surface, communityId }: { surface: CommunitySurface; community
   </>
 );
 
-function ReasonField({ surface, testId }: { surface: CommunitySurface; testId: string }) {
+/** A change note (DS ReasonField, compact): optional for the owner, required with history for staff. */
+function ChangeNoteField({ surface, testId }: { surface: CommunitySurface; testId: string }) {
   return surface === 'owner' ? (
-    <TextField label="یادداشت تغییر" name="reason" maxLength={500} data-testid={testId} />
+    <SharedReasonField name="reason" label="یادداشت تغییر" rows={2} audience={null} testId={testId} />
   ) : (
-    <TextField label="دلیل تغییر" name="reason" required maxLength={500} hint="در تاریخچه تغییرات ثبت می‌شود." data-testid={testId} />
+    <SharedReasonField name="reason" label="دلیل تغییر" required rows={2} audience={null} hint="در تاریخچه تغییرات ثبت می‌شود." testId={testId} />
   );
 }
 
@@ -80,7 +83,7 @@ export function CommunityCreateForm({ surface }: { surface: CommunitySurface }) 
   const [state, submit, pending] = useActionState(createCommunityAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>ثبت انجمن یا کلاب تازه</span></h2></div>
+      <SectionHeader title="ثبت انجمن یا کلاب تازه" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         رکورد تازه پیش‌نویس است و تا نوشتن معرفی و راه ارتباطی منتشر نمی‌شود. انجمن ساختار رسمی یا صنفی است و کلاب اجتماع تخصصی،
         نژادی، شهری یا ورزشی.
@@ -108,7 +111,7 @@ export function CommunityCreateForm({ surface }: { surface: CommunitySurface }) 
           data-testid="community-scope"
         />
         <TextField label="منبع اطلاعات" name="sourceFa" maxLength={300} hint="فقط برای بررسی؛ عمومی نمایش داده نمی‌شود." data-testid="community-source" />
-        <ReasonField surface={surface} testId="community-create-reason" />
+        <ChangeNoteField surface={surface} testId="community-create-reason" />
         <Check name="confirmedNotDuplicate" label="رکوردهای هم‌نام را دیده‌ام و این مورد تکراری نیست" defaultChecked={false} testId="community-confirm" />
         <Button type="submit" disabled={pending} data-testid="create-community">
           ثبت
@@ -136,7 +139,7 @@ export function CommunityProfileForm({
   const [state, submit, pending] = useActionState(updateCommunityProfileAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>پرونده</span></h2></div>
+      <SectionHeader title="پرونده" size="sm" />
       <form onSubmit={submitWith(submit)} className="mt-lg space-y-lg" data-testid="community-profile-form">
         <Hidden surface={surface} communityId={community.id} />
         <input type="hidden" name="expectedVersion" value={community.version} />
@@ -176,7 +179,7 @@ export function CommunityProfileForm({
         <TextField label="نشانی عضویت" name="membershipUrl" ltr maxLength={300} defaultValue={community.membershipUrl ?? ''} data-testid="community-membership-url" />
 
         <fieldset>
-          <legend className="text-label-md">گونه‌های مرتبط</legend>
+          <legend className="text-label-sm">گونه‌های مرتبط</legend>
           <div className="mt-sm flex flex-wrap gap-lg">
             {speciesList.map((row) => (
               <Check
@@ -191,8 +194,8 @@ export function CommunityProfileForm({
           </div>
         </fieldset>
         <fieldset>
-          <legend className="text-label-md">نژادهای مرتبط</legend>
-          <div className="mt-sm grid gap-xs sm:grid-cols-2 lg:grid-cols-3">
+          <legend className="text-label-sm">نژادهای مرتبط</legend>
+          <div className="mt-sm grid gap-xs md:grid-cols-2 lg:grid-cols-3">
             {breeds.map((row) => (
               <Check
                 key={row.code}
@@ -206,7 +209,7 @@ export function CommunityProfileForm({
           </div>
         </fieldset>
 
-        <ReasonField surface={surface} testId="community-profile-reason" />
+        <ChangeNoteField surface={surface} testId="community-profile-reason" />
         <Button type="submit" disabled={pending} data-testid="save-community-profile">
           ذخیره پرونده
         </Button>
@@ -220,7 +223,7 @@ export function CommunityRegistrationForm({ surface, community }: { surface: Com
   const [state, submit, pending] = useActionState(setCommunityRegistrationAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>شماره ثبت و مجوز</span></h2></div>
+      <SectionHeader title="شماره ثبت و مجوز" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">فقط همان چیزی که در مدارک دیده شده است ثبت می‌شود.</p>
       <form onSubmit={submitWith(submit)} className="mt-lg space-y-md" data-testid="community-registration-form">
         <Hidden surface={surface} communityId={community.id} />
@@ -259,7 +262,7 @@ export function CommunityPublisherForm({ community }: { community: EditableCommu
   const grant = !community.canPublishPosts;
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>مجوز انتشار مستقیم</span></h2></div>
+      <SectionHeader title="مجوز انتشار مستقیم" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">
         {community.canPublishPosts
           ? 'این کلاب می‌تواند نوشته‌هایش را خودش منتشر کند. ادمین محتوا همچنان می‌تواند نوشته را پنهان یا حذف نرم کند.'
@@ -283,14 +286,14 @@ export function CommunityOwnerForm({ community }: { community: EditableCommunity
   const [state, submit, pending] = useActionState(assignCommunityOwnerAction, EMPTY);
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>مدیر پرونده</span></h2></div>
+      <SectionHeader title="مدیر پرونده" size="sm" />
       <form onSubmit={submitWith(submit)} className="mt-lg grid gap-md md:grid-cols-[1fr_1fr_auto] md:items-end" data-testid="community-owner-form">
         <Hidden surface="admin" communityId={community.id} />
         <input type="hidden" name="expectedVersion" value={community.version} />
         <div className="md:col-span-3">
           <Result state={state} testId="community-owner-result" />
         </div>
-        <TextField label="شماره موبایل مدیر" name="mobile" ltr required inputMode="numeric" data-testid="community-owner-mobile" />
+        <MobileField label="شماره موبایل مدیر" name="mobile" required testId="community-owner-mobile" />
         <TextField label="دلیل" name="reason" required maxLength={500} data-testid="community-owner-reason" />
         <Button type="submit" tone="secondary" disabled={pending} data-testid="assign-community-owner">
           واگذاری
@@ -314,7 +317,7 @@ export function CommunityStatusForm({
   const lockedForOwner = surface === 'owner' && community.hiddenByReview && community.publicStatus === 'HIDDEN';
   return (
     <Card>
-      <div className="hz-section-header hz-section-header--sm"><h2 className="hz-section-header__title"><span className="hz-section-header__bar" aria-hidden="true" /><span>انتشار</span></h2></div>
+      <SectionHeader title="انتشار" size="sm" />
       <p className="mt-xs text-body-sm text-text-secondary">{'وضعیت فعلی: ' + VET_PUBLIC_STATUS_FA[community.publicStatus]}</p>
       <Result state={state} testId="community-status-result" />
       {lockedForOwner ? (
@@ -347,7 +350,7 @@ export function CommunityStatusForm({
               options={targets.map((value) => ({ value, label: VET_PUBLIC_STATUS_FA[value] }))}
               data-testid="community-status-to"
             />
-            <ReasonField surface={surface} testId="community-status-reason" />
+            <ChangeNoteField surface={surface} testId="community-status-reason" />
             <Button type="submit" disabled={pending} data-testid="change-community-status">
               ثبت وضعیت
             </Button>
@@ -365,10 +368,10 @@ export function ManagerInviteForm({ surface, communityId }: { surface: Community
       <Hidden surface={surface} communityId={communityId} />
       <Result state={state} testId="manager-invite-result" />
       <div className="grid gap-md md:grid-cols-2">
-        <TextField label="شماره موبایل مدیر" name="mobile" ltr required inputMode="numeric" data-testid="manager-mobile" />
+        <MobileField label="شماره موبایل مدیر" name="mobile" required testId="manager-mobile" />
         <TextField label="سمت" name="roleFa" maxLength={120} data-testid="manager-role" />
       </div>
-      <ReasonField surface={surface} testId="manager-invite-reason" />
+      <ChangeNoteField surface={surface} testId="manager-invite-reason" />
       <Button type="submit" tone="secondary" disabled={pending} data-testid="invite-manager">
         فرستادن دعوت
       </Button>
@@ -384,7 +387,7 @@ export function ManagerRemoveForm({ surface, manager }: { surface: CommunitySurf
       <input type="hidden" name="managerId" value={manager.id} />
       <input type="hidden" name="expectedVersion" value={manager.version} />
       <div className="min-w-[12rem] flex-1">
-        <ReasonField surface={surface} testId={'manager-remove-reason-' + manager.id} />
+        <ChangeNoteField surface={surface} testId={'manager-remove-reason-' + manager.id} />
       </div>
       <Button type="submit" tone="ghost" disabled={pending} data-testid={'remove-manager-' + manager.id}>
         برداشتن از فهرست
@@ -404,7 +407,7 @@ export function CommunityInvitationForm({
   const [state, submit, pending] = useActionState(respondToCommunityInvitationAction, EMPTY);
   return (
     <div className="rounded-xl border border-border-default p-lg" data-testid={'community-invitation-' + invitation.id}>
-      <p className="text-label-md">{invitation.communityNameFa}</p>
+      <p className="text-label-sm">{invitation.communityNameFa}</p>
       {invitation.roleFa ? <p className="mt-2xs text-caption text-text-secondary">{'سمت پیشنهادی: ' + invitation.roleFa}</p> : null}
       <p className="mt-xs text-body-sm text-text-secondary">تا وقتی نپذیرید، نام شما در صفحه عمومی نمایش داده نمی‌شود.</p>
       <Result state={state} testId={'community-invitation-result-' + invitation.id} />
@@ -515,7 +518,7 @@ export function EventForm({
             data-testid={'event-status' + suffix}
           />
           <TextField label="دلیل لغو" name="cancelReasonFa" maxLength={500} defaultValue={event.cancelReasonFa ?? ''} data-testid={'event-cancel-reason' + suffix} />
-          <ReasonField surface={surface} testId={'event-reason' + suffix} />
+          <ChangeNoteField surface={surface} testId={'event-reason' + suffix} />
         </>
       ) : (
         <SelectField

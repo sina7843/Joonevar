@@ -28,15 +28,21 @@ export default async function AdminNotificationsPage() {
   const [standing, policy] = await Promise.all([outboxStanding(db()), channelPolicy(db())]);
 
   return (
-    <OpsShell actor={guard.actor} title="اعلان‌ها و پیامک" pathname="/admin/notifications" nav={ADMIN_NAV}>
-      <div className="flex flex-wrap items-center gap-sm">
-        <StatusBadge tone={policy.smsEnabled ? 'success' : 'neutral'}>{policy.smsEnabled ? 'پیامک روشن' : 'پیامک خاموش'}</StatusBadge>
+    <OpsShell
+      actor={guard.actor}
+      title="اعلان‌ها و پیامک"
+      pathname="/admin/notifications"
+      nav={ADMIN_NAV}
+      meta={
         <p className="hz-page-header__meta">
+          {/* GAPS #4: no dictionary key for the SMS channel switch. */}
+          <StatusBadge tone={policy.smsEnabled ? 'success' : 'neutral'}>{policy.smsEnabled ? 'پیامک روشن' : 'پیامک خاموش'}</StatusBadge>
           <span className="hz-page-header__meta-item">
             اعلان در همان تراکنش تصمیم ثبت می‌شود و ارسال بیرون از آن انجام می‌گیرد؛ خطای ارائه‌دهنده هیچ تصمیمی را برنمی‌گرداند.
           </span>
         </p>
-      </div>
+      }
+    >
       {!policy.smsEnabled ? (
         <Alert tone="info" title="کانال پیامک خاموش است">
           <span data-testid="outbox-channel-off">
@@ -86,9 +92,7 @@ export default async function AdminNotificationsPage() {
                 <span className="hz-setting__hint text-body-sm text-text-primary">{template.smsFa}</span>
               </div>
               <div className="hz-setting__end">
-                <StatusBadge tone="neutral" size="sm">
-                  {template.channels.join(' · ')}
-                </StatusBadge>
+                <span className="hz-tag hz-tag--neutral">{template.channels.join(' · ')}</span>
               </div>
             </li>
           ))}

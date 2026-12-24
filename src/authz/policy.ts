@@ -171,7 +171,8 @@ export type FilePurposeName =
   | 'MATING_PROFILE_VIDEO'
   | 'FINDER_MESSAGE_ATTACHMENT'
   | 'FINDER_CONTRACT_PDF'
-  | 'FINDER_REPORT_EVIDENCE';
+  | 'FINDER_REPORT_EVIDENCE'
+  | 'ACCOUNT_AVATAR';
 
 const FILE_REVIEWERS: Record<FilePurposeName, readonly ActorContextName[]> = {
   KYC_NATIONAL_ID: ['ASSOCIATION_OPERATOR'],
@@ -179,6 +180,8 @@ const FILE_REVIEWERS: Record<FilePurposeName, readonly ActorContextName[]> = {
   FOREIGN_PEDIGREE_BACK: ['ASSOCIATION_OPERATOR'],
   GENETICS_RECEIPT: ['GENETICS_OPERATOR'],
   ANIMAL_PHOTO: [],
+  // Only the holder sees it, in their own account menu (DEC-0265).
+  ACCOUNT_AVATAR: [],
   // The public reads a content image through /media only while its content is visible (DEC-0160).
   CONTENT_IMAGE: ['CONTENT_ADMIN'],
   // Council card and identity proof of a veterinarian application: its reviewers only (DEC-0165).

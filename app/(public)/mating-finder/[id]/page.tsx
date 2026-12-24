@@ -16,6 +16,7 @@ import { FINDER_SETTING_KEYS } from '../../../../src/finder/model.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { ButtonLink } from '../../../../src/ui/button.tsx';
+import { todayCivil } from '../../../../src/domain/calendar.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,7 +50,7 @@ export default async function PublicMatingProfilePage({ params }: { params: Prom
     : [];
   const ownProfile = mine.some((m) => m.id === card.animalId);
   const maxDays = await readInt(db(), FINDER_SETTING_KEYS.requestExpiryDays).catch(() => 7);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayCivil();
 
   const loginHref = '/login?next=' + encodeURIComponent('/mating-finder/' + card.profileId);
 
@@ -97,14 +98,14 @@ export default async function PublicMatingProfilePage({ params }: { params: Prom
         </div>
 
         <aside aria-labelledby="finder-request-title" className="min-w-0 lg:sticky lg:top-[calc(var(--header-site)+24px)]">
-          <section className="hz-card space-y-md">
+          <section id="request" className="hz-card scroll-mt-s80 space-y-md">
             <SectionHeader id="finder-request-title" title="درخواست و گفت‌وگو" size="sm" />
             <p className="hz-body-sm text-text-secondary">
               امتیاز یا اطلاعات این صفحه تضمین سلامت، باروری یا کیفیت توله نیست. ارسال درخواست پس از احراز هویت هر دو مالک ممکن
               می‌شود.
             </p>
             {!actor ? (
-              <ButtonLink href={loginHref} block iconStart="signIn">
+              <ButtonLink href={loginHref} block iconStart="signIn" mirrorIcon>
                 ورود برای ارسال درخواست
               </ButtonLink>
             ) : ownProfile ? (

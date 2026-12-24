@@ -93,7 +93,6 @@ test('the marketplace shell opens for its own role and says what is closed and u
 
     await expectText(page, 'عملیات بازار و فروشگاه');
     const readiness = await page.getByTestId('market-readiness').innerText();
-    assert.match(readiness, /هیچ جریان بازار یا فروشگاهی هنوز ساخته نشده است/);
     assert.match(readiness, /مقدار مدیریت‌شده هنوز ثبت نشده است/);
 
     /*
@@ -131,7 +130,7 @@ test('a kill switch really opens and closes, and its history reads back as a dif
   const context = await contextFor(adminState);
   try {
     const page = await context.newPage();
-    await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?group=MARKETPLACE_OPERATIONS', { waitUntil: 'load' });
 
     await page.getByTestId('flag-reason-' + key).fill(REASON + ' — باز');
     await page.getByTestId('flag-toggle-' + key).click();
@@ -140,13 +139,14 @@ test('a kill switch really opens and closes, and its history reads back as a dif
 
     await page.goto(BASE_URL + '/market/settings/' + encodeURIComponent(key), { waitUntil: 'load' });
     const history = await page.getByTestId('setting-history').innerText();
-    assert.match(history, /false/);
-    assert.match(history, /true/);
+    // The same words as the settings panel, not the raw JSON (DEC-0280).
+    assert.match(history, /غیرفعال/);
+    assert.match(history, /(^|\s)فعال/);
     assert.match(history, new RegExp(RUN));
     await page.screenshot({ path: path.join(SHOTS, 'flag-history-desktop.png'), fullPage: true });
 
     // Close it again so the suite leaves the environment the way it found it.
-    await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
+    await page.goto(BASE_URL + '/market/settings?group=MARKETPLACE_OPERATIONS', { waitUntil: 'load' });
     await page.getByTestId('flag-reason-' + key).fill(REASON + ' — بستن دوباره');
     await page.getByTestId('flag-toggle-' + key).click();
     await expectText(page, 'مقدار ذخیره شد.');
@@ -164,21 +164,23 @@ test('a managed value is edited with a mandatory reason, and the empty field mea
     await page.goto(BASE_URL + '/market/settings?group=COMMERCE', { waitUntil: 'load' });
     await expectText(page, 'فروشگاه کالا');
 
+    await page.getByTestId('market-setting-edit-' + key).click();
     await page.getByTestId('market-setting-value-' + key).fill('7');
     await page.getByTestId('market-setting-reason-' + key).fill(REASON);
     await page.getByTestId('market-setting-save-' + key).click();
     await expectText(page, 'مقدار ذخیره شد.');
     await page.reload({ waitUntil: 'load' });
-    assert.equal(await page.getByTestId('market-value-' + key).innerText(), '7');
+    // Typed display (P11, RTO-017): Persian digits, not the raw stored form.
+    assert.equal(await page.getByTestId('market-value-' + key).innerText(), '۷');
 
     // Clearing it returns the honest state, not a zero-day return window.
+    await page.getByTestId('market-setting-edit-' + key).click();
     await page.getByTestId('market-setting-value-' + key).fill('');
     await page.getByTestId('market-setting-reason-' + key).fill(REASON + ' — پاک کردن');
     await page.getByTestId('market-setting-save-' + key).click();
     await expectText(page, 'مقدار پاک شد و به «تعیین‌نشده» برگشت.');
     await page.reload({ waitUntil: 'load' });
-    assert.equal(await page.getByTestId('market-value-' + key).count(), 0);
-    await expectText(page, 'تعیین‌نشده');
+    assert.equal(await page.getByTestId('market-value-' + key).innerText(), 'تعیین‌نشده');
 
     await page.screenshot({ path: path.join(SHOTS, 'market-settings-desktop.png'), fullPage: true });
   } finally {
@@ -224,7 +226,11 @@ test('a moderator opens the shell but is stopped at the work it was not given', 
 
     // No switch to press, and the page says why rather than hiding the section.
     assert.equal(await page.getByTestId('flag-toggle-market.flag.payout_enabled').count(), 0);
-    await expectText(page, 'تغییر این کلید در نقش فعلی شما مجاز نیست.');
+    await expectText(page, 'تغییر این کلیدها در نقش فعلی شما مجاز نیست.');
+    // Its queues are the ones its capabilities open; the rest are absent, not zero (RTO-014).
+    assert.equal(await page.getByTestId('queue-listing-reports').count(), 1);
+    assert.equal(await page.getByTestId('queue-sellers').count(), 0);
+    assert.equal(await page.getByTestId('queue-refunds').count(), 0);
 
     // The settings it may read are read-only, and the settlement group it may
     // not read is not offered at all.
@@ -237,7 +243,7 @@ test('a moderator opens the shell but is stopped at the work it was not given', 
     await page.goto(BASE_URL + '/market/settings?group=SETTLEMENT', { waitUntil: 'load' });
     const body = await page.locator('body').innerText();
     assert.ok(
-      body.includes('دسترسی مجاز نیست') || body.includes('گروهی برای نمایش نیست'),
+      body.includes('این بخش با نقش فعلی شما باز نیست') || body.includes('گروهی برای نمایش نیست'),
       'a group the role may not read is never rendered: ' + body.slice(0, 300),
     );
 
@@ -275,7 +281,7 @@ test('an ordinary account never reaches the marketplace shell', async () => {
     const page = await context.newPage();
     await page.goto(BASE_URL + '/market', { waitUntil: 'load' });
     const body = await page.locator('body').innerText();
-    assert.ok(body.includes('دسترسی مجاز نیست'), 'the shell is closed to a public account: ' + body.slice(0, 300));
+    assert.ok(body.includes('این بخش با نقش فعلی شما باز نیست'), 'the shell is closed to a public account: ' + body.slice(0, 300));
     // And it is not offered anywhere either: an operational shell is never a
     // chip in the public role switcher (D11).
     await page.goto(BASE_URL + '/dashboard', { waitUntil: 'load' });

@@ -15,8 +15,10 @@ import path from 'node:path';
 const readJson = async (file: string) => JSON.parse(await fs.readFile(file, 'utf8'));
 
 test('every prompt has a committed report, and none of them fakes its status', async () => {
-  const manifest = await readJson(path.join('prompts', 'prompt-manifest.json'));
-  const prompts: Array<{ id: string; requiredChecks?: string[] }> = manifest.prompts;
+  // The prompt package left the repository once it was delivered; its gate list stays here.
+  const prompts: Array<{ id: string; requiredChecks?: string[] }> = await readJson(
+    path.join('tests', 'fixtures', 'phase-1-required-checks.json'),
+  );
   assert.equal(prompts.length, 20);
 
   for (const prompt of prompts) {

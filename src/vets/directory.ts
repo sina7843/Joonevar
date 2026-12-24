@@ -629,15 +629,30 @@ function placesOf(entry: ProfileFacts): { provinceCode: string | null; cityId: s
     : [];
 }
 
+export type VetStatusFilter = 'VERIFIED' | 'TRUSTED';
+
+/** What each filter value would leave, counted under every other group (KPUB-021). */
+export interface VetFacets {
+  readonly status: Readonly<Record<VetStatusFilter, number>>;
+  readonly cities: ReadonlyArray<{ value: string; label: string; count: number }>;
+  readonly specialties: ReadonlyArray<{ value: string; label: string; count: number }>;
+}
+
+const valuesOf = <T extends string>(value: T | readonly T[] | null | undefined): readonly T[] =>
+  value === null || value === undefined || value === '' ? [] : typeof value === 'string' ? [value] : (value as readonly T[]);
+
 export interface VetDirectoryQuery {
   readonly term?: string;
-  readonly specialty?: string | null;
+  /** Several values in one group widen it (any of them). */
+  readonly specialty?: string | readonly string[] | null;
   readonly species?: string | null;
   readonly province?: string | null;
-  readonly cityId?: string | null;
+  readonly cityId?: string | readonly string[] | null;
   readonly kind?: string | null;
   /** Filter by one status axis; the axes stay separate filters, never a combined score. */
-  readonly status?: 'VERIFIED' | 'TRUSTED' | null;
+  readonly status?: VetStatusFilter | readonly VetStatusFilter[] | null;
+  /** K5 SortMenu. «معتمدها اول» is the §15 ranking; every order keeps a live package first (P2-D05). */
+  readonly sort?: 'trusted' | 'newest' | 'name' | null;
   readonly page: number;
   readonly pageSize?: number;
 }
@@ -651,18 +666,24 @@ export interface VetCard {
   readonly headlineFa: string | null;
   readonly specialtiesFa: readonly string[];
   readonly placesFa: readonly string[];
+  /** The first public place's name (DS VetCard «شهر، کلینیک»). */
+  readonly clinicFa: string | null;
+  /** Only with the vet's consent (§7 «کد نظام در حد مجاز»). */
+  readonly councilCode: string | null;
   readonly owned: boolean;
   readonly verified: boolean;
   readonly trusted: boolean;
   readonly complete: boolean;
   /** A live advertising package, shown with its own label and nothing implied. */
   readonly promoted: boolean;
+  /** When the profile went public, for «جدیدترین». */
+  readonly publishedAt: Date | null;
 }
 
 export async function publishedVets(
   database: DbClient,
   query: VetDirectoryQuery,
-): Promise<Page<VetCard> & { publishedTotal: number }> {
+): Promise<Page<VetCard> & { publishedTotal: number; trustedTotal: number; facets: VetFacets }> {
   const [facts, reference] = await Promise.all([
     publishedProfiles(database).then((rows) => loadFacts(database, rows)),
     database.select().from(vetSpecialties),
@@ -672,33 +693,57 @@ export async function publishedVets(
   const kind = LOCATION_KINDS.includes(query.kind as LocationKind) ? (query.kind as LocationKind) : null;
 
   // ponytail: filtered in memory over every published profile; PROMPT-012 search moves this into indexed queries.
+  const specialties = valuesOf(query.specialty);
+  const cities = valuesOf(query.cityId);
+  const statuses = valuesOf(query.status);
+  type Fact = (typeof facts)[number];
+  const placeMatches = (place: ReturnType<typeof placesOf>[number]) =>
+    (!query.province || place.provinceCode === query.province) && (!kind || place.kind === kind);
+  const hasStatus = (entry: Fact, status: VetStatusFilter) => (status === 'TRUSTED' ? entry.trusted : entry.profile.councilVerifiedAt !== null);
+  const matches = (entry: Fact, except?: 'specialty' | 'city' | 'status'): boolean => {
+    const places = placesOf(entry);
+    if (except !== 'specialty' && specialties.length > 0 && !specialties.some((code) => entry.specialtyCodes.includes(code))) return false;
+    if (query.species && !entry.speciesCodes.includes(query.species)) return false;
+    if (except !== 'status' && !statuses.every((status) => hasStatus(entry, status))) return false;
+    const wantedCities = except === 'city' ? [] : cities;
+    if (
+      (query.province || wantedCities.length > 0 || kind) &&
+      !places.some((place) => placeMatches(place) && (wantedCities.length === 0 || (place.cityId !== null && wantedCities.includes(place.cityId))))
+    ) {
+      return false;
+    }
+    if (term !== '') {
+      const haystack = [entry.profile.displayNameFa, entry.profile.headlineFa ?? '', ...publicLocationsOf(entry).map((l) => l.nameFa)]
+        .map(normalizeForSearch)
+        .join(' ');
+      if (!haystack.includes(term)) return false;
+    }
+    return true;
+  };
   const filtered = facts
-    .filter((entry) => {
-      const places = placesOf(entry);
-      if (query.specialty && !entry.specialtyCodes.includes(query.specialty)) return false;
-      if (query.species && !entry.speciesCodes.includes(query.species)) return false;
-      if (query.status === 'VERIFIED' && entry.profile.councilVerifiedAt === null) return false;
-      if (query.status === 'TRUSTED' && !entry.trusted) return false;
-      if (
-        (query.province || query.cityId || kind) &&
-        !places.some(
-          (place) =>
-            (!query.province || place.provinceCode === query.province) &&
-            (!query.cityId || place.cityId === query.cityId) &&
-            (!kind || place.kind === kind),
-        )
-      ) {
-        return false;
-      }
-      if (term !== '') {
-        const haystack = [entry.profile.displayNameFa, entry.profile.headlineFa ?? '', ...publicLocationsOf(entry).map((l) => l.nameFa)]
-          .map(normalizeForSearch)
-          .join(' ');
-        if (!haystack.includes(term)) return false;
-      }
-      return true;
-    })
+    .filter((entry) => matches(entry))
     .sort((a, b) => a.profile.displayNameFa.localeCompare(b.profile.displayNameFa, 'fa'));
+
+  const tally = (rows: readonly Fact[], of: (entry: Fact) => ReadonlyArray<readonly [string, string]>) => {
+    const found = new Map<string, { value: string; label: string; count: number }>();
+    for (const entry of rows) {
+      for (const [value, label] of new Map(of(entry))) found.set(value, { value, label, count: (found.get(value)?.count ?? 0) + 1 });
+    }
+    return [...found.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'fa'));
+  };
+  const anyStatus = facts.filter((entry) => matches(entry, 'status'));
+  const facets: VetFacets = {
+    status: {
+      TRUSTED: anyStatus.filter((entry) => hasStatus(entry, 'TRUSTED')).length,
+      VERIFIED: anyStatus.filter((entry) => hasStatus(entry, 'VERIFIED')).length,
+    },
+    cities: tally(facts.filter((entry) => matches(entry, 'city')), (entry) =>
+      placesOf(entry).flatMap((place) => (place.cityId && place.cityNameFa && placeMatches(place) ? [[place.cityId, place.cityNameFa] as const] : [])),
+    ),
+    specialties: tally(facts.filter((entry) => matches(entry, 'specialty')), (entry) =>
+      entry.specialtyCodes.map((code) => [code, specialtyName.get(code) ?? code] as const),
+    ),
+  };
 
   // §15: advertising first among records that match, then trusted, verified,
   // complete and base. A package buys placement only (P2-D05, DEC-0172).
@@ -712,21 +757,29 @@ export async function publishedVets(
     headlineFa: entry.profile.headlineFa,
     specialtiesFa: entry.specialtyCodes.map((code) => specialtyName.get(code) ?? code),
     placesFa: [...new Set(placesOf(entry).map((p) => p.cityNameFa).filter((c): c is string => c !== null))],
+    clinicFa: publicLocationsOf(entry)[0]?.nameFa ?? null,
+    councilCode: entry.profile.showCouncilCode ? entry.profile.councilCode : null,
     owned: entry.profile.accountId !== null,
     verified: entry.profile.councilVerifiedAt !== null,
     trusted: entry.trusted,
     complete: completeness(completenessInputOf(entry)).complete,
     // Only a record that already matched this search can be promoted (§15).
     promoted: promotedWhenRelevant(promoted.has(entry.profile.id), true),
+    publishedAt: entry.profile.publicPublishedAt,
   }));
-  const ranked = [...cards].sort((a, b) =>
-    compareRanked(
+  const ranked = [...cards].sort((a, b) => {
+    if (query.sort === 'name' || query.sort === 'newest') {
+      if (a.promoted !== b.promoted) return a.promoted ? -1 : 1;
+      if (query.sort === 'newest') return (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0) || a.nameFa.localeCompare(b.nameFa, 'fa');
+      return a.nameFa.localeCompare(b.nameFa, 'fa');
+    }
+    return compareRanked(
       { tier: rankTier({ promoted: a.promoted, trusted: a.trusted, verified: a.verified, complete: a.complete }), nameFa: a.nameFa },
       { tier: rankTier({ promoted: b.promoted, trusted: b.trusted, verified: b.verified, complete: b.complete }), nameFa: b.nameFa },
-    ),
-  );
+    );
+  });
   const items = ranked.slice(offsetOf(request), offsetOf(request) + request.pageSize);
-  return { ...pageOf(items, ranked.length, request), publishedTotal: facts.length };
+  return { ...pageOf(items, ranked.length, request), publishedTotal: facts.length, trustedTotal: cards.filter((card) => card.trusted).length, facets };
 }
 
 export interface VetPublicPage {

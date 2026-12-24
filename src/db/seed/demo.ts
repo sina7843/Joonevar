@@ -25,7 +25,6 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { eq, sql } from 'drizzle-orm';
-import { chromium, type Browser } from 'playwright';
 import { createDatabase, type Database } from '../client.ts';
 import { loadEnv } from '../../config/env.ts';
 import type { Actor } from '../../authz/actor.ts';
@@ -36,6 +35,7 @@ import { localTestSmsSender } from '../../adapters/registry.ts';
 import { attachListingMedia, createListing, publishListing, removeListingMedia, saveListing } from '../../marketplace/listings.ts';
 // Photos
 import { attachPublicImage, type PublicImageKind } from '../../media/public-image.ts';
+import { putPrivateFile } from '../../files/storage.ts';
 import { attachAnimalPhoto } from '../../animals/service.ts';
 import { referenceBreeds } from '../schema/core.ts';
 import { changeBreedStatus, updateBreedProfile } from '../../breeds/service.ts';
@@ -49,7 +49,7 @@ import { leaveReview } from '../../commerce/reviews.ts';
 import { answerQuestion, askQuestion, decideQuestion } from '../../commerce/questions.ts';
 // Directory and content
 import { createUnownedVetProfile } from '../../vets/onboarding.ts';
-import { changeCentreStatus, createCentre, updateCentreProfile } from '../../centres/service.ts';
+import { changeCentreStatus, createCentre, setCentreLicence, updateCentreProfile } from '../../centres/service.ts';
 import { addCommunityEvent, changeCommunityStatus, createCommunity, setCommunityPublisher, updateCommunityProfile } from '../../communities/service.ts';
 import { changeCommunityPostStatus, createCommunityPost, updateCommunityPost } from '../../communities/posts.ts';
 import { attachContentImage, changeContentStatus, createContent, updateContent } from '../../content/service.ts';
@@ -81,7 +81,6 @@ const one = async <T,>(q: ReturnType<typeof sql>) => (await db.execute<T & Recor
 const sink: Array<{ to: string; text: string }> = [];
 const sms = localTestSmsSender(sink, env);
 const report: string[] = [];
-let browser: Browser | null = null;
 
 async function section(name: string, work: () => Promise<string>) {
   try {
@@ -90,26 +89,6 @@ async function section(name: string, work: () => Promise<string>) {
   } catch (error) {
     report.push('✗ ' + name + ': ' + (error instanceof Error ? error.message : String(error)));
   }
-}
-
-// ── pictures, drawn locally ───────────────────────────────────────────────────
-
-const GRADIENTS = [
-  ['#f6d365', '#fda085'], ['#a1c4fd', '#c2e9fb'], ['#d4fc79', '#96e6a1'], ['#fbc2eb', '#a6c1ee'],
-  ['#fddb92', '#d1fdff'], ['#e0c3fc', '#8ec5fc'], ['#f093fb', '#f5576c'], ['#43e97b', '#38f9d7'],
-];
-async function picture(emoji: string, label: string, n: number): Promise<Uint8Array> {
-  browser ??= await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
-  const [a, b] = GRADIENTS[n % GRADIENTS.length]!;
-  await page.setContent(
-    `<body style="margin:0"><div style="width:800px;height:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:linear-gradient(135deg,${a},${b});font-family:Tahoma,sans-serif;direction:rtl">` +
-      `<div style="font-size:240px;line-height:1">${emoji}</div><div style="font-size:44px;color:#2b2b2b">${label}</div>` +
-      `<div style="font-size:20px;color:#555">تصویر نمونه — همزیست</div></div></body>`,
-  );
-  const bytes = await page.screenshot({ type: 'jpeg', quality: 82 });
-  await page.close();
-  return new Uint8Array(bytes);
 }
 
 // ── approved photos and sample content from the design system ────────────────
@@ -126,6 +105,17 @@ function approved(slot: string) {
   if (!image) throw new Error('تصویر «' + slot + '» در manifest نیست');
   const bytes = new Uint8Array(readFileSync(path.join(DS_ROOT, image.file)));
   return { slot, bytes, altFa: image.altFa, originalName: path.basename(image.file), sha256: createHash('sha256').update(bytes).digest('hex') };
+}
+
+/**
+ * An approved animal photo for a filler image (extra listing photos, finder
+ * profile shots), cycling through the manifest's animals/* set. It does not
+ * count as a placed slot. Replaces the drawn gradient + emoji pictures (FND-025).
+ */
+function stockPhoto(n: number) {
+  const animals = MANIFEST.filter((i) => i.slot.startsWith('animals/'));
+  const image = animals[n % animals.length]!;
+  return { bytes: new Uint8Array(readFileSync(path.join(DS_ROOT, image.file))), altFa: image.altFa };
 }
 
 /** Runs each record on its own, so one refusal does not stop the rest; returns the refusals. */
@@ -160,6 +150,22 @@ async function placeContentImage(editor: Actor, id: string, slot: string) {
   );
   if (row.sha !== photo.sha256) {
     await attachContentImage(db, ROOT, editor, { contentId: id, expectedVersion: row.version, bytes: photo.bytes, originalName: photo.originalName, altFa: photo.altFa });
+  }
+  placed.add(slot);
+}
+
+/** The approved people/* photo of an account, replaced only when it holds a different file (FND-024). */
+async function placeAvatar(mobile: string, slot: string) {
+  const photo = approved(slot);
+  const row = await one<{ id: string; sha: string | null } | undefined>(
+    sql`select p.account_id as id, f.sha256 as sha from profile p join account a on a.id = p.account_id left join stored_file f on f.id = p.avatar_file_id where a.mobile = ${mobile}`,
+  );
+  if (!row) throw new Error('پروفایل ' + mobile + ' نیست؛ اول npm run db:seed -- --dev');
+  if (row.sha !== photo.sha256) {
+    await db.transaction(async (tx) => {
+      const file = await putPrivateFile(tx, ROOT, as(row.id), { ownerAccountId: row.id, purpose: 'ACCOUNT_AVATAR', bytes: photo.bytes, originalName: photo.originalName });
+      await tx.execute(sql`update profile set avatar_file_id = ${file.id}::uuid, updated_at = now() where account_id = ${row.id}::uuid`);
+    });
   }
   placed.add(slot);
 }
@@ -255,6 +261,24 @@ try {
   const people: Person[] = [];
   for (let i = 0; i < PEOPLE.length; i += 1) people.push(await person(i, cities));
   report.push('✓ کاربران نمایشی: ' + people.map((p) => p.mobile + ' ' + p.name).join('، '));
+
+  // The ten approved people photos: the seven fixture roles, then three demo people.
+  await section('عکس حساب‌ها', async () => {
+    const list = [
+      ['09990000001', 'people/acc-owner-1'],
+      ['09990000002', 'people/acc-breeder-1'],
+      ['09990000003', 'people/acc-vet-1'],
+      ['09990000004', 'people/acc-assoc-1'],
+      ['09990000005', 'people/acc-genetics-1'],
+      ['09990000006', 'people/acc-admin-1'],
+      ['09990000007', 'people/acc-author-1'],
+      [people[2]!.mobile, 'people/acc-owner-2'],
+      [people[1]!.mobile, 'people/acc-owner-3'],
+      [people[4]!.mobile, 'people/acc-breeder-2'],
+    ] as const;
+    const failed = await eachRecord(list, ([, slot]) => slot, ([mobile, slot]) => placeAvatar(mobile, slot));
+    return list.length + ' عکس' + failed;
+  });
 
   // Two dogs per owner (the first six people).
   const dogs: Array<{ id: string; owner: Person; name: string; sex: 'MALE' | 'FEMALE'; breed: string }> = [];
@@ -360,7 +384,7 @@ try {
       const images = (await db.execute<{ id: string; drawn: boolean }>(sql`select m.id, (f.original_name like 'demo-%') as drawn from animal_listing_media m join stored_file f on f.id = m.file_id
         where m.listing_id = ${listing.id}::uuid and m.kind = 'IMAGE' order by m.sort_order`)).rows;
       const drawnPicture = async (n: number) =>
-        attachListingMedia(db, ROOT, actor, { listingId: listing.id, kind: 'IMAGE', bytes: await picture('🐶', l.breedFa, i + n), originalName: 'demo-' + i + '-' + n + '.jpg', altFa: 'تصویر نمایشی ' + l.breedFa });
+        attachListingMedia(db, ROOT, actor, { listingId: listing.id, kind: 'IMAGE', bytes: stockPhoto(i + n).bytes, originalName: 'demo-' + i + '-' + n + '.jpg', altFa: stockPhoto(i + n).altFa });
       const firstApproved = images.findIndex((m) => !m.drawn);
       let count = images.length;
       for (const [k, m] of images.entries()) {
@@ -516,7 +540,7 @@ try {
   // ── Directory and content (directory.json, content.json) ───────────────────
   type Directory = {
     vets: Array<{ displayNameFa: string; city: string; councilCode: string; headlineFa: string; image: { slot: string } }>;
-    centres: Array<{ displayNameFa: string; typeFa: string; city: string; services: string[]; facilities: string[]; image: { slot: string } }>;
+    centres: Array<{ displayNameFa: string; typeFa: string; city: string; services: string[]; facilities: string[]; licenceStatus?: string; image: { slot: string } }>;
     communities: Array<{ kind: 'ASSOCIATION' | 'CLUB'; displayNameFa: string; scope: string; aboutFa: string; canPublishPosts: boolean; image: { slot: string }; events: Array<{ titleFa: string; at: { iso: string }; placeFa: string }> }>;
   };
   const directory = dsJson<Directory>('sample-content/directory.json');
@@ -559,6 +583,11 @@ try {
         created += 1;
       }
       await placePublicImage(admin, 'CENTRE', 'centre', centre!.id, c.image.slot);
+      // The licence the sample gives each centre (one is expired, so it leaves public results — decision 10).
+      const current = await one<{ licence_status: string; version: number } | undefined>(sql`select licence_status, version from centre where id = ${centre!.id}`);
+      if (c.licenceStatus && current && current.licence_status !== c.licenceStatus) {
+        await setCentreLicence(db, admin, { centreId: centre!.id, expectedVersion: current.version, licenceNumber: 'DEMO-' + centre!.id.slice(0, 8), licenceStatus: c.licenceStatus, reason: 'داده نمایشی' });
+      }
     });
     return created + ' مرکز تازه؛ ' + directory.centres.length + ' مرکز با تصویر' + failed;
   });
@@ -739,7 +768,8 @@ try {
       }
       await declareFertility(db, actor, { animalId: d.id, status: 'NOT_STERILIZED', noteFa: 'اظهار نمایشی' });
       for (const role of ['FULL_BODY', 'FACE'] as const) {
-        await addProfileMedia(db, ROOT, actor, { animalId: d.id, kind: 'IMAGE', role, bytes: await picture(role === 'FACE' ? '🐶' : '🐕', d.name + ' — ' + d.breed, i), originalName: d.name + '-' + role + '.jpg', altFa: 'تصویر نمایشی ' + d.name });
+        const shot = stockPhoto(i * 2 + (role === 'FACE' ? 1 : 0));
+        await addProfileMedia(db, ROOT, actor, { animalId: d.id, kind: 'IMAGE', role, bytes: shot.bytes, originalName: d.name + '-' + role + '.jpg', altFa: shot.altFa });
       }
       const profile = await activateProfile(db, actor, { animalId: d.id });
       finderProfiles.push({ dog: d, profileId: profile.id });
@@ -827,11 +857,10 @@ try {
   }
   report.push(
     (left.length === 0 ? '✓' : '•') + ' تصاویر تأییدشده روی رکورد: ' + placed.size + '/' + MANIFEST.length + ' (' + [...byKind].map(([k, [d, a]]) => k + ' ' + d + '/' + a).join('، ') + ')' +
-      // people/*: the profile has no avatar column; home/*: the hero images belong to the page, not to a record.
+      // home/*: the hero images belong to the page, not to a record.
       (left.length ? ' — بدون رکورد: ' + left.join('، ') : ''),
   );
 } finally {
-  await (browser as Browser | null)?.close();
   await pool.end();
   console.log(report.join('\n'));
 }

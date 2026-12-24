@@ -22,6 +22,7 @@ import { recordAudit } from '../audit/service.ts';
 import { findFile, putPrivateFile, resolveWithinRoot } from '../files/storage.ts';
 import { conflict, notFound, validation } from '../domain/errors.ts';
 import { storedFiles, referenceBreeds } from '../db/schema/core.ts';
+import type { ImageFocus } from './focus.ts';
 import { centres, vetProfiles } from '../db/schema/vets.ts';
 import { communities } from '../db/schema/communities.ts';
 
@@ -211,6 +212,7 @@ export interface AttachImageInput {
   readonly bytes: Uint8Array;
   readonly originalName: string | null;
   readonly altFa: string;
+  readonly focus?: ImageFocus | null;
 }
 
 /**
@@ -242,6 +244,7 @@ export async function attachPublicImage(
       purpose: descriptor.purpose,
       bytes: input.bytes,
       originalName: input.originalName,
+      focus: input.focus,
     });
 
     const row = await descriptor.write(tx, current.id, current.version, stored.id, altFa);

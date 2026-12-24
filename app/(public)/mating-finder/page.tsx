@@ -16,6 +16,7 @@ import { MatingProfileCardView } from '../../../src/finder/profile-card.tsx';
 import { FavoriteForm, SaveSearchForm } from '../../../src/finder/discovery-forms.tsx';
 import { PROFILE_STATE_FA, PUBLIC_STATES } from '../../../src/finder/profile-model.ts';
 import { SCORE_DISCLAIMER_FA } from '../../../src/finder/compatibility.ts';
+import { CardFooter } from '../../../src/ui/card.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -115,9 +116,9 @@ export default async function MatingFinderSearchPage({ searchParams }: { searchP
               <Select name="breed" label="نژاد" value={f.breedId ?? ''} options={[['', 'همه نژادها'], ...breeds.map((b) => [b.id, b.nameFa] as [string, string])]} testId="finder-filter-breed" />
               <Select name="sex" label="جنس" value={f.sex ?? ''} options={[['', 'هر دو'], ['MALE', 'نر'], ['FEMALE', 'ماده']]} testId="finder-filter-sex" />
               <details className="group border-t border-border-subtle pt-md" open={advanced}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-sm text-label-md text-text-brand" data-testid="finder-more-filters">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-sm text-label-sm text-text-brand" data-testid="finder-more-filters">
                   فیلترهای بیشتر
-                  <Icon name="caretDown" size="sm" className="transition-transform group-open:rotate-180" />
+                  <Icon name="caretDown" size="sm" className="transition-transform duration-(--duration-fast) ease-(--ease-standard) group-open:rotate-180" />
                 </summary>
                 <div className="mt-md flex flex-col gap-md">
                   <Input name="province" label="استان" value={f.province ?? ''} testId="finder-filter-province" />
@@ -183,14 +184,16 @@ export default async function MatingFinderSearchPage({ searchParams }: { searchP
                 }
               />
             ) : (
-              <ul className="grid gap-s20 md:grid-cols-2 xl:grid-cols-3" data-testid="finder-results">
+              <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="finder-results">
                 {result.items.map((item) => (
                   <li key={item.profileId} className="min-w-0" data-testid={'finder-result-' + item.profileId}>
                     <MatingProfileCardView card={item.card} href={'/mating-finder/' + item.profileId}>
                       {item.evaluation ? (
                         <section className="hz-fit" aria-label="توضیح سازگاری" data-testid={'finder-evaluation-' + item.profileId}>
                           <p className="hz-fit__title" data-testid={'finder-score-' + item.profileId}>
-                            {'امتیاز سازگاری: ' + fa(item.evaluation.score) + ' از ۱۰۰'}
+                            {/* CMPB-035: a word first; the number stays beside it (Phase 4 discloses the score), never alone. */}
+                            {(item.evaluation.score >= 70 ? 'سازگاری بالا' : item.evaluation.score >= 40 ? 'سازگاری متوسط' : 'سازگاری پایین') +
+                              ' (امتیاز ' + fa(item.evaluation.score) + ' از ۱۰۰)'}
                           </p>
                           {(
                             [
@@ -202,7 +205,8 @@ export default async function MatingFinderSearchPage({ searchParams }: { searchP
                           ).map(([title, list, key, icon]) =>
                             list.length > 0 ? (
                               <div key={key} className="mt-xs">
-                                <h3 className="text-caption text-text-secondary">{title}</h3>
+                                {/* Under the card's h3 name: the compatibility groups are h4 (CMPB-040). */}
+                                <h4 className="text-caption text-text-secondary">{title}</h4>
                                 <ul className="hz-fit__list" aria-label={title} data-testid={'finder-eval-' + key + '-' + item.profileId}>
                                   {list.map((line) => (
                                     <li key={line} className="hz-fit__item">
@@ -216,15 +220,31 @@ export default async function MatingFinderSearchPage({ searchParams }: { searchP
                           )}
                           <p className="hz-mating__note mt-xs">{item.evaluation.disclaimerFa}</p>
                         </section>
+                      ) : actor ? (
+                        // CMPB-037: without «حیوان من» there is no compatibility to show; say how to get it.
+                        <p className="hz-mating__note" data-testid={'finder-pick-animal-' + item.profileId}>
+                          برای دیدن سازگاری، حیوان خود را در فیلتر «حیوان من» انتخاب کنید.
+                        </p>
                       ) : null}
-                      <div className="hz-card__footer">
+                      {item.evaluation && item.evaluation.blockers.length > 0 ? (
+                        <p className="hz-mating__note" data-testid={'finder-why-not-' + item.profileId}>
+                          {'درخواست ممکن نیست: ' + item.evaluation.blockers[0]}
+                        </p>
+                      ) : null}
+                      <CardFooter>
+                        {/* DS MatingProfileCard footer: «ارسال درخواست» first (only when nothing blocks it), «مشاهده پروفایل» last (CMPB-036). */}
+                        {item.evaluation && item.evaluation.blockers.length === 0 ? (
+                          <ButtonLink tone="secondary" size="sm" href={'/mating-finder/' + item.profileId + '#request'} data-testid={'finder-request-' + item.profileId}>
+                            ارسال درخواست
+                          </ButtonLink>
+                        ) : null}
                         {actor ? <FavoriteForm profileId={item.profileId} favorite={item.favorite} /> : null}
                         {item.distanceKm !== null ? <span className="hz-caption">{'فاصله تقریبی: ' + fa(item.distanceKm) + ' کیلومتر'}</span> : null}
                         <Link href={'/mating-finder/' + item.profileId} className="hz-link hz-link--standalone">
-                          صفحه پروفایل
+                          مشاهده پروفایل
                           <Icon name="arrowRight" size="xs" mirror />
                         </Link>
-                      </div>
+                      </CardFooter>
                     </MatingProfileCardView>
                   </li>
                 ))}
