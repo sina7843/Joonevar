@@ -15,8 +15,6 @@
       "Bash(node --test *)"
     ],
     "deny": [
-      "Bash(git push *)",
-      "Bash(git push)",
       "Bash(git reset --hard *)",
       "Bash(git clean *)",
       "Read(.env)",
