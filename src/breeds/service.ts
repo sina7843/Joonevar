@@ -154,19 +154,18 @@ export async function breedGroupOptions(database: DbClient, speciesCode = 'DOG')
 export async function publishedBreeds(
   database: DbClient,
   query: { term?: string; fciGroup?: number | null; page: number; pageSize?: number },
-): Promise<Page<BreedCard> & { publishedTotal: number }> {
+): Promise<Page<BreedCard> & { publishedTotal: number; groupCounts: ReadonlyMap<number, number> }> {
   const rows = await database
     .select({ breed: referenceBreeds, group: breedGroups })
     .from(referenceBreeds)
     .leftJoin(breedGroups, eq(referenceBreeds.groupId, breedGroups.id))
     .where(and(eq(referenceBreeds.profileStatus, 'PUBLISHED'), isNull(referenceBreeds.mergedIntoBreedId)));
 
-  const filtered = rows
-    .filter(
-      (row) =>
-        (query.fciGroup == null || row.group?.fciGroup === query.fciGroup) &&
-        matchesBreedSearch(row.breed, query.term ?? ''),
-    )
+  const found = rows.filter((row) => matchesBreedSearch(row.breed, query.term ?? ''));
+  const groupCounts = new Map<number, number>();
+  for (const { group } of found) if (group) groupCounts.set(group.fciGroup, (groupCounts.get(group.fciGroup) ?? 0) + 1);
+  const filtered = found
+    .filter((row) => query.fciGroup == null || row.group?.fciGroup === query.fciGroup)
     .sort((a, b) => a.breed.nameFa.localeCompare(b.breed.nameFa, 'fa'));
 
   const request = { page: query.page, pageSize: query.pageSize ?? 24 };
@@ -180,7 +179,7 @@ export async function publishedBreeds(
     imageFileId: breed.imageFileId,
     imageAltFa: breed.imageAltFa,
   }));
-  return { ...pageOf(items, filtered.length, request), publishedTotal: rows.length };
+  return { ...pageOf(items, filtered.length, request), publishedTotal: rows.length, groupCounts };
 }
 
 export type BreedPage =

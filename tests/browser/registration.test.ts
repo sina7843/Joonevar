@@ -432,7 +432,15 @@ test('two animals share one payment, and each one is issued or blocked on its ow
     assert.match(sheetNo, /RS-/);
     assert.match(petId, /PET-/);
     await expectText(owner.page, 'این برگه نتیجه ژنتیک یا شجره‌نامه نیست');
+    // K18: the sheet has its own plain shell — no sidebar, no tab bar — and the way back to «اسناد».
+    assert.equal(await owner.page.locator('.hz-sidebar, .hz-tabbar').count(), 0);
+    assert.equal(await owner.page.getByRole('link', { name: 'بازگشت به اسناد' }).locator('visible=true').getAttribute('href'), '/documents');
+    assert.equal(await owner.page.getByTestId('verify-document').getAttribute('href'), '/verify/' + sheetNo);
     await owner.page.screenshot({ path: path.join(SHOTS, 'sheet-document.png'), fullPage: true });
+    // On paper only the sheet itself is left.
+    await owner.page.emulateMedia({ media: 'print' });
+    assert.equal(await owner.page.locator('main > :visible').count(), 1);
+    await owner.page.emulateMedia({ media: null });
 
     // The PDF is produced by the local engine and is owner-scoped: the same URL
     // answers "not found" to anyone else and 401 to a visitor with no session

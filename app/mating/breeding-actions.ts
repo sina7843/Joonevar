@@ -51,7 +51,7 @@ export async function declarePregnancyAction(
       reasonFa: text(form, 'reason'),
     });
     revalidatePath('/mating/permits/' + permitId + '/pregnancy');
-    return { ok: true, tone: 'success', message: 'اعلام شما (نسخه ' + row.version + ') ثبت شد.' };
+    return { ok: true, tone: 'success', message: 'اعلام شما (نسخه ' + row.version.toLocaleString('fa-IR') + ') ثبت شد.' };
   } catch (error) {
     return failure(error);
   }

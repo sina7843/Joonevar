@@ -129,7 +129,7 @@ export default async function CatalogReviewPage({ searchParams }: { searchParams
                           ]}
                         />
                       </Panel>
-                      <Panel title="تصویرها" count={detail.media.length.toLocaleString('fa-IR')}>
+                      <Panel title="تصویرها" countNoun="تصویر" count={detail.media.length.toLocaleString('fa-IR')}>
                         {detail.media.length === 0 ? (
                           <p className="text-body-sm text-text-secondary">تصویری بارگذاری نشده است.</p>
                         ) : (

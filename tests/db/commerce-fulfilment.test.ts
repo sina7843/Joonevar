@@ -381,7 +381,13 @@ test('the chosen delivery and its promise are frozen onto the sub-order', async 
     const { sku } = await sellable(ctx, ctx.first.actor, shop.id, 'SYNTHETIC غذا', 6, 200_000n, 'B-2KG');
 
     // The public seller card reads the same method the basket will charge (CMPB-060).
-    const [listed] = (await shopPage(ctx.testDb.db, parseShopFilter({}))).items;
+    const listing = await shopPage(ctx.testDb.db, parseShopFilter({}));
+    const [listed] = listing.items;
+    // The category chips count the same products the list shows, and choosing one gives that many.
+    assert.equal([...listing.categoryCounts.values()].reduce((sum, value) => sum + value, 0), listing.total);
+    for (const [category, value] of listing.categoryCounts) {
+      assert.equal((await shopPage(ctx.testDb.db, parseShopFilter({ category }))).total, value);
+    }
     const facts = (await publicProduct(ctx.testDb.db, listed!.slug))!.sellers.get(shop.id)!;
     assert.deepEqual(
       { kind: facts.kind, fee: facts.shippingFromToman, varies: facts.shippingVaries, free: facts.freeShippingFromToman },

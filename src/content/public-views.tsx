@@ -23,6 +23,7 @@ import { Button, ButtonLink } from '../ui/button.tsx';
 import { objectPosition } from '../media/focus.ts';
 import { focusOf } from '../media/focus-reader.ts';
 import { Avatar, initialsOf } from '../ui/avatar.tsx';
+import { ExternalLink } from '../ui/external-link.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { PageHeader, SectionHeader } from '../ui/section-header.tsx';
 import { RecordImage } from '../ui/record-image.tsx';
@@ -406,10 +407,9 @@ export async function ContentDetail({ kind, rawSlug }: { kind: PublicKind; rawSl
                 {item.sources.map((source) => (
                   <li key={source.title + (source.url ?? '')}>
                     {source.url ? (
-                      <a href={source.url} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
+                      <ExternalLink href={source.url}>
                         {source.title}
-                        <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
-                      </a>
+                      </ExternalLink>
                     ) : (
                       source.title
                     )}

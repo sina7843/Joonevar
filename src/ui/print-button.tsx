@@ -1,13 +1,12 @@
 'use client';
 
-import { Icon } from './icon.tsx';
+import { Button } from './button.tsx';
 
 /** DS document toolbar «چاپ»: prints the page; the sheet's own print rules hide the chrome. */
-export function PrintButton() {
+export function PrintButton({ tone = 'secondary', size = 'md' }: { tone?: 'primary' | 'secondary'; size?: 'sm' | 'md' }) {
   return (
-    <button type="button" className="hz-btn hz-btn--secondary" onClick={() => window.print()} data-testid="print-document">
-      <Icon name="printer" size="sm" />
+    <Button tone={tone} size={size} iconStart="printer" onClick={() => window.print()} data-testid="print-document">
       چاپ
-    </button>
+    </Button>
   );
 }

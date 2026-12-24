@@ -7,13 +7,11 @@ import QRCode from 'qrcode';
 import { guardRoute } from '../../../src/authz/guard.ts';
 import { AccessDenied, RecordNotFound } from '../../../src/ui/access-denied.tsx';
 import { AppError } from '../../../src/domain/errors.ts';
-import { PublicShell } from '../../../src/ui/shell.tsx';
+import { DocumentShell } from '../../../src/ui/document-shell.tsx';
 import { Card } from '../../../src/ui/card.tsx';
-import { Identifier, StatusBadge } from '../../../src/ui/status.tsx';
+import { Identifier } from '../../../src/ui/status.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
-import { PrintButton } from '../../../src/ui/print-button.tsx';
-import { StickyActionBar } from '../../../src/ui/button.tsx';
-import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../src/ui/section-header.tsx';
 import { db } from '../../../src/db/client.ts';
 import { animals } from '../../../src/db/schema/animals.ts';
 import { referenceBreeds } from '../../../src/db/schema/core.ts';
@@ -72,41 +70,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   );
 
   return (
-    <PublicShell
-      actor={guard.actor}
-      title="برگه ثبتی"
-      pathname={'/documents/' + id}
-      header={
-        <div>
-          <PageHeader
-            crumbs={[
-              { name: 'خانه', href: '/dashboard' },
-              { name: 'حیوان‌های من', href: '/animals' },
-              { name: name, href: '/animals/' + sheet.animalId },
-              { name: 'برگه ثبتی' },
-            ]}
-            title={'برگه ثبتی ' + name}
-            back={{ href: '/animals/' + sheet.animalId }}
-            aside={<StatusBadge status="ISSUED" />}
-            meta={[<Identifier key="no" value={sheet.sheetNo} />, 'صادرشده در ' + issuedFa]}
-            actions={
-              // DS document toolbar; below 768 it moves to the sticky bar at the foot (CMPA1-005).
-              <span className="contents max-md:hidden">
-                <PrintButton />
-                <a
-                  href={'/api/documents/registration-sheet/' + id + '/pdf'}
-                  className="hz-btn hz-btn--primary"
-                  data-testid="download-pdf"
-                >
-                  <Icon name="downloadSimple" size="sm" />
-                  دریافت نسخه PDF این سند
-                </a>
-              </span>
-            }
-          />
-        </div>
-      }
-    >
+    <DocumentShell title={'برگه ثبتی ' + name} code={sheet.sheetNo} issuedFa={issuedFa} pdfHref={'/api/documents/registration-sheet/' + id + '/pdf'}>
       {/* DS A4DocumentTemplate: the issued record on its sheet, fluid below A4
           width. The PDF route is the print source and is unchanged. */}
       <article className="hz-a4 mx-auto h-auto w-full max-w-[794px] px-lg pt-s32 pb-xl md:px-s48">
@@ -118,7 +82,9 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
           <div className="hz-a4__docmeta">
             <span className="hz-a4__doctype">برگه ثبتی</span>
             <span className="hz-a4__docno">
-              <bdi dir="ltr">{sheet.sheetNo}</bdi>
+              <bdi dir="ltr" className="whitespace-nowrap max-md:text-label-lg">
+                {sheet.sheetNo}
+              </bdi>
             </span>
             <span className="hz-a4__issued">صادرشده در {issuedFa}</span>
           </div>
@@ -196,8 +162,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
       </article>
 
       <p className="mx-auto max-w-[794px] text-caption text-text-secondary">
-        قالب چاپی رسمی انجمن هنوز تحویل نشده است؛ خروجی PDF، چاپ همین داده‌های ثبت‌شده است و آنچه اینجا می‌بینید خود
-        رکورد صادرشده است و فقط برای مالک همین حیوان قابل مشاهده است. این برگه نتیجه ژنتیک یا شجره‌نامه نیست.{' '}
+        اندازه واقعی A4؛ چاپ همیشه با تم روشن و بدون حاشیه مرورگر انجام می‌شود. این سند فقط برای مالک همین حیوان قابل
+        مشاهده است. این برگه نتیجه ژنتیک یا شجره‌نامه نیست.{' '}
         <Link href={'/animals/' + sheet.animalId} className="hz-link" data-testid="back-to-animal">
           بازگشت به پرونده حیوان
         </Link>
@@ -225,13 +191,6 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
           prefill={address ? { provinceFa: address.province, cityFa: address.city, addressFa: address.address } : null}
         />
       </div>
-      <StickyActionBar label="کنش‌های سند" context={sheet.sheetNo} className="md:hidden" overTabs>
-        <PrintButton />
-        <a href={'/api/documents/registration-sheet/' + id + '/pdf'} className="hz-btn hz-btn--primary">
-          <Icon name="downloadSimple" size="sm" />
-          دریافت PDF
-        </a>
-      </StickyActionBar>
-    </PublicShell>
+    </DocumentShell>
   );
 }

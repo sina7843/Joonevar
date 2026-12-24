@@ -627,7 +627,7 @@ test('cards are paid once, issued per puppy, and are not a registration sheet', 
   await sire.waitForURL((url) => url.pathname.startsWith('/documents/puppy-card/'));
   const cardUrl = sire.url();
   assert.match(await sire.getByTestId('card-no').innerText(), /PC-[A-Z0-9]{8}/);
-  assert.equal(await sire.getByTestId('card-allocation-version').innerText(), '2');
+  assert.equal(await sire.getByTestId('card-allocation-version').innerText(), '۲');
   await expectText(sire, 'با برگه ثبتی، شجره‌نامه یا نتیجه ژنتیک یکی نیست');
   await sire.screenshot({ path: path.join(SHOTS, 'card-document.png'), fullPage: true });
 

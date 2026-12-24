@@ -43,7 +43,7 @@ export default async function ReviewCentresPage({ searchParams }: { searchParams
       }
     >
       <div className="grid items-start gap-lg lg:grid-cols-2">
-        <Panel title="مراکز" count={centres.length.toLocaleString('fa-IR')}>
+        <Panel title="مراکز" countNoun="مرکز" count={centres.length.toLocaleString('fa-IR')}>
           {centres.length === 0 ? (
             <EmptyState title="مرکزی ثبت نشده است" description="با فرم ثبت مرکز، مرکز بررسی‌شده را ثبت کنید." />
           ) : (

@@ -92,7 +92,7 @@ export function RespondAllocationForm({
       <input type="hidden" name="version" value={version} />
       <Result state={state} />
       <fieldset className="hz-fieldset">
-        <legend className="hz-field__label">{'پاسخ شما به نسخه ' + version}</legend>
+        <legend className="hz-field__label">{'پاسخ شما به نسخه ' + version.toLocaleString('fa-IR')}</legend>
         {(
           [
             ['APPROVE', 'تأیید همین نسخه'],

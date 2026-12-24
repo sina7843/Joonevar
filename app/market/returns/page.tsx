@@ -18,6 +18,7 @@ import { ReturnMoveForm, ReturnPolicyForm } from '../../../src/commerce/finance-
 import { moveReturnAsOperatorAction, publishReturnPolicyAction } from '../../account/orders/finance-actions.ts';
 import { QueueFrame } from '../../../src/ui/queue-head.tsx';
 import { readQueueQuery, sliceQueue } from '../../../src/domain/queue-query.ts';
+import { toPersianDigits } from '../../../src/domain/identity.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,7 +55,7 @@ export default async function MarketReturnsPage({ searchParams }: { searchParams
   return (
     <OpsShell actor={guard.actor} title="مرجوعی و سیاست آن" nav={marketNav(guard.actor)} pathname="/market/returns" meta={<QueueMeta total={disputes.length} noun="مرجوعی مورد اختلاف" />}>
 
-      <Panel title="مرجوعی‌های مورد اختلاف" count={fa(disputes.length)}>
+      <Panel title="مرجوعی‌های مورد اختلاف" countNoun="مرجوعی" count={fa(disputes.length)}>
         <p className="text-caption text-text-secondary" data-testid="disputed-hold-note">
           تا تعیین تکلیف، مبلغ این زیرسفارش‌ها نگه داشته می‌شود و در هیچ دسته تسویه‌ای نمی‌آید.
         </p>
@@ -159,7 +160,7 @@ export default async function MarketReturnsPage({ searchParams }: { searchParams
         ) : (
           <div className="space-y-sm">
             <p className="text-body-sm" data-testid="policy-live">
-              نسخه {policy.version} — مهلت عمومی {fa(policy.windowDays)} روز
+              نسخه {toPersianDigits(policy.version)} — مهلت عمومی {fa(policy.windowDays)} روز
             </p>
             <p className="text-caption text-text-secondary" data-testid="policy-body-text">
               {policy.bodyFa}

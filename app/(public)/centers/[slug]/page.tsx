@@ -16,6 +16,7 @@ import { DUPLICATE_NOTICE_FA } from '../../../../src/admin/merge-model.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
+import { ExternalLink } from '../../../../src/ui/external-link.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { PlaceMap } from '../../../../src/ui/map.tsx';
 import { mapConfig } from '../../../../src/geo/service.ts';
@@ -157,10 +158,9 @@ export default async function CentrePage({ params }: Params) {
                 <div className="hz-kv__row">
                   <dt className="hz-kv__key">وب‌سایت</dt>
                   <dd className="hz-kv__value truncate" dir="ltr">
-                    <a href={page.websiteUrl} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
+                    <ExternalLink href={page.websiteUrl}>
                       {page.websiteUrl}
-                      <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
-                    </a>
+                    </ExternalLink>
                   </dd>
                 </div>
               ) : null}

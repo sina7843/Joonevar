@@ -171,7 +171,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
             )}
 
             <section aria-labelledby="offers-title" className="space-y-md">
-              <SectionHeader size="sm" id="offers-title" title="همه فروشندگان این کالا" count={fa(product.offers.length)} />
+              <SectionHeader size="sm" id="offers-title" title="همه فروشندگان این کالا" countNoun="فروشنده" count={fa(product.offers.length)} />
               <ul className="space-y-md" data-testid="product-offers">
                 {product.offers.map((offer) => (
                   <li key={offer.offerId} className="hz-card hz-seller space-y-md" data-testid={'offer-' + offer.offerId}>
@@ -271,9 +271,9 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
                       <li key={view.row.id} className="py-md" data-testid={'product-review-' + view.row.id}>
                         <article className="space-y-xs">
                           <div className="flex items-center justify-between gap-sm">
-                            {/* No reviewer name: nobody agreed to have theirs published with a review. */}
+                            {/* The name only of a buyer who lets others see their display name. */}
                             <span className="hz-person__text">
-                              <span className="hz-person__name">خریدار این کالا</span>
+                              <span className="hz-person__name">{view.reviewerNameFa ?? 'خریدار این کالا'}</span>
                               <time className="hz-person__sub" dateTime={view.row.createdAt.toISOString()}>
                                 {whenFa(view.row.createdAt, false)}
                               </time>

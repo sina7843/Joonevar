@@ -97,7 +97,7 @@ export default async function AdminPackagesPage() {
         ))}
       </div>
 
-      <Panel title="خریدهای ثبت‌شده" count={fa(subscriptions.length)}>
+      <Panel title="خریدهای ثبت‌شده" countNoun="خرید" count={fa(subscriptions.length)}>
         {subscriptions.length === 0 ? (
           <EmptyState title="هنوز بسته‌ای خریداری نشده است" description="هر خرید پس از تأیید پرداخت اینجا می‌آید." />
         ) : (

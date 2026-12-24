@@ -93,7 +93,7 @@ export default async function AssocMembersPage({
         </span>
       </Alert>
 
-      <Panel title="درخواست‌های در انتظار بررسی" count={waiting.items.length.toLocaleString('fa-IR')}>
+      <Panel title="درخواست‌های در انتظار بررسی" countNoun="درخواست" count={waiting.items.length.toLocaleString('fa-IR')}>
         {waiting.items.length === 0 && corrections.items.length === 0 ? (
           <p className="text-body-sm text-text-secondary" data-testid="membership-queue-empty">
             درخواست بازی در صف نیست.
@@ -161,7 +161,7 @@ export default async function AssocMembersPage({
         )}
       </Panel>
 
-      <Panel title="سوابق عضویت" count={total.toLocaleString('fa-IR')}>
+      <Panel title="سوابق عضویت" countNoun="عضویت" count={total.toLocaleString('fa-IR')}>
         <MemberSearch term={term} />
 
         {hidden > 0 ? (

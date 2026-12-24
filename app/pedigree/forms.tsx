@@ -304,7 +304,7 @@ export function PostalRequestForm({
           data-testid="postal-address"
         />
         <TextField label="کد پستی" name="postalCode" ltr data-testid="postal-code" />
-        <Button type="submit" block disabled={pending} data-testid="submit-postal" loading={pending} loadingLabel="در حال ثبت…">
+        <Button tone="secondary" type="submit" block disabled={pending} data-testid="submit-postal" loading={pending} loadingLabel="در حال ثبت…">
           ثبت درخواست ارسال
         </Button>
       </form>

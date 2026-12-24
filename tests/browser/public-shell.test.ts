@@ -193,7 +193,7 @@ test('the magazine and vet-guide landings and the terms page open, and nothing i
       await page.screenshot({ path: path.join(SHOTS, route.slice(1) + '-desktop.png'), fullPage: true });
     }
     await page.goto(BASE_URL + '/veterinarians', { waitUntil: 'load' });
-    assert.equal(await page.locator('[data-testid="breadcrumbs"] a[href="/vet-guide"]').count(), 1);
+    assert.equal(await page.locator('[data-testid="breadcrumbs"] a[href="/vet-guide"]:visible').count(), 1);
 
     // No terms text is registered, so the page says so and sign-in asks nobody to accept it.
     await page.goto(BASE_URL + '/terms', { waitUntil: 'load' });

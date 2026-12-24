@@ -68,7 +68,7 @@ export default async function PuppyCardPage({ params }: { params: Promise<{ id: 
             <div className="hz-kv__row">
               <dt className="hz-kv__key">نسخه تخصیص</dt>
               <dd className="hz-kv__value" data-testid="card-allocation-version">
-                {view.card.allocationVersion}
+                {view.card.allocationVersion.toLocaleString('fa-IR')}
               </dd>
             </div>
             <div className="hz-kv__row">

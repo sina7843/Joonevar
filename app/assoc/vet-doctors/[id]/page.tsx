@@ -1,3 +1,4 @@
+import { ExternalLink } from '../../../../src/ui/external-link.tsx';
 import { sharedAvatarOf } from '../../../../src/identity/account.ts';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
@@ -134,10 +135,9 @@ export default async function AssocVetDoctorCasePage({ params }: { params: Promi
               {detail.claimTarget.accountId ? ' — این پروفایل اکنون مالک دارد و Claim دیگر تأیید نمی‌شود.' : ' — بدون مالک'}
             </p>
             {detail.claimTarget.publicSlug ? (
-              <a href={'/veterinarians/' + detail.claimTarget.publicSlug} target="_blank" rel="noreferrer" className="hz-link hz-link--standalone">
+              <ExternalLink href={'/veterinarians/' + detail.claimTarget.publicSlug} ours standalone>
                 صفحه عمومی
-                <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
-              </a>
+              </ExternalLink>
             ) : null}
           </Panel>
         ) : null}

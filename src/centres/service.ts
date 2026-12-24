@@ -1049,6 +1049,8 @@ export interface CentreQuery {
   readonly cityId?: string | null;
   readonly open24h?: boolean;
   readonly verified?: boolean;
+  /** SortMenu order; without it the §15 ranking. A live package stays first in every order (P2-D05). */
+  readonly sort?: 'newest' | 'name' | null;
   readonly page: number;
   readonly pageSize?: number;
 }
@@ -1074,7 +1076,10 @@ export interface CentreCard {
   readonly promoted: boolean;
 }
 
-export async function publishedCentres(database: DbClient, query: CentreQuery): Promise<Page<CentreCard> & { publishedTotal: number }> {
+export async function publishedCentres(
+  database: DbClient,
+  query: CentreQuery,
+): Promise<Page<CentreCard> & { publishedTotal: number; chipCounts: { readonly open24h: number; readonly verified: number } }> {
   const [facts, serviceRows, facilityRows] = await Promise.all([
     publishedCentreRows(database).then((rows) => loadFacts(database, rows)),
     database.select().from(centreServices),
@@ -1084,28 +1089,35 @@ export async function publishedCentres(database: DbClient, query: CentreQuery): 
   const term = normalizeForSearch(query.term ?? '').trim();
 
   // ponytail: filtered in memory over published centres; PROMPT-012 search moves this into indexed queries.
-  const filtered = facts
-    .filter((entry) => {
-      const places = placesOf(entry);
-      // DS decision 10 (11 Mehr 1405): an expired or revoked licence leaves public results; the centre's own panel still shows it.
-      if (entry.centre.licenceStatus === 'EXPIRED' || entry.centre.licenceStatus === 'REVOKED') return false;
-      if (query.type && entry.centre.typeCode !== query.type) return false;
-      if (query.service && !entry.serviceCodes.includes(query.service)) return false;
-      if (query.species && !entry.speciesCodes.includes(query.species)) return false;
-      if (query.verified && entry.centre.licenceStatus !== 'VALID') return false;
-      if (query.open24h && !places.some((place) => place.isOpen24h)) return false;
-      if (
-        (query.province || query.cityId) &&
-        !places.some((place) => (!query.province || place.provinceCode === query.province) && (!query.cityId || place.cityId === query.cityId))
-      ) {
-        return false;
-      }
-      if (term !== '') {
-        const haystack = [entry.centre.displayNameFa, ...publicBranchesOf(entry).map((branch) => branch.nameFa)].map(normalizeForSearch).join(' ');
-        if (!haystack.includes(term)) return false;
-      }
-      return true;
-    })
+  const isOpen24h = (entry: CentreFacts) => placesOf(entry).some((place) => place.isOpen24h);
+  const matches = (entry: CentreFacts) => {
+    const places = placesOf(entry);
+    // DS decision 10 (11 Mehr 1405): an expired or revoked licence leaves public results; the centre's own panel still shows it.
+    if (entry.centre.licenceStatus === 'EXPIRED' || entry.centre.licenceStatus === 'REVOKED') return false;
+    if (query.type && entry.centre.typeCode !== query.type) return false;
+    if (query.service && !entry.serviceCodes.includes(query.service)) return false;
+    if (query.species && !entry.speciesCodes.includes(query.species)) return false;
+    if (
+      (query.province || query.cityId) &&
+      !places.some((place) => (!query.province || place.provinceCode === query.province) && (!query.cityId || place.cityId === query.cityId))
+    ) {
+      return false;
+    }
+    if (term !== '') {
+      const haystack = [entry.centre.displayNameFa, ...publicBranchesOf(entry).map((branch) => branch.nameFa)].map(normalizeForSearch).join(' ');
+      if (!haystack.includes(term)) return false;
+    }
+    return true;
+  };
+  const verified = (entry: CentreFacts) => entry.centre.licenceStatus === 'VALID';
+  const found = facts.filter(matches);
+  // What each quick chip would leave with the other filters as they are (P02).
+  const chipCounts = {
+    open24h: found.filter((entry) => isOpen24h(entry) && (!query.verified || verified(entry))).length,
+    verified: found.filter((entry) => verified(entry) && (!query.open24h || isOpen24h(entry))).length,
+  };
+  const filtered = found
+    .filter((entry) => (!query.verified || verified(entry)) && (!query.open24h || isOpen24h(entry)))
     .sort((a, b) => a.centre.displayNameFa.localeCompare(b.centre.displayNameFa, 'fa'));
 
   // §15 bands: advertising among matching records first, then the recorded
@@ -1128,15 +1140,21 @@ export async function publishedCentres(database: DbClient, query: CentreQuery): 
     serves: servesHamzist(entry),
     complete: centreCompleteness(completenessInputOf(entry)).complete,
     promoted: promotedWhenRelevant(promoted.has(entry.centre.id), true),
+    publishedAt: entry.centre.publicPublishedAt,
   }));
-  const ranked = [...cards].sort((a, b) =>
-    compareRanked(
+  const ranked = [...cards].sort((a, b) => {
+    if (query.sort) {
+      if (a.promoted !== b.promoted) return a.promoted ? -1 : 1;
+      const newer = query.sort === 'newest' ? (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0) : 0;
+      return newer || a.nameFa.localeCompare(b.nameFa, 'fa');
+    }
+    return compareRanked(
       { tier: rankTier({ promoted: a.promoted, trusted: a.serves, verified: a.verified, complete: a.complete }), nameFa: a.nameFa },
       { tier: rankTier({ promoted: b.promoted, trusted: b.serves, verified: b.verified, complete: b.complete }), nameFa: b.nameFa },
-    ),
-  );
+    );
+  });
   const items = ranked.slice(offsetOf(request), offsetOf(request) + request.pageSize);
-  return { ...pageOf(items, ranked.length, request), publishedTotal: facts.length };
+  return { ...pageOf(items, ranked.length, request), publishedTotal: facts.length, chipCounts };
 }
 
 export interface CentrePublicPage {

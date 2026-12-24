@@ -37,7 +37,7 @@ export default async function AdminCentresPage() {
     >
       <CentreCreateForm surface="admin" types={reference.types} provinces={reference.provinces} cities={reference.cities} />
 
-      <Panel title="مراکز ثبت‌شده" count={centres.length.toLocaleString('fa-IR')}>
+      <Panel title="مراکز ثبت‌شده" countNoun="مرکز" count={centres.length.toLocaleString('fa-IR')}>
         {centres.length === 0 ? (
           <EmptyState title="هنوز مرکزی ثبت نشده است" description="با فرم بالا اولین مرکز را ثبت کنید." />
         ) : (

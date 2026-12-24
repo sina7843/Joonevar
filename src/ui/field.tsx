@@ -6,6 +6,7 @@ import { Icon } from './icon.tsx';
 import { ImageCrop } from './image-crop.tsx';
 import type { IconName } from './icon-paths.ts';
 import { isValidNationalId, MOBILE_PATTERN, normalizeMobile, toLatinDigits } from '../domain/identity.ts';
+import { formatWeekdayDateFa } from '../domain/calendar.ts';
 import { formatJalaliInput, parseDateInput } from '../domain/jalali.ts';
 
 /**
@@ -616,9 +617,7 @@ export function JalaliDateField({
   const [text, setText] = useState(() => (defaultValue ? formatJalaliInput(defaultValue) : ''));
   const [iso, setIso] = useState(defaultValue);
   const [bad, setBad] = useState(false);
-  const words = iso
-    ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'))
-    : null;
+  const words = iso ? formatWeekdayDateFa(iso) : null;
   return (
     <Field
       label={label}

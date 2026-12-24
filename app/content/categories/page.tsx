@@ -20,7 +20,7 @@ export default async function ContentCategoriesPage() {
   return (
     <OpsShell actor={guard.actor} title="دسته‌ها" pathname="/content/categories" nav={CONTENT_NAV}>
       <div className="grid items-start gap-lg lg:grid-cols-2">
-        <Panel title="دسته‌ها" count={categories.length.toLocaleString('fa-IR')}>
+        <Panel title="دسته‌ها" countNoun="دسته" count={categories.length.toLocaleString('fa-IR')}>
           {categories.length === 0 ? (
             <EmptyState title="هنوز دسته‌ای نیست" description="دسته‌ها اختیاری‌اند؛ برای مرتب‌کردن آموزش‌ها و خبرها بسازید." />
           ) : (

@@ -98,7 +98,7 @@ export default async function MarketOverviewPage() {
       />
 
       <div className="grid items-start gap-lg lg:grid-cols-2">
-        <Panel title="کلیدهای قطع و وصل" count={flags.length.toLocaleString('fa-IR')}>
+        <Panel title="کلیدهای قطع و وصل" countNoun="کلید" count={flags.length.toLocaleString('fa-IR')}>
           {canToggle ? (
             <ButtonLink tone="secondary" size="sm" href="/market/settings?group=MARKETPLACE_OPERATIONS" data-testid="change-flags">
               باز و بسته کردن کلیدها

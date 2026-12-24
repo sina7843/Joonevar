@@ -9,6 +9,7 @@ import { addReturnEvidence, moveReturn, requestReturn, publishReturnPolicy } fro
 import { moveBatch, openSettlementBatch, recordOperatorEntry, requestCadence } from '../../../src/commerce/ledger.ts';
 import type { ReturnStatus, ReturnedCondition } from '../../../src/commerce/fulfilment-model.ts';
 import type { SettlementStatus } from '../../../src/commerce/fulfilment-model.ts';
+import { toPersianDigits } from '../../../src/domain/identity.ts';
 
 export interface FinanceFormState {
   readonly ok?: boolean;
@@ -230,7 +231,7 @@ export async function publishReturnPolicyAction(
       expectedVersion: Number(text(form, 'expectedVersion')),
     });
     revalidatePath('/market/returns');
-    return { ok: true, message: 'نسخه ' + published.version + ' سیاست مرجوعی منتشر شد.' };
+    return { ok: true, message: 'نسخه ' + toPersianDigits(published.version) + ' سیاست مرجوعی منتشر شد.' };
   } catch (error) {
     return failure(error);
   }

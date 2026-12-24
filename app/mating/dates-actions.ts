@@ -102,7 +102,7 @@ export async function confirmDateAction(
       row = await confirmDate(db(), await requireActor(form, permitId), permitId, input);
     }
     revalidatePath(pageOf(form, permitId));
-    return { ok: true, tone: 'success', message: 'نسخه ' + row.version + ' به‌صورت دوطرفه تأیید شد.' };
+    return { ok: true, tone: 'success', message: 'نسخه ' + row.version.toLocaleString('fa-IR') + ' به‌صورت دوطرفه تأیید شد.' };
   } catch (error) {
     return failure(error);
   }
@@ -133,7 +133,7 @@ export async function differentDateAction(
     return {
       ok: true,
       tone: 'info',
-      message: 'مغایرت تاریخ ثبت شد؛ نسخه ' + proposed.version + ' برای تأیید طرف مقابل ارسال شد.',
+      message: 'مغایرت تاریخ ثبت شد؛ نسخه ' + proposed.version.toLocaleString('fa-IR') + ' برای تأیید طرف مقابل ارسال شد.',
     };
   } catch (error) {
     return failure(error);

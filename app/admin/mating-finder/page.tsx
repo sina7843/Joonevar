@@ -218,7 +218,7 @@ export default async function AdminMatingFinderPage() {
           </section>
 
           <section id="mf-history" className="hz-card scroll-mt-s64" aria-labelledby="mf-history-title">
-            <SectionHeader title="تاریخچه نسخه‌های طرح" size="sm" id="mf-history-title" count={fa(history.length)} />
+            <SectionHeader title="تاریخچه نسخه‌های طرح" size="sm" id="mf-history-title" countNoun="نسخه" count={fa(history.length)} />
             {history.length === 0 ? (
               <p className="mt-md text-body-sm text-text-secondary">هنوز طرحی منتشر نشده است.</p>
             ) : (
@@ -271,7 +271,7 @@ export default async function AdminMatingFinderPage() {
           </section>
 
           <section id="mf-rules" className="hz-card scroll-mt-s64 space-y-md" aria-labelledby="mf-rules-title">
-            <SectionHeader title="قاعده‌های نژاد و جنس" size="sm" id="mf-rules-title" count={fa(published.length)} />
+            <SectionHeader title="قاعده‌های نژاد و جنس" size="sm" id="mf-rules-title" countNoun="قاعده" count={fa(published.length)} />
             <Alert tone="info" title="حالت پایه فقط هشدار است">
               فاصله پایه نر ۱۴ روز و ماده ۶ ماه است و درخواست را نمی‌بندد. بازه سنی و آستانه خویشاوندی تا انتشار شما تنظیم‌نشده
               می‌مانند؛ نژادی که قاعده سنی ندارد، درخواستش بسته می‌ماند و دلیل آن به کاربر گفته می‌شود.

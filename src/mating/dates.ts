@@ -294,7 +294,7 @@ export async function declareDateOn(
       actor,
       replaces === null ? 'MATING_DATE_DECLARED' : 'MATING_DATE_CORRECTED',
       replaces === null ? 'اعلام تاریخ جفت‌گیری' : 'اصلاح تاریخ جفت‌گیری',
-      'نسخه ' + version + ' برای تأیید شما ثبت شد.',
+      'نسخه ' + version.toLocaleString('fa-IR') + ' برای تأیید شما ثبت شد.',
     );
     return row;
   });
@@ -380,7 +380,7 @@ export async function confirmDateOn(
       actor,
       'MATING_DATE_CONFIRMED',
       'تاریخ جفت‌گیری تأیید شد',
-      'نسخه ' + row.version + ' به‌صورت دوطرفه تأیید شد.',
+      'نسخه ' + row.version.toLocaleString('fa-IR') + ' به‌صورت دوطرفه تأیید شد.',
     );
     return row;
   });

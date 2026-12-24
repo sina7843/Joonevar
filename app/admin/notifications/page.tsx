@@ -78,7 +78,7 @@ export default async function AdminNotificationsPage() {
         </p>
       </section>
 
-      <Panel title="متن‌های تأییدشده" count={fa(NOTIFICATION_TEMPLATES.length)} aside={'نسخه ' + TEMPLATE_VERSION}>
+      <Panel title="متن‌های تأییدشده" countNoun="متن" count={fa(NOTIFICATION_TEMPLATES.length)} aside={'نسخه ' + TEMPLATE_VERSION}>
         <p className="text-body-sm text-text-secondary">
           متن پیامک از این فهرست خوانده می‌شود و هیچ مقداری از پرونده در آن قرار نمی‌گیرد؛ به همین دلیل کد ملی، شماره سند، مبلغ و دلیل بررسی هرگز از سامانه بیرون نمی‌رود.
         </p>

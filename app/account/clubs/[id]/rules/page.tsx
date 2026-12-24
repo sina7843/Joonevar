@@ -232,7 +232,7 @@ export default async function ClubRulesPage({ params }: { params: Promise<{ id: 
       </Card>
 
       <Card>
-        <SectionHeader size="sm" title="تاریخچه نسخه‌ها" count={workbench.versions.length > 0 ? fa(workbench.versions.length) : undefined} />
+        <SectionHeader size="sm" title="تاریخچه نسخه‌ها" countNoun="نسخه" count={workbench.versions.length > 0 ? fa(workbench.versions.length) : undefined} />
         {workbench.versions.length === 0 ? (
           <p className="mt-md text-body-sm text-text-secondary">هنوز نسخه‌ای ذخیره نشده است.</p>
         ) : (

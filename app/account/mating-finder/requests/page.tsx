@@ -43,7 +43,7 @@ export default async function FinderRequestsPage({ searchParams }: { searchParam
     ownerOf(r, party) === 'USER' ? 'action' : LIVE_STATUSES.includes(r.status as RequestStatus) ? 'waiting' : 'closed';
   const section = (title: string, list: typeof rows, testId: string, party: 'SENDER' | 'RECEIVER') => (
     <section className="space-y-md" aria-label={title}>
-      <SectionHeader title={title} count={list.length > 0 ? list.length.toLocaleString('fa-IR') : undefined} />
+      <SectionHeader title={title} countNoun="درخواست" count={list.length > 0 ? list.length.toLocaleString('fa-IR') : undefined} />
       {list.length === 0 ? (
         <p className="hz-body-sm text-text-secondary">موردی نیست.</p>
       ) : (
@@ -127,7 +127,7 @@ export default async function FinderRequestsPage({ searchParams }: { searchParam
         )}
         {personal.length > 0 ? (
           <section className="space-y-md" aria-labelledby="finder-personal-title">
-            <SectionHeader id="finder-personal-title" title="پرونده‌های جفت‌گیری شخصی" count={personal.length.toLocaleString('fa-IR')} />
+            <SectionHeader id="finder-personal-title" title="پرونده‌های جفت‌گیری شخصی" countNoun="پرونده" count={personal.length.toLocaleString('fa-IR')} />
             <p className="hz-body-sm text-text-secondary">پرونده‌های رسمی در بخش مجوزهای جفت‌گیری فهرست شده‌اند.</p>
             <ul className="hz-cardlist" data-testid="finder-personal-list">
               {personal.map((m) => (

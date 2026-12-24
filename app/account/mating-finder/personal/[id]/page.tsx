@@ -114,7 +114,7 @@ export default async function PersonalMatingPage({ params }: { params: Promise<{
           <>
             <Alert tone="info" title="در انتظار پاسخ طرف مقابل">
               <span data-testid="awaiting-counterparty">
-                نسخه {pending.version} با تاریخ {pending.matedOn} برای تأیید طرف مقابل ارسال شده است.
+                نسخه {pending.version.toLocaleString('fa-IR')} با تاریخ {formatCivilDateFa(pending.matedOn)} برای تأیید طرف مقابل ارسال شده است.
               </span>
             </Alert>
             <DeclareDateForm kind="PERSONAL" permitId={mating.id} replacesVersion={pending.version} />

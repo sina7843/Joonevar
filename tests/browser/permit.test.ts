@@ -539,7 +539,7 @@ test('the rule, the payment, the submission and the issuance happen in the order
   await owner.getByTestId('rule-note').fill('توافق آزمایشی اجرای ' + RUN);
   await owner.getByTestId('save-rule').click();
   await owner.getByTestId('permit-rule-summary').waitFor();
-  assert.match(await owner.getByTestId('share-SIRE_SIDE').innerText(), /1 توله ثابت و 40٪/);
+  assert.match(await owner.getByTestId('share-SIRE_SIDE').innerText(), /۱ توله ثابت و ۴۰٪/);
   // The pre-birth agreement is never presented as ownership of a puppy (§19).
   await expectText(owner, 'مالکیت هیچ توله مشخصی را نهایی نمی‌کند');
   // A warning is never manufactured without a mutually confirmed date (§17.2).
@@ -603,6 +603,17 @@ test('the rule, the payment, the submission and the issuance happen in the order
     assert.equal(await page.getByTestId('permit-status').innerText(), 'صادر شد');
     assert.match(await page.getByTestId('permit-no').innerText(), /MP-[A-Z0-9]{8}/);
     await expectText(page, 'پرونده رسمی جفت‌گیری');
+    // Either party prints the issued permit (DEC-0288).
+    const href = await page.getByTestId('download-pdf').getAttribute('href');
+    const pdf = await page.context().request.get(BASE_URL + href);
+    assert.equal(pdf.status(), 200);
+    assert.equal((await pdf.body()).subarray(0, 5).toString(), '%PDF-');
+  }
+  const anonymous = await browser.newContext();
+  try {
+    assert.equal((await anonymous.request.get(BASE_URL + '/api/documents/mating-permit/' + permitId + '/pdf')).status(), 401);
+  } finally {
+    await anonymous.close();
   }
   await owner.screenshot({ path: path.join(SHOTS, 'permit-issued-owner.png'), fullPage: true });
 });
@@ -682,6 +693,6 @@ test('both sides declare, correct, disagree and confirm a date on the real scree
   await owner.goto(BASE_URL + '/animals/' + pair.first.animalId, { waitUntil: 'load' });
   await owner.getByTestId('tab-cases').click();
   await expectText(owner, 'تاریخ‌های جفت‌گیری');
-  assert.ok((await owner.getByTestId('animal-mating-dates').innerText()).includes(day(-4)));
+  assert.ok((await owner.getByTestId('animal-mating-dates').innerText()).includes(formatCivilDateFa(day(-4))));
   await owner.screenshot({ path: path.join(DATE_SHOTS, 'animal-mating-dates.png'), fullPage: true });
 });

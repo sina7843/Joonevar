@@ -43,7 +43,7 @@ export default async function FinderSanctionsPage() {
         {NO_REFUND_FA}
       </Alert>
       <div className="hz-desk">
-        <Panel title="سابقه" count={rows.length.toLocaleString('fa-IR')}>
+        <Panel title="سابقه" countNoun="مورد" count={rows.length.toLocaleString('fa-IR')}>
           {rows.length === 0 ? (
             <p className="text-body-sm text-text-secondary">هنوز محدودیتی ثبت نشده است.</p>
           ) : null}

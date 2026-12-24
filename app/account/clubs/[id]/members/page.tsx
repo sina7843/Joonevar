@@ -95,7 +95,7 @@ export default async function ClubMembersPage({ params }: { params: Promise<{ id
       }
     >
       <section className="space-y-md" aria-labelledby="club-waiting-title">
-        <SectionHeader id="club-waiting-title" title="در انتظار تصمیم" count={waiting.length > 0 ? fa(waiting.length) : undefined} />
+        <SectionHeader id="club-waiting-title" title="در انتظار تصمیم" countNoun="درخواست" count={waiting.length > 0 ? fa(waiting.length) : undefined} />
         {waiting.length === 0 ? (
           <EmptyState title="درخواستی در انتظار تصمیم نیست" description="درخواست‌هایی که شرط تأیید دستی دارند اینجا می‌آیند." />
         ) : (
@@ -115,7 +115,7 @@ export default async function ClubMembersPage({ params }: { params: Promise<{ id
       </section>
 
       <section className="space-y-md" aria-labelledby="club-all-title">
-        <SectionHeader id="club-all-title" title="همه اعضا" count={others.length > 0 ? fa(others.length) : undefined} />
+        <SectionHeader id="club-all-title" title="همه اعضا" countNoun="عضو" count={others.length > 0 ? fa(others.length) : undefined} />
         {others.length === 0 ? (
           <EmptyState title="هنوز کسی در این کلاب عضو نشده است" description="پس از انتشار شرایط عضویت، درخواست‌های پذیرفته‌شده اینجا می‌آیند." />
         ) : (

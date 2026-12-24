@@ -139,7 +139,7 @@ export default async function SellerReviewPage({ searchParams }: { searchParams:
                           ]}
                         />
                       </Panel>
-                      <Panel title="مدارک" count={detail.documents.length.toLocaleString('fa-IR')} aside={<PrivateNote />}>
+                      <Panel title="مدارک" countNoun="مدرک" count={detail.documents.length.toLocaleString('fa-IR')} aside={<PrivateNote />}>
                         {detail.documents.length > 0 ? (
                           <div className="hz-desk__docs" data-testid={'seller-docs-' + entry.id}>
                             {detail.documents.map((document) => (

@@ -134,7 +134,7 @@ export default async function PermitDatesPage({ params }: { params: Promise<{ id
           <>
             <Alert tone="info" title="در انتظار پاسخ طرف مقابل">
               <span data-testid="awaiting-counterparty">
-                نسخه {pending.version} با تاریخ {pending.matedOn} برای تأیید طرف مقابل ارسال شده است.
+                نسخه {pending.version.toLocaleString('fa-IR')} با تاریخ {formatCivilDateFa(pending.matedOn)} برای تأیید طرف مقابل ارسال شده است.
               </span>
             </Alert>
             <DeclareDateForm permitId={permit.id} replacesVersion={pending.version} />

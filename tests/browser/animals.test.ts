@@ -12,8 +12,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomInt } from 'node:crypto';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { createDatabase } from '../../src/db/client.ts';
+import { animals } from '../../src/db/schema/animals.ts';
 
 const BASE_URL = process.env.BROWSER_TEST_URL ?? 'http://127.0.0.1:3111';
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://hamzist:hamzist_local_dev@127.0.0.1:5433/hamzist';
@@ -193,10 +194,16 @@ async function registerAnimalThroughForm(
   await page.getByTestId('animal-markings').fill('لکه سفید روی سینه');
   await page.getByTestId('step-3-continue').click();
 
+  // A chosen photo is stored by «ادامه» itself, not lost on the way to the next step (KUSR-028).
   await page.getByTestId('step-4-continue').waitFor();
+  await page.getByTestId('animal-photo').setInputFiles({ name: 'dog.jpg', mimeType: 'image/jpeg', buffer: JPEG });
   await page.getByTestId('step-4-continue').click();
 
   await page.getByTestId('has-microchip-no').waitFor();
+  await withDb(async (db) => {
+    const [row] = await db.select({ photo: animals.photoFileId }).from(animals).where(eq(animals.id, animalId));
+    assert.ok(row?.photo, 'the chosen photo is stored');
+  });
   if (input.microchip) {
     await page.getByTestId('has-microchip-yes').check();
     await page.getByTestId('declared-microchip').fill(input.microchip);

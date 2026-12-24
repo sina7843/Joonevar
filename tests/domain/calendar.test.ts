@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { addCalendarMonths, addDays, cooldownWindow, daysInMonth, formatCivilDateFa, isLeapYear } from '../../src/domain/calendar.ts';
+import { addCalendarMonths, addDays, cooldownWindow, daysInMonth, formatCivilDateFa, formatWeekdayDateFa, isLeapYear } from '../../src/domain/calendar.ts';
 
 const POLICY = { maleDays: 14, femaleMonths: 6 };
 
@@ -59,6 +59,7 @@ test('invalid civil dates are rejected rather than coerced', () => {
 test('a moment is shown on its day in Iran, not its UTC day', () => {
   // 21:00 UTC is 00:30 the next day in Tehran.
   assert.equal(formatCivilDateFa(new Date('2026-12-22T21:00:00Z')), formatCivilDateFa('2026-12-23'));
+  assert.equal(formatWeekdayDateFa(new Date('2026-12-23T21:00:00Z')), 'پنجشنبه ۳ دی ۱۴۰۵');
   assert.equal(formatCivilDateFa(new Date('2026-12-22T20:00:00Z')), formatCivilDateFa('2026-12-22'));
   // A day stored as UTC midnight keeps its day.
   assert.equal(formatCivilDateFa(new Date('2026-12-22T00:00:00Z')), formatCivilDateFa('2026-12-22'));

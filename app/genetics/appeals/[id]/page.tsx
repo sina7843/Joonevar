@@ -99,7 +99,7 @@ export default async function GeneticsAppealPage({ params }: { params: Promise<{
           {document ? (
             <p className="text-caption text-text-secondary" data-testid="issued-document-warning">
               برای این حیوان شجره‌نامه <Identifier value={document.pedigreeCode} /> بر اساس نسخه{' '}
-              {document.issuedFromResultVersion} صادر شده است. نتیجه اصلاحی، این سند را بازنویسی یا باطل
+              {document.issuedFromResultVersion.toLocaleString('fa-IR')} صادر شده است. نتیجه اصلاحی، این سند را بازنویسی یا باطل
               نمی‌کند و فقط یادداشت کنار آن ثبت می‌شود.
             </p>
           ) : null}

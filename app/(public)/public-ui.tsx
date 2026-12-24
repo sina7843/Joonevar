@@ -136,3 +136,9 @@ export function FilterInput({
 export { FilterPanel } from './filter-panel.tsx';
 
 export { CtaBand } from '../../src/ui/cta-band.tsx';
+
+/** A filtered list with no result names the filters that are on, so the visitor knows what to take off (P02 States). */
+export function activeFiltersFa(names: ReadonlyArray<string | null | undefined | false>): string {
+  const on = names.filter((name): name is string => typeof name === 'string' && name !== '');
+  return on.length === 0 ? 'جست‌وجو را ساده‌تر کنید.' : 'فیلترهای فعال: ' + on.map((name) => '«' + name + '»').join('، ') + '. یکی را بردارید یا همه را پاک کنید.';
+}

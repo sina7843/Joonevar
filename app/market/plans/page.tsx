@@ -59,7 +59,7 @@ export default async function SellerPlansPage() {
         </span>
       </Alert>
 
-      <Panel title="پلن‌های قابل خرید" count={live.length.toLocaleString('fa-IR')} aside="مبلغ‌ها به تومان">
+      <Panel title="پلن‌های قابل خرید" countNoun="پلن" count={live.length.toLocaleString('fa-IR')} aside="مبلغ‌ها به تومان">
         {live.length === 0 ? (
           <p className="text-caption text-text-secondary" data-testid="live-plans-empty">
             هنوز پلنی منتشر نشده است.
@@ -90,7 +90,7 @@ export default async function SellerPlansPage() {
       </Panel>
 
       <div className="hz-desk">
-        <Panel title="تاریخچه نسخه‌ها" count={history.length.toLocaleString('fa-IR')}>
+        <Panel title="تاریخچه نسخه‌ها" countNoun="نسخه" count={history.length.toLocaleString('fa-IR')}>
           {history.length === 0 ? (
             <div data-testid="plan-history-empty">
               <EmptyState title="هنوز نسخه‌ای منتشر نشده است" description="هر نسخه‌ای که منتشر شود اینجا می‌ماند." />

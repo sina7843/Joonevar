@@ -52,7 +52,7 @@ export default async function MarketSpeciesPage() {
         {(['ANIMAL_SALE', 'MERCHANDISE'] as const).map((market) => {
           const list = rows.filter((row) => row.market === market);
           return (
-            <Panel key={market} title={MARKET_FA[market]} count={list.length.toLocaleString('fa-IR')}>
+            <Panel key={market} title={MARKET_FA[market]} countNoun="گونه" count={list.length.toLocaleString('fa-IR')}>
               {canWrite ? null : (
                 <p className="text-caption text-text-secondary">تغییر وضعیت گونه در نقش فعلی شما مجاز نیست.</p>
               )}

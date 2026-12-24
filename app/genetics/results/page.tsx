@@ -89,7 +89,7 @@ export default async function GeneticsResultsPage({
         />
       ) : null}
 
-      <Panel title="نمونه‌های در حال پردازش" count={processing.all.toLocaleString('fa-IR')}>
+      <Panel title="نمونه‌های در حال پردازش" countNoun="نمونه" count={processing.all.toLocaleString('fa-IR')}>
         {processing.all === 0 ? (
           <p className="text-body-sm text-text-secondary">نمونه‌ای در حال پردازش نیست.</p>
         ) : (
@@ -155,7 +155,7 @@ export default async function GeneticsResultsPage({
       </Panel>
 
       {waiting.length === 0 ? null : (
-        <Panel title="در انتظار تکمیل نتایج والدین" count={waiting.length === waitingAll.length ? waiting.length.toLocaleString('fa-IR') : waiting.length.toLocaleString('fa-IR') + ' از ' + waitingAll.length.toLocaleString('fa-IR')}>
+        <Panel title="در انتظار تکمیل نتایج والدین" countNoun="نمونه" count={waiting.length === waitingAll.length ? waiting.length.toLocaleString('fa-IR') : waiting.length.toLocaleString('fa-IR') + ' از ' + waitingAll.length.toLocaleString('fa-IR')}>
           <CaseList label="در انتظار تکمیل نتایج والدین" testId="waiting-list">
             {waiting.map((result) => {
               const animal = waitingAnimals.find((a) => a.id === result.animalId);

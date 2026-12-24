@@ -405,7 +405,7 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
                             value: parentage ? (
                               <span className="flex flex-wrap items-center gap-sm">
                                 <span data-testid="animal-result-status">
-                                  {RESULT_STATUS_FA[parentage.status]} · نسخه {parentage.resultVersion}
+                                  {RESULT_STATUS_FA[parentage.status]} · نسخه {parentage.resultVersion.toLocaleString('fa-IR')}
                                 </span>
                                 <Link href={'/pedigree/' + animal.id} className="hz-link" data-testid="animal-result-link">
                                   مشاهده نتیجه Parentage
@@ -484,10 +484,7 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
                             <ul className="mt-sm space-y-sm" data-testid="animal-mating-dates">
                               {matingDates.map((row) => (
                                 <li key={row.permitId + '-' + row.version} className="text-body-sm">
-                                  <bdi dir="ltr" className="hz-id">
-                                    {row.matedOn}
-                                  </bdi>{' '}
-                                  · {formatCivilDateFa(row.matedOn)} · نسخه {row.version} · مجوز{' '}
+                                  {formatCivilDateFa(row.matedOn)} · نسخه {row.version.toLocaleString('fa-IR')} · مجوز{' '}
                                   {row.permitNo ? <bdi dir="ltr">{row.permitNo}</bdi> : '—'}
                                 </li>
                               ))}

@@ -916,21 +916,28 @@ export async function publishedCommunities(
   database: DbClient,
   query: CommunityQuery,
   today: string = todayCivil(),
-): Promise<Page<CommunityCard> & { publishedTotal: number }> {
+): Promise<Page<CommunityCard> & { publishedTotal: number; kindCounts: Readonly<Record<string, number>>; scopeCounts: Readonly<Record<string, number>> }> {
   const facts = await publishedRows(database).then((rows) => loadFacts(database, rows));
   const term = normalizeForSearch(query.term ?? '').trim();
 
   // ponytail: filtered in memory over published records; PROMPT-012 search moves this into indexed queries.
+  // A chip's own filter is left out of its count: it says what choosing it would show (P02).
+  const matches = (entry: (typeof facts)[number], skip?: 'kind' | 'scope') => {
+    if (skip !== 'kind' && query.kind && entry.community.kind !== query.kind) return false;
+    if (skip !== 'scope' && query.scope && entry.community.scope !== query.scope) return false;
+    if (query.species && !entry.speciesCodes.includes(query.species)) return false;
+    if (query.breedId && !entry.breedIds.includes(query.breedId)) return false;
+    if (query.province && entry.community.provinceCode !== query.province) return false;
+    if (term !== '' && !normalizeForSearch(entry.community.displayNameFa).includes(term)) return false;
+    return true;
+  };
+  const countBy = (axis: 'kind' | 'scope') => {
+    const counts: Record<string, number> = {};
+    for (const entry of facts) if (matches(entry, axis)) counts[entry.community[axis]] = (counts[entry.community[axis]] ?? 0) + 1;
+    return counts;
+  };
   const filtered = facts
-    .filter((entry) => {
-      if (query.kind && entry.community.kind !== query.kind) return false;
-      if (query.scope && entry.community.scope !== query.scope) return false;
-      if (query.species && !entry.speciesCodes.includes(query.species)) return false;
-      if (query.breedId && !entry.breedIds.includes(query.breedId)) return false;
-      if (query.province && entry.community.provinceCode !== query.province) return false;
-      if (term !== '' && !normalizeForSearch(entry.community.displayNameFa).includes(term)) return false;
-      return true;
-    })
+    .filter((entry) => matches(entry))
     .sort((a, b) => a.community.displayNameFa.localeCompare(b.community.displayNameFa, 'fa'));
 
   // §15 bands. An association or club has no Phase 1 trust axis of its own, so
@@ -975,7 +982,7 @@ export async function publishedCommunities(
     ),
   );
   const items = ranked.slice(offsetOf(request), offsetOf(request) + request.pageSize);
-  return { ...pageOf(items, ranked.length, request), publishedTotal: facts.length };
+  return { ...pageOf(items, ranked.length, request), publishedTotal: facts.length, kindCounts: countBy('kind'), scopeCounts: countBy('scope') };
 }
 
 export interface CommunityPublicPage {

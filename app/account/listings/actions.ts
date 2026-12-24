@@ -11,6 +11,7 @@ import {
   createListing,
   moveListing,
   publishListing,
+  moveListingMediaEarlier,
   removeListingMedia,
   saveListing,
 } from '../../../src/marketplace/listings.ts';
@@ -116,6 +117,23 @@ export async function removeListingMediaAction(
     await removeListingMedia(db(), guard.actor, { listingId, mediaId: text(form, 'mediaId') });
     revalidatePath('/account/listings/' + listingId);
     return { ok: true, message: 'رسانه حذف شد.' };
+  } catch (error) {
+    if (error instanceof AppError) return { ok: false, message: error.message, ...staleOf(error) };
+    throw error;
+  }
+}
+
+export async function moveListingMediaAction(
+  _previous: ListingFormState,
+  form: FormData,
+): Promise<ListingFormState> {
+  try {
+    const guard = await guardRoute('/account/listings');
+    if (!guard.ok) throw guard.denied;
+    const listingId = text(form, 'listingId');
+    await moveListingMediaEarlier(db(), guard.actor, { listingId, mediaId: text(form, 'mediaId') });
+    revalidatePath('/account/listings/' + listingId);
+    return { ok: true, message: 'ترتیب تصویرها ذخیره شد.' };
   } catch (error) {
     if (error instanceof AppError) return { ok: false, message: error.message, ...staleOf(error) };
     throw error;

@@ -45,7 +45,7 @@ export default async function ReviewCommunitiesPage({ searchParams }: { searchPa
       }
     >
       <div className="grid items-start gap-lg lg:grid-cols-2">
-        <Panel title="انجمن‌ها و کلاب‌ها" count={rows.length.toLocaleString('fa-IR')}>
+        <Panel title="انجمن‌ها و کلاب‌ها" countNoun="مورد" count={rows.length.toLocaleString('fa-IR')}>
           {rows.length === 0 ? (
             <EmptyState title="رکوردی ثبت نشده است" description="با فرم ثبت، انجمن یا کلاب بررسی‌شده را ثبت کنید." />
           ) : (

@@ -66,7 +66,7 @@ export default async function AdminBreedPage({ params }: { params: Promise<{ id:
   );
   const healthPanel = (
     <>
-      <Panel title="مطالب سلامت و ژنتیک" count={claims.length.toLocaleString('fa-IR')}>
+      <Panel title="مطالب سلامت و ژنتیک" countNoun="مطلب" count={claims.length.toLocaleString('fa-IR')}>
         {claims.length === 0 ? (
           <p className="text-body-sm text-text-secondary">هنوز مطلبی ثبت نشده است.</p>
         ) : (

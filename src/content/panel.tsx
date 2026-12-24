@@ -322,7 +322,7 @@ export async function ContentEditorView({ actor, panel, contentId }: { actor: Ac
             />
           ) : null}
 
-          <Panel title="نسخه‌ها" count={fa(data.revisions.length)}>
+          <Panel title="نسخه‌ها" countNoun="نسخه" count={fa(data.revisions.length)}>
             <ul className="divide-y divide-border-subtle" data-testid="content-revisions">
               {data.revisions.map((revision) => (
                 <li key={revision.number} className="flex flex-wrap items-center justify-between gap-sm py-sm first:pt-0 last:pb-0">

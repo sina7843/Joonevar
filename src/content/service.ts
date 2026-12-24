@@ -544,7 +544,7 @@ export async function restoreRevision(
       .returning();
     if (!row) throw conflict(STALE);
     await applySlugChange(tx, current, row);
-    await writeRevision(tx, actor, row, 'بازگردانی نسخه ' + revision.number);
+    await writeRevision(tx, actor, row, 'بازگردانی نسخه ' + revision.number.toLocaleString('fa-IR'));
     await recordAudit(tx, actor, {
       action: 'CONTENT_REVISION_RESTORED',
       targetType: TARGET,

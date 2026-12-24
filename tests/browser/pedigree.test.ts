@@ -492,7 +492,7 @@ test('paying the issuance produces one pedigree, and a postal request claims no 
     await owner.page.waitForURL('**/documents/pedigree/**');
     const code = (await owner.page.getByTestId('pedigree-code').innerText()).trim();
     assert.match(code, /^PD-/);
-    assert.equal((await owner.page.getByTestId('pedigree-result-version').textContent())?.trim(), '1');
+    assert.equal((await owner.page.getByTestId('pedigree-result-version').textContent())?.trim(), '۱');
     await owner.page.screenshot({ path: path.join(SHOTS, 'pedigree-document.png'), fullPage: true });
 
     // A postal request for this document, prefilled or typed, records only a request.

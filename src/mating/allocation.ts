@@ -247,7 +247,7 @@ export async function proposeAllocation(
         recipientAccountId: party,
         kind: 'ALLOCATION_PROPOSED',
         titleFa: previous ? 'تخصیص توله‌ها اصلاح شد' : 'پیشنهاد تخصیص توله‌ها',
-        bodyFa: 'نسخه ' + version + ' برای تأیید شما ثبت شد؛ تا تأیید هر دو طرف نهایی نمی‌شود.',
+        bodyFa: 'نسخه ' + version.toLocaleString('fa-IR') + ' برای تأیید شما ثبت شد؛ تا تأیید هر دو طرف نهایی نمی‌شود.',
         resume: {
           entity: { type: 'ALLOCATION', id: allocation.id },
           step: 'ALLOCATION_APPROVAL',

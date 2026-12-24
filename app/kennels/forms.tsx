@@ -135,7 +135,7 @@ export function KennelBreeds({
     <Card>
       <SectionHeader title="نژادهای پرورشی" size="sm" />
       <p className="mt-md text-caption text-text-secondary" data-testid="breed-count">
-        {selected.length} نژاد انتخاب شده است. حداقل یک نژاد لازم است و کنل تک‌نژادی همین مسیر با یک انتخاب است.
+        {selected.length.toLocaleString('fa-IR')} نژاد انتخاب شده است. حداقل یک نژاد لازم است و کنل تک‌نژادی همین مسیر با یک انتخاب است.
       </p>
 
       <Result state={addState} />

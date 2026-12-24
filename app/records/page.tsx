@@ -48,7 +48,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
       ) : null}
       {hits.animals.length > 0 ? (
         <section className="hz-card" aria-labelledby="records-animals">
-          <SectionHeader size="sm" id="records-animals" title="حیوان‌ها" count={fa(hits.animals.length)} />
+          <SectionHeader size="sm" id="records-animals" title="حیوان‌ها" countNoun="حیوان" count={fa(hits.animals.length)} />
           <ul className="mt-md divide-y divide-border-subtle" data-testid="records-animals">
             {hits.animals.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-sm py-md">
@@ -63,7 +63,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
       ) : null}
       {hits.requests.length > 0 ? (
         <section className="hz-card" aria-labelledby="records-requests">
-          <SectionHeader size="sm" id="records-requests" title="درخواست‌ها" count={fa(hits.requests.length)} />
+          <SectionHeader size="sm" id="records-requests" title="درخواست‌ها" countNoun="درخواست" count={fa(hits.requests.length)} />
           <ul className="mt-md divide-y divide-border-subtle" data-testid="records-requests">
             {hits.requests.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-sm py-md">

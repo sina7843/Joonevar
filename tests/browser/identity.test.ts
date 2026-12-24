@@ -458,6 +458,38 @@ test('a failed mobile change leaves the current number in place', async () => {
   }
 });
 
+test('a holder adds a photo, chooses who sees it, and removes it again', async () => {
+  const holder = await completedAccount();
+  const context = await browser.newContext({ viewport: MOBILE, locale: 'fa-IR' });
+  try {
+    const page = await signIn(context, holder);
+    await page.goto(BASE_URL + '/account/profile', { waitUntil: 'load' });
+    const form = page.getByTestId('avatar-form');
+    assert.equal(await form.locator('img').count(), 0, 'initials until a photo is chosen');
+    assert.equal(await page.getByTestId('avatar-shared').isChecked(), false, 'other people see it only by choice');
+
+    // A real JPEG, because the server rewrites it without its metadata.
+    const photo = await page.screenshot({ type: 'jpeg', clip: { x: 0, y: 0, width: 120, height: 120 } });
+    await page.getByTestId('avatar-file').setInputFiles({ name: 'me.jpg', mimeType: 'image/jpeg', buffer: photo });
+    await page.getByTestId('avatar-shared').check();
+    await page.getByTestId('save-avatar').click();
+    await expectText(page, 'عکس پروفایل ذخیره شد');
+    await page.reload({ waitUntil: 'load' });
+    const image = form.locator('img').first();
+    assert.ok(await image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0), 'the photo is served to its holder');
+    assert.equal(await page.getByTestId('avatar-shared').isChecked(), true);
+    await page.screenshot({ path: path.join(SHOTS, 'profile-photo.png'), fullPage: true });
+
+    await page.getByTestId('remove-avatar').click();
+    await expectText(page, 'عکس پروفایل حذف شد');
+    await page.reload({ waitUntil: 'load' });
+    assert.equal(await form.locator('img').count(), 0);
+    assert.equal(await page.getByTestId('avatar-shared').isChecked(), false, 'removing the photo withdraws the consent');
+  } finally {
+    await context.close();
+  }
+});
+
 test('signing out ends the session on the server', async () => {
   const returning = await completedAccount();
   const context = await browser.newContext({ viewport: MOBILE, locale: 'fa-IR' });

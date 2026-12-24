@@ -62,7 +62,7 @@ export async function proposeAllocationAction(
     return {
       ok: true,
       tone: 'success',
-      message: 'نسخه ' + allocation.version + ' ثبت شد و برای تأیید هر دو طرف در انتظار است.',
+      message: 'نسخه ' + allocation.version.toLocaleString('fa-IR') + ' ثبت شد و برای تأیید هر دو طرف در انتظار است.',
     };
   } catch (error) {
     return failure(error);

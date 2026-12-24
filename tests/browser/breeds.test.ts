@@ -199,7 +199,7 @@ test('the superadmin builds a breed page and a visitor finds and reads it', asyn
       .evaluateAll((nodes) => nodes.map((node) => JSON.parse(node.textContent ?? 'null')).find((d) => d?.['@type'] === 'BreadcrumbList'));
     assert.deepEqual(
       trail.itemListElement.map((item: { item: string }) => item.item),
-      [BASE_URL + '/', BASE_URL + '/breeds', canonical],
+      [BASE_URL + '/', BASE_URL + '/vet-guide', BASE_URL + '/breeds', canonical],
     );
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 1, 'the breed page scrolls sideways (' + overflow + 'px)');

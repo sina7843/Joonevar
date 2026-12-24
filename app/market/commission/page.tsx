@@ -81,7 +81,7 @@ export default async function CommissionRulesPage() {
         )}
       </Panel>
 
-      <Panel title="تاریخچه نسخه‌ها" count={rules.length.toLocaleString('fa-IR')} aside="مبلغ‌ها به تومان">
+      <Panel title="تاریخچه نسخه‌ها" countNoun="نسخه" count={rules.length.toLocaleString('fa-IR')} aside="مبلغ‌ها به تومان">
         {rules.length === 0 ? (
           <div data-testid="commission-history-empty">
             <EmptyState

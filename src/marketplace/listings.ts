@@ -633,6 +633,40 @@ export async function attachListingMedia(
   });
 }
 
+/**
+ * Moves one picture a place earlier. The first picture is the advert's main one,
+ * so repeating this reaches every order (DS *MultiFileUploader*, CMPB-026).
+ */
+export async function moveListingMediaEarlier(
+  database: Database,
+  actor: Actor,
+  input: { listingId: string; mediaId: string },
+): Promise<void> {
+  const listing = await loadListing(database, input.listingId);
+  if (listing.sellerAccountId !== actor.accountId) throw notFound('این آگهی پیدا نشد.');
+  if (!isEditable(listing.status as ListingStatus)) throw conflict('رسانه این آگهی قابل تغییر نیست.');
+
+  await database.transaction(async (tx) => {
+    // The advert's row serialises two moves, so neither writes an order the other has not seen.
+    await tx.select({ id: animalListings.id }).from(animalListings).where(eq(animalListings.id, listing.id)).for('update');
+    const ids = (await mediaOf(tx, listing.id)).filter((item) => item.kind === 'IMAGE').map((item) => item.id);
+    const at = ids.indexOf(input.mediaId);
+    if (at < 0) throw notFound('این تصویر پیدا نشد.');
+    if (at === 0) return;
+    [ids[at - 1], ids[at]] = [ids[at]!, ids[at - 1]!];
+    for (const [sortOrder, id] of ids.entries()) {
+      await tx.update(animalListingMedia).set({ sortOrder }).where(eq(animalListingMedia.id, id));
+    }
+    await recordAudit(tx, actor, {
+      action: 'ANIMAL_LISTING_MEDIA_MOVED',
+      targetType: 'ANIMAL_LISTING',
+      targetId: listing.id,
+      before: { mediaId: input.mediaId, position: at + 1 },
+      after: { mediaId: input.mediaId, position: at },
+    });
+  });
+}
+
 export async function removeListingMedia(
   database: Database,
   actor: Actor,

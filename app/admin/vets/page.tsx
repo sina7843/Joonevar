@@ -108,7 +108,7 @@ export default async function AdminVetsPage({ searchParams }: { searchParams: Pr
                         'پروفایل عمومی: ' + VET_PUBLIC_STATUS_FA[vet.publicStatus],
                       ]}
                     />
-                    <Panel title="مراکز" count={rows.length.toLocaleString('fa-IR')}>
+                    <Panel title="مراکز" countNoun="مرکز" count={rows.length.toLocaleString('fa-IR')}>
                       {rows.length === 0 ? (
                         <p className="text-body-sm text-text-secondary">مرکزی برای این دامپزشک ثبت نشده است.</p>
                       ) : (

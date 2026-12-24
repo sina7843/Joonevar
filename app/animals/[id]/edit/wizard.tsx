@@ -147,6 +147,24 @@ export function AnimalWizard({
     setStep(Math.min(Math.max(animal.draftStep, 1), 6));
   }
   const next = () => setStep((value) => Math.min(value + 1, 6));
+
+  // «ادامه» with a photo chosen but not stored yet stores it first, and moves on only when the server has it (KUSR-028).
+  const photoForm = useRef<HTMLFormElement>(null);
+  const [photoThenNext, setPhotoThenNext] = useState(false);
+  const [seenPhotoState, setSeenPhotoState] = useState(photoState);
+  if (photoState !== seenPhotoState) {
+    setSeenPhotoState(photoState);
+    if (photoThenNext) {
+      setPhotoThenNext(false);
+      if (photoState.ok) next();
+    }
+  }
+  const continueFromPhoto = () => {
+    const chosen = photoForm.current?.querySelector<HTMLInputElement>('input[type="file"]')?.files?.length;
+    if (!chosen) return next();
+    setPhotoThenNext(true);
+    photoForm.current?.requestSubmit();
+  };
   // A saved value of a step already passed, with a way back to that step; nothing for a step not reached yet.
   const withEdit = (target: number, value: React.ReactNode) =>
     value === null || value === undefined || value === '' ? (
@@ -394,7 +412,7 @@ export function AnimalWizard({
             <Card>
               <StepHead step={4} />
               <Result state={photoState} />
-              <form action={uploadPhoto} className="space-y-lg" data-testid="step-4">
+              <form ref={photoForm} action={uploadPhoto} className="space-y-lg" data-testid="step-4">
                 <input type="hidden" name="animalId" value={animal.id} />
                 <ImageField
                   label="تصویر حیوان"
@@ -412,7 +430,7 @@ export function AnimalWizard({
               </form>
               <div className="mt-lg">
                 <StickyActionBar label="کنش‌های مرحله" context={stepContext(4)}>
-                  <Button size="lg" type="button" onClick={next} data-testid="step-4-continue">
+                  <Button size="lg" type="button" onClick={continueFromPhoto} disabled={photoPending} loading={photoPending && photoThenNext} loadingLabel="در حال ذخیره تصویر…" data-testid="step-4-continue">
                     ادامه
                   </Button>
                   <Button size="lg" tone="secondary" type="button" onClick={back}>

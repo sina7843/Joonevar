@@ -36,7 +36,7 @@ export default async function AdminCommunitiesPage() {
     >
       <CommunityCreateForm surface="admin" />
 
-      <Panel title="انجمن‌ها و کلاب‌ها" count={rows.length.toLocaleString('fa-IR')}>
+      <Panel title="انجمن‌ها و کلاب‌ها" countNoun="مورد" count={rows.length.toLocaleString('fa-IR')}>
         {rows.length === 0 ? (
           <EmptyState title="هنوز رکوردی ثبت نشده است" description="با فرم بالا اولین انجمن یا کلاب را ثبت کنید." />
         ) : (

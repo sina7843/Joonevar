@@ -120,7 +120,7 @@ export default async function AllocationPage({ params }: { params: Promise<{ id:
 
         {view.current ? (
           <Card>
-            <SectionHeader title={'نسخه ' + view.current.version + ' — مالک پیشنهادی هر توله'} size="sm" />
+            <SectionHeader title={'نسخه ' + view.current.version.toLocaleString('fa-IR') + ' — مالک پیشنهادی هر توله'} size="sm" />
             <ul className="mt-lg space-y-md" data-testid="allocation-items">
               {view.puppies.map((puppy) => (
                 <li

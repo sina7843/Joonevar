@@ -20,6 +20,7 @@ import { ActionOwner, OwnerInline, StatusBadge, type ActionOwnerKind, type Statu
 export function Panel({
   title,
   count,
+  countNoun,
   aside,
   children,
   testId,
@@ -27,6 +28,7 @@ export function Panel({
 }: {
   title: ReactNode;
   count?: string;
+  countNoun?: string;
   /** Meta at the inline end of the header («مبلغ‌ها به تومان», a link). */
   aside?: ReactNode;
   children: ReactNode;
@@ -36,7 +38,7 @@ export function Panel({
   return (
     <section className="hz-card space-y-md" data-testid={testId} aria-labelledby={id}>
       <div className="flex flex-wrap items-center justify-between gap-sm">
-        <SectionHeader title={title} count={count} size="sm" id={id} />
+        <SectionHeader title={title} count={count} countNoun={countNoun} size="sm" id={id} />
         {aside ? <div className="text-caption text-text-secondary">{aside}</div> : null}
       </div>
       {children}

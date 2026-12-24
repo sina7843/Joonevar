@@ -1,4 +1,5 @@
 import { Alert } from '../ui/alert.tsx';
+import { ButtonLink } from '../ui/button.tsx';
 import { StatusBadge } from '../ui/status.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { KeyValueList } from '../ui/key-value.tsx';
@@ -80,12 +81,12 @@ export function VerificationResult({ answer }: { answer: VerificationAnswer }) {
           <li>اگر سند را با QR باز کرده‌اید، نشانی کامل را وارد کنید.</li>
         </ul>
         <div className="hz-verify__actions">
-          <a className="hz-btn hz-btn--secondary" href="/verify" data-testid="verify-again">
+          <ButtonLink tone="secondary" href="/verify" data-testid="verify-again">
             استعلام شناسه دیگر
-          </a>
-          <a className="hz-btn hz-btn--ghost" href="/contact">
+          </ButtonLink>
+          <ButtonLink tone="ghost" href="/contact">
             تماس با پشتیبانی
-          </a>
+          </ButtonLink>
         </div>
         <PrivateFoot />
       </section>

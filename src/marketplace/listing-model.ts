@@ -30,6 +30,12 @@ export const LISTING_STATUS_FA: Record<ListingStatus, string> = {
   REMOVED: 'حذف‌شده',
 };
 
+const REVISION_FA: Record<string, string> = { CREATED: 'ساخت آگهی', EDITED: 'ویرایش اطلاعات', PUBLISHED: 'انتشار' };
+
+/** What one entry of an advert's history did, in Persian; `STATUS_…` names the status it moved to. */
+export const revisionActionFa = (action: string): string =>
+  REVISION_FA[action] ?? LISTING_STATUS_FA[action.replace(/^STATUS_/, '') as ListingStatus] ?? action;
+
 /**
  * Statuses that hold the animal.
  *
