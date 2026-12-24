@@ -12,6 +12,7 @@ import { ActionRow } from './button.tsx';
 export function SectionHeader({
   title,
   count,
+  countNoun,
   link,
   end,
   size = 'md',
@@ -20,6 +21,8 @@ export function SectionHeader({
 }: {
   title: ReactNode;
   count?: string;
+  /** What is counted: «۱۴ مطلب», never a bare «۱۴» (DS *SectionHeader*). */
+  countNoun?: string;
   link?: { href: string; label?: ReactNode; hiddenSuffix?: string };
   /** A badge at the inline end, in place of the link (K2 «عضویت انجمن»). */
   end?: ReactNode;
@@ -34,7 +37,7 @@ export function SectionHeader({
         <span>
           {title}
           {/* A bare «۰» says nothing; an empty section shows its empty state instead (CMPB-096). */}
-          {count && count !== '۰' && count !== '0' ? <span className="hz-section-header__count"> {count}</span> : null}
+          {count && count !== '۰' && count !== '0' ? <span className="hz-section-header__count"> {countNoun ? count + ' ' + countNoun : count}</span> : null}
         </span>
       </Tag>
       {end}

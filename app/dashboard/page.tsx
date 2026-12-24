@@ -26,7 +26,7 @@ import { referenceBreeds } from '../../src/db/schema/core.ts';
 import { myCases } from '../../src/cases/mine.ts';
 import { ageInDays } from '../../src/ui/queue.tsx';
 import { associationQueues, geneticsQueues } from '../../src/operations/service.ts';
-import { formatCivilDateFa } from '../../src/domain/calendar.ts';
+import { formatCivilDateFa, formatWeekdayDateFa } from '../../src/domain/calendar.ts';
 import { professionalDashboard } from '../../src/vets/professional-profile.ts';
 
 /** The dashboard is a summary; the full lists live on their own pages. */
@@ -250,7 +250,7 @@ export default async function DashboardPage() {
         ),
   );
   const SEX_FA: Record<string, string> = { MALE: 'نر', FEMALE: 'ماده' };
-  const today = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date());
+  const today = formatWeekdayDateFa(new Date());
 
   /*
    * K2 (P04 user dashboard): greeting header, alerts, operational environments,

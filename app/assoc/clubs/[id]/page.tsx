@@ -113,7 +113,7 @@ export default async function AssocClubPage({ params }: { params: Promise<{ id: 
         </Panel>
 
         {detail.members.length > 0 ? (
-          <Panel title="نقش‌های این کلاب" count={detail.members.length.toLocaleString('fa-IR')}>
+          <Panel title="نقش‌های این کلاب" countNoun="نقش" count={detail.members.length.toLocaleString('fa-IR')}>
             <ul className="space-y-xs text-body-sm" data-testid="club-authority-members">
               {detail.members.map((member) => (
                 <li key={member.membershipId}>{(member.nameFa ?? 'کاربر همزیست') + ' — ' + CLUB_ROLE_FA[member.role]}</li>

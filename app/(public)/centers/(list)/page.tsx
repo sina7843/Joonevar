@@ -12,9 +12,10 @@ import { Button, ButtonLink } from '../../../../src/ui/button.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { SearchField } from '../../../../src/ui/search-field.tsx';
-import { FilterChips } from '../../../../src/ui/filter-bar.tsx';
+import { chipCount, FilterChips } from '../../../../src/ui/filter-bar.tsx';
+import { SortMenu } from '../../../../src/ui/sort-menu.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
-import { FilterPanel, FilterSelect } from '../../public-ui.tsx';
+import { activeFiltersFa, FilterPanel, FilterSelect } from '../../public-ui.tsx';
 import { RecordImage } from '../../../../src/ui/record-image.tsx';
 
 const TITLE = 'مراکز دامپزشکی';
@@ -22,11 +23,17 @@ const DESCRIPTION =
   'بیمارستان، کلینیک، درمانگاه، آزمایشگاه، تصویربرداری و داروخانه دامپزشکی با خدمات، گونه‌ها، شعبه‌ها، ساعات اعلام‌شده و وضعیت مجوز.';
 const CRUMBS = [
   { name: 'خانه', path: '/' },
+  { name: 'راهنمای دامپزشکی', path: '/vet-guide' },
   { name: TITLE, path: '/centers' },
 ];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type Key = 'q' | 'type' | 'service' | 'species' | 'province' | 'city' | 'open24h' | 'verified' | 'page';
+type Key = 'q' | 'type' | 'service' | 'species' | 'province' | 'city' | 'open24h' | 'verified' | 'sort' | 'page';
+const SORTS = [
+  { key: 'best', label: 'پیشنهادی' },
+  { key: 'newest', label: 'جدیدترین' },
+  { key: 'name', label: 'نام' },
+] as const;
 type Search = Partial<Record<Key, string | string[]>>;
 
 const one = (value: string | string[] | undefined): string => ((Array.isArray(value) ? value[0] : value) ?? '').trim();
@@ -35,6 +42,7 @@ const matching = (value: string, pattern: RegExp): string | null => (pattern.tes
 
 function parseQuery(search: Search) {
   const page = Number(one(search.page));
+  const sort = one(search.sort);
   return {
     term: one(search.q).slice(0, 80),
     type: matching(one(search.type), /^[A-Z_]{2,40}$/),
@@ -44,6 +52,7 @@ function parseQuery(search: Search) {
     cityId: matching(one(search.city), UUID),
     open24h: one(search.open24h) === '1',
     verified: one(search.verified) === '1',
+    sort: sort === 'newest' || sort === 'name' ? sort : null,
     page: Number.isInteger(page) && page >= 1 ? page : 1,
   } as const;
 }
@@ -63,7 +72,7 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
     query.term !== '' || query.open24h || query.verified || [query.type, query.service, query.species, query.province, query.cityId].some(Boolean);
   const FORM = 'centre-search-form';
 
-  const hrefFor = (page: number): string => {
+  const hrefFor = (page: number, sort: string | null = query.sort): string => {
     const params = new URLSearchParams();
     const pairs: [Key, string | null][] = [
       ['q', query.term || null],
@@ -74,6 +83,7 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
       ['city', query.cityId],
       ['open24h', query.open24h ? '1' : null],
       ['verified', query.verified ? '1' : null],
+      ['sort', sort],
     ];
     for (const [key, value] of pairs) if (value) params.set(key, value);
     if (page > 1) params.set('page', String(page));
@@ -143,6 +153,8 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
 
         <div className="min-w-0 space-y-lg lg:col-start-2 lg:row-start-1">
           <form id={FORM} method="get" action="/centers" role="search" className="flex gap-sm" data-testid="centre-search">
+            {/* A chosen order survives a new search. */}
+            {query.sort ? <input type="hidden" name="sort" value={query.sort} /> : null}
             <SearchField id="centre-q" name="q" label="نام مرکز یا شعبه" defaultValue={query.term} className="min-w-0 flex-1" data-testid="centre-filter-q" />
             <Button type="submit" tone="secondary" data-testid="centre-search-submit">
               جست‌وجو
@@ -152,8 +164,8 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
           <FilterChips
             label="فیلترهای سریع"
             chips={[
-              { key: 'open24h', href: toggleHref('open24h'), label: 'شبانه‌روزی', current: query.open24h },
-              { key: 'verified', href: toggleHref('verified'), label: 'مجوز معتبر', current: query.verified },
+              { key: 'open24h', href: toggleHref('open24h'), label: 'شبانه‌روزی', count: chipCount(result.chipCounts.open24h), current: query.open24h },
+              { key: 'verified', href: toggleHref('verified'), label: 'مجوز معتبر', count: chipCount(result.chipCounts.verified), current: query.verified },
             ]}
           />
 
@@ -162,7 +174,16 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
           ) : result.items.length === 0 ? (
             <EmptyState
               title="مرکزی با این جست‌وجو پیدا نشد"
-              description="فیلتری را بردارید یا شهر و خدمت دیگری امتحان کنید."
+              description={activeFiltersFa([
+                query.term,
+                reference.types.find((row) => row.code === query.type)?.nameFa,
+                reference.services.find((row) => row.code === query.service)?.nameFa,
+                reference.species.find((row) => row.code === query.species)?.nameFa,
+                query.province && provinceName.get(query.province),
+                reference.cities.find((row) => row.id === query.cityId)?.nameFa,
+                query.open24h && 'شبانه‌روزی',
+                query.verified && 'مجوز معتبر',
+              ])}
               action={
                 <ButtonLink tone="secondary" href="/centers">
                   نمایش همه مراکز
@@ -171,9 +192,21 @@ export default async function CentersPage({ searchParams }: { searchParams: Prom
             />
           ) : (
             <section aria-labelledby="centre-results-title" className="space-y-lg">
-              <h2 id="centre-results-title" className="hz-body-sm text-text-secondary" aria-live="polite" data-testid="centre-count">
-                {fa(result.total) + ' مرکز' + (filtered ? ' با این فیلترها' : '')}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-md">
+                <h2 id="centre-results-title" className="hz-body-sm text-text-secondary" aria-live="polite" data-testid="centre-count">
+                  {fa(result.total) + ' مرکز' + (filtered ? ' با این فیلترها' : '')}
+                </h2>
+                <SortMenu
+                  label="مرتب‌سازی مراکز"
+                  testId="centre-sort"
+                  options={SORTS.map((option) => ({
+                    key: option.key,
+                    label: option.label,
+                    href: hrefFor(1, option.key === 'best' ? null : option.key),
+                    current: (query.sort ?? 'best') === option.key,
+                  }))}
+                />
+              </div>
               <ul className="grid gap-s20 md:grid-cols-2 wide:grid-cols-3" data-testid="centre-results">
                 {result.items.map((centre) => (
                   <li key={centre.slug}>

@@ -204,7 +204,8 @@ async function pedigreedAnimal(
   await owner.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
   await owner.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
-  await owner.getByTestId('animal-breed-list').locator('button').first().click();
+  await owner.getByTestId('animal-breed-search').click();
+  await owner.getByTestId('animal-breed-list').getByRole('option').first().click();
   await owner.getByTestId('step-1-continue').click();
   await owner.waitForURL('**/animals/**/edit**');
   const animalId = new URL(owner.url()).pathname.split('/')[2]!;
@@ -538,7 +539,7 @@ test('the rule, the payment, the submission and the issuance happen in the order
   await owner.getByTestId('rule-note').fill('توافق آزمایشی اجرای ' + RUN);
   await owner.getByTestId('save-rule').click();
   await owner.getByTestId('permit-rule-summary').waitFor();
-  assert.match(await owner.getByTestId('share-SIRE_SIDE').innerText(), /1 توله ثابت و 40٪/);
+  assert.match(await owner.getByTestId('share-SIRE_SIDE').innerText(), /۱ توله ثابت و ۴۰٪/);
   // The pre-birth agreement is never presented as ownership of a puppy (§19).
   await expectText(owner, 'مالکیت هیچ توله مشخصی را نهایی نمی‌کند');
   // A warning is never manufactured without a mutually confirmed date (§17.2).
@@ -602,6 +603,17 @@ test('the rule, the payment, the submission and the issuance happen in the order
     assert.equal(await page.getByTestId('permit-status').innerText(), 'صادر شد');
     assert.match(await page.getByTestId('permit-no').innerText(), /MP-[A-Z0-9]{8}/);
     await expectText(page, 'پرونده رسمی جفت‌گیری');
+    // Either party prints the issued permit (DEC-0288).
+    const href = await page.getByTestId('download-pdf').getAttribute('href');
+    const pdf = await page.context().request.get(BASE_URL + href);
+    assert.equal(pdf.status(), 200);
+    assert.equal((await pdf.body()).subarray(0, 5).toString(), '%PDF-');
+  }
+  const anonymous = await browser.newContext();
+  try {
+    assert.equal((await anonymous.request.get(BASE_URL + '/api/documents/mating-permit/' + permitId + '/pdf')).status(), 401);
+  } finally {
+    await anonymous.close();
   }
   await owner.screenshot({ path: path.join(SHOTS, 'permit-issued-owner.png'), fullPage: true });
 });
@@ -679,7 +691,8 @@ test('both sides declare, correct, disagree and confirm a date on the real scree
   await owner.goto(BASE_URL + '/mating/permits/' + permitId, { waitUntil: 'load' });
   assert.equal(await owner.getByTestId('cooldown-warning').count(), 1);
   await owner.goto(BASE_URL + '/animals/' + pair.first.animalId, { waitUntil: 'load' });
+  await owner.getByTestId('tab-cases').click();
   await expectText(owner, 'تاریخ‌های جفت‌گیری');
-  assert.ok((await owner.getByTestId('animal-mating-dates').innerText()).includes(day(-4)));
+  assert.ok((await owner.getByTestId('animal-mating-dates').innerText()).includes(formatCivilDateFa(day(-4))));
   await owner.screenshot({ path: path.join(DATE_SHOTS, 'animal-mating-dates.png'), fullPage: true });
 });

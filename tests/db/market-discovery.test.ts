@@ -13,7 +13,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { and, eq } from 'drizzle-orm';
 import { animalWithSheet, actorFor, payingGateway, withMatingCtx, type MatingCtx } from '../helpers/mating.ts';
-import { auditEvents } from '../../src/db/schema/core.ts';
+import { accounts, auditEvents } from '../../src/db/schema/core.ts';
+import { kennels } from '../../src/db/schema/kennels.ts';
 import { cities } from '../../src/db/schema/geography.ts';
 import { moderationAppeals, moderationReports, publisherRestrictions } from '../../src/db/schema/moderation.ts';
 import { animalListingMedia, animalListings, listingPromotions } from '../../src/db/schema/marketplace.ts';
@@ -27,6 +28,7 @@ import {
 } from '../../src/marketplace/listings.ts';
 import {
   listingSitemapEntries,
+  publicKennel,
   publicListing,
   publicListings,
 } from '../../src/marketplace/public-listings.ts';
@@ -139,6 +141,38 @@ test('an advert names the official parents only, and nothing about who owns them
       sire: { nameFa: 'SYNTHETIC پدر', breedFa: null, petId: 'PET-SYNTHSIRE' },
       dam: null,
     });
+  });
+});
+
+test('a kennel is public only while approved and free of restrictions, and shows no owner data', async () => {
+  await withMatingCtx(OPTIONS, async (ctx) => {
+    await openMarket(ctx);
+    const { listingId } = await publishedListing(ctx, 'SYNTHETIC سگ کنل');
+    await publishedListing(ctx, 'SYNTHETIC سگ دیگر');
+    const [kennel] = await ctx.testDb.db
+      .insert(kennels)
+      .values({
+        ownerAccountId: ctx.first.actor.accountId,
+        status: 'UNDER_REVIEW',
+        nameFa: 'SYNTHETIC کنل',
+        phone: '09120000000',
+        addressFa: 'SYNTHETIC نشانی',
+        cityFa: 'SYNTHETIC شهر',
+      })
+      .returning({ id: kennels.id });
+    await ctx.testDb.db.update(animalListings).set({ sellerKind: 'KENNEL', kennelId: kennel!.id }).where(eq(animalListings.id, listingId));
+    assert.equal(await publicKennel(ctx.testDb.db, kennel!.id), null, 'not approved yet');
+    assert.equal(await publicKennel(ctx.testDb.db, 'not-an-id'), null);
+
+    await ctx.testDb.db.update(kennels).set({ status: 'APPROVED' }).where(eq(kennels.id, kennel!.id));
+    const page = await publicKennel(ctx.testDb.db, kennel!.id);
+    assert.deepEqual(page?.listings.items.map((card) => card.id), [listingId]);
+    const text = JSON.stringify(page, (_, value) => (typeof value === 'bigint' ? String(value) : value));
+    assert.ok(!text.includes('09120000000') && !text.includes('SYNTHETIC نشانی') && !text.includes(ctx.first.actor.accountId));
+    assert.equal((await publicListing(ctx.testDb.db, listingId))?.kennel?.path, page?.path);
+
+    await ctx.testDb.db.update(accounts).set({ status: 'DISABLED' }).where(eq(accounts.id, ctx.first.actor.accountId));
+    assert.equal(await publicKennel(ctx.testDb.db, kennel!.id), null, 'a disabled owner');
   });
 });
 

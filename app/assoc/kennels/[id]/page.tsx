@@ -111,7 +111,7 @@ export default async function AssocKennelPage({ params }: { params: Promise<{ id
             />
           </div>
         </Panel>
-        <Panel title="نژادها" count={breeds.length.toLocaleString('fa-IR')}>
+        <Panel title="نژادها" countNoun="نژاد" count={breeds.length.toLocaleString('fa-IR')}>
           <p className="text-body-sm" data-testid="assoc-kennel-breeds">
             {breeds.map((row) => row.nameFa).join('، ') || '—'}
           </p>

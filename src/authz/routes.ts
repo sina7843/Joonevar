@@ -47,6 +47,10 @@ const RULES: ReadonlyArray<{ prefix: string; access: RouteAccess }> = [
   { prefix: '/parentage-test', access: 'PUBLIC' },
   { prefix: '/association', access: 'PUBLIC' },
   { prefix: '/breeds', access: 'PUBLIC' },
+  // Landings of the «مجله» and «راهنمای دامپزشکی» groups, and the terms of use (DEC-0287).
+  { prefix: '/magazine', access: 'PUBLIC' },
+  { prefix: '/vet-guide', access: 'PUBLIC' },
+  { prefix: '/terms', access: 'PUBLIC' },
   { prefix: '/articles', access: 'PUBLIC' },
   { prefix: '/news', access: 'PUBLIC' },
   { prefix: '/announcements', access: 'PUBLIC' },

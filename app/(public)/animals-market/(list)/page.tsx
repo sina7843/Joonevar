@@ -10,7 +10,7 @@ import { Button, ButtonLink } from '../../../../src/ui/button.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { SearchField } from '../../../../src/ui/search-field.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
-import { FilterInput, FilterPanel, FilterSelect } from '../../public-ui.tsx';
+import { activeFiltersFa, FilterInput, FilterPanel, FilterSelect } from '../../public-ui.tsx';
 import { ListingCard } from '../listing-card.tsx';
 import { listingFilterOptions, publicListings } from '../../../../src/marketplace/public-listings.ts';
 import {
@@ -178,7 +178,21 @@ export default async function AnimalMarketPage({ searchParams }: { searchParams:
           {page.items.length === 0 ? (
             <EmptyState
               title="آگهی‌ای با این فیلترها پیدا نشد"
-              description="فیلترها را ساده‌تر کنید یا جست‌وجو را خالی بگذارید."
+              description={activeFiltersFa([
+                filter.term,
+                options.breeds.find((row) => row.id === filter.breedId)?.nameFa,
+                options.provinces.find((row) => row.code === filter.provinceCode)?.nameFa,
+                options.cities.find((row) => row.id === filter.cityId)?.nameFa,
+                filter.sex && (filter.sex === 'MALE' ? 'نر' : 'ماده'),
+                (filter.minPriceToman !== null || filter.maxPriceToman !== null) && 'بازه قیمت',
+                (filter.minAgeMonths !== null || filter.maxAgeMonths !== null) && 'بازه سن',
+                filter.sellerKind && SELLER_KIND_FA[filter.sellerKind],
+                filter.pedigree !== null && 'شجره‌نامه: ' + (filter.pedigree ? 'دارد' : 'ندارد'),
+                filter.parentage !== null && 'تست اصالت والدین: ' + (filter.parentage ? 'دارد' : 'ندارد'),
+                filter.vaccination && 'واکسیناسیون: ' + VACCINATION_FA[filter.vaccination],
+                filter.neuter && 'عقیم‌سازی: ' + NEUTER_FA[filter.neuter],
+                filter.delivery && DELIVERY_METHOD_FA[filter.delivery],
+              ])}
               action={
                 active ? (
                   <ButtonLink tone="secondary" href="/animals-market">

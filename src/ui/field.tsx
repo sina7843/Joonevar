@@ -6,6 +6,7 @@ import { Icon } from './icon.tsx';
 import { ImageCrop } from './image-crop.tsx';
 import type { IconName } from './icon-paths.ts';
 import { isValidNationalId, MOBILE_PATTERN, normalizeMobile, toLatinDigits } from '../domain/identity.ts';
+import { formatWeekdayDateFa } from '../domain/calendar.ts';
 import { formatJalaliInput, parseDateInput } from '../domain/jalali.ts';
 
 /**
@@ -387,7 +388,13 @@ export function FileField({
           </span>
           <span className="hz-file__body">
             <span className="hz-file__name" data-testid={testId ? testId + '-name' : undefined}>
-              {chosen ? chosen.name : 'فایلی انتخاب نشده'}
+              {chosen ? (
+                <bdi dir="auto" title={chosen.name}>
+                  {chosen.name}
+                </bdi>
+              ) : (
+                'فایلی انتخاب نشده'
+              )}
             </span>
             <span className="hz-file__meta">{chosen ? chosen.sizeFa : (formatsFa ? formatsFa + '، ' : '') + 'حداکثر ' + megabytes.toLocaleString('fa-IR') + ' مگابایت'}</span>
           </span>
@@ -415,8 +422,24 @@ export function FileField({
             />
             <label htmlFor={inputId} className="hz-btn hz-btn--secondary hz-btn--sm">
               <Icon name="uploadSimple" size="xs" />
-              {chosen ? 'تغییر فایل' : 'انتخاب فایل'}
+              {chosen ? 'جایگزینی' : 'انتخاب فایل'}
             </label>
+            {chosen ? (
+              <button
+                type="button"
+                className="hz-icon-btn"
+                aria-label={'حذف فایل ' + chosen.name}
+                onClick={() => {
+                  const input = document.getElementById(inputId) as HTMLInputElement;
+                  input.value = '';
+                  setChosen(null);
+                  input.focus();
+                }}
+                data-testid={testId ? testId + '-clear' : undefined}
+              >
+                <Icon name="trash" size="sm" />
+              </button>
+            ) : null}
           </span>
         </div>
       )}
@@ -594,9 +617,7 @@ export function JalaliDateField({
   const [text, setText] = useState(() => (defaultValue ? formatJalaliInput(defaultValue) : ''));
   const [iso, setIso] = useState(defaultValue);
   const [bad, setBad] = useState(false);
-  const words = iso
-    ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'))
-    : null;
+  const words = iso ? formatWeekdayDateFa(iso) : null;
   return (
     <Field
       label={label}

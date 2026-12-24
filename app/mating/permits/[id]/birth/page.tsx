@@ -185,7 +185,7 @@ export default async function BirthPage({ params }: { params: Promise<{ id: stri
                         ) : null}
                         {puppy.withdrawnReasonFa ? (
                           <p className="mt-2xs text-caption text-text-secondary" data-testid="puppy-withdrawn-note">
-                            با اصلاح نسخه {puppy.withdrawnByVersion} کنار گذاشته شد · {puppy.withdrawnReasonFa}
+                            با اصلاح نسخه {puppy.withdrawnByVersion?.toLocaleString('fa-IR')} کنار گذاشته شد · {puppy.withdrawnReasonFa}
                           </p>
                         ) : null}
                       </div>

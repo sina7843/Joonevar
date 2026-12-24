@@ -96,7 +96,7 @@ export default async function ProvincePage({ params }: Params) {
       )}
 
       <section aria-labelledby="province-cities-title">
-        <SectionHeader id="province-cities-title" title="شهرها" count={fa(page.cities.length)} />
+        <SectionHeader id="province-cities-title" title="شهرها" countNoun="شهر" count={fa(page.cities.length)} />
         {page.cities.length === 0 ? (
           <div className="mt-md">
             <EmptyState title="شهری برای این استان ثبت نشده است" description="شهرها را مدیریت همزیست اضافه می‌کند." />

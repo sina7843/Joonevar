@@ -52,6 +52,8 @@ export const profiles = pgTable(
     displayNameVisible: boolean('display_name_visible').notNull().default(false),
     /** Optional photo of the holder; null shows the initials (DEC-0265). */
     avatarFileId: uuid('avatar_file_id').references(() => storedFiles.id, { onDelete: 'set null' }),
+    /** The holder's own consent to show the photo to other signed-in people; off until they turn it on (DEC-0289). */
+    avatarShared: boolean('avatar_shared').notNull().default(false),
     version: integer('version').notNull().default(1),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().default(now),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().default(now),

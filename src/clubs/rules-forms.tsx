@@ -30,6 +30,7 @@ import {
   type ClubFormState,
   type ClubSurface,
 } from './actions.ts';
+import { toPersianDigits } from '../domain/identity.ts';
 
 const EMPTY: ClubFormState = {};
 
@@ -227,7 +228,7 @@ export function ClubApplyForm({
       {termsFa ? (
         <div className="rounded-lg border border-border-default bg-bg-subtle p-md text-body-sm" data-testid="club-terms">
           <p className="whitespace-pre-line">{termsFa}</p>
-          <p className="mt-sm text-caption text-text-secondary">{'با ارسال درخواست، نسخه ' + termsVersion + ' این شرایط را می‌پذیرید.'}</p>
+          <p className="mt-sm text-caption text-text-secondary">{'با ارسال درخواست، نسخه ' + toPersianDigits(termsVersion ?? '') + ' این شرایط را می‌پذیرید.'}</p>
         </div>
       ) : null}
       <Result state={state} testId="club-apply-result" />

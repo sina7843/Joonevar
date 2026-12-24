@@ -4,7 +4,7 @@ import { AccessDenied } from '../../../src/ui/access-denied.tsx';
 import { OpsShell, ADMIN_NAV } from '../../../src/ui/shell.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { AuditTable } from '../../../src/ui/audit-row.tsx';
-import { Button } from '../../../src/ui/button.tsx';
+import { Button, ButtonLink } from '../../../src/ui/button.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
 import { JalaliDateField, SelectField, TextField } from '../../../src/ui/field.tsx';
 import { Pagination } from '../../../src/ui/pagination.tsx';
@@ -59,9 +59,9 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
     asked.to && formatJalaliInput(asked.to) ? 'تا ' + formatJalaliInput(asked.to) : null,
   ].filter((text): text is string => text !== null);
   const clear = (
-    <Link className="hz-btn hz-btn--secondary hz-btn--sm" href="/admin/audit" data-testid="audit-clear">
+    <ButtonLink tone="secondary" size="sm" href="/admin/audit" data-testid="audit-clear">
       پاک کردن فیلترها
-    </Link>
+    </ButtonLink>
   );
 
   return (

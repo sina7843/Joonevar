@@ -73,6 +73,7 @@ export default async function VeterinarianPage({ params }: Params) {
   const path = '/veterinarians/' + page.slug;
   const crumbs = [
     { name: 'خانه', path: '/' },
+    { name: 'راهنمای دامپزشکی', path: '/vet-guide' },
     { name: 'دامپزشکان', path: '/veterinarians' },
     { name: page.nameFa, path },
   ];

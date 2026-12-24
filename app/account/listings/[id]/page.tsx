@@ -8,6 +8,8 @@ import { Alert } from '../../../../src/ui/alert.tsx';
 import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { KeyValueList } from '../../../../src/ui/key-value.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
+import { MoreMenu } from '../../../../src/ui/more-menu.tsx';
+import { RecordImageFrame } from '../../../../src/ui/record-image-frame.tsx';
 import { ActionOwner, StatusBadge } from '../../../../src/ui/status.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { AppError } from '../../../../src/domain/errors.ts';
@@ -18,13 +20,15 @@ import {
   DELIVERY_METHOD_FA,
   LISTING_STATUS_FA,
   movesFrom,
+  revisionActionFa,
   NEUTER_FA,
   VACCINATION_FA,
   isEditable,
   type Disclosure,
   type ListingStatus,
 } from '../../../../src/marketplace/listing-model.ts';
-import { AddImagesForm, AddVideoForm, ListingContentForm, MoveListingForm, PromotionForm, RemoveMediaForm } from '../forms.tsx';
+import { formatCivilDateFa } from '../../../../src/domain/calendar.ts';
+import { AddImagesForm, AddVideoForm, ListingContentForm, MoveListingForm, MoveMediaForm, PromotionForm, RemoveMediaForm } from '../forms.tsx';
 import { promotionPackages, promotionsOfListing } from '../../../../src/marketplace/promotions.ts';
 import { appealableReports, myAppeals } from '../../../../src/marketplace/listing-moderation.ts';
 import { AppealForm } from '../../../../src/marketplace/moderation-forms.tsx';
@@ -106,6 +110,17 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                   <Icon name="chatCircleDots" size="sm" />
                   درخواست‌های خرید این آگهی
                 </ButtonLink>
+                <MoreMenu
+                  label={'کنش‌های بیشتر آگهی ' + name}
+                  testId="listing-more"
+                  items={[
+                    ...(status === 'PUBLISHED' || status === 'RESERVED'
+                      ? [{ href: '/animals-market/' + listing.id, label: 'دیدن صفحه عمومی آگهی', icon: 'storefront' as const }]
+                      : []),
+                    { href: '/animals/' + listing.animalId, label: 'پرونده حیوان', icon: 'pawPrint' },
+                    ...(status === 'PUBLISHED' || status === 'RESERVED' ? [{ href: '#listing-promotion', label: 'تبلیغ آگهی', icon: 'megaphoneSimple' as const }] : []),
+                  ]}
+                />
                 <Link href="/account/listings" className="hz-link hz-link--standalone hz-show-md" data-testid="back-to-listings">
                   بازگشت به آگهی‌های من
                 </Link>
@@ -134,7 +149,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                     value: animal.birthDate ? (
                       <>
                         {animal.birthDateApproximate ? 'حدود ' : ''}
-                        <bdi>{animal.birthDate}</bdi>
+                        {formatCivilDateFa(animal.birthDate)}
                       </>
                     ) : null,
                     empty: 'ثبت نشده',
@@ -163,26 +178,37 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
           </Card>
 
           <Card>
-            <SectionHeader size="sm" title="تصاویر و ویدئو" count={detail.media.length > 0 ? detail.media.length.toLocaleString('fa-IR') : undefined} />
+            <SectionHeader size="sm" title="تصاویر و ویدئو" countNoun="فایل" count={detail.media.length > 0 ? detail.media.length.toLocaleString('fa-IR') : undefined} />
             <p className="mt-2xs text-caption text-text-secondary">
               تصاویر تا زمانی که آگهی منتشر است دیده می‌شوند؛ با توقف یا حذف آگهی از دسترس عمومی خارج می‌شوند.
             </p>
             {detail.media.length === 0 ? (
               <p className="mt-lg text-caption text-text-secondary">هنوز رسانه‌ای افزوده نشده است.</p>
             ) : (
-              <ul className="hz-cardlist mt-lg" data-testid="listing-media">
-                {detail.media.map((item) => (
-                  <li key={item.id} className="hz-cardlist__item" data-testid={'media-row-' + item.id}>
-                    <div className="hz-cardlist__row">
-                      <div className="flex min-w-0 items-center gap-sm">
-                        <Icon name={item.kind === 'VIDEO' ? 'camera' : 'image'} size="md" />
-                        <div className="min-w-0">
-                          <p className="hz-cardlist__title">{item.kind === 'VIDEO' ? 'ویدئو' : 'تصویر'}</p>
-                          <p className="hz-cardlist__meta">{item.altFa}</p>
-                        </div>
+              <ul className="hz-upload-list mt-lg" data-testid="listing-media">
+                {/* Pictures come first, in the advert's order; the first one is its main picture. */}
+                {detail.media.map((item, index) => (
+                  <li key={item.id} className="hz-upload" data-testid={'media-row-' + item.id}>
+                    {item.kind === 'VIDEO' ? (
+                      <span className="hz-upload__file-icon">
+                        <Icon name="camera" size="md" />
+                      </span>
+                    ) : (
+                      <RecordImageFrame fileId={item.fileId} altFa={item.altFa} variant="thumb-lg" isPrivate />
+                    )}
+                    <div className="hz-upload__body">
+                      <div className="hz-upload__head">
+                        <span className="hz-upload__name">{item.kind === 'VIDEO' ? 'ویدئو' : 'تصویر ' + (index + 1).toLocaleString('fa-IR')}</span>
+                        {item.kind === 'IMAGE' && index === 0 ? <span className="hz-tag hz-tag--neutral">تصویر اصلی</span> : null}
                       </div>
-                      {editable ? <RemoveMediaForm listingId={listing.id} mediaId={item.id} /> : null}
+                      <span className="hz-upload__meta">{item.altFa}</span>
                     </div>
+                    {editable ? (
+                      <div className="hz-upload__actions">
+                        {item.kind === 'IMAGE' && index > 0 ? <MoveMediaForm listingId={listing.id} mediaId={item.id} position={index + 1} /> : null}
+                        <RemoveMediaForm listingId={listing.id} mediaId={item.id} />
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -248,7 +274,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
           </Card>
 
           <Card>
-            <SectionHeader size="sm" title="تبلیغ آگهی" />
+            <SectionHeader size="sm" id="listing-promotion" title="تبلیغ آگهی" />
             <p className="mt-2xs text-caption text-text-secondary" data-testid="promotion-note">
               بسته تبلیغ فقط جایگاه نمایش آگهی را در نتایج مرتبط بالاتر می‌برد و همیشه با برچسب «تبلیغ» دیده
               می‌شود. روی اعتبار، تأیید یا امتیاز شما هیچ اثری ندارد و در تاریخ خودش تمام می‌شود.
@@ -326,7 +352,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                 <li key={revision.number} className="hz-setting hz-setting--text">
                   <div className="hz-setting__label">
                     <span className="hz-setting__name">
-                      نسخه {revision.number.toLocaleString('fa-IR')} — <bdi dir="ltr">{revision.action}</bdi>
+                      نسخه {revision.number.toLocaleString('fa-IR')} — {revisionActionFa(revision.action)}
                     </span>
                     <span className="hz-setting__hint">
                       {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(revision.createdAt)}

@@ -78,6 +78,7 @@ export default async function AssocKycCasePage({ params }: { params: Promise<{ i
     <OpsShell actor={guard.actor} title="بررسی احراز هویت" pathname="/assoc/kyc" nav={ASSOC_NAV} headingInPage crumb={name}>
       <DeskHead level={1}
         title={'احراز هویت · ' + name}
+        person={{ name, fileId: profile?.avatarShared ? profile.avatarFileId : null }}
         status={{ key: kycKey(status), testId: 'case-status' }}
         position={deskPosition(queueIds, record.id, (caseId) => '/assoc/kyc/' + caseId)}
         meta={[

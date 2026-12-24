@@ -1,3 +1,4 @@
+import { sharedAvatarOf } from '../../../../src/identity/account.ts';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied } from '../../../../src/ui/access-denied.tsx';
 import { OpsShell, ASSOC_NAV } from '../../../../src/ui/shell.tsx';
@@ -53,6 +54,7 @@ export default async function AssocVetLicenceCasePage({ params }: { params: Prom
     <OpsShell actor={guard.actor} title="بررسی پروانه فعالیت" pathname="/assoc/vet-licences" nav={ASSOC_NAV} headingInPage crumb={detail.applicantNameFa ?? undefined}>
       <DeskHead level={1}
         title={'پروانه فعالیت · ' + (detail.applicantNameFa ?? '—')}
+        person={{ name: detail.applicantNameFa ?? '—', fileId: await sharedAvatarOf(db(), detail.case.accountId) }}
         status={keyStatus(vetCaseKey(detail.case.status))}
         position={deskPosition(queueIds, detail.case.id, (caseId) => '/assoc/vet-licences/' + caseId)}
         meta={[

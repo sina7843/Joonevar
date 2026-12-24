@@ -12,9 +12,9 @@ import { Button, ButtonLink } from '../../../../src/ui/button.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { SearchField } from '../../../../src/ui/search-field.tsx';
-import { FilterChips } from '../../../../src/ui/filter-bar.tsx';
+import { chipCount, FilterChips } from '../../../../src/ui/filter-bar.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
-import { FilterPanel, FilterSelect } from '../../public-ui.tsx';
+import { activeFiltersFa, FilterPanel, FilterSelect } from '../../public-ui.tsx';
 import { RecordImage } from '../../../../src/ui/record-image.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 
@@ -118,7 +118,7 @@ export default async function AssociationsPage({ searchParams }: { searchParams:
             label="فیلترهای سریع"
             chips={[
               { key: 'all', href: hrefFor(1, null), label: 'همه', current: query.kind === null },
-              ...COMMUNITY_KINDS.map((kind) => ({ key: kind, href: hrefFor(1, kind), label: COMMUNITY_KIND_FA[kind], current: query.kind === kind })),
+              ...COMMUNITY_KINDS.map((kind) => ({ key: kind, href: hrefFor(1, kind), label: COMMUNITY_KIND_FA[kind], count: chipCount(result.kindCounts[kind]), current: query.kind === kind })),
             ]}
           />
 
@@ -127,7 +127,14 @@ export default async function AssociationsPage({ searchParams }: { searchParams:
           ) : result.items.length === 0 ? (
             <EmptyState
               title="انجمن یا کلابی با این جست‌وجو پیدا نشد"
-              description="فیلتری را بردارید یا حوزه و نژاد دیگری امتحان کنید."
+              description={activeFiltersFa([
+                query.term,
+                query.kind && COMMUNITY_KIND_FA[query.kind as keyof typeof COMMUNITY_KIND_FA],
+                query.scope && COMMUNITY_SCOPE_FA[query.scope as keyof typeof COMMUNITY_SCOPE_FA],
+                reference.species.find((row) => row.code === query.species)?.nameFa,
+                reference.breeds.find((row) => row.code === query.breedId)?.nameFa,
+                reference.provinces.find((row) => row.code === query.province)?.nameFa,
+              ])}
               action={
                 <ButtonLink tone="secondary" href="/associations">
                   نمایش همه انجمن‌ها و کلاب‌ها

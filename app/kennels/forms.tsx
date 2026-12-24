@@ -3,7 +3,7 @@
 import { useActionState, useState } from 'react';
 import { PlaceFields, type PlaceNames } from '../../src/ui/place-fields.tsx';
 import { Card } from '../../src/ui/card.tsx';
-import { Button, StickyActionBar } from '../../src/ui/button.tsx';
+import { ActionRow, Button, StickyActionBar } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { TextField } from '../../src/ui/field.tsx';
 import { SectionHeader } from '../../src/ui/section-header.tsx';
@@ -135,7 +135,7 @@ export function KennelBreeds({
     <Card>
       <SectionHeader title="نژادهای پرورشی" size="sm" />
       <p className="mt-md text-caption text-text-secondary" data-testid="breed-count">
-        {selected.length} نژاد انتخاب شده است. حداقل یک نژاد لازم است و کنل تک‌نژادی همین مسیر با یک انتخاب است.
+        {selected.length.toLocaleString('fa-IR')} نژاد انتخاب شده است. حداقل یک نژاد لازم است و کنل تک‌نژادی همین مسیر با یک انتخاب است.
       </p>
 
       <Result state={addState} />
@@ -234,9 +234,14 @@ export function SubmitKennelForm({ kennelId }: { kennelId: string }) {
     <form action={submit} className="mt-lg space-y-lg" data-testid="submit-kennel-form">
       <input type="hidden" name="kennelId" value={kennelId} />
       <Result state={state} />
-      <Button type="submit" block disabled={pending} data-testid="submit-kennel" loading={pending} loadingLabel="در حال ارسال…">
-        ارسال برای بررسی انجمن
-      </Button>
+      <ActionRow
+        sticky
+        primary={
+          <Button type="submit" disabled={pending} data-testid="submit-kennel" loading={pending} loadingLabel="در حال ارسال…">
+            ارسال برای بررسی انجمن
+          </Button>
+        }
+      />
     </form>
   );
 }

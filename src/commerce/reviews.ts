@@ -18,6 +18,7 @@ import { commerceOrderItems, commerceOrders, commerceSubOrders } from '../db/sch
 import { listingInquiries } from '../db/schema/inquiry.ts';
 import { animalListings } from '../db/schema/marketplace.ts';
 import { commerceSellers } from '../db/schema/commerce.ts';
+import { profiles } from '../db/schema/identity.ts';
 import { recordAudit } from '../audit/service.ts';
 import { createNotification } from '../notifications/service.ts';
 import { readInt } from '../settings/service.ts';
@@ -370,12 +371,14 @@ const viewOf = (row: ReviewRow): ReviewView => ({
 /** What the public reads under one product. */
 export async function reviewsOfProduct(database: DbClient, productId: string) {
   const rows = await database
-    .select()
+    .select({ review: reviews, name: profiles.displayName, nameVisible: profiles.displayNameVisible })
     .from(reviews)
+    .leftJoin(profiles, eq(profiles.accountId, reviews.authorAccountId))
     .where(and(eq(reviews.productId, productId), eq(reviews.status, 'PUBLISHED')))
     .orderBy(desc(reviews.createdAt))
     .limit(50);
-  return rows.map(viewOf);
+  // The display name leaves the account only while its owner lets others see it.
+  return rows.map((row) => ({ ...viewOf(row.review), reviewerNameFa: row.nameVisible ? row.name?.trim() || null : null }));
 }
 
 /** What one shop has been told, including what it has already answered. */

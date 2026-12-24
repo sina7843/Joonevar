@@ -9,6 +9,7 @@ import { livePolicy, platformRules } from '../../../src/commerce/discounts.ts';
 import { DISCOUNT_KIND_FA, type DiscountKind } from '../../../src/commerce/trust-model.ts';
 import { DiscountForm, MoveDiscountForm, StackingForm } from '../../../src/commerce/trust-forms.tsx';
 import { createDiscountAction, moveDiscountAction, publishStackingAction } from '../../account/orders/trust-actions.ts';
+import { toPersianDigits } from '../../../src/domain/identity.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,12 +43,12 @@ export default async function MarketPromotionsPage() {
         <p className="hz-page-header__meta">
           <span className="hz-page-header__meta-item">{fa(rules.length) + ' کمپین و کد'}</span>
           <span className="hz-page-header__meta-item">
-            {stacking.row === null ? 'سیاست هم‌زمانی: منتشر نشده' : 'سیاست هم‌زمانی: نسخه ' + stacking.row.version}
+            {stacking.row === null ? 'سیاست هم‌زمانی: منتشر نشده' : 'سیاست هم‌زمانی: نسخه ' + toPersianDigits(stacking.row.version)}
           </span>
         </p>
       }
     >
-      <Panel title="کمپین‌ها و کدهای همزیست" count={fa(rules.length)}>
+      <Panel title="کمپین‌ها و کدهای همزیست" countNoun="مورد" count={fa(rules.length)}>
         {rules.length === 0 ? (
           <p className="text-caption text-text-secondary" data-testid="platform-rules-empty">
             هنوز کمپینی تعریف نشده است.
@@ -116,7 +117,7 @@ export default async function MarketPromotionsPage() {
             </Alert>
           ) : (
             <p className="text-body-sm" data-testid="stacking-live">
-              نسخه {stacking.row.version} — {fa(stacking.policy.combinable.length)} جفت قابل جمع
+              نسخه {toPersianDigits(stacking.row.version)} — {fa(stacking.policy.combinable.length)} جفت قابل جمع
             </p>
           )}
           <StackingForm action={publishStackingAction} />

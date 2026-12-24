@@ -130,9 +130,8 @@ export const SHOP_PAGE_SIZE = 12;
 export async function shopPage(
   database: DbClient,
   filter: ShopFilter,
-): Promise<{ items: readonly ShopCard[]; total: number }> {
+): Promise<{ items: readonly ShopCard[]; total: number; categoryCounts: ReadonlyMap<string, number> }> {
   const conditions: SQL[] = [publicProductCondition()];
-  if (filter.categoryId) conditions.push(eq(commerceProducts.categoryId, filter.categoryId));
   if (filter.speciesCode) {
     conditions.push(
       sql`exists (select 1 from product_species ps where ps.product_id = ${commerceProducts.id} and ps.species_code = ${filter.speciesCode})`,
@@ -160,11 +159,16 @@ export async function shopPage(
     )`);
   }
 
-  const where = and(...conditions)!;
-  const [counted] = await database
-    .select({ total: sql<number>`count(*)::int` })
+  // Every category counted with the other filters as they are; the chosen one is the list itself (P02).
+  const categoryRows = await database
+    .select({ id: commerceProducts.categoryId, total: sql<number>`count(*)::int` })
     .from(commerceProducts)
-    .where(where);
+    .where(and(...conditions))
+    .groupBy(commerceProducts.categoryId);
+  const categoryCounts = new Map(categoryRows.map((row) => [row.id, row.total]));
+  const total = filter.categoryId ? (categoryCounts.get(filter.categoryId) ?? 0) : categoryRows.reduce((sum, row) => sum + row.total, 0);
+  if (filter.categoryId) conditions.push(eq(commerceProducts.categoryId, filter.categoryId));
+  const where = and(...conditions)!;
 
   const priceExpression = sql<string | null>`(
     select min(sk.price_toman)
@@ -223,7 +227,8 @@ export async function shopPage(
 
   const ratings = await productAggregates(database, rows.map((row) => row.id));
   return {
-    total: counted?.total ?? 0,
+    total,
+    categoryCounts,
     items: rows.map((row) => ({
       rating: { overall: ratings.get(row.id)?.overall ?? 0, count: ratings.get(row.id)?.count ?? 0 },
       id: row.id,

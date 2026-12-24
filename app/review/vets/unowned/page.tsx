@@ -40,7 +40,7 @@ export default async function ReviewUnownedVetsPage({ searchParams }: { searchPa
       }
     >
       <div className="grid items-start gap-lg lg:grid-cols-2">
-        <Panel title="پروفایل‌های بدون مالک" count={profiles.length.toLocaleString('fa-IR')}>
+        <Panel title="پروفایل‌های بدون مالک" countNoun="پروفایل" count={profiles.length.toLocaleString('fa-IR')}>
           {profiles.length === 0 ? (
             <EmptyState title="پروفایل بدون مالکی ثبت نشده است" description="پروفایل‌هایی که با فرم انتشار منتشر شوند اینجا می‌آیند تا Claim شوند." />
           ) : (

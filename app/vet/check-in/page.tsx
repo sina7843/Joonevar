@@ -5,6 +5,7 @@ import { Alert } from '../../../src/ui/alert.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
 import { db } from '../../../src/db/client.ts';
 import { myLocations, vetQueue } from '../../../src/vets/visits.ts';
+import { formatWeekdayDateFa } from '../../../src/domain/calendar.ts';
 import { SERVICE_TYPE_FA } from '../../../src/domain/referral.ts';
 import { Countdown } from '../../../src/ui/countdown.tsx';
 import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
@@ -29,7 +30,7 @@ export default async function CheckInPage() {
   const waiting = queue
     .filter((row) => row.request.status === 'ACTIVE' && row.referral !== null)
     .sort((a, b) => a.referral!.expiresAt.getTime() - b.referral!.expiresAt.getTime());
-  const today = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date());
+  const today = formatWeekdayDateFa(new Date());
 
   return (
     <PublicShell
@@ -54,7 +55,7 @@ export default async function CheckInPage() {
               <CheckInDesk locations={locations.map((l) => ({ id: l.id, nameFa: l.nameFa }))} />
             </div>
             <section className="hz-card min-w-0 lg:col-span-5" aria-labelledby="waiting-title" data-testid="check-in-waiting">
-              <SectionHeader size="sm" id="waiting-title" title="در انتظار پذیرش" count={waiting.length.toLocaleString('fa-IR')} />
+              <SectionHeader size="sm" id="waiting-title" title="در انتظار پذیرش" countNoun="مراجعه" count={waiting.length.toLocaleString('fa-IR')} />
               {waiting.length === 0 ? (
                 <p className="mt-md hz-body-sm text-text-secondary">درخواستی منتظر پذیرش نیست.</p>
               ) : (

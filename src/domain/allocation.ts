@@ -70,10 +70,10 @@ export function assertAllocationRule(type: AllocationRuleType, shares: readonly 
 export function describeShare(type: AllocationRuleType, share: ShareInput): string {
   const parts: string[] = [];
   if (type !== 'PERCENTAGE' && share.fixedCount !== null && share.fixedCount !== undefined) {
-    parts.push(share.fixedCount + ' توله ثابت');
+    parts.push(share.fixedCount.toLocaleString('fa-IR') + ' توله ثابت');
   }
   if (type !== 'FIXED' && share.percent !== null && share.percent !== undefined) {
-    parts.push(share.percent + '٪');
+    parts.push(share.percent.toLocaleString('fa-IR') + '٪');
   }
   return parts.join(' و ') || '—';
 }

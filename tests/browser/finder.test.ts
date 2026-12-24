@@ -206,7 +206,8 @@ async function ownerWithAnimals(names: readonly string[]) {
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
     await page.getByTestId('animal-name').fill(name);
     // The breed picker is a search plus a list, not a native select.
-    await page.getByTestId('animal-breed-list').locator('button').first().click();
+    await page.getByTestId('animal-breed-search').click();
+    await page.getByTestId('animal-breed-list').getByRole('option').first().click();
     await page.getByTestId('step-1-continue').click();
     await page.waitForURL('**/animals/**/edit**');
     animals.push(new URL(page.url()).pathname.split('/')[2]!);

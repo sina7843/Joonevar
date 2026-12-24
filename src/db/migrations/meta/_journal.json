@@ -449,6 +449,20 @@
       "when": 1797970191334,
       "tag": "0063_content-image-caption",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1798054976842,
+      "tag": "0064_document-signers",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1798055376193,
+      "tag": "0065_avatar-consent",
+      "breakpoints": true
     }
   ]
 }

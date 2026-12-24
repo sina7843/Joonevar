@@ -184,7 +184,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </aside>
 
         <div className="min-w-0 space-y-lg lg:col-span-8 lg:col-start-1 lg:row-start-1" data-testid="order-parts">
-          <SectionHeader title="زیرسفارش هر فروشگاه" count={fa(parts.length)} />
+          <SectionHeader title="زیرسفارش هر فروشگاه" countNoun="زیرسفارش" count={fa(parts.length)} />
           <div className={parts.length > 1 ? 'hz-suborders' : undefined}>
           {parts.map((part, index) => (
             <article key={part.subOrder.id} className="hz-card hz-suborder" aria-labelledby={'suborder-' + part.subOrder.id} data-testid={'order-part-' + part.subOrder.id}>

@@ -12,6 +12,7 @@ import { formatCivilDateFa } from '../../../../../src/domain/calendar.ts';
 import { requestDetail } from '../../../../../src/finder/requests.ts';
 import { messagesOf } from '../../../../../src/finder/conversation.ts';
 import { contractView } from '../../../../../src/finder/contracts.ts';
+import { ContractCard } from '../../../../../src/finder/contract-card.tsx';
 import { downstreamView } from '../../../../../src/finder/downstream.ts';
 import { myFeedback } from '../../../../../src/finder/operations.ts';
 import { BlockPersonForm, FeedbackForm, FinderReportForm } from '../../../../../src/finder/ops-forms.tsx';
@@ -171,19 +172,27 @@ export default async function FinderRequestPage({ params }: { params: Promise<{ 
         </Card>
 
         {contract ? (
-          <Card>
-            <SectionHeader title="قرارداد" size="sm" />
-            <p className="hz-caption">{CONFIRMATION_NAME_FA + '. ' + NOT_A_LEGAL_SIGNATURE_FA}</p>
-            <div className="mt-sm flex flex-wrap items-center gap-sm">
-              <span data-testid="finder-contract-state">
-                <StatusBadge status={contract.contract.status === 'DRAFTING' ? 'DRAFT' : contract.contract.status} />
-              </span>
-              <span className="text-caption">{'نسخه ' + fa(contract.current.number) + '، تأیید شما: ' + (contract.approvedByMe ? 'بله' : 'نه') + ' · تأیید طرف مقابل: ' + (contract.approvedByOther ? 'بله' : 'نه')}</span>
-            </div>
-            <p className="mt-xs text-caption">
-              <bdi dir="ltr" className="hz-id break-all" data-testid="finder-contract-hash">{contract.current.contentHash}</bdi>
-            </p>
-            <ol className="mt-md list-inside list-decimal space-y-xs text-body-sm" data-testid="finder-contract-clauses">
+          <ContractCard
+            title={'قرارداد جفت‌گیری ' + contract.content.animals.sire.nameFa + ' و ' + contract.content.animals.dam.nameFa}
+            subtitle={'نسخه ' + fa(contract.current.number) + '، ' + CONFIRMATION_NAME_FA + '. ' + NOT_A_LEGAL_SIGNATURE_FA}
+            status={contract.contract.status}
+            parties={(['sire', 'dam'] as const).map((side) => {
+              const owner = contract.content.parties[side];
+              const animal = contract.content.animals[side];
+              return {
+                role: side === 'sire' ? 'SIRE_OWNER' : 'DAM_OWNER',
+                nameFa: owner.nameFa,
+                animalFa: [animal.nameFa, animal.breedFa].filter(Boolean).join('، '),
+                confirmedAt: contract.approvals.find((row) => row.accountId === owner.accountId)?.approvedAt ?? null,
+                isViewer: owner.accountId === guard.actor.accountId,
+              };
+            })}
+            terms={[
+              { key: 'توافق مالی', value: FINANCIAL_FA[contract.content.terms.financialCategory] },
+              { key: 'محل جفت‌گیری', value: contract.content.terms.cityFa + '، ' + PLACE_FA[contract.content.terms.placeCategory] },
+            ]}
+          >
+            <ol className="list-inside [list-style-type:persian] space-y-xs text-body-sm" data-testid="finder-contract-clauses">
               {contract.content.clauses.map((c) => (
                 <li key={c.key}>
                   <strong>{c.titleFa}</strong>
@@ -192,10 +201,10 @@ export default async function FinderRequestPage({ params }: { params: Promise<{ 
                 </li>
               ))}
             </ol>
-            {contract.content.financialDetailsFa ? <p className="mt-sm text-body-sm">{'جزئیات مالی: ' + contract.content.financialDetailsFa}</p> : null}
+            {contract.content.financialDetailsFa ? <p className="text-body-sm">{'جزئیات مالی: ' + contract.content.financialDetailsFa}</p> : null}
             {contract.contract.status === 'DRAFTING' ? (
               <>
-                <Disclosure className="mt-md" title="ویرایش (نسخه تازه می‌سازد)">
+                <Disclosure title="ویرایش (نسخه تازه می‌سازد)">
                   <EditContractForm
                     requestId={id}
                     contractId={contract.contract.id}
@@ -224,7 +233,15 @@ export default async function FinderRequestPage({ params }: { params: Promise<{ 
             ) : (
               <p className="mt-sm text-body-sm">{'لغو ' + (contract.contract.cancelKind === 'BILATERAL' ? 'دوطرفه' : 'یک‌طرفه') + ': ' + (contract.contract.cancelReasonFa ?? '')}</p>
             )}
-          </Card>
+            <Disclosure title="مشخصات فنی نسخه">
+              <p className="text-caption">
+                {'اثر محتوا (SHA-256): '}
+                <bdi dir="ltr" className="hz-id break-all" data-testid="finder-contract-hash">
+                  {contract.current.contentHash}
+                </bdi>
+              </p>
+            </Disclosure>
+          </ContractCard>
         ) : null}
 
         {downstream ? (

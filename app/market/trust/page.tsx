@@ -48,7 +48,7 @@ export default async function MarketTrustPage({ searchParams }: { searchParams: 
         </span>
       </Alert>
 
-      <Panel title="پرسش‌های در انتظار بررسی" count={fa(questions.length)}>
+      <Panel title="پرسش‌های در انتظار بررسی" countNoun="پرسش" count={fa(questions.length)}>
         {questions.length === 0 ? (
           <p className="text-caption text-text-secondary" data-testid="question-queue-empty">
             پرسشی در انتظار بررسی نیست.
@@ -96,7 +96,7 @@ export default async function MarketTrustPage({ searchParams }: { searchParams: 
         )}
       </Panel>
 
-      <Panel title="نظرها" count={fa(reviews.length)}>
+      <Panel title="نظرها" countNoun="نظر" count={fa(reviews.length)}>
         {reviews.length === 0 ? (
           <p className="text-caption text-text-secondary" data-testid="review-queue-empty">
             نظری ثبت نشده است.

@@ -12,8 +12,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomInt } from 'node:crypto';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { createDatabase } from '../../src/db/client.ts';
+import { animals } from '../../src/db/schema/animals.ts';
 
 const BASE_URL = process.env.BROWSER_TEST_URL ?? 'http://127.0.0.1:3111';
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://hamzist:hamzist_local_dev@127.0.0.1:5433/hamzist';
@@ -170,7 +171,15 @@ async function registerAnimalThroughForm(
   await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
   await page.getByTestId('animal-name').fill(input.name);
   // The breed picker is a search plus a list, not a native select.
-  await page.getByTestId('animal-breed-list').locator('button').first().click();
+  await page.getByTestId('animal-breed-search').click();
+  const breed = await page.getByTestId('animal-breed-list').getByRole('option').first().locator('.hz-listbox__primary').innerText();
+  // From the keyboard, with an Arabic ي in the query: the first match is marked, Enter picks it and submits nothing.
+  await page.getByTestId('animal-breed-search').fill(breed.replaceAll('ی', 'ي'));
+  await page.getByTestId('animal-breed-list').locator('mark').first().waitFor();
+  await page.getByTestId('animal-breed-search').press('Enter');
+  assert.equal(await page.getByTestId('animal-breed-list').isVisible(), false);
+  assert.equal(await page.getByTestId('animal-breed-search').inputValue(), breed);
+  assert.notEqual(await page.getByTestId('animal-breed').inputValue(), '');
   await page.getByTestId('step-1-continue').click();
   await page.waitForURL('**/animals/**/edit**');
   const animalId = new URL(page.url()).pathname.split('/')[2]!;
@@ -185,10 +194,16 @@ async function registerAnimalThroughForm(
   await page.getByTestId('animal-markings').fill('لکه سفید روی سینه');
   await page.getByTestId('step-3-continue').click();
 
+  // A chosen photo is stored by «ادامه» itself, not lost on the way to the next step (KUSR-028).
   await page.getByTestId('step-4-continue').waitFor();
+  await page.getByTestId('animal-photo').setInputFiles({ name: 'dog.jpg', mimeType: 'image/jpeg', buffer: JPEG });
   await page.getByTestId('step-4-continue').click();
 
   await page.getByTestId('has-microchip-no').waitFor();
+  await withDb(async (db) => {
+    const [row] = await db.select({ photo: animals.photoFileId }).from(animals).where(eq(animals.id, animalId));
+    assert.ok(row?.photo, 'the chosen photo is stored');
+  });
   if (input.microchip) {
     await page.getByTestId('has-microchip-yes').check();
     await page.getByTestId('declared-microchip').fill(input.microchip);
@@ -278,7 +293,8 @@ test('G1+ computes the generation from resolved parents and never offers to set 
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
     await page.getByTestId('animal-name').fill('فرزند نمونه');
     // The breed picker is a search plus a list, not a native select.
-    await page.getByTestId('animal-breed-list').locator('button').first().click();
+    await page.getByTestId('animal-breed-search').click();
+    await page.getByTestId('animal-breed-list').getByRole('option').first().click();
     await page.getByTestId('step-1-continue').click();
     await page.waitForURL('**/animals/**/edit**');
     const childId = new URL(page.url()).pathname.split('/')[2]!;
@@ -341,7 +357,8 @@ test('a missing parent gives G0 with a CTA, and the return rematches the same an
     await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
     await page.getByTestId('animal-name').fill('فرزند بی‌مادر');
     // The breed picker is a search plus a list, not a native select.
-    await page.getByTestId('animal-breed-list').locator('button').first().click();
+    await page.getByTestId('animal-breed-search').click();
+    await page.getByTestId('animal-breed-list').getByRole('option').first().click();
     await page.getByTestId('step-1-continue').click();
     await page.waitForURL('**/animals/**/edit**');
     const childId = new URL(page.url()).pathname.split('/')[2]!;
@@ -388,7 +405,8 @@ test('a missing parent gives G0 with a CTA, and the return rematches the same an
 
     await page.getByTestId('animal-name').fill('مادر تازه');
     // The breed picker is a search plus a list, not a native select.
-    await page.getByTestId('animal-breed-list').locator('button').first().click();
+    await page.getByTestId('animal-breed-search').click();
+    await page.getByTestId('animal-breed-list').getByRole('option').first().click();
     await page.getByTestId('step-1-continue').click();
     await page.getByTestId('sex-FEMALE').waitFor();
     await page.getByTestId('sex-FEMALE').check();

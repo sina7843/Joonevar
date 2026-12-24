@@ -11,7 +11,8 @@ import { EmptyState } from '../../../../src/ui/states.tsx';
 import { Button, ButtonLink } from '../../../../src/ui/button.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { SearchField } from '../../../../src/ui/search-field.tsx';
-import { FilterChips } from '../../../../src/ui/filter-bar.tsx';
+import { activeFiltersFa } from '../../public-ui.tsx';
+import { chipCount, FilterChips } from '../../../../src/ui/filter-bar.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
 import { RecordImage } from '../../../../src/ui/record-image.tsx';
 
@@ -20,6 +21,7 @@ const DESCRIPTION =
   'بانک نژادهای سگ همزیست: گروه FCI، اندازه و ویژگی‌ها، تاریخچه و استاندارد، و نکته‌های سلامت هر نژاد با منبع و تاریخ بازبینی.';
 const CRUMBS = [
   { name: 'خانه', path: '/' },
+  { name: 'راهنمای دامپزشکی', path: '/vet-guide' },
   { name: TITLE, path: '/breeds' },
 ];
 
@@ -97,6 +99,7 @@ export default async function BreedsPage({ searchParams }: { searchParams: Promi
               key: group.id,
               href: hrefFor(1, group.fciGroup),
               label: 'گروه ' + fa(group.fciGroup),
+              count: chipCount(result.groupCounts.get(group.fciGroup)),
               current: query.fciGroup === group.fciGroup,
             })),
           ]}
@@ -111,7 +114,7 @@ export default async function BreedsPage({ searchParams }: { searchParams: Promi
       ) : result.items.length === 0 ? (
         <EmptyState
           title="نژادی با این جست‌وجو پیدا نشد"
-          description="نام دیگری امتحان کنید یا فیلتر گروه را بردارید."
+          description={activeFiltersFa([query.term, query.fciGroup !== null && 'گروه ' + fa(query.fciGroup)])}
           action={
             <ButtonLink tone="secondary" href="/breeds">
               نمایش همه نژادها

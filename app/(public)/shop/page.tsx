@@ -9,7 +9,9 @@ import { Button, ButtonLink } from '../../../src/ui/button.tsx';
 import { EmptyState } from '../../../src/ui/states.tsx';
 import { PageHeader } from '../../../src/ui/section-header.tsx';
 import { SearchField } from '../../../src/ui/search-field.tsx';
-import { FilterChips } from '../../../src/ui/filter-bar.tsx';
+import { SortMenu } from '../../../src/ui/sort-menu.tsx';
+import { activeFiltersFa } from '../public-ui.tsx';
+import { chipCount, FilterChips } from '../../../src/ui/filter-bar.tsx';
 import { Pagination } from '../../../src/ui/pagination.tsx';
 import { ProductCard } from './product-card.tsx';
 import {
@@ -46,6 +48,12 @@ export async function generateMetadata({
   );
 }
 
+const SORTS = [
+  { key: 'NEWEST', label: 'جدیدترین' },
+  { key: 'PRICE_ASC', label: 'ارزان‌ترین' },
+  { key: 'PRICE_DESC', label: 'گران‌ترین' },
+] as const;
+
 /**
  * The public shop — PROMPT-009.
  *
@@ -60,7 +68,7 @@ export default async function ShopIndexPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const filter = parseShopFilter(await searchParams);
-  const [{ items, total }, categories, everyCategory] = await Promise.all([
+  const [{ items, total, categoryCounts }, categories, everyCategory] = await Promise.all([
     shopPage(db(), filter),
     shopCategories(db()),
     allCategories(db()),
@@ -69,7 +77,7 @@ export default async function ShopIndexPage({
   const pages = Math.max(Math.ceil(total / SHOP_PAGE_SIZE), 1);
 
   const linkFor = (over: Partial<typeof filter>) => '/shop' + shopQueryString({ ...filter, ...over, page: 1 });
-  const active = shopQueryString({ ...filter, page: 1 }) !== '';
+  const active = shopQueryString({ ...filter, page: 1, sort: 'NEWEST' }) !== '';
 
   return (
     <div className="space-y-xl">
@@ -101,6 +109,7 @@ export default async function ShopIndexPage({
       <form method="get" action="/shop" role="search" className="flex gap-sm">
         {filter.categoryId ? <input type="hidden" name="category" value={filter.categoryId} /> : null}
         {filter.inStockOnly ? <input type="hidden" name="stock" value="1" /> : null}
+        {filter.sort !== 'NEWEST' ? <input type="hidden" name="sort" value={filter.sort} /> : null}
         <SearchField id="shop-q" name="q" label="جست‌وجوی کالا" defaultValue={filter.term ?? ''} className="min-w-0 flex-1 md:max-w-[36rem]" />
         <Button type="submit" tone="secondary">
           جست‌وجو
@@ -117,6 +126,7 @@ export default async function ShopIndexPage({
               key: category.id,
               href: linkFor({ categoryId: category.id }),
               label: category.nameFa,
+              count: chipCount(categoryCounts.get(category.id)),
               current: filter.categoryId === category.id,
             })),
           ]}
@@ -134,8 +144,8 @@ export default async function ShopIndexPage({
       {items.length === 0 ? (
         <div data-testid="shop-empty">
           <EmptyState
-            title="کالایی با این شرایط پیدا نشد"
-            description={active ? 'فیلترها را بردارید یا واژه دیگری جست‌وجو کنید.' : 'کالاها پس از انتشار فروشندگان اینجا دیده می‌شوند.'}
+            title={active ? 'کالایی با این شرایط پیدا نشد' : 'هنوز کالایی منتشر نشده است'}
+            description={active ? activeFiltersFa([filter.term, categories.find((category) => category.id === filter.categoryId)?.nameFa, filter.inStockOnly && 'فقط کالاهای موجود']) : 'کالاها پس از انتشار فروشندگان اینجا دیده می‌شوند.'}
             action={
               active ? (
                 <ButtonLink tone="secondary" href="/shop">
@@ -147,9 +157,16 @@ export default async function ShopIndexPage({
         </div>
       ) : (
         <section aria-labelledby="shop-results-title" className="space-y-lg">
-          <h2 id="shop-results-title" className="hz-body-sm text-text-secondary" aria-live="polite">
-            {fa(total) + ' کالا'}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-md">
+            <h2 id="shop-results-title" className="hz-body-sm text-text-secondary" aria-live="polite">
+              {fa(total) + ' کالا'}
+            </h2>
+            <SortMenu
+              label="مرتب‌سازی کالاها"
+              testId="shop-sort"
+              options={SORTS.map((option) => ({ ...option, href: linkFor({ sort: option.key }), current: filter.sort === option.key }))}
+            />
+          </div>
           <ul className="grid grid-cols-2 gap-md md:grid-cols-3 md:gap-s20 lg:grid-cols-4" data-testid="shop-results">
             {items.map((item) => (
               <li key={item.id}>

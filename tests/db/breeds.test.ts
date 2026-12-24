@@ -404,7 +404,9 @@ test('the public list finds breeds by either name, an alternative name or Arabic
     imageFileId: null,
     imageAltFa: null,
   });
-  assert.equal((await publishedBreeds(testDb.db, { term: breed.nameEn, fciGroup: 1, page: 1 })).total, 0);
+  const elsewhere = await publishedBreeds(testDb.db, { term: breed.nameEn, fciGroup: 1, page: 1 });
+  assert.equal(elsewhere.total, 0);
+  assert.equal(elsewhere.groupCounts.get(8), 1, 'the group chip still says where the breed is');
 
   const paged = await publishedBreeds(testDb.db, { page: 1, pageSize: 1 });
   assert.equal(paged.items.length, 1);

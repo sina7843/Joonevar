@@ -12,15 +12,16 @@ import { EmptyState } from '../../../../src/ui/states.tsx';
 import { Button, ButtonLink } from '../../../../src/ui/button.tsx';
 import { PageHeader } from '../../../../src/ui/section-header.tsx';
 import { SearchField } from '../../../../src/ui/search-field.tsx';
-import { FilterChips } from '../../../../src/ui/filter-bar.tsx';
+import { chipCount, FilterChips } from '../../../../src/ui/filter-bar.tsx';
 import { Pagination } from '../../../../src/ui/pagination.tsx';
-import { FilterChecks, FilterPanel, FilterSelect } from '../../public-ui.tsx';
+import { activeFiltersFa, FilterChecks, FilterPanel, FilterSelect } from '../../public-ui.tsx';
 
 const TITLE = 'دامپزشکان';
 const DESCRIPTION =
   'فهرست دامپزشکان همزیست با تخصص، گونه‌هایی که می‌پذیرند، استان و شهر محل کار و وضعیت تأیید کد نظام دامپزشکی.';
 const CRUMBS = [
   { name: 'خانه', path: '/' },
+  { name: 'راهنمای دامپزشکی', path: '/vet-guide' },
   { name: TITLE, path: '/veterinarians' },
 ];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -120,6 +121,8 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
       <div className="grid gap-xl lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
         <div className="min-w-0 space-y-lg lg:col-start-2 lg:row-start-1">
           <form id={FORM} method="get" action="/veterinarians" role="search" className="flex gap-sm" data-testid="vet-search">
+            {/* A chosen order survives a new search. */}
+            {query.sort ? <input type="hidden" name="sort" value={query.sort} /> : null}
             <SearchField
               id="vet-q"
               name="q"
@@ -137,8 +140,8 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
             label="فیلترهای سریع"
             chips={[
               { key: 'all', href: statusHref(null), label: 'همه', current: query.status.length === 0 },
-              { key: 'TRUSTED', href: statusHref('TRUSTED'), label: 'معتمد همزیست', current: statusIs('TRUSTED') },
-              { key: 'VERIFIED', href: statusHref('VERIFIED'), label: 'کد نظام تأییدشده', current: statusIs('VERIFIED') },
+              { key: 'TRUSTED', href: statusHref('TRUSTED'), label: 'معتمد همزیست', count: chipCount(result.facets.status.TRUSTED), current: statusIs('TRUSTED') },
+              { key: 'VERIFIED', href: statusHref('VERIFIED'), label: 'کد نظام تأییدشده', count: chipCount(result.facets.status.VERIFIED), current: statusIs('VERIFIED') },
             ]}
           />
 
@@ -150,7 +153,15 @@ export default async function VeterinariansPage({ searchParams }: { searchParams
           ) : result.items.length === 0 ? (
             <EmptyState
               title="دامپزشکی با این جست‌وجو پیدا نشد"
-              description="فیلتری را بردارید یا شهر و تخصص دیگری امتحان کنید."
+              description={activeFiltersFa([
+                query.term,
+                query.status.includes('TRUSTED') && 'معتمد همزیست',
+                query.status.includes('VERIFIED') && 'کد نظام تأییدشده',
+                ...query.specialty.map((code) => reference.specialties.find((row) => row.code === code)?.nameFa),
+                reference.species.find((row) => row.code === query.species)?.nameFa,
+                reference.provinces.find((row) => row.code === query.province)?.nameFa,
+                ...query.cityId.map((id) => reference.cities.find((row) => row.id === id)?.nameFa),
+              ])}
               action={
                 <ButtonLink tone="secondary" href="/veterinarians">
                   نمایش همه دامپزشکان

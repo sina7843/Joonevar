@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { OfferCard } from '../../../src/ui/conversation.tsx';
+import { Avatar } from '../../../src/ui/avatar.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
 import { ActionOwner, type ActionOwnerKind } from '../../../src/ui/status.tsx';
 import { CONTACT_BLOCKED_FA, canRespondToOffer, type OfferParty } from '../../../src/marketplace/inquiry-model.ts';
@@ -48,11 +49,14 @@ export function ThreadPanel({
       className={'hz-card hz-card--flush min-w-0 lg:overflow-hidden ' + className}
     >
       <div className="flex flex-wrap items-center justify-between gap-sm border-b border-border-default bg-bg-subtle p-lg">
-        <div className="min-w-0">
-          <h2 id="thread-title" className="hz-card__title">
-            گفت‌وگو
-          </h2>
-          <p className="text-caption text-text-secondary">{(role === 'BUYER' ? 'با فروشنده' : 'با خریدار') + ' · درباره ' + thread.listingTitleFa}</p>
+        <div className="flex min-w-0 items-center gap-sm">
+          {thread.counterpartAvatarFileId ? <Avatar initial="" fileId={thread.counterpartAvatarFileId} /> : null}
+          <div className="min-w-0">
+            <h2 id="thread-title" className="hz-card__title">
+              گفت‌وگو
+            </h2>
+            <p className="text-caption text-text-secondary">{(role === 'BUYER' ? 'با فروشنده' : 'با خریدار') + ' · درباره ' + thread.listingTitleFa}</p>
+          </div>
         </div>
         {owner ? <ActionOwner owner={owner} /> : null}
         {aside}

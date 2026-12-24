@@ -136,7 +136,7 @@ export async function declarePregnancy(
         recipientAccountId: other,
         kind: previous ? 'PREGNANCY_DECLARATION_CORRECTED' : 'PREGNANCY_DECLARED',
         titleFa: previous ? 'اصلاح اعلام بارداری' : 'اعلام بارداری ثبت شد',
-        bodyFa: 'نسخه ' + version + ' در پرونده مجوز ثبت شد. این اعلام UNVERIFIED است.',
+        bodyFa: 'نسخه ' + version.toLocaleString('fa-IR') + ' در پرونده مجوز ثبت شد. این اعلام UNVERIFIED است.',
         resume: {
           entity: { type: 'PREGNANCY_DECLARATION', id: permitId },
           step: 'PREGNANCY_DECLARATION',

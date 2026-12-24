@@ -199,7 +199,7 @@ export async function recordBirth(
     await notifyOtherParty(tx, permit, actor, {
       kind: 'BIRTH_RECORDED',
       titleFa: 'نتیجه زایمان ثبت شد',
-      bodyFa: liveCount + ' توله زنده و ' + deadCount + ' توله مرده در پرونده ثبت شد.',
+      bodyFa: liveCount.toLocaleString('fa-IR') + ' توله زنده و ' + deadCount.toLocaleString('fa-IR') + ' توله مرده در پرونده ثبت شد.',
       permitId,
       step: 'BIRTH_RESULT',
     });
@@ -365,7 +365,7 @@ export async function correctBirth(
     await notifyOtherParty(tx, permit, actor, {
       kind: 'BIRTH_COUNTS_CORRECTED',
       titleFa: 'اصلاح تعداد توله‌ها',
-      bodyFa: 'نسخه ' + version + ' با علت ثبت‌شده در پرونده ثبت شد؛ نسخه قبلی حذف نشده است.',
+      bodyFa: 'نسخه ' + version.toLocaleString('fa-IR') + ' با علت ثبت‌شده در پرونده ثبت شد؛ نسخه قبلی حذف نشده است.',
       permitId,
       step: 'BIRTH_CORRECTION',
     });

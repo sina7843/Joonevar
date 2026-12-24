@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Card } from '../../src/ui/card.tsx';
-import { Button, StickyActionBar } from '../../src/ui/button.tsx';
+import { ActionRow, Button, StickyActionBar } from '../../src/ui/button.tsx';
 import { Alert } from '../../src/ui/alert.tsx';
 import { SelectField, TextField } from '../../src/ui/field.tsx';
 import {
@@ -274,9 +274,14 @@ export function SubmitPermitForm({ permitId }: { permitId: string }) {
     <form action={submit} className="mt-lg space-y-lg" data-testid="submit-permit-form">
       <input type="hidden" name="permitId" value={permitId} />
       <Result state={state} />
-      <Button type="submit" block disabled={pending} data-testid="submit-permit" loading={pending} loadingLabel="در حال ارسال…">
-        ارسال نهایی برای بررسی
-      </Button>
+      <ActionRow
+        sticky
+        primary={
+          <Button type="submit" disabled={pending} data-testid="submit-permit" loading={pending} loadingLabel="در حال ارسال…">
+            ارسال نهایی برای بررسی
+          </Button>
+        }
+      />
     </form>
   );
 }

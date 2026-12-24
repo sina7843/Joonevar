@@ -54,6 +54,10 @@ export const PUBLIC_SECTIONS: readonly PublicSection[] = [
   { href: '/association/membership', label: 'شرایط عضویت انجمن', live: true, nav: false, prompt: '014' },
   { href: '/association/regulations', label: 'مقررات انجمن', live: true, nav: false, prompt: '014' },
   { href: '/association/status', label: 'وضعیت‌ها و مراحل', live: true, nav: false, prompt: '014' },
+  // The landings behind two navigation groups, and the terms of use (DEC-0287).
+  { href: '/magazine', label: 'مجله', live: true, nav: false, prompt: 'DS-1.0.4' },
+  { href: '/vet-guide', label: 'راهنمای دامپزشکی', live: true, nav: false, prompt: 'DS-1.0.4' },
+  { href: '/terms', label: 'شرایط استفاده', live: true, nav: false, prompt: 'DS-1.0.4' },
 ];
 
 export function liveSections(): readonly PublicSection[] {
@@ -169,7 +173,7 @@ export const FOOTER_GROUPS: ReadonlyArray<{ readonly labelFa: string; readonly h
   { labelFa: 'انجمن‌ها', hrefs: ['/associations', '/clubs', '/association/membership', '/association/regulations'] },
   { labelFa: 'بازار', hrefs: ['/animals-market', '/shop'] },
   { labelFa: 'خدمات', hrefs: ['/services', '/guides', '/verify', '/parentage-test', '/association/status'] },
-  { labelFa: 'همزیست', hrefs: ['/', '/about', '/contact'] },
+  { labelFa: 'همزیست', hrefs: ['/', '/about', '/contact', '/terms'] },
 ];
 
 /** Resolve a group's addresses to live sections, keeping the group's order. */

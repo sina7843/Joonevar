@@ -30,6 +30,7 @@ import {
   moveListing,
   publicListingMedia,
   publishListing,
+  moveListingMediaEarlier,
   removeListingMedia,
   saveListing,
   sellerListing,
@@ -494,6 +495,15 @@ test('listing photos are private until the advert is published, and go down with
       .from(animalListingMedia)
       .where(eq(animalListingMedia.listingId, listing.id))
       .limit(1);
+
+    // The seller puts another picture first; only the seller can, and the first stays first.
+    const order = async () => (await sellerListing(ctx.testDb.db, ctx.first.actor, listing.id)).media.map((item) => item.id);
+    const [a, b, c] = await order();
+    await moveListingMediaEarlier(ctx.testDb.db, ctx.first.actor, { listingId: listing.id, mediaId: c! });
+    assert.deepEqual(await order(), [a, c, b]);
+    await moveListingMediaEarlier(ctx.testDb.db, ctx.first.actor, { listingId: listing.id, mediaId: a! });
+    assert.deepEqual(await order(), [a, c, b]);
+    await assert.rejects(moveListingMediaEarlier(ctx.testDb.db, ctx.second.actor, { listingId: listing.id, mediaId: b! }), code('NOT_FOUND'));
 
     // A draft's picture is not public.
     assert.equal(await publicListingMedia(ctx.testDb.db, ctx.root, media!.fileId), null);

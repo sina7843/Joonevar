@@ -7,6 +7,7 @@ import { AppError } from '../../../src/domain/errors.ts';
 import { PublicShell } from '../../../src/ui/shell.tsx';
 import { Card, LockedServiceCard } from '../../../src/ui/card.tsx';
 import { SectionHeader, PageHeader } from '../../../src/ui/section-header.tsx';
+import { Tabs } from '../../../src/ui/tabs.tsx';
 import { KeyValueList } from '../../../src/ui/key-value.tsx';
 import { ButtonLink, StickyActionBar } from '../../../src/ui/button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
@@ -197,348 +198,381 @@ export default async function AnimalProfilePage({ params }: { params: Promise<{ 
     >
       <div className="grid items-start gap-xl lg:grid-cols-12">
         <div className="min-w-0 space-y-xl lg:col-span-8">
-          <Card>
-            <SectionHeader size="sm" title={'مشخصات ' + name} />
-            <div className="mt-md">
-              <KeyValueList
-                twoCol
-                rows={[
-                  { key: 'گونه', value: 'سگ' },
-                  { key: 'نژاد', value: breed?.nameFa },
-                  { key: 'جنس', value: sexFa },
-                  { key: 'تاریخ تولد', value: birthFa, empty: 'تعیین‌نشده' },
-                  { key: 'رنگ', value: animal.color },
-                  { key: 'شماره میکروچیپ', value: chip ? <Identifier value={chip.number} /> : null, empty: 'ثبت نشده' },
-                  // §23.3: a name identifies a person; an account key identifies a row.
-                  {
-                    key: 'مالک',
-                    value: <span data-testid="animal-owner">{ownerName ?? 'شما'}</span>,
-                  },
-                  { key: 'تاریخ ثبت', value: animal.registeredAt ? dateFa(animal.registeredAt) : null, empty: 'ثبت نشده' },
-                  {
-                    key: 'پدر',
-                    testId: 'family-sire',
-                    value: family.sire ? (
-                      <Link href={'/animals/' + family.sire.id} className="hz-link">
-                        {(family.sire.name ?? 'بدون نام') + '، ' + generationLabel(family.sire.generation)}
-                      </Link>
-                    ) : null,
-                    empty: 'ثبت نشده',
-                  },
-                  {
-                    key: 'مادر',
-                    testId: 'family-dam',
-                    value: family.dam ? (
-                      <Link href={'/animals/' + family.dam.id} className="hz-link">
-                        {(family.dam.name ?? 'بدون نام') + '، ' + generationLabel(family.dam.generation)}
-                      </Link>
-                    ) : null,
-                    empty: 'ثبت نشده',
-                  },
-                  {
-                    key: 'نسل',
-                    value: generationLabel(animal.generation),
-                    testId: 'animal-generation',
-                  },
-                  {
-                    key: 'منبع شناسایی',
-                    testId: 'animal-origin',
-                    value:
-                      animal.origin === 'G0'
-                        ? 'بدون اسناد هویتی'
-                        : animal.origin === 'INTERNAL_G1PLUS'
-                          ? 'نسب ثبت‌شده در هم‌زیست'
-                          : 'Export Pedigree',
-                  },
-                  { key: 'نشانه‌های ظاهری', value: animal.markings },
-                  {
-                    key: 'میکروچیپ اعلامی',
-                    testId: 'declared-microchip-value',
-                    value: animal.declaredMicrochipNumber ? (
-                      <Identifier value={animal.declaredMicrochipNumber} />
-                    ) : null,
-                  },
-                  {
-                    key: 'فرزندان',
-                    value:
-                      family.offspring.length === 0 ? null : family.offspring.length.toLocaleString('fa-IR') + ' مورد',
-                  },
-                ]}
-              />
-            </div>
-            {/* §10: verified data is not rewritten from this form, and the one note
-                under the facts says which of the two the reader is looking at. */}
-            <p className="mt-md text-caption text-text-secondary" data-testid="identity-provenance">
-              {animal.identityVerifiedAt === null
-                ? 'این مشخصات و میکروچیپ اعلامی اظهار شماست و با تأیید دامپزشک معتمد رسمی می‌شود. نسل از والدین به دست می‌آید و ویرایش نمی‌شود.'
-                : 'مشخصات رسمی، در ' + dateFa(animal.identityVerifiedAt) + ' توسط دامپزشک معتمد ثبت شده است و از این فرم تغییر نمی‌کند. نسل از والدین به دست می‌آید.'}
-            </p>
-          </Card>
-
-          <section aria-labelledby="animal-documents" className="space-y-lg">
-            <SectionHeader id="animal-documents" title="اسناد" count={sheet || pedigree ? ((sheet ? 1 : 0) + (pedigree ? 1 : 0)).toLocaleString('fa-IR') + ' سند' : undefined} />
-            {sheet || pedigree ? (
-              <div className="grid gap-lg md:grid-cols-2">
-                {sheet ? (
-                  <DocumentCard
-                    kind="REGISTRATION_SHEET"
-                    number={sheet.sheetNo}
-                    subject={subject}
-                    issuedFa={sheet.issuedAt ? dateFa(sheet.issuedAt) : null}
-                    pdfHref={'/api/documents/registration-sheet/' + sheet.id + '/pdf'}
-                    verifyHref={'/verify?code=' + encodeURIComponent(sheet.sheetNo)}
-                    viewHref={'/documents/' + sheet.id}
-                    viewTestId="animal-sheet-link"
-                    note={
-                      <span data-testid="animal-parentage-note">
-                        {SAMPLE_TAKEN_NOTE_FA} برگه ثبتی به معنی نتیجه ژنتیک یا شجره‌نامه نیست.
-                      </span>
-                    }
-                  />
-                ) : null}
-                {pedigree ? (
-                  <DocumentCard
-                    kind="PEDIGREE"
-                    number={pedigree.pedigreeCode}
-                    subject={subject}
-                    issuedFa={dateFa(pedigree.issuedAt)}
-                    pdfHref={'/api/documents/pedigree/' + pedigree.id + '/pdf'}
-                    verifyHref={'/verify?code=' + encodeURIComponent(pedigree.pedigreeCode)}
-                    viewHref={'/documents/pedigree/' + pedigree.id}
-                    viewTestId="animal-pedigree-link"
-                  />
-                ) : null}
-              </div>
-            ) : (
-              <div className="hz-card">
-                <p className="text-body-sm text-text-secondary">
-                  هنوز سندی صادر نشده است. پس از کاشت یا تأیید میکروچیپ و نمونه‌گیری، می‌توانید{' '}
-                  <Link href="/registration/new" className="hz-link">
-                    برگه ثبتی این حیوان را درخواست کنید
-                  </Link>
-                  .
-                </p>
-              </div>
-            )}
-          </section>
-
-          <Card>
-            <SectionHeader size="sm" title="میکروچیپ و نمونه" />
-            <div className="mt-md space-y-md">
-              {chip ? (
-                <div>
-                  <p className="text-body-sm" data-testid="official-microchip">
-                    <Identifier label="شماره رسمی:" value={chip.number} />
-                  </p>
-                  <p className="mt-2xs text-caption text-text-secondary">
-                    روش خواندن: {READ_METHOD_FA[chip.readMethod]} · هر حیوان در طول عمر فقط یک میکروچیپ دارد؛ تعویض،
-                    انتقال یا شماره دوم وجود ندارد.
-                  </p>
-                </div>
-              ) : (
-                <p className="text-body-sm text-text-secondary">
-                  شماره رسمی پس از اسکن و تأیید دامپزشک معتمد ثبت می‌شود.
-                </p>
-              )}
-              {conflicts.length > 0 ? (
-                <Alert tone="error" title="تعارض میکروچیپ">
-                  <span data-testid="animal-chip-conflict">تعارض ثبت‌شده: {conflicts[0]!.detailFa}</span>
-                </Alert>
-              ) : null}
-              {sampleRows.length === 0 ? (
-                <p className="text-body-sm text-text-secondary">
-                  کد رهگیری نمونه پس از انجام واقعی نمونه‌گیری صادر می‌شود.
-                </p>
-              ) : (
-                <dl className="hz-kv" data-testid="animal-samples">
-                  {sampleRows.map((sample) => (
-                    <div key={sample.id} className="hz-kv__row">
-                      <dt className="hz-kv__key">
-                        <Identifier value={sample.trackingCode} copy />
-                      </dt>
-                      <dd className="hz-kv__value">{SAMPLE_STATUS_FA[sample.status]}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
-          </Card>
-
-          <Card>
-            <SectionHeader size="sm" title="نسب و شجره‌نامه" />
-            <KeyValueList
-              rows={[
-                {
-                  key: 'نتیجه Parentage',
-                  value: parentage ? (
-                    <span className="flex flex-wrap items-center gap-sm">
-                      <span data-testid="animal-result-status">
-                        {RESULT_STATUS_FA[parentage.status]} · نسخه {parentage.resultVersion}
-                      </span>
-                      <Link href={'/pedigree/' + animal.id} className="hz-link" data-testid="animal-result-link">
-                        مشاهده نتیجه Parentage
-                      </Link>
-                    </span>
-                  ) : (
-                    'نتیجه‌ای ثبت نشده است. پس از دریافت و پردازش نمونه در مرکز ژنتیک، نتیجه در همین پرونده دیده می‌شود.'
-                  ),
-                },
-                {
-                  key: 'Export Pedigree',
-                  value: foreign ? (
-                    <span className="flex flex-wrap items-center gap-sm">
-                      <span data-testid="foreign-status">
-                        وضعیت: {FOREIGN_STATUS_FA[foreign.status]}
-                        {foreign.reasonFa ? ' — ' + foreign.reasonFa : ''}
-                      </span>
-                      <Link href={'/animals/' + animal.id + '/foreign-pedigree'} className="hz-link">
-                        مشاهده و مدیریت مدرک
-                      </Link>
-                    </span>
-                  ) : (
-                    <span>
-                      اگر این حیوان شجره‌نامه صادرشده خارج از هم‌زیست دارد،{' '}
-                      <Link href={'/animals/' + animal.id + '/foreign-pedigree'} className="hz-link">
-                        مدرک را برای بررسی انجمن بارگذاری کنید
-                      </Link>
-                      .
-                    </span>
-                  ),
-                },
-              ]}
-            />
-          </Card>
-
-          {/* §10 and §16: the official cases this animal is part of. */}
-          <Card>
-            <SectionHeader size="sm" title="مجوزها و جفت‌گیری" />
-            <div className="mt-md space-y-lg">
-              {permits.length === 0 ? (
-                <p className="text-body-sm text-text-secondary">پرونده مجوزی برای این حیوان ثبت نشده است.</p>
-              ) : (
-                <ul className="divide-y divide-border-subtle" data-testid="animal-permits">
-                  {permits.map((permit) => (
-                    <li key={permit.id} className="flex items-center justify-between gap-md py-md">
-                      <div className="min-w-0">
-                        <p className="hz-card__title">
-                          {permit.permitNo ? <bdi dir="ltr">{permit.permitNo}</bdi> : 'پرونده مجوز'}
-                        </p>
-                        <p className="text-caption text-text-secondary">{PERMIT_STATUS_FA[permit.status]}</p>
+          <Tabs
+            label={'بخش‌های پرونده ' + name}
+            tabs={[
+              {
+                key: 'facts',
+                label: 'مشخصات',
+                panel: (
+                  <>
+                    <Card>
+                      <SectionHeader size="sm" title={'مشخصات ' + name} />
+                      <div className="mt-md">
+                        <KeyValueList
+                          twoCol
+                          rows={[
+                            { key: 'گونه', value: 'سگ' },
+                            { key: 'نژاد', value: breed?.nameFa },
+                            { key: 'جنس', value: sexFa },
+                            { key: 'تاریخ تولد', value: birthFa, empty: 'تعیین‌نشده' },
+                            { key: 'رنگ', value: animal.color },
+                            { key: 'شماره میکروچیپ', value: chip ? <Identifier value={chip.number} /> : null, empty: 'ثبت نشده' },
+                            // §23.3: a name identifies a person; an account key identifies a row.
+                            {
+                              key: 'مالک',
+                              value: <span data-testid="animal-owner">{ownerName ?? 'شما'}</span>,
+                            },
+                            { key: 'تاریخ ثبت', value: animal.registeredAt ? dateFa(animal.registeredAt) : null, empty: 'ثبت نشده' },
+                            {
+                              key: 'پدر',
+                              testId: 'family-sire',
+                              value: family.sire ? (
+                                <Link href={'/animals/' + family.sire.id} className="hz-link">
+                                  {(family.sire.name ?? 'بدون نام') + '، ' + generationLabel(family.sire.generation)}
+                                </Link>
+                              ) : null,
+                              empty: 'ثبت نشده',
+                            },
+                            {
+                              key: 'مادر',
+                              testId: 'family-dam',
+                              value: family.dam ? (
+                                <Link href={'/animals/' + family.dam.id} className="hz-link">
+                                  {(family.dam.name ?? 'بدون نام') + '، ' + generationLabel(family.dam.generation)}
+                                </Link>
+                              ) : null,
+                              empty: 'ثبت نشده',
+                            },
+                            {
+                              key: 'نسل',
+                              value: generationLabel(animal.generation),
+                              testId: 'animal-generation',
+                            },
+                            {
+                              key: 'منبع شناسایی',
+                              testId: 'animal-origin',
+                              value:
+                                animal.origin === 'G0'
+                                  ? 'بدون اسناد هویتی'
+                                  : animal.origin === 'INTERNAL_G1PLUS'
+                                    ? 'نسب ثبت‌شده در هم‌زیست'
+                                    : 'Export Pedigree',
+                            },
+                            { key: 'نشانه‌های ظاهری', value: animal.markings },
+                            {
+                              key: 'میکروچیپ اعلامی',
+                              testId: 'declared-microchip-value',
+                              value: animal.declaredMicrochipNumber ? (
+                                <Identifier value={animal.declaredMicrochipNumber} />
+                              ) : null,
+                            },
+                            {
+                              key: 'فرزندان',
+                              value:
+                                family.offspring.length === 0 ? null : family.offspring.length.toLocaleString('fa-IR') + ' مورد',
+                            },
+                          ]}
+                        />
                       </div>
-                      <Link href={'/mating/permits/' + permit.id} className="hz-link hz-link--standalone">
-                        مشاهده پرونده
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {/* §17.1: only mutually confirmed dates appear as the official history. */}
-              <div>
-                <p className="text-label-sm">تاریخ‌های جفت‌گیری</p>
-                <p className="mt-2xs text-caption text-text-secondary">
-                  فقط تاریخ‌های تأییدشده دوطرفه؛ جدیدترین آن‌ها مبنای فاصله زمانی است.
-                </p>
-                {matingDates.length === 0 ? (
-                  <p className="mt-sm text-body-sm text-text-secondary">تاریخ تأییدشده‌ای ثبت نشده است.</p>
-                ) : (
-                  <ul className="mt-sm space-y-sm" data-testid="animal-mating-dates">
-                    {matingDates.map((row) => (
-                      <li key={row.permitId + '-' + row.version} className="text-body-sm">
-                        <bdi dir="ltr" className="hz-id">
-                          {row.matedOn}
-                        </bdi>{' '}
-                        · {formatCivilDateFa(row.matedOn)} · نسخه {row.version} · مجوز{' '}
-                        {row.permitNo ? <bdi dir="ltr">{row.permitNo}</bdi> : '—'}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-          </Card>
+                      {/* §10: verified data is not rewritten from this form, and the one note
+                          under the facts says which of the two the reader is looking at. */}
+                      <p className="mt-md text-caption text-text-secondary" data-testid="identity-provenance">
+                        {animal.identityVerifiedAt === null
+                          ? 'این مشخصات و میکروچیپ اعلامی اظهار شماست و با تأیید دامپزشک معتمد رسمی می‌شود. نسل از والدین به دست می‌آید و ویرایش نمی‌شود.'
+                          : 'مشخصات رسمی، در ' + dateFa(animal.identityVerifiedAt) + ' توسط دامپزشک معتمد ثبت شده است و از این فرم تغییر نمی‌کند. نسل از والدین به دست می‌آید.'}
+                      </p>
+                    </Card>
 
-          {/* Who owned this animal, as rows rather than as one mutable column
-              (PROMPT-007). A previous owner is never removed. */}
-          {ownership.length > 0 ? (
-            <Card>
-              <SectionHeader size="sm" title="تاریخچه مالکیت" />
-              <p className="mt-sm text-caption text-text-secondary">
-                هر انتقال مالکیت یک ردیف جداست و حذف نمی‌شود؛ مدارک صادرشده در دوره هر مالک هم در پرونده می‌مانند.
-              </p>
-              <ul className="mt-md divide-y divide-border-subtle" data-testid="ownership-history">
-                {ownership.map((entry) => (
-                  <li key={entry.id} className="flex flex-wrap items-center gap-sm py-sm text-body-sm">
-                    <span>
-                      {new Intl.DateTimeFormat('fa-IR', {
-                        dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(entry.transferredAt)}
-                    </span>
-                    <span className="text-caption text-text-secondary">
-                      {entry.reason === 'MARKETPLACE_SALE' ? 'فروش در بازار همزیست' : 'اصلاح توسط پشتیبانی'}
-                    </span>
-                    {entry.priceToman !== null ? (
-                      <span className="text-caption text-text-secondary">
-                        قیمت ثبت‌شده: {entry.priceToman.toLocaleString('fa-IR')} تومان
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          ) : null}
+                    <Card>
+                      <SectionHeader size="sm" title="میکروچیپ و نمونه" />
+                      <div className="mt-md space-y-md">
+                        {chip ? (
+                          <div>
+                            <p className="text-body-sm" data-testid="official-microchip">
+                              <Identifier label="شماره رسمی:" value={chip.number} />
+                            </p>
+                            <p className="mt-2xs text-caption text-text-secondary">
+                              روش خواندن: {READ_METHOD_FA[chip.readMethod]} · هر حیوان در طول عمر فقط یک میکروچیپ دارد؛ تعویض،
+                              انتقال یا شماره دوم وجود ندارد.
+                            </p>
+                          </div>
+                        ) : (
+                          <p className="text-body-sm text-text-secondary">
+                            شماره رسمی پس از اسکن و تأیید دامپزشک معتمد ثبت می‌شود.
+                          </p>
+                        )}
+                        {conflicts.length > 0 ? (
+                          <Alert tone="error" title="تعارض میکروچیپ">
+                            <span data-testid="animal-chip-conflict">تعارض ثبت‌شده: {conflicts[0]!.detailFa}</span>
+                          </Alert>
+                        ) : null}
+                        {sampleRows.length === 0 ? (
+                          <p className="text-body-sm text-text-secondary">
+                            کد رهگیری نمونه پس از انجام واقعی نمونه‌گیری صادر می‌شود.
+                          </p>
+                        ) : (
+                          <dl className="hz-kv" data-testid="animal-samples">
+                            {sampleRows.map((sample) => (
+                              <div key={sample.id} className="hz-kv__row">
+                                <dt className="hz-kv__key">
+                                  <Identifier value={sample.trackingCode} copy />
+                                </dt>
+                                <dd className="hz-kv__value">{SAMPLE_STATUS_FA[sample.status]}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        )}
+                      </div>
+                    </Card>
 
-          <Card>
-            <SectionHeader size="sm" title="تاریخچه پرونده" id="timeline-heading" />
-            <div className="mt-lg">
-              {trail.items.length === 0 ? (
-                <p className="text-body-sm text-text-secondary">هنوز رویدادی ثبت نشده است.</p>
-              ) : (
-                // P06: oldest at the top, so the eye reads down to the latest.
-                <ol className="hz-timeline">
-                  {[...trail.items]
-                    .sort((x, y) => x.occurredAt.getTime() - y.occurredAt.getTime())
-                    .map((row) => (
-                      <li key={row.id} className="hz-timeline__item hz-timeline__item--done">
-                        <span className="hz-timeline__marker" aria-hidden="true" />
-                        <div className="hz-timeline__content">
-                          <div className="hz-timeline__head">
-                            <span className="hz-timeline__title">{AUDIT_TITLE_FA[row.action] ?? 'رویداد پرونده'}</span>
-                          </div>
-                          <div className="hz-timeline__meta">
-                            {(row.actorType === 'SYSTEM'
-                              ? 'همزیست'
-                              : row.actorAccountId === actor.accountId
-                                ? 'شما'
-                                : (ACTOR_FA[row.actorContext ?? ''] ?? 'طرف دیگر پرونده')) +
-                              '، ' +
-                              dateFa(row.occurredAt)}
-                          </div>
-                          {row.action === 'ANIMAL_LINEAGE_RESOLVED' ? (
-                            <p className="hz-timeline__body">نسل از رکورد والدین بازمحاسبه شد.</p>
-                          ) : row.reason ? (
-                            <p className="hz-timeline__body">{row.reason}</p>
+                    <section id="edit" className="hz-card scroll-mt-s80" aria-labelledby="edit-heading">
+                      <SectionHeader size="sm" title="ویرایش اطلاعات مجاز" id="edit-heading" />
+                      <div className="mt-lg">
+                        <AnimalEditForm
+                          animalId={animal.id}
+                          values={{
+                            name: animal.name ?? '',
+                            color: animal.color ?? '',
+                            markings: animal.markings ?? '',
+                            birthDateApproximate: animal.birthDateApproximate,
+                          }}
+                        />
+                      </div>
+                    </section>
+                  </>
+                ),
+              },
+              {
+                key: 'documents',
+                label: 'اسناد',
+                count: (sheet ? 1 : 0) + (pedigree ? 1 : 0),
+                panel: (
+                  <>
+                    <section aria-labelledby="animal-documents" className="space-y-lg">
+                      <SectionHeader id="animal-documents" title="اسناد" count={sheet || pedigree ? ((sheet ? 1 : 0) + (pedigree ? 1 : 0)).toLocaleString('fa-IR') + ' سند' : undefined} />
+                      {sheet || pedigree ? (
+                        <div className="grid gap-lg md:grid-cols-2">
+                          {sheet ? (
+                            <DocumentCard
+                              kind="REGISTRATION_SHEET"
+                              number={sheet.sheetNo}
+                              subject={subject}
+                              issuedFa={sheet.issuedAt ? dateFa(sheet.issuedAt) : null}
+                              pdfHref={'/api/documents/registration-sheet/' + sheet.id + '/pdf'}
+                              verifyHref={'/verify?code=' + encodeURIComponent(sheet.sheetNo)}
+                              viewHref={'/documents/' + sheet.id}
+                              viewTestId="animal-sheet-link"
+                              note={
+                                <span data-testid="animal-parentage-note">
+                                  {SAMPLE_TAKEN_NOTE_FA} برگه ثبتی به معنی نتیجه ژنتیک یا شجره‌نامه نیست.
+                                </span>
+                              }
+                            />
+                          ) : null}
+                          {pedigree ? (
+                            <DocumentCard
+                              kind="PEDIGREE"
+                              number={pedigree.pedigreeCode}
+                              subject={subject}
+                              issuedFa={dateFa(pedigree.issuedAt)}
+                              pdfHref={'/api/documents/pedigree/' + pedigree.id + '/pdf'}
+                              verifyHref={'/verify?code=' + encodeURIComponent(pedigree.pedigreeCode)}
+                              viewHref={'/documents/pedigree/' + pedigree.id}
+                              viewTestId="animal-pedigree-link"
+                            />
                           ) : null}
                         </div>
-                      </li>
-                    ))}
-                </ol>
-              )}
-            </div>
-          </Card>
+                      ) : (
+                        <div className="hz-card">
+                          <p className="text-body-sm text-text-secondary">
+                            هنوز سندی صادر نشده است. پس از کاشت یا تأیید میکروچیپ و نمونه‌گیری، می‌توانید{' '}
+                            <Link href="/registration/new" className="hz-link">
+                              برگه ثبتی این حیوان را درخواست کنید
+                            </Link>
+                            .
+                          </p>
+                        </div>
+                      )}
+                    </section>
 
-          <section id="edit" className="hz-card scroll-mt-s80" aria-labelledby="edit-heading">
-            <SectionHeader size="sm" title="ویرایش اطلاعات مجاز" id="edit-heading" />
-            <div className="mt-lg">
-              <AnimalEditForm
-                animalId={animal.id}
-                values={{
-                  name: animal.name ?? '',
-                  color: animal.color ?? '',
-                  markings: animal.markings ?? '',
-                  birthDateApproximate: animal.birthDateApproximate,
-                }}
-              />
-            </div>
-          </section>
+                    <Card>
+                      <SectionHeader size="sm" title="نسب و شجره‌نامه" />
+                      <KeyValueList
+                        rows={[
+                          {
+                            key: 'نتیجه Parentage',
+                            value: parentage ? (
+                              <span className="flex flex-wrap items-center gap-sm">
+                                <span data-testid="animal-result-status">
+                                  {RESULT_STATUS_FA[parentage.status]} · نسخه {parentage.resultVersion.toLocaleString('fa-IR')}
+                                </span>
+                                <Link href={'/pedigree/' + animal.id} className="hz-link" data-testid="animal-result-link">
+                                  مشاهده نتیجه Parentage
+                                </Link>
+                              </span>
+                            ) : (
+                              'نتیجه‌ای ثبت نشده است. پس از دریافت و پردازش نمونه در مرکز ژنتیک، نتیجه در همین پرونده دیده می‌شود.'
+                            ),
+                          },
+                          {
+                            key: 'Export Pedigree',
+                            value: foreign ? (
+                              <span className="flex flex-wrap items-center gap-sm">
+                                <span data-testid="foreign-status">
+                                  وضعیت: {FOREIGN_STATUS_FA[foreign.status]}
+                                  {foreign.reasonFa ? ' — ' + foreign.reasonFa : ''}
+                                </span>
+                                <Link href={'/animals/' + animal.id + '/foreign-pedigree'} className="hz-link">
+                                  مشاهده و مدیریت مدرک
+                                </Link>
+                              </span>
+                            ) : (
+                              <span>
+                                اگر این حیوان شجره‌نامه صادرشده خارج از هم‌زیست دارد،{' '}
+                                <Link href={'/animals/' + animal.id + '/foreign-pedigree'} className="hz-link">
+                                  مدرک را برای بررسی انجمن بارگذاری کنید
+                                </Link>
+                                .
+                              </span>
+                            ),
+                          },
+                        ]}
+                      />
+                    </Card>
+                  </>
+                ),
+              },
+              {
+                key: 'cases',
+                label: 'درخواست‌ها',
+                count: permits.length,
+                panel: (
+                  <>
+                    {/* §10 and §16: the official cases this animal is part of. */}
+                    <Card>
+                      <SectionHeader size="sm" title="مجوزها و جفت‌گیری" />
+                      <div className="mt-md space-y-lg">
+                        {permits.length === 0 ? (
+                          <p className="text-body-sm text-text-secondary">پرونده مجوزی برای این حیوان ثبت نشده است.</p>
+                        ) : (
+                          <ul className="divide-y divide-border-subtle" data-testid="animal-permits">
+                            {permits.map((permit) => (
+                              <li key={permit.id} className="flex items-center justify-between gap-md py-md">
+                                <div className="min-w-0">
+                                  <p className="hz-card__title">
+                                    {permit.permitNo ? <bdi dir="ltr">{permit.permitNo}</bdi> : 'پرونده مجوز'}
+                                  </p>
+                                  <p className="text-caption text-text-secondary">{PERMIT_STATUS_FA[permit.status]}</p>
+                                </div>
+                                <Link href={'/mating/permits/' + permit.id} className="hz-link hz-link--standalone">
+                                  مشاهده پرونده
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {/* §17.1: only mutually confirmed dates appear as the official history. */}
+                        <div>
+                          <p className="text-label-sm">تاریخ‌های جفت‌گیری</p>
+                          <p className="mt-2xs text-caption text-text-secondary">
+                            فقط تاریخ‌های تأییدشده دوطرفه؛ جدیدترین آن‌ها مبنای فاصله زمانی است.
+                          </p>
+                          {matingDates.length === 0 ? (
+                            <p className="mt-sm text-body-sm text-text-secondary">تاریخ تأییدشده‌ای ثبت نشده است.</p>
+                          ) : (
+                            <ul className="mt-sm space-y-sm" data-testid="animal-mating-dates">
+                              {matingDates.map((row) => (
+                                <li key={row.permitId + '-' + row.version} className="text-body-sm">
+                                  {formatCivilDateFa(row.matedOn)} · نسخه {row.version.toLocaleString('fa-IR')} · مجوز{' '}
+                                  {row.permitNo ? <bdi dir="ltr">{row.permitNo}</bdi> : '—'}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </div>
+                    </Card>
+                  </>
+                ),
+              },
+              {
+                key: 'history',
+                label: 'تاریخچه',
+                panel: (
+                  <>
+                    {/* Who owned this animal, as rows rather than as one mutable column
+                        (PROMPT-007). A previous owner is never removed. */}
+                    {ownership.length > 0 ? (
+                      <Card>
+                        <SectionHeader size="sm" title="تاریخچه مالکیت" />
+                        <p className="mt-sm text-caption text-text-secondary">
+                          هر انتقال مالکیت یک ردیف جداست و حذف نمی‌شود؛ مدارک صادرشده در دوره هر مالک هم در پرونده می‌مانند.
+                        </p>
+                        <ul className="mt-md divide-y divide-border-subtle" data-testid="ownership-history">
+                          {ownership.map((entry) => (
+                            <li key={entry.id} className="flex flex-wrap items-center gap-sm py-sm text-body-sm">
+                              <span>
+                                {new Intl.DateTimeFormat('fa-IR', {
+                                  dateStyle: 'medium', timeZone: 'Asia/Tehran' }).format(entry.transferredAt)}
+                              </span>
+                              <span className="text-caption text-text-secondary">
+                                {entry.reason === 'MARKETPLACE_SALE' ? 'فروش در بازار همزیست' : 'اصلاح توسط پشتیبانی'}
+                              </span>
+                              {entry.priceToman !== null ? (
+                                <span className="text-caption text-text-secondary">
+                                  قیمت ثبت‌شده: {entry.priceToman.toLocaleString('fa-IR')} تومان
+                                </span>
+                              ) : null}
+                            </li>
+                          ))}
+                        </ul>
+                      </Card>
+                    ) : null}
+
+                    <Card>
+                      <SectionHeader size="sm" title="تاریخچه پرونده" id="timeline-heading" />
+                      <div className="mt-lg">
+                        {trail.items.length === 0 ? (
+                          <p className="text-body-sm text-text-secondary">هنوز رویدادی ثبت نشده است.</p>
+                        ) : (
+                          // P06: oldest at the top, so the eye reads down to the latest.
+                          <ol className="hz-timeline">
+                            {[...trail.items]
+                              .sort((x, y) => x.occurredAt.getTime() - y.occurredAt.getTime())
+                              .map((row) => (
+                                <li key={row.id} className="hz-timeline__item hz-timeline__item--done">
+                                  <span className="hz-timeline__marker" aria-hidden="true" />
+                                  <div className="hz-timeline__content">
+                                    <div className="hz-timeline__head">
+                                      <span className="hz-timeline__title">{AUDIT_TITLE_FA[row.action] ?? 'رویداد پرونده'}</span>
+                                    </div>
+                                    <div className="hz-timeline__meta">
+                                      {(row.actorType === 'SYSTEM'
+                                        ? 'همزیست'
+                                        : row.actorAccountId === actor.accountId
+                                          ? 'شما'
+                                          : (ACTOR_FA[row.actorContext ?? ''] ?? 'طرف دیگر پرونده')) +
+                                        '، ' +
+                                        dateFa(row.occurredAt)}
+                                    </div>
+                                    {row.action === 'ANIMAL_LINEAGE_RESOLVED' ? (
+                                      <p className="hz-timeline__body">نسل از رکورد والدین بازمحاسبه شد.</p>
+                                    ) : row.reason ? (
+                                      <p className="hz-timeline__body">{row.reason}</p>
+                                    ) : null}
+                                  </div>
+                                </li>
+                              ))}
+                          </ol>
+                        )}
+                      </div>
+                    </Card>
+                  </>
+                ),
+              },
+            ]}
+          />
         </div>
 
         <aside className="min-w-0 space-y-xl max-lg:order-first lg:col-span-4" aria-label="وضعیت و اقدام">

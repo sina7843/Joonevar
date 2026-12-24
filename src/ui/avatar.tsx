@@ -8,9 +8,10 @@ export function initialsOf(name: string): string {
  * DS *Avatar* (`.hz-avatar`): the holder's photo, or their initials when there
  * is none. Decorative: the name always stands beside it, so it is hidden from
  * assistive technology. The photo is private and read through `/api/files`,
- * which serves it to its own account only (DEC-0265).
+ * which serves it to its own account, and to other signed-in people only while
+ * the holder agrees to it (DEC-0265, DEC-0289).
  */
-export function Avatar({ initial, fileId = null, size = 'md' }: { initial: string; fileId?: string | null; size?: 'sm' | 'md' | 'lg' }) {
+export function Avatar({ initial, fileId = null, size = 'md' }: { initial: string; fileId?: string | null; size?: 'sm' | 'md' | 'lg' | 'xl' }) {
   return (
     <span className={size === 'md' ? 'hz-avatar' : 'hz-avatar hz-avatar--' + size} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- a private file, never optimised */}

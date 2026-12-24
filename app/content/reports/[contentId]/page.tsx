@@ -135,7 +135,7 @@ export default async function ContentReportDetailPage({ params }: { params: Prom
           />
         ) : null}
 
-        <Panel title="گزارش‌ها" count={fa(data.open.length)} aside="هویت گزارش‌دهندگان در این صفحه نمی‌آید">
+        <Panel title="گزارش‌ها" countNoun="گزارش" count={fa(data.open.length)} aside="هویت گزارش‌دهندگان در این صفحه نمی‌آید">
           {data.open.length === 0 ? (
             <EmptyState title="گزارش بازی برای این محتوا نیست" description="تصمیم‌های قبلی پایین همین صفحه آمده‌اند." />
           ) : (

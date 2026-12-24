@@ -158,6 +158,9 @@ test('only built sections are linked; each is public and every planned one stays
       'شرایط عضویت انجمن',
       'مقررات انجمن',
       'وضعیت‌ها و مراحل',
+      'مجله',
+      'راهنمای دامپزشکی',
+      'شرایط استفاده',
     ],
   );
   for (const section of PUBLIC_SECTIONS) {
@@ -191,7 +194,7 @@ test('only built sections are linked; each is public and every planned one stays
     liveSections()
       .filter((section) => !section.nav)
       .map((section) => section.href),
-    ['/parentage-test', '/association/membership', '/association/regulations', '/association/status'],
+    ['/parentage-test', '/association/membership', '/association/regulations', '/association/status', '/magazine', '/vet-guide', '/terms'],
   );
 });
 

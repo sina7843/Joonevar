@@ -51,7 +51,7 @@ export default async function AdminBreedsPage() {
 
       <AddBreedForm />
 
-      <Panel title="فهرست مرجع نژادها" count={rows.length.toLocaleString('fa-IR')}>
+      <Panel title="فهرست مرجع نژادها" countNoun="نژاد" count={rows.length.toLocaleString('fa-IR')}>
         {rows.length === 0 ? (
           <EmptyState title="هنوز نژادی ثبت نشده است" description="نخستین نژاد را با فرم بالا به فهرست مرجع اضافه کنید." />
         ) : (

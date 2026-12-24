@@ -162,6 +162,9 @@ test('the reserved Phase 2 public namespace never inherits a Phase 1 rule', () =
     '/services',
     '/about',
     '/search',
+    '/magazine',
+    '/vet-guide',
+    '/terms',
   ];
   for (const prefix of reserved) {
     assert.ok(!Object.keys(PHASE_1_ROUTES).includes(prefix), prefix + ' is a Phase 1 prefix');

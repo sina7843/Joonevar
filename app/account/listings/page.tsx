@@ -138,7 +138,7 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
 
       {ready.length > 0 && marketOpen && creationOpen ? (
         <section className="space-y-md" aria-labelledby="sellable-title">
-          <SectionHeader id="sellable-title" title="آماده برای آگهی" count={fa(ready.length)} />
+          <SectionHeader id="sellable-title" title="آماده برای آگهی" countNoun="حیوان" count={fa(ready.length)} />
           <ul className="hz-cardlist" data-testid="sellable-animals">
             {ready.map((row) => (
               <li key={row.animalId} className="hz-cardlist__item">
@@ -163,7 +163,7 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
 
       {blocked.length > 0 ? (
         <section className="space-y-md" aria-labelledby="blocked-title">
-          <SectionHeader id="blocked-title" title="حیوان‌هایی که هنوز قابل آگهی نیستند" count={fa(blocked.length)} />
+          <SectionHeader id="blocked-title" title="حیوان‌هایی که هنوز قابل آگهی نیستند" countNoun="حیوان" count={fa(blocked.length)} />
           <div className="grid gap-md md:grid-cols-2">
             {blocked.map((row) => (
               <BlockedAnimalCard key={row.animalId} title={row.name ?? 'بدون نام'} blockers={row.eligibility.blockers} />

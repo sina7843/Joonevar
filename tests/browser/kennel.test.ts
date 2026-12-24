@@ -253,7 +253,8 @@ async function animalWithSheet(owner: Page, vet: Page, name: string) {
   await owner.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
   await owner.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
-  await owner.getByTestId('animal-breed-list').locator('button').first().click();
+  await owner.getByTestId('animal-breed-search').click();
+  await owner.getByTestId('animal-breed-list').getByRole('option').first().click();
   await owner.getByTestId('step-1-continue').click();
   await owner.waitForURL('**/animals/**/edit**');
   const animalId = new URL(owner.url()).pathname.split('/')[2]!;
@@ -398,7 +399,7 @@ test('the whole kennel path runs: form, breeds, payment, submission and approval
     await owner.page.locator('[data-testid="breed-options"] button').first().click();
     await expectText(owner.page, 'نژاد به فهرست کنل اضافه شد');
     await owner.page.goto(BASE_URL + '/kennels/' + kennelId, { waitUntil: 'load' });
-    await expectText(owner.page, '1 نژاد انتخاب شده است');
+    await expectText(owner.page, '۱ نژاد انتخاب شده است');
     await owner.page.screenshot({ path: path.join(SHOTS, 'kennel-breeds.png'), fullPage: true });
     void firstOption;
 
@@ -473,6 +474,18 @@ test('the whole kennel path runs: form, breeds, payment, submission and approval
     await expectText(owner.page, 'نقش پرورش‌دهنده فعال است');
     await owner.page.screenshot({ path: path.join(SHOTS, 'kennel-approved.png'), fullPage: true });
 
+    // Anyone may now read the approved kennel, without the owner's address (DEC-0287).
+    const visitor = await browser.newContext({ viewport: MOBILE, locale: 'fa-IR' });
+    try {
+      const page = await visitor.newPage();
+      await page.goto(BASE_URL + '/animals-market/kennels/' + kennelId, { waitUntil: 'load' });
+      assert.equal((await page.getByTestId('kennel-name').innerText()).trim(), 'کنل نمونه ' + RUN);
+      assert.equal((await page.locator('body').innerText()).includes('نشانی دقیق‌تر کنل'), false);
+      await page.screenshot({ path: path.join(SHOTS, 'kennel-public.png'), fullPage: true });
+    } finally {
+      await visitor.close();
+    }
+
     await owner.page.goto(BASE_URL + '/dashboard', { waitUntil: 'load' });
     await expectText(owner.page, 'پرورش‌دهنده');
     await owner.page.screenshot({ path: path.join(SHOTS, 'breeder-context.png'), fullPage: true });
@@ -528,7 +541,7 @@ test('breeds are edited after approval with no new payment and no second review'
 
     // One breed: the last one cannot be removed.
     await owner.page.goto(BASE_URL + '/kennels/' + kennelId, { waitUntil: 'load' });
-    await expectText(owner.page, '1 نژاد انتخاب شده است');
+    await expectText(owner.page, '۱ نژاد انتخاب شده است');
     await owner.page.locator('[data-testid^="remove-breed-form-"] button').first().click();
     await expectText(owner.page, 'حذف آخرین نژاد کنل مجاز نیست');
     await owner.page.screenshot({ path: path.join(SHOTS, 'kennel-last-breed.png'), fullPage: true });
@@ -538,7 +551,7 @@ test('breeds are edited after approval with no new payment and no second review'
     await owner.page.locator('[data-testid="breed-options"] button').first().click();
     await expectText(owner.page, 'نژاد به فهرست کنل اضافه شد');
     await owner.page.goto(BASE_URL + '/kennels/' + kennelId, { waitUntil: 'load' });
-    await expectText(owner.page, '2 نژاد انتخاب شده است');
+    await expectText(owner.page, '۲ نژاد انتخاب شده است');
     assert.equal((await owner.page.getByTestId('kennel-status').textContent())?.trim(), 'تأییدشده');
     assert.equal(await owner.page.getByTestId('pay-kennel').count(), 0, 'no new payment for an edit');
 

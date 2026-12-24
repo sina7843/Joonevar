@@ -26,6 +26,8 @@ export interface ConversationItem {
   /** From 1024 the thread opens beside the list, at this address (KUSR-037). */
   readonly wideHref?: string;
   readonly name: string;
+  /** The other person's photo, when they agreed to show it. */
+  readonly avatarFileId?: string | null;
   readonly context: string;
   readonly last: string | null;
   readonly at: Date | null;
@@ -38,7 +40,7 @@ export interface ConversationItem {
 function ConvoRow({ item }: { item: ConversationItem }) {
   return (
     <>
-      <Avatar initial={initialsOf(item.name)} />
+      <Avatar initial={initialsOf(item.name)} fileId={item.avatarFileId ?? null} />
       <span className="hz-convo__body">
         <span className="hz-convo__top">
           <span className="hz-convo__name">{item.name}</span>

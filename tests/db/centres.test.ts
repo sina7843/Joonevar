@@ -520,6 +520,14 @@ test('the public list filters by type, service, species, place, hours and licenc
   assert.deepEqual(await slugs({ open24h: true }), [A]);
   assert.deepEqual(await slugs({ verified: true }), [A]);
 
+  const order = async (sort: 'newest' | 'name' | null) => (await publishedCentres(testDb.db, { term: tag, page: 1, sort })).items.map((item) => item.slug);
+  assert.deepEqual(await order(null), [A, B], 'the ranking puts the licensed centre first');
+  assert.deepEqual(await order('newest'), [B, A]);
+  assert.deepEqual(await order('name'), [B, A]);
+
+  assert.deepEqual((await publishedCentres(testDb.db, { term: tag, page: 1 })).chipCounts, { open24h: 1, verified: 1 });
+  assert.deepEqual((await publishedCentres(testDb.db, { term: tag, type: 'LABORATORY', page: 1 })).chipCounts, { open24h: 0, verified: 0 });
+
   const [card] = (await publishedCentres(testDb.db, { term: 'بیمارستان ' + tag, page: 1 })).items;
   assert.equal(card!.verified, true);
   assert.equal(card!.open24h, true);

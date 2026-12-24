@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import { MoneyField } from '../../../src/ui/money-field.tsx';
 import { ActionRow, Button } from '../../../src/ui/button.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
+import { IconButton } from '../../../src/ui/icon-button.tsx';
 import { Alert } from '../../../src/ui/alert.tsx';
 import { FileField, SelectField, TextAreaField, TextField } from '../../../src/ui/field.tsx';
 import { MultiImageUploader } from '../../../src/ui/multi-image-uploader.tsx';
@@ -12,6 +13,7 @@ import {
   attachListingMediaAction,
   createListingAction,
   moveListingAction,
+  moveListingMediaAction,
   removeListingMediaAction,
   saveListingAction,
   type ListingFormState,
@@ -270,6 +272,25 @@ export function RemoveMediaForm({ listingId, mediaId }: { listingId: string; med
       <Button type="submit" tone="destructive-outline" disabled={pending} data-testid={'remove-media-' + mediaId}>
         حذف
       </Button>
+    </form>
+  );
+}
+
+/** One place earlier in the advert's pictures; the first one is the main picture. */
+export function MoveMediaForm({ listingId, mediaId, position }: { listingId: string; mediaId: string; position: number }) {
+  const [state, submit, pending] = useActionState(moveListingMediaAction, EMPTY);
+  return (
+    <form action={submit}>
+      <input type="hidden" name="listingId" value={listingId} />
+      <input type="hidden" name="mediaId" value={mediaId} />
+      {state.message && !state.ok ? <Alert tone="error" title={state.message} /> : null}
+      <IconButton
+        type="submit"
+        icon="arrowUp"
+        label={'یک جا جلوتر بردن تصویر ' + position.toLocaleString('fa-IR')}
+        disabled={pending}
+        data-testid={'move-media-' + mediaId}
+      />
     </form>
   );
 }

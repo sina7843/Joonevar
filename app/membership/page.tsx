@@ -18,6 +18,7 @@ import {
 import { MEMBERSHIP_STATUS_FA, type MembershipStatus } from '../../src/billing/membership-model.ts';
 import { eligibilityFor } from '../../src/domain/eligibility/service.ts';
 import { formatTomanFa, toman } from '../../src/domain/money.ts';
+import { Countdown } from '../../src/ui/countdown.tsx';
 import { formatCivilDateFa } from '../../src/domain/calendar.ts';
 import { formatInstantFa } from '../../src/content/model.ts';
 import {
@@ -111,10 +112,7 @@ export default async function MembershipPage() {
                   <div className="hz-kv__row">
                     <dt className="hz-kv__key">پایان دوره</dt>
                     <dd className="hz-kv__value" data-testid="membership-ends-at">
-                      {formatCivilDateFa(standing.endsAt.slice(0, 10))}
-                      {standing.daysLeft !== null && standing.valid
-                        ? '، ' + standing.daysLeft.toLocaleString('fa-IR') + ' روز مانده'
-                        : ''}
+                      <Countdown deadline={new Date(standing.endsAt)} />
                     </dd>
                   </div>
                 </>

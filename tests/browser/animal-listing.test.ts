@@ -155,7 +155,8 @@ async function payMembership(page: Page): Promise<void> {
 async function registerAnimal(page: Page, name: string): Promise<string> {
   await page.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
   await page.getByTestId('animal-name').fill(name);
-  await page.getByTestId('animal-breed-list').locator('button').first().click();
+  await page.getByTestId('animal-breed-search').click();
+  await page.getByTestId('animal-breed-list').getByRole('option').first().click();
   await page.getByTestId('step-1-continue').click();
   await page.waitForURL('**/animals/**/edit**');
   const animalId = new URL(page.url()).pathname.split('/')[2]!;
@@ -421,9 +422,9 @@ test('the advert is built, refuses to publish until it is complete, and then goe
 
     // The revision history holds every step, oldest at the bottom.
     const revisions = await page.getByTestId('listing-revisions').innerText();
-    assert.match(revisions, /CREATED/);
-    assert.match(revisions, /EDITED/);
-    assert.match(revisions, /PUBLISHED/);
+    assert.match(revisions, /ساخت آگهی/);
+    assert.match(revisions, /ویرایش اطلاعات/);
+    assert.match(revisions, /انتشار/);
 
     await page.screenshot({ path: path.join(SHOTS, 'listing-published-desktop.png'), fullPage: true });
 
@@ -432,6 +433,16 @@ test('the advert is built, refuses to publish until it is complete, and then goe
       .locator('[data-testid="listing-media"] li')
       .evaluateAll((nodes) => nodes.length);
     assert.equal(media, 3);
+
+    // The second picture moves first and becomes the main one; «بیشتر» leads to the public page.
+    const second = page.locator('[data-testid="listing-media"] li').nth(1);
+    const secondId = await second.getAttribute('data-testid');
+    await second.locator('[data-testid^="move-media-"]').click();
+    await page.locator('[data-testid="listing-media"] li:first-child[data-testid="' + secondId + '"]').filter({ hasText: 'تصویر اصلی' }).waitFor();
+    await page.getByTestId('listing-more').getByRole('button').click();
+    await page.getByRole('menuitem', { name: 'دیدن صفحه عمومی آگهی' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByRole('menuitem', { name: 'دیدن صفحه عمومی آگهی' }).waitFor({ state: 'hidden' });
 
     await page.getByTestId('move-reason-PAUSED').fill(REASON);
     await page.getByTestId('move-PAUSED').click();

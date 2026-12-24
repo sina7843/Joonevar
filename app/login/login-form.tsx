@@ -31,7 +31,15 @@ function useCountdown(seconds: number | undefined, key: string) {
   return remaining;
 }
 
-export function LoginForm({ next, supportHoursFa = null }: { next: string | null; supportHoursFa?: string | null }) {
+export function LoginForm({
+  next,
+  supportHoursFa = null,
+  termsPublished = false,
+}: {
+  next: string | null;
+  supportHoursFa?: string | null;
+  termsPublished?: boolean;
+}) {
   const [mobileState, submitMobile, mobilePending] = useActionState(requestCodeAction, INITIAL);
   const [codeState, submitCode, codePending] = useActionState(verifyCodeAction, INITIAL);
 
@@ -155,6 +163,15 @@ export function LoginForm({ next, supportHoursFa = null }: { next: string | null
             ) : null}
           </section>
 
+          {termsPublished ? (
+            <p className="hz-caption m-0" data-testid="login-terms">
+              با ورود،{' '}
+              <Link className="hz-link" href="/terms">
+                شرایط استفاده از همزیست
+              </Link>{' '}
+              را می‌پذیرید.
+            </p>
+          ) : null}
           <InlineMessage tone="info">همزیست هرگز کد تأیید را تلفنی یا در پیام از شما نمی‌خواهد. کد را به کسی ندهید.</InlineMessage>
         </div>
       </main>

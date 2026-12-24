@@ -379,5 +379,5 @@ body {
 
 /* «چاپ» on a document page prints the sheet only: the shell chrome and the sticky bar stay off paper (CMPA1-005). */
 @media print {
-  .hz-sidebar, .hz-topbar, .hz-tabbar, .hz-skip-link, .hz-sticky-bar, .hz-breadcrumbs, .hz-page-header { display: none !important; }
+  .hz-sidebar, .hz-topbar, .hz-tabbar, .hz-skip-link, .hz-sticky-bar, .hz-breadcrumbs, .hz-page-header, .hz-doc-bar, .hz-a4 ~ * { display: none !important; }
 }

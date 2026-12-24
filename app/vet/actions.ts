@@ -358,7 +358,7 @@ export async function recordPregnancyResultAction(
     return {
       ok: true,
       tone: 'success',
-      message: 'نتیجه مستقل شما (نسخه ' + row.version + ') ثبت شد؛ اعلام مالک تغییر نمی‌کند.',
+      message: 'نتیجه مستقل شما (نسخه ' + row.version.toLocaleString('fa-IR') + ') ثبت شد؛ اعلام مالک تغییر نمی‌کند.',
     };
   } catch (error) {
     return failure(error);

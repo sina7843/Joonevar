@@ -99,7 +99,7 @@ export default async function FinderReportsPage({ searchParams }: { searchParams
                       </p>
                       {r.details ? <p className="whitespace-pre-line text-body-sm text-text-secondary">{r.details}</p> : null}
                     </Panel>
-                    <Panel title="مدارک گزارش‌دهنده" count={r.evidence.length.toLocaleString('fa-IR')} aside={r.evidence.length > 0 ? <PrivateNote /> : undefined}>
+                    <Panel title="مدارک گزارش‌دهنده" countNoun="مدرک" count={r.evidence.length.toLocaleString('fa-IR')} aside={r.evidence.length > 0 ? <PrivateNote /> : undefined}>
                       {r.evidence.length === 0 ? (
                         <p className="text-body-sm text-text-secondary">مدرکی پیوست نشده است.</p>
                       ) : (
@@ -136,7 +136,7 @@ export default async function FinderReportsPage({ searchParams }: { searchParams
           )}
         </QueueFrame>
       )}
-      <Panel title="اعتراض‌های باز" count={appeals.length.toLocaleString('fa-IR')}>
+      <Panel title="اعتراض‌های باز" countNoun="اعتراض" count={appeals.length.toLocaleString('fa-IR')}>
         {appeals.length === 0 ? (
           <p className="text-body-sm text-text-secondary">اعتراض بازی نیست.</p>
         ) : (

@@ -452,6 +452,8 @@ export async function contractView(db: DbClient, actor: Actor, requestId: string
     contract,
     current,
     content: current.content as ContractContent,
+    /** When each account confirmed the current version. */
+    approvals: approvals.map((a) => ({ accountId: a.accountId, approvedAt: a.approvedAt })),
     approvedByMe: approvals.some((a) => a.accountId === actor.accountId),
     approvedByOther: approvals.some((a) => a.accountId === counterpartOf(request, actor.accountId)),
     optionalClauses: (template!.clauses as TemplateClause[]).filter((c) => !c.required),

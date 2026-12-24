@@ -43,7 +43,7 @@ export default async function AccountCommunitiesPage({ searchParams }: { searchP
     >
       {invitations.length > 0 ? (
         <section className="space-y-md" aria-labelledby="community-invitations-title">
-          <SectionHeader id="community-invitations-title" title="دعوت‌های مدیریت" count={invitations.length.toLocaleString('fa-IR')} />
+          <SectionHeader id="community-invitations-title" title="دعوت‌های مدیریت" countNoun="دعوت" count={invitations.length.toLocaleString('fa-IR')} />
           <ActionOwner owner="USER" />
           <div className="space-y-md" data-testid="community-invitations">
             {invitations.map((invitation) => (

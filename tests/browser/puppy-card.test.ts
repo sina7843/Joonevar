@@ -202,7 +202,8 @@ async function pedigreedAnimal(
   await owner.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
   await owner.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
-  await owner.getByTestId('animal-breed-list').locator('button').first().click();
+  await owner.getByTestId('animal-breed-search').click();
+  await owner.getByTestId('animal-breed-list').getByRole('option').first().click();
   await owner.getByTestId('step-1-continue').click();
   await owner.waitForURL('**/animals/**/edit**');
   const animalId = new URL(owner.url()).pathname.split('/')[2]!;
@@ -626,7 +627,7 @@ test('cards are paid once, issued per puppy, and are not a registration sheet', 
   await sire.waitForURL((url) => url.pathname.startsWith('/documents/puppy-card/'));
   const cardUrl = sire.url();
   assert.match(await sire.getByTestId('card-no').innerText(), /PC-[A-Z0-9]{8}/);
-  assert.equal(await sire.getByTestId('card-allocation-version').innerText(), '2');
+  assert.equal(await sire.getByTestId('card-allocation-version').innerText(), '۲');
   await expectText(sire, 'با برگه ثبتی، شجره‌نامه یا نتیجه ژنتیک یکی نیست');
   await sire.screenshot({ path: path.join(SHOTS, 'card-document.png'), fullPage: true });
 

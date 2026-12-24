@@ -545,6 +545,9 @@ test('the public directory shows published records only, with its filters and it
 
   const byKind = await publishedCommunities(testDb.db, { page: 1, kind: 'CLUB' });
   assert.ok(byKind.items.every((row) => row.kind === 'CLUB'));
+  // A chip's count says what choosing it would show, whichever chip is on now.
+  assert.deepEqual(byKind.kindCounts, all.kindCounts);
+  assert.equal(byKind.total, all.kindCounts.CLUB ?? 0);
   const byBreed = await publishedCommunities(testDb.db, { page: 1, breedId });
   assert.ok(byBreed.items.some((row) => row.slug === published.publicSlug));
   const byName = await publishedCommunities(testDb.db, { page: 1, term: published.displayNameFa });

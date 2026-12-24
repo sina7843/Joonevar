@@ -150,6 +150,7 @@ export default async function ListingRequestsPage({
               wideHref: '/account/listings/' + id + '/requests?thread=' + row.id,
               current: row.id === selected?.id,
               name: 'خریدار، درخواست ' + dateFa(row.createdAt),
+              avatarFileId: row.buyerAvatarFileId,
               context:
                 title +
                 (row.finalPriceToman !== null ? '، قیمت نهایی ' + moneyFa(row.finalPriceToman) : '') +

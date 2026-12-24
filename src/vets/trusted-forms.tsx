@@ -8,6 +8,7 @@ import { Check, Result } from './directory-forms.tsx';
 import { TRUSTED_DECISIONS, TRUSTED_DECISION_DESC_FA, TRUSTED_DECISION_FA } from './trusted-model.ts';
 import { DecisionForm } from '../ui/decision.tsx';
 import { decideTrustedCaseAction, reviseTrustedApplicationAction, submitTrustedApplicationAction, type TrustedState } from './trusted-actions.ts';
+import { toPersianDigits } from '../domain/identity.ts';
 
 const EMPTY: TrustedState = {};
 
@@ -57,7 +58,7 @@ export function TrustedApplicationForm({
       <input type="hidden" name="microchipReaderDeclared" value={declared ? 'YES' : 'NO'} />
 
       <section className="space-y-sm">
-        <h3 className="text-label-lg">{'تعهدنامه (نسخه ' + termsVersion + ')'}</h3>
+        <h3 className="text-label-lg">{'تعهدنامه (نسخه ' + toPersianDigits(termsVersion) + ')'}</h3>
         <div className="max-h-64 overflow-y-auto rounded-lg border border-border-default p-md text-body-sm whitespace-pre-line" data-testid="trusted-terms-text">
           {termsFa}
         </div>
@@ -68,12 +69,12 @@ export function TrustedApplicationForm({
             onChange={(event) => setAccepted(event.target.checked)}
             data-testid="trusted-accept-terms"
           />
-          {'متن بالا را خواندم و نسخه ' + termsVersion + ' آن را می‌پذیرم.'}
+          {'متن بالا را خواندم و نسخه ' + toPersianDigits(termsVersion) + ' آن را می‌پذیرم.'}
         </label>
       </section>
 
       <section className="space-y-sm">
-        <h3 className="text-label-lg">{'خوداظهاری تجهیزات (نسخه ' + declarationVersion + ')'}</h3>
+        <h3 className="text-label-lg">{'خوداظهاری تجهیزات (نسخه ' + toPersianDigits(declarationVersion) + ')'}</h3>
         <label className="hz-check">
           <input
             type="checkbox"

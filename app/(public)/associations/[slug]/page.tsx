@@ -14,6 +14,7 @@ import { DUPLICATE_NOTICE_FA } from '../../../../src/admin/merge-model.ts';
 import { Breadcrumbs } from '../../../../src/ui/breadcrumbs.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
 import { Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
+import { ExternalLink } from '../../../../src/ui/external-link.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
 import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 
@@ -165,10 +166,9 @@ export default async function CommunityPage({ params }: Params) {
                       ) : null}
                       {!event.cancelled && event.registrationUrl ? (
                         <p className="hz-body-sm">
-                          <a href={event.registrationUrl} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
+                          <ExternalLink href={event.registrationUrl}>
                             ثبت‌نام رویداد
-                            <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
-                          </a>
+                          </ExternalLink>
                         </p>
                       ) : null}
                     </li>
@@ -197,10 +197,9 @@ export default async function CommunityPage({ params }: Params) {
                   <div className="hz-kv__row">
                     <dt className="hz-kv__key">وب‌سایت</dt>
                     <dd className="hz-kv__value truncate" dir="ltr">
-                      <a href={page.websiteUrl} target="_blank" rel="nofollow noopener noreferrer" className="hz-link">
+                      <ExternalLink href={page.websiteUrl}>
                         {page.websiteUrl}
-                        <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
-                      </a>
+                      </ExternalLink>
                     </dd>
                   </div>
                 ) : null}
@@ -266,7 +265,7 @@ export default async function CommunityPage({ params }: Params) {
 
       {page.posts.length > 0 ? (
         <section aria-labelledby="community-posts-title">
-          <SectionHeader id="community-posts-title" title="نوشته‌ها" count={page.posts.length.toLocaleString('fa-IR')} />
+          <SectionHeader id="community-posts-title" title="نوشته‌ها" countNoun="نوشته" count={page.posts.length.toLocaleString('fa-IR')} />
           <ul className="grid gap-s20 md:grid-cols-2 lg:grid-cols-3" data-testid="community-posts">
             {page.posts.map((post) => (
               <li key={post.slug}>

@@ -40,6 +40,8 @@ import { LicenceApplicationForm } from '../../../src/vets/licence-forms.tsx';
 import { PageHeader, SectionHeader } from '../../../src/ui/section-header.tsx';
 import { CaseHistory as Timeline, whenFa } from '../../../src/ui/desk.tsx';
 import { ActionOwner } from '../../../src/ui/status.tsx';
+import { Countdown } from '../../../src/ui/countdown.tsx';
+import { ExternalLink } from '../../../src/ui/external-link.tsx';
 import { Icon } from '../../../src/ui/icon.tsx';
 
 export const dynamic = 'force-dynamic';
@@ -177,8 +179,8 @@ export default async function VetProfileAccountPage({ searchParams }: { searchPa
                   <p className="text-body-sm">
                     {'وضعیت دوره معتمد: '}
                     <span data-testid="trusted-period-standing">{trustedPeriod.isTrustedNow ? (trustedPeriod.inGrace ? 'در مهلت ارفاقی' : 'فعال') : 'فعال نیست'}</span>
-                    {' · پایان دوره ' + formatInstantFa(new Date(trustedPeriod.endsAt))}
-                    {trustedPeriod.daysLeft !== null && trustedPeriod.isTrustedNow ? '، ' + trustedPeriod.daysLeft.toLocaleString('fa-IR') + ' روز مانده' : ''}
+                    {' · '}
+                    <Countdown label="پایان دوره" deadline={new Date(trustedPeriod.endsAt)} testId="trusted-period-countdown" />
                   </p>
                 ) : null}
 
@@ -345,11 +347,10 @@ export default async function VetProfileAccountPage({ searchParams }: { searchPa
               <ul className="space-y-xs">
                 {doctorCase.documents.map((document) => (
                   <li key={document.id}>
-                    <a href={'/api/files/' + document.fileId} target="_blank" rel="noopener noreferrer" className="hz-link inline-flex items-center gap-xs hz-body-sm">
+                    <ExternalLink href={'/api/files/' + document.fileId} ours standalone>
                       <Icon name="paperclip" size="xs" />
                       {PROFESSIONAL_DOCUMENT_FA[document.kind as ProfessionalDocumentKind] + ' — نسخه ' + document.submissionVersion.toLocaleString('fa-IR')}
-                      <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
-                    </a>
+                    </ExternalLink>
                   </li>
                 ))}
               </ul>
@@ -408,8 +409,8 @@ export default async function VetProfileAccountPage({ searchParams }: { searchPa
                 <p className="text-body-sm">
                   {'وضعیت دوره فعالیت: '}
                   <span data-testid="licence-period-standing">{LICENCE_STANDING_FA[licence.standing]}</span>
-                  {licence.endsAt ? ' · پایان دوره ' + formatInstantFa(new Date(licence.endsAt)) : ''}
-                  {licence.daysLeft !== null && licence.standing === 'ACTIVE' ? '، ' + licence.daysLeft.toLocaleString('fa-IR') + ' روز مانده' : ''}
+                  {licence.endsAt ? ' · ' : ''}
+                  <Countdown label="پایان دوره" deadline={licence.endsAt ? new Date(licence.endsAt) : null} testId="licence-period-countdown" />
                 </p>
                 {licence.standing === 'GRACE' ? (
                   <Alert tone="warning" title="دوره فعالیت شما تمام شده و در مهلت ارفاقی است">
@@ -435,11 +436,10 @@ export default async function VetProfileAccountPage({ searchParams }: { searchPa
               <ul className="space-y-xs">
                 {licenceCase.documents.map((document) => (
                   <li key={document.id}>
-                    <a href={'/api/files/' + document.fileId} target="_blank" rel="noopener noreferrer" className="hz-link inline-flex items-center gap-xs hz-body-sm">
+                    <ExternalLink href={'/api/files/' + document.fileId} ours standalone>
                       <Icon name="paperclip" size="xs" />
                       {PROFESSIONAL_DOCUMENT_FA[document.kind as ProfessionalDocumentKind] + (document.titleFa ? ' «' + document.titleFa + '»' : '') + ' — نسخه ' + document.submissionVersion.toLocaleString('fa-IR')}
-                      <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
-                    </a>
+                    </ExternalLink>
                   </li>
                 ))}
               </ul>
@@ -529,11 +529,10 @@ export default async function VetProfileAccountPage({ searchParams }: { searchPa
               <ul className="space-y-xs">
                 {latest.documents.map((document) => (
                   <li key={document.fileId}>
-                    <a href={'/api/files/' + document.fileId} target="_blank" rel="noopener noreferrer" className="hz-link inline-flex items-center gap-xs hz-body-sm">
+                    <ExternalLink href={'/api/files/' + document.fileId} ours standalone>
                       <Icon name="paperclip" size="xs" />
                       {DOCUMENT_KIND_FA[document.kind]}
-                      <span className="hz-visually-hidden"> (در زبانه تازه باز می‌شود)</span>
-                    </a>
+                    </ExternalLink>
                   </li>
                 ))}
               </ul>

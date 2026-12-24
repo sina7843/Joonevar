@@ -146,7 +146,7 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
                   data-testid={'declaration-' + row.version}
                 >
                   <p className="text-label-sm">
-                    نسخه {row.version} · {yesNo(row.pregnant)}
+                    نسخه {row.version.toLocaleString('fa-IR')} · {yesNo(row.pregnant)}
                     {row.expectedCount !== null ? '، تعداد تخمینی ' + row.expectedCount.toLocaleString('fa-IR') : ''}
                   </p>
                   <p className="mt-2xs text-caption text-text-secondary">
@@ -208,7 +208,7 @@ export default async function PregnancyPage({ params }: { params: Promise<{ id: 
                       ) : null}
                       {results.length > 1 ? (
                         <p className="mt-sm text-caption text-text-secondary">
-                          {results.length} نسخه نتیجه ثبت شده است و نسخه‌های قبلی حذف نشده‌اند.
+                          {results.length.toLocaleString('fa-IR')} نسخه نتیجه ثبت شده است و نسخه‌های قبلی حذف نشده‌اند.
                         </p>
                       ) : null}
                     </div>

@@ -1,5 +1,8 @@
 import Link from 'next/link';
 
+/** A chip's count («۱۲»); nothing at zero. */
+export const chipCount = (value: number | undefined): string | undefined => (value ? value.toLocaleString('fa-IR') : undefined);
+
 /**
  * DS *FilterBar* quick chips, as links: the filter state lives in the URL
  * (P02), so a chip is a navigation, not a toggle button. The current chip
@@ -16,7 +19,7 @@ export function FilterChips({
   testId?: string;
 }) {
   return (
-    <nav aria-label={label} className="hz-filterbar hz-filterbar--scroll pb-2xs" data-testid={testId}>
+    <nav aria-label={label} className="hz-filterbar hz-filterbar--scroll max-md:-mx-lg max-md:px-lg pb-2xs" data-testid={testId}>
       <ul className="hz-filterbar__chips">
         {chips.map((chip) => (
           <li key={chip.key}>

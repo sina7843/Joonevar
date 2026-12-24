@@ -114,6 +114,14 @@ export function formatCivilDateFa(date: CivilDate | Date): string {
   return FA_DATE.format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+const FA_WEEKDAY = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', timeZone: 'UTC' });
+
+/** «پنجشنبه ۳ دی ۱۴۰۵». `Intl` alone puts the year first and uses a Latin comma. */
+export function formatWeekdayDateFa(date: CivilDate | Date): string {
+  const { year, month, day } = parseCivilDate(typeof date === 'string' ? date : todayCivil(date));
+  return FA_WEEKDAY.format(new Date(Date.UTC(year, month - 1, day))) + ' ' + formatCivilDateFa(date);
+}
+
 const TEHRAN_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' });
 
 /**

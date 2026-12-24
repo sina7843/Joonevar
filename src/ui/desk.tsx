@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { ButtonLink } from './button.tsx';
+import { Avatar, initialsOf } from './avatar.tsx';
 import { Icon } from './icon.tsx';
 import { CaseAge as CaseAgeDays } from './case-age.tsx';
 import { ageInDays } from './queue.tsx';
@@ -19,6 +20,7 @@ import { ActionOwner, OwnerInline, StatusBadge, type ActionOwnerKind, type Statu
 export function Panel({
   title,
   count,
+  countNoun,
   aside,
   children,
   testId,
@@ -26,6 +28,7 @@ export function Panel({
 }: {
   title: ReactNode;
   count?: string;
+  countNoun?: string;
   /** Meta at the inline end of the header («مبلغ‌ها به تومان», a link). */
   aside?: ReactNode;
   children: ReactNode;
@@ -35,7 +38,7 @@ export function Panel({
   return (
     <section className="hz-card space-y-md" data-testid={testId} aria-labelledby={id}>
       <div className="flex flex-wrap items-center justify-between gap-sm">
-        <SectionHeader title={title} count={count} size="sm" id={id} />
+        <SectionHeader title={title} count={count} countNoun={countNoun} size="sm" id={id} />
         {aside ? <div className="text-caption text-text-secondary">{aside}</div> : null}
       </div>
       {children}
@@ -78,8 +81,11 @@ export function DeskHead({
   position,
   children,
   level = 2,
+  person,
 }: {
   title: ReactNode;
+  /** The applicant's picture before the title: their photo when they agreed to show it, else initials. */
+  person?: { readonly name: string; readonly fileId: string | null };
   level?: 1 | 2;
   status?: DeskStatus;
   meta?: readonly ReactNode[];
@@ -92,6 +98,7 @@ export function DeskHead({
   return (
     <section className="hz-card hz-desk__head">
       <div className="hz-desk__title">
+        {person ? <Avatar initial={initialsOf(person.name)} fileId={person.fileId} /> : null}
         {level === 1 ? <h1 className="hz-h3">{title}</h1> : <h2 className="hz-h3">{title}</h2>}
         {status ? <DeskStatusBadge status={status} /> : null}
         {position ? <DeskNav position={position} /> : null}

@@ -79,7 +79,7 @@ export default async function AnimalPedigreePage({ params }: { params: Promise<{
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">نسخه نتیجه</dt>
                 <dd className="hz-kv__value" data-testid="result-version">
-                  {result.resultVersion}
+                  {result.resultVersion.toLocaleString('fa-IR')}
                 </dd>
               </div>
               <div className="hz-kv__row">

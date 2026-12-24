@@ -4,12 +4,14 @@ import { OtpField } from '../../src/ui/otp-field.tsx';
 import { useActionState } from 'react';
 import { Alert } from '../../src/ui/alert.tsx';
 import { ActionRow, Button } from '../../src/ui/button.tsx';
-import { LocationField, MobileField, NationalIdField, TextField } from '../../src/ui/field.tsx';
+import { Avatar } from '../../src/ui/avatar.tsx';
+import { FileField, LocationField, MobileField, NationalIdField, TextField } from '../../src/ui/field.tsx';
 import { useState } from 'react';
 import { PlaceFields, type PlaceNames } from '../../src/ui/place-fields.tsx';
 import {
   completeProfileAction,
   confirmMobileChangeAction,
+  saveAvatarAction,
   saveProfileAction,
   saveResidenceAction,
   startMobileChangeAction,
@@ -111,6 +113,54 @@ export function IdentityForm({
           <Button type="submit" tone={primary ? 'primary' : 'secondary'} size={primary ? 'lg' : 'md'} block={mode === 'complete'} loading={pending} disabled={pending} loadingLabel="در حال ذخیره…" data-testid="save-identity">
             {mode === 'complete' ? 'ادامه' : 'ذخیره اطلاعات هویتی'}
           </Button>
+        }
+      />
+    </form>
+  );
+}
+
+/** The account's photo, and the holder's own choice to let other people see it (DEC-0289). */
+export function AvatarForm({ initial, fileId, shared }: { initial: string; fileId: string | null; shared: boolean }) {
+  const [state, submit, pending] = useActionState(saveAvatarAction, EMPTY);
+  return (
+    <form action={submit} className="space-y-lg" data-testid="avatar-form">
+      <Result state={state} />
+      <div className="flex items-center gap-lg">
+        <Avatar size="xl" initial={initial} fileId={fileId} />
+        <p className="hz-body-sm text-text-secondary">
+          {fileId ? 'این عکس در منوی حساب خودتان دیده می‌شود.' : 'عکسی ثبت نشده است و حروف اول نام شما دیده می‌شود.'}
+        </p>
+      </div>
+      {/* The key empties the picker once the new photo is saved. */}
+      <FileField
+        key={fileId ?? 'none'}
+        label={fileId ? 'جایگزینی عکس' : 'انتخاب عکس'}
+        name="avatar"
+        accept="image/jpeg,image/png"
+        maxBytes={5 * 1024 * 1024}
+        testId="avatar-file"
+      />
+      <label className="hz-check">
+        <input type="checkbox" name="avatarShared" defaultChecked={shared} data-testid="avatar-shared" />
+        <span className="hz-check__text">
+          <span className="hz-check__label">عکس من به دیگران نشان داده شود</span>
+          <span className="hz-check__desc">
+            طرف گفت‌وگو در بازار حیوان و کارشناس بررسی پرونده آن را می‌بینند. هر وقت بخواهید خاموشش کنید.
+          </span>
+        </span>
+      </label>
+      <ActionRow
+        primary={
+          <Button type="submit" tone="secondary" loading={pending} disabled={pending} loadingLabel="در حال ذخیره…" data-testid="save-avatar">
+            ذخیره عکس
+          </Button>
+        }
+        secondary={
+          fileId ? (
+            <Button type="submit" name="remove" value="1" tone="ghost" disabled={pending} data-testid="remove-avatar">
+              حذف عکس
+            </Button>
+          ) : undefined
         }
       />
     </form>

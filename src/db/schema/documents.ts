@@ -83,6 +83,8 @@ export const registrationSheets = pgTable(
     /** The values the sheet states, frozen at issuance. */
     microchipNumber: text('microchip_number').notNull(),
     sampleTrackingCode: text('sample_tracking_code').notNull(),
+    /** The vet who bound the microchip, as named on the day of issue; null on documents issued before DEC-0288. */
+    vetNameFa: text('vet_name_fa'),
     issuedAt: timestamp('issued_at', { withTimezone: true }).notNull().default(now),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().default(now),
   },

@@ -99,7 +99,7 @@ export default async function AdminMergePage({ searchParams }: { searchParams: P
           )}
         </Panel>
 
-        <Panel title="رکوردهای ادغام‌شده" count={merged.length.toLocaleString('fa-IR')}>
+        <Panel title="رکوردهای ادغام‌شده" countNoun="رکورد" count={merged.length.toLocaleString('fa-IR')}>
           {merged.length === 0 ? (
             <EmptyState title="هنوز رکوردی تکراری ثبت نشده است" description="هر ادغام با دلیلش در تاریخچه می‌ماند." />
           ) : (

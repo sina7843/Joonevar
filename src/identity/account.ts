@@ -22,6 +22,8 @@ import {
   normalizeOptionalPostalCode,
 } from '../domain/identity.ts';
 import type { Actor } from '../authz/actor.ts';
+import { deletePrivateFile, putPrivateFile } from '../files/storage.ts';
+import { stripImageMetadata } from '../media/strip-metadata.ts';
 import { revokeOtherSessions } from './session.ts';
 import { verifyOtp, type VerifyOutcome } from './otp.ts';
 
@@ -112,12 +114,66 @@ export interface ProfileRecord {
   readonly displayName: string | null;
   readonly displayNameVisible: boolean;
   readonly avatarFileId: string | null;
+  readonly avatarShared: boolean;
   readonly version: number;
 }
 
 export async function findProfile(database: DbClient, accountId: string): Promise<ProfileRecord | null> {
   const [row] = await database.select().from(profiles).where(eq(profiles.accountId, accountId)).limit(1);
   return row ? (row as ProfileRecord) : null;
+}
+
+/** The photo other people may see: only with the holder's own consent (DEC-0289). */
+export async function sharedAvatarOf(database: DbClient, accountId: string): Promise<string | null> {
+  const [row] = await database
+    .select({ fileId: profiles.avatarFileId })
+    .from(profiles)
+    .where(and(eq(profiles.accountId, accountId), eq(profiles.avatarShared, true)))
+    .limit(1);
+  return row?.fileId ?? null;
+}
+
+/**
+ * The holder's photo and who may see it. A new file replaces the old one, which
+ * is deleted; removing the photo also withdraws the consent. The stored copy
+ * carries no EXIF or GPS data, because other people may be shown it.
+ */
+export async function saveAvatar(
+  database: Database,
+  storageRoot: string,
+  actor: Actor,
+  input: { bytes?: Uint8Array | null; originalName?: string | null; remove?: boolean; shared: boolean },
+): Promise<void> {
+  const bytes = input.remove || !input.bytes ? null : stripImageMetadata(input.bytes);
+  const replaced = await database.transaction(async (tx) => {
+    const [current] = await tx.select().from(profiles).where(eq(profiles.accountId, actor.accountId)).for('update').limit(1);
+    if (!current) throw conflict('ابتدا اطلاعات هویتی را کامل کنید.');
+    const stored = bytes
+      ? await putPrivateFile(tx, storageRoot, actor, {
+          ownerAccountId: actor.accountId,
+          purpose: 'ACCOUNT_AVATAR',
+          bytes,
+          originalName: input.originalName ?? null,
+        })
+      : null;
+    const avatarFileId = input.remove ? null : (stored?.id ?? current.avatarFileId);
+    if (input.shared && avatarFileId === null && !input.remove) throw validation('برای نمایش به دیگران، ابتدا عکسی انتخاب کنید.');
+    const avatarShared = avatarFileId !== null && input.shared;
+    await tx
+      .update(profiles)
+      .set({ avatarFileId, avatarShared, updatedAt: new Date() })
+      .where(eq(profiles.accountId, actor.accountId));
+    await recordAudit(tx, actor, {
+      action: 'PROFILE_PHOTO_CHANGED',
+      targetType: 'ACCOUNT',
+      targetId: actor.accountId,
+      before: { avatarFileId: current.avatarFileId, avatarShared: current.avatarShared },
+      after: { avatarFileId, avatarShared },
+    });
+    return current.avatarFileId !== avatarFileId ? current.avatarFileId : null;
+  });
+  // After the commit: a rolled-back change must not have lost the old photo.
+  if (replaced) await deletePrivateFile(database, storageRoot, actor, replaced);
 }
 
 async function kycStatusOf(database: DbClient, accountId: string): Promise<string | null> {

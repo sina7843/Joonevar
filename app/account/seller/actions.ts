@@ -18,6 +18,7 @@ import {
   submitSellerApplication,
 } from '../../../src/commerce/sellers.ts';
 import { startPlanPurchase } from '../../../src/commerce/plans.ts';
+import { toPersianDigits } from '../../../src/domain/identity.ts';
 
 export interface SellerFormState {
   readonly ok?: boolean;
@@ -95,7 +96,7 @@ export async function acceptAgreementAction(
     if (!guard.ok) throw guard.denied;
     const seller = await acceptSellerAgreement(db(), guard.actor, { sellerId: text(form, 'sellerId') });
     revalidatePath('/account/seller');
-    return { ok: true, message: 'قرارداد فروشندگی نسخه ' + seller.agreementVersion + ' پذیرفته شد.' };
+    return { ok: true, message: 'قرارداد فروشندگی نسخه ' + toPersianDigits(seller.agreementVersion ?? '') + ' پذیرفته شد.' };
   } catch (error) {
     return failure(error);
   }

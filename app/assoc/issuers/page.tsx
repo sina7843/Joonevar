@@ -32,7 +32,7 @@ export default async function IssuersPage() {
       </Alert>
 
       <div className="grid items-start gap-lg lg:grid-cols-2">
-        <Panel title="فهرست صادرکنندگان" count={rows.length.toLocaleString('fa-IR')}>
+        <Panel title="فهرست صادرکنندگان" countNoun="صادرکننده" count={rows.length.toLocaleString('fa-IR')}>
           {rows.length === 0 ? (
             <EmptyState
               title="صادرکننده‌ای ثبت نشده است"

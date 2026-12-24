@@ -7,12 +7,12 @@ import QRCode from 'qrcode';
 import { guardRoute } from '../../../../src/authz/guard.ts';
 import { AccessDenied, RecordNotFound } from '../../../../src/ui/access-denied.tsx';
 import { AppError } from '../../../../src/domain/errors.ts';
-import { PublicShell } from '../../../../src/ui/shell.tsx';
+import { DocumentShell } from '../../../../src/ui/document-shell.tsx';
 import { Card } from '../../../../src/ui/card.tsx';
 import { Alert } from '../../../../src/ui/alert.tsx';
-import { Identifier, StatusBadge } from '../../../../src/ui/status.tsx';
+import { Identifier } from '../../../../src/ui/status.tsx';
 import { Icon } from '../../../../src/ui/icon.tsx';
-import { PageHeader, SectionHeader } from '../../../../src/ui/section-header.tsx';
+import { SectionHeader } from '../../../../src/ui/section-header.tsx';
 import { db } from '../../../../src/db/client.ts';
 import { animals } from '../../../../src/db/schema/animals.ts';
 import { referenceBreeds } from '../../../../src/db/schema/core.ts';
@@ -23,8 +23,6 @@ import { generationLabel } from '../../../../src/domain/lineage.ts';
 import { PostalRequestForm } from '../../../pedigree/forms.tsx';
 import { pedigreeSheetOf } from '../../../../src/documents/pedigree-tree.ts';
 import type { PedigreeNode } from '../../../../src/documents/render.ts';
-import { PrintButton } from '../../../../src/ui/print-button.tsx';
-import { ButtonLink, StickyActionBar } from '../../../../src/ui/button.tsx';
 import { site } from '../../../../src/public/request.ts';
 
 export const dynamic = 'force-dynamic';
@@ -148,44 +146,7 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
   ];
 
   return (
-    <PublicShell
-      actor={guard.actor}
-      title="شجره‌نامه"
-      pathname={'/documents/pedigree/' + id}
-      header={
-        <div>
-          <PageHeader
-            crumbs={[
-              { name: 'خانه', href: '/dashboard' },
-              { name: 'حیوان‌های من', href: '/animals' },
-              { name: 'شجره‌نامه ' + name },
-            ]}
-            title={'شجره‌نامه ' + name}
-            back={{ href: '/pedigree/' + document.animalId }}
-            aside={<StatusBadge status="ISSUED" />}
-            meta={[<Identifier key="code" value={document.pedigreeCode} />, 'صادرشده در ' + issuedFa]}
-            actions={
-              // Below 768 the same two actions live in the sticky bar at the foot of the page (KUSR-045).
-              <span className="contents max-md:hidden">
-                <PrintButton />
-                <a
-                  href={'/api/documents/pedigree/' + id + '/pdf'}
-                  className="hz-btn hz-btn--primary"
-                  data-testid="download-pdf"
-                >
-                  <Icon name="downloadSimple" size="sm" />
-                  دریافت نسخه PDF این سند
-                </a>
-                <ButtonLink tone="ghost" href={'/verify/' + document.pedigreeCode}>
-                  <Icon name="sealCheck" size="sm" />
-                  استعلام اصالت
-                </ButtonLink>
-              </span>
-            }
-          />
-        </div>
-      }
-    >
+    <DocumentShell title={'شجره‌نامه ' + name} code={document.pedigreeCode} issuedFa={issuedFa} pdfHref={'/api/documents/pedigree/' + id + '/pdf'}>
       {document.correctionNoticeFa ? (
         <Alert tone="warning" title="نتیجه اصلاحی پس از صدور این سند ثبت شده است">
           <span data-testid="pedigree-correction-notice">{document.correctionNoticeFa}</span>
@@ -207,7 +168,9 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
           <div className="hz-a4__docmeta">
             <span className="hz-a4__doctype">شجره‌نامه</span>
             <span className="hz-a4__docno" data-testid="pedigree-code">
-              <Identifier value={document.pedigreeCode} />
+              <bdi dir="ltr" className="whitespace-nowrap max-md:text-label-lg">
+                {document.pedigreeCode}
+              </bdi>
             </span>
             <span className="hz-a4__issued">صادرشده در {issuedFa}</span>
           </div>
@@ -256,7 +219,7 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
               <div className="hz-kv__row">
                 <dt className="hz-kv__key">نسخه نتیجه مبنای صدور</dt>
                 <dd className="hz-kv__value" data-testid="pedigree-result-version">
-                  {document.issuedFromResultVersion}
+                  {document.issuedFromResultVersion.toLocaleString('fa-IR')}
                 </dd>
               </div>
               <div className="hz-kv__row">
@@ -300,8 +263,8 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
           {/* Below 768 the grid would scroll sideways: the same ancestors as a list (DS: compact on phones). */}
           <ol className="m-0 list-none space-y-sm p-0 md:hidden" aria-label={'اجداد ' + name} data-testid="pedigree-list">
             {[...listOf(sire, [sireSire, sireDam], 0), ...listOf(dam, [damSire, damDam], 2)].map(({ node, level }, index) => (
-              <li key={index} className={['hz-ped__node', node.nameFa === null ? 'hz-ped__node--unknown' : '', ['', 'ms-lg', 'ms-s32'][level]].join(' ')}>
-                {pedBody(node)}
+              <li key={index} className={['', 'ps-lg', 'ps-s32'][level]}>
+                <div className={node.nameFa === null ? 'hz-ped__node hz-ped__node--unknown' : 'hz-ped__node'}>{pedBody(node)}</div>
               </li>
             ))}
           </ol>
@@ -316,7 +279,7 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
           <div className="hz-a4__sign-slot">
             <span className="hz-a4__sign-line" />
             <span className="hz-a4__sign-role">تأیید هویت و میکروچیپ — دامپزشک معتمد</span>
-            <span className="hz-a4__sign-name">—</span>
+            <span className="hz-a4__sign-name" data-testid="signer-vet">{document.vetNameFa ?? '—'}</span>
           </div>
           <span className="hz-a4__seal">مهر انجمن</span>
         </div>
@@ -337,8 +300,8 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
       </article>
 
       <p className="mx-auto max-w-[794px] text-caption text-text-secondary">
-        قالب چاپی رسمی انجمن هنوز تحویل نشده است؛ خروجی PDF، چاپ همین داده‌های ثبت‌شده است و آنچه اینجا می‌بینید خود
-        رکورد صادرشده است و فقط برای مالک همین حیوان قابل مشاهده است.{' '}
+        اندازه واقعی A4؛ چاپ همیشه با تم روشن و بدون حاشیه مرورگر انجام می‌شود. این سند فقط برای مالک همین حیوان قابل
+        مشاهده است.{' '}
         <Link href={'/pedigree/' + document.animalId} className="hz-link" data-testid="back-to-result">
           مشاهده نتیجه Parentage همین حیوان
         </Link>
@@ -366,15 +329,6 @@ export default async function PedigreeDocumentPage({ params }: { params: Promise
           prefill={address ? { provinceFa: address.province, cityFa: address.city, addressFa: address.address } : null}
         />
       </div>
-
-      {/* K18 phones: «دریافت PDF» and «چاپ» stay reachable (DS StickyActionBar, KUSR-045). */}
-      <StickyActionBar label="کنش‌های سند" context={document.pedigreeCode} className="md:hidden" overTabs>
-        <PrintButton />
-        <a href={'/api/documents/pedigree/' + id + '/pdf'} className="hz-btn hz-btn--primary">
-          <Icon name="downloadSimple" size="sm" />
-          دریافت PDF
-        </a>
-      </StickyActionBar>
-    </PublicShell>
+    </DocumentShell>
   );
 }

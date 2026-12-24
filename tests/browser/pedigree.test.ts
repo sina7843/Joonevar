@@ -267,7 +267,8 @@ async function animalWithResult(owner: Page, vet: Page, centre: Page, name: stri
   await owner.goto(BASE_URL + '/animals/new', { waitUntil: 'load' });
   await owner.getByTestId('animal-name').fill(name);
   // The breed picker is a search plus a list, not a native select.
-  await owner.getByTestId('animal-breed-list').locator('button').first().click();
+  await owner.getByTestId('animal-breed-search').click();
+  await owner.getByTestId('animal-breed-list').getByRole('option').first().click();
   await owner.getByTestId('step-1-continue').click();
   await owner.waitForURL('**/animals/**/edit**');
   const animalId = new URL(owner.url()).pathname.split('/')[2]!;
@@ -491,7 +492,7 @@ test('paying the issuance produces one pedigree, and a postal request claims no 
     await owner.page.waitForURL('**/documents/pedigree/**');
     const code = (await owner.page.getByTestId('pedigree-code').innerText()).trim();
     assert.match(code, /^PD-/);
-    assert.equal((await owner.page.getByTestId('pedigree-result-version').textContent())?.trim(), '1');
+    assert.equal((await owner.page.getByTestId('pedigree-result-version').textContent())?.trim(), '۱');
     await owner.page.screenshot({ path: path.join(SHOTS, 'pedigree-document.png'), fullPage: true });
 
     // A postal request for this document, prefilled or typed, records only a request.

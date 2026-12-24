@@ -1,6 +1,6 @@
 # Design system audit — v1.0.4
 
-App: `D:\CLaude\Hamzist-Prompt-Driven-Project-v1.0-20-prompts` · package: `docs/design-system` · 2026-12-23T08:42:35.568Z
+App: `D:\CLaude\Hamzist-Prompt-Driven-Project-v1.0-20-prompts` · package: `docs/design-system` · 2026-12-24T01:17:07.862Z
 
 **FAIL 0 · REVIEW 3 · OK 9**
 
@@ -108,7 +108,7 @@ Module-level status label maps still in use (GAPS #4): map each to a dictionary 
 
 ## REVIEW · Components
 
-89 of 129 components have classes (variants, parts, states) the app never renders. Implement each one the pages need, from its README + preview.html.
+87 of 129 components have classes (variants, parts, states) the app never renders. Implement each one the pages need, from its README + preview.html.
 
 - A4DocumentTemplate (97% of its classes used) — unused: hz-a4__qr-box
 - Accordion (92% of its classes used) — unused: hz-accordion__heading hz-accordion__meta
@@ -123,19 +123,17 @@ Module-level status label maps still in use (GAPS #4): map each to a dictionary 
 - CartRow (89% of its classes used) — files named in its README not found: src/shop/cart-row.tsx — unused: hz-cart-row--stacked hz-cart-row__count hz-cart-row__qty hz-cart-row__remove
 - CaseQueue (96% of its classes used) — files named in its README not found: src/ops/case-queue.tsx — unused: hz-age--late hz-queue__sort hz-queue__title
 - CategoryTag (88% of its classes used) — files named in its README not found: src/ui/category-tag.tsx — unused: hz-article--compact hz-tag--inline
-- CenterCard (93% of its classes used) — unused: hz-centre__facilities hz-centre__hours
-- Checkbox (87% of its classes used) — unused: hz-check__desc hz-choice-group--nested
-- Combobox (43% of its classes used) — files named in its README not found: src/ui/combobox.tsx — unused: hz-combobox hz-combobox__chip hz-combobox__chip-label hz-combobox__chip-remove hz-combobox__control hz-combobox__control--chips hz-combobox__end hz-combobox__input hz-listbox--multi hz-listbox__box hz-listbox__empty hz-listbox__meta hz-listbox__option--active hz-listbox__primary hz-listbox__status hz-listbox__text
+- Checkbox (93% of its classes used) — unused: hz-choice-group--nested
+- Combobox (71% of its classes used) — files named in its README not found: src/ui/combobox.tsx — unused: hz-combobox__chip hz-combobox__chip-label hz-combobox__chip-remove hz-combobox__control--chips hz-listbox--multi hz-listbox__box hz-listbox__option--active hz-listbox__status
 - CompareTable (94% of its classes used) — files named in its README not found: src/shop/compare-table.tsx — unused: hz-compare--swipe hz-compare__add hz-compare__rating
 - ContentDetail (97% of its classes used) — unused: hz-avatar-initials
-- ContractCard (63% of its classes used) — unused: hz-contract hz-contract__confirm hz-contract__confirm-title hz-contract__head hz-contract__parties hz-contract__sub hz-contract__title hz-otp-field__resend hz-party hz-party--confirmed hz-party--you hz-party__animal hz-party__name hz-party__role hz-party__state
+- ContractCard (93% of its classes used) — unused: hz-contract__confirm hz-contract__confirm-title hz-otp-field__resend
 - ConversationList (97% of its classes used) — unused: hz-convo--unread
 - CtaBand (93% of its classes used) — unused: hz-cta--stacked
 - DataTable (95% of its classes used) — unused: hz-owner--compact hz-table-wrap--scroll
 - DecisionDesk (100% of its classes used) — files named in its README not found: src/ops/decision-desk.tsx
 - DeliveryCodeCard (84% of its classes used) — unused: hz-handover__code--void hz-handover__entry hz-handover__fact hz-handover__facts hz-handover__head
 - DocumentPreview (69% of its classes used) — unused: hz-doc__status--error hz-docview hz-docview__head hz-docview__meta hz-docview__pager hz-docview__thumb hz-docview__thumb-img hz-docview__thumbs hz-docview__title
-- Drawer (98% of its classes used) — unused: hz-check__desc
 - FileField (96% of its classes used) — unused: hz-file--disabled
 - FilterBar (94% of its classes used) — unused: hz-filterbar--bleed hz-filterbar__btn hz-filterbar__end
 - GroupedNav (97% of its classes used) — unused: hz-menu--static
@@ -149,7 +147,7 @@ Module-level status label maps still in use (GAPS #4): map each to a dictionary 
 - MessageBubble (80% of its classes used) — unused: hz-appt hz-appt__head hz-appt__item hz-appt__list hz-appt__title hz-msg--failed hz-msg--sending hz-msg__bubble--media hz-msg__caption hz-msg__failed hz-msg__retry
 - MessageComposer (91% of its classes used) — unused: hz-attach-chip--error hz-attach-chip__size
 - Modal (98% of its classes used) — unused: hz-modal__lead
-- MultiFileUploader (90% of its classes used) — files named in its README not found: src/ui/multi-file-uploader.tsx — unused: hz-dropzone--disabled hz-upload--doc hz-upload-list__head hz-upload__file-icon
+- MultiFileUploader (93% of its classes used) — files named in its README not found: src/ui/multi-file-uploader.tsx — unused: hz-dropzone--disabled hz-upload--doc hz-upload-list__head
 - NationalIdField (91% of its classes used) — files named in its README not found: src/ui/national-id-field.tsx — unused: hz-field__success
 - NotificationBell (100% of its classes used) — files named in its README not found: src/ui/notification-bell.tsx
 - NotificationItem (100% of its classes used) — files named in its README not found: src/notifications/item.tsx
@@ -178,7 +176,7 @@ Module-level status label maps still in use (GAPS #4): map each to a dictionary 
 - RecordImage (93% of its classes used) — unused: hz-avatar-initials
 - RelatedColumn (93% of its classes used) — unused: hz-article--compact hz-related__skeleton
 - ReportCard (95% of its classes used) — files named in its README not found: src/ops/report-card.tsx — unused: hz-age--late hz-report__note
-- SearchField (71% of its classes used) — unused: hz-listbox__empty hz-listbox__footer hz-listbox__group hz-listbox__icon hz-listbox__list hz-listbox__meta hz-listbox__primary hz-listbox__text
+- SearchField (89% of its classes used) — unused: hz-listbox__footer hz-listbox__group hz-listbox__icon
 - SensitiveConfirm (82% of its classes used) — unused: hz-alert--neutral hz-confirm hz-confirm__code hz-confirm__list hz-confirm__mark hz-confirm__match hz-confirm__title hz-modal__lead
 - SettingsPanel (100% of its classes used) — files named in its README not found: src/admin/settings-panel.tsx
 - SiteFooter (85% of its classes used) — files named in its README not found: src/public/site-footer.tsx — unused: hz-site-footer--stacked hz-site-footer__trust hz-site-footer__trust-note hz-site-footer__trust-row
@@ -223,10 +221,10 @@ Classes used by the key-screen markup that appear nowhere in the app — each is
 - K8 /login @1440 (K08-login-D.html): hz-otp-field__resend
 - K8 /login @390 (K08-login-M.html): hz-otp-field__resend
 - K9 /animals/[id] @390 (K09-animal-M.html): hz-has-sticky-bar
-- K10 /animals/new @1440 (K10-animal-new-D.html): hz-avatar-initials hz-check__desc hz-grid
-- K10 /animals/new @390 (K10-animal-new-M.html): hz-check__desc hz-has-sticky-bar
-- K11 /requests/[id] @1440 (K11-request-D.html): hz-avatar-initials hz-grid hz-upload--doc hz-upload__file-icon
-- K11 /requests/[id] @390 (K11-request-M.html): hz-has-sticky-bar hz-upload--doc hz-upload__file-icon
+- K10 /animals/new @1440 (K10-animal-new-D.html): hz-avatar-initials hz-grid
+- K10 /animals/new @390 (K10-animal-new-M.html): hz-has-sticky-bar
+- K11 /requests/[id] @1440 (K11-request-D.html): hz-avatar-initials hz-grid hz-upload--doc
+- K11 /requests/[id] @390 (K11-request-M.html): hz-has-sticky-bar hz-upload--doc
 - K12 /vet/check-in @1440 (K12-vet-checkin-D.html): hz-grid hz-person
 - K12 /vet/check-in @390 (K12-vet-checkin-M.html): hz-has-sticky-bar hz-person hz-segmented--block
 - K13 /assoc @1440 (K13-assoc-home-D.html): hz-age--late

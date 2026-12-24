@@ -48,7 +48,7 @@ export default async function AssocClubsPage({ searchParams }: { searchParams: P
         </p>
       }
     >
-      <Panel title="در انتظار بررسی" count={queue.waiting.length.toLocaleString('fa-IR')}>
+      <Panel title="در انتظار بررسی" countNoun="کلاب" count={queue.waiting.length.toLocaleString('fa-IR')}>
         {queue.waiting.length === 0 ? (
           <EmptyState title="کلابی در انتظار بررسی نیست" description="کلاب‌های تازه پس از تکمیل معرفی و راه ارتباطی به این صف می‌آیند." />
         ) : (
@@ -85,7 +85,7 @@ export default async function AssocClubsPage({ searchParams }: { searchParams: P
         )}
       </Panel>
 
-      <Panel title="درخواست‌های مالکیت" count={queue.requests.length.toLocaleString('fa-IR')}>
+      <Panel title="درخواست‌های مالکیت" countNoun="درخواست" count={queue.requests.length.toLocaleString('fa-IR')}>
         {queue.requests.length === 0 ? (
           <EmptyState title="درخواست بازی درباره مالکیت کلاب‌ها نیست" description="درخواست‌های مالکیت و واگذاری کلاب پس از ثبت مالک اینجا می‌آیند." />
         ) : (

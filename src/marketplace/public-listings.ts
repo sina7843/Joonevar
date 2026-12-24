@@ -14,10 +14,10 @@
  * its adverts and its history, and none of them is served while the restriction
  * is in force.
  */
-import { and, asc, desc, eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lte, ne, sql, type SQL } from 'drizzle-orm';
 import type { DbClient } from '../db/client.ts';
 import { animals } from '../db/schema/animals.ts';
-import { referenceBreeds } from '../db/schema/core.ts';
+import { accounts, referenceBreeds } from '../db/schema/core.ts';
 import { cities, provinces } from '../db/schema/geography.ts';
 import { kennelBreeds, kennels } from '../db/schema/kennels.ts';
 import { publisherRestrictions } from '../db/schema/moderation.ts';
@@ -41,7 +41,7 @@ import {
   type DeliveryMethod,
   type Disclosure,
 } from './listing-model.ts';
-import { placePromoted, type ListingFilter } from './discovery-model.ts';
+import { EMPTY_FILTER, placePromoted, type ListingFilter } from './discovery-model.ts';
 import { readInt } from '../settings/service.ts';
 import { MIN_AGE_KEY } from './listings.ts';
 
@@ -186,11 +186,17 @@ export async function publicListings(
   database: DbClient,
   filter: ListingFilter,
   now: Date = new Date(),
+  /** Only the adverts of one kennel (its public page, DEC-0287). */
+  kennelId: string | null = null,
 ): Promise<PublicListingPage> {
   const marketOpen = await flagEnabled(database, 'market.flag.animal_market_enabled');
   if (!marketOpen) return EMPTY_PAGE(filter, false);
 
-  const where = and(publicListingCondition(now), ...filterConditions(filter))!;
+  const where = and(
+    publicListingCondition(now),
+    ...filterConditions(filter),
+    kennelId === null ? undefined : eq(animalListings.kennelId, kennelId),
+  )!;
 
   const [counted] = await database
     .select({ total: sql<string>`count(*)` })
@@ -285,7 +291,7 @@ export interface PublicListingDetail {
   readonly parents: { readonly sire: PublicParent | null; readonly dam: PublicParent | null };
   readonly kennelNameFa: string | null;
   /** The approved kennel behind a KENNEL advert (KPUB-034); null for an owner's advert or a kennel no longer approved. */
-  readonly kennel: { readonly nameFa: string; readonly nameEn: string | null; readonly breedsFa: readonly string[] } | null;
+  readonly kennel: { readonly path: string; readonly nameFa: string; readonly nameEn: string | null; readonly breedsFa: readonly string[] } | null;
   readonly cityFa: string | null;
   readonly vaccinationFa: string | null;
   readonly neuterFa: string | null;
@@ -339,6 +345,81 @@ async function officialParents(database: DbClient, animalId: string): Promise<{ 
   };
   const [sire, dam] = await Promise.all([parent(link?.sire), parent(link?.dam)]);
   return { sire, dam };
+}
+
+/** `/kennels` is the breeder's own area, so the public page lives under the market (DEC-0287). */
+const kennelPath = (id: string): string => '/animals-market/kennels/' + id;
+
+const kennelBreedRows = (database: DbClient, kennelId: string) =>
+  database
+    .select({ nameFa: referenceBreeds.nameFa, slug: referenceBreeds.slug, profileStatus: referenceBreeds.profileStatus })
+    .from(kennelBreeds)
+    .innerJoin(referenceBreeds, eq(referenceBreeds.id, kennelBreeds.breedId))
+    .where(eq(kennelBreeds.kennelId, kennelId))
+    .orderBy(asc(referenceBreeds.nameFa));
+
+export interface PublicKennel {
+  readonly path: string;
+  readonly nameFa: string;
+  readonly nameEn: string | null;
+  /** Province and city only: the address and the phone stay with the owner. */
+  readonly placeFa: string | null;
+  readonly approvedAt: Date | null;
+  readonly breeds: readonly { nameFa: string; href: string | null }[];
+  readonly listings: PublicListingPage;
+}
+
+/**
+ * What anyone may read about an approved kennel (DEC-0287): its registered
+ * names, city, breeds and live adverts. The owner's name, phone and address are
+ * never selected. An unapproved kennel, or one whose owner may not publish or
+ * whose account is disabled, answers exactly like one that does not exist.
+ */
+export async function publicKennel(database: DbClient, id: string, now: Date = new Date()): Promise<PublicKennel | null> {
+  if (!UUID.test(id)) return null;
+  const [row] = await database
+    .select({
+      nameFa: kennels.nameFa,
+      nameEn: kennels.nameEn,
+      provinceFa: kennels.provinceFa,
+      cityFa: kennels.cityFa,
+      approvedAt: kennels.approvedAt,
+    })
+    .from(kennels)
+    .innerJoin(accounts, eq(accounts.id, kennels.ownerAccountId))
+    .where(
+      and(
+        eq(kennels.id, id),
+        eq(kennels.status, 'APPROVED'),
+        ne(accounts.status, 'DISABLED'),
+        sql`not exists (
+          select 1 from publisher_restriction pr
+          where pr.account_id = ${kennels.ownerAccountId}
+            and pr.lifted_at is null
+            and pr.starts_at <= ${now}
+            and (pr.ends_at is null or pr.ends_at > ${now})
+        )`,
+      ),
+    )
+    .limit(1);
+  if (!row?.nameFa) return null;
+  const [breeds, listings] = await Promise.all([
+    kennelBreedRows(database, id),
+    // ponytail: the first 48 adverts, no paging; add it when a kennel has more on sale at once.
+    publicListings(database, { ...EMPTY_FILTER, pageSize: 48 }, now, id),
+  ]);
+  return {
+    path: kennelPath(id),
+    nameFa: row.nameFa,
+    nameEn: row.nameEn,
+    placeFa: [row.provinceFa, row.cityFa].filter(Boolean).join('، ') || null,
+    approvedAt: row.approvedAt,
+    breeds: breeds.map((breed) => ({
+      nameFa: breed.nameFa,
+      href: breed.profileStatus === 'PUBLISHED' ? '/breeds/' + breed.slug : null,
+    })),
+    listings,
+  };
 }
 
 export async function publicListing(
@@ -401,16 +482,10 @@ export async function publicListing(
   const kennel =
     row.sellerKind === 'KENNEL' && row.kennelId && row.kennelStatus === 'APPROVED' && row.kennelNameFa
       ? {
+          path: kennelPath(row.kennelId),
           nameFa: row.kennelNameFa,
           nameEn: row.kennelNameEn,
-          breedsFa: (
-            await database
-              .select({ nameFa: referenceBreeds.nameFa })
-              .from(kennelBreeds)
-              .innerJoin(referenceBreeds, eq(referenceBreeds.id, kennelBreeds.breedId))
-              .where(eq(kennelBreeds.kennelId, row.kennelId))
-              .orderBy(asc(referenceBreeds.nameFa))
-          ).map((breed) => breed.nameFa),
+          breedsFa: (await kennelBreedRows(database, row.kennelId)).map((breed) => breed.nameFa),
         }
       : null;
 

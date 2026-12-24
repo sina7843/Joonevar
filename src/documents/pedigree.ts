@@ -20,6 +20,7 @@ import { assertEligible } from '../domain/eligibility/service.ts';
 import { conflict, notFound, validation } from '../domain/errors.ts';
 import { humanCode } from '../domain/ids.ts';
 import type { Actor } from '../authz/actor.ts';
+import { chipVetNameFa } from './signers.ts';
 
 export const PEDIGREE_FEE_KEY = 'fee.pedigree_toman';
 
@@ -280,6 +281,7 @@ export async function issueForBatch(tx: DbClient, batch: BatchRecord): Promise<v
         sireAnimalId: animal?.sireAnimalId ?? null,
         damAnimalId: animal?.damAnimalId ?? null,
         generationAtIssue: animal?.generation ?? 0,
+        vetNameFa: await chipVetNameFa(tx, item.animalId),
       })
       .returning();
     if (!document) throw conflict('صدور شجره‌نامه انجام نشد.');

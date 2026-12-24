@@ -95,7 +95,7 @@ export default async function AdminRolesPage() {
     >
       <div className="grid items-start gap-lg lg:grid-cols-2">
         <ContentRoleForm />
-        <Panel title="نویسندگان و ادمین‌های محتوا" count={holders.length.toLocaleString('fa-IR')}>
+        <Panel title="نویسندگان و ادمین‌های محتوا" countNoun="نفر" count={holders.length.toLocaleString('fa-IR')}>
           {holders.length === 0 ? (
             <EmptyState title="هنوز نقشی داده نشده است" description="با فرم کنار این فهرست نقش نویسنده یا ادمین محتوا را فعال کنید." />
           ) : (
@@ -113,7 +113,7 @@ export default async function AdminRolesPage() {
 
       <div className="grid items-start gap-lg lg:grid-cols-2">
         <MarketplaceRoleForm />
-        <Panel title="نقش‌های عملیاتی بازار و فروشگاه" count={marketHolders.length.toLocaleString('fa-IR')}>
+        <Panel title="نقش‌های عملیاتی بازار و فروشگاه" countNoun="نفر" count={marketHolders.length.toLocaleString('fa-IR')}>
           {marketHolders.length === 0 ? (
             <EmptyState title="هنوز نقشی داده نشده است" description="با فرم کنار این فهرست یکی از شش نقش عملیاتی بازار را فعال کنید." />
           ) : (

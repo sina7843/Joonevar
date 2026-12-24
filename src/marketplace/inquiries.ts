@@ -36,6 +36,8 @@ import { violates } from '../db/constraint.ts';
 import { createNotification } from '../notifications/service.ts';
 import { createBatch, findBatch, type BatchRecord } from '../billing/payments.ts';
 import { putPrivateFile, safeOriginalName } from '../files/storage.ts';
+import { profiles } from '../db/schema/identity.ts';
+import { sharedAvatarOf } from '../identity/account.ts';
 import { findCase } from '../identity/kyc.ts';
 import { readSetting, readText, snapshotSetting } from '../settings/service.ts';
 import { resolveCommission } from './commission-rules.ts';
@@ -1171,6 +1173,8 @@ export interface ThreadView {
   /** The advert's asking price, for the OfferCard comparison line. */
   readonly listPriceToman: bigint | null;
   readonly counterpartMobile: string | null;
+  /** The other side's photo, only when they agreed to show it (DEC-0289); null for a moderator. */
+  readonly counterpartAvatarFileId: string | null;
   readonly liveOffer: OfferRow | null;
   readonly liveHandover: typeof inquiryHandoverProposals.$inferSelect | null;
   readonly messages: readonly ThreadMessageView[];
@@ -1258,6 +1262,8 @@ export async function inquiryThread(
     listingTitleFa: listing?.nameFa ?? 'بدون نام',
     listPriceToman: listing?.priceToman ?? null,
     counterpartMobile,
+    counterpartAvatarFileId:
+      role === 'MODERATOR' ? null : await sharedAvatarOf(database, role === 'BUYER' ? inquiry.sellerAccountId : inquiry.buyerAccountId),
     liveOffer: liveOffer ?? null,
     liveHandover: liveHandover ?? null,
     blockedByFa: block?.reasonFa ?? null,
@@ -1292,6 +1298,8 @@ export interface InquirySummary {
   readonly createdAt: Date;
   /** The newest message of the thread (ConversationList «آخرین پیام»); null before the first one. */
   readonly lastMessage: { readonly textFa: string; readonly at: Date; readonly mine: boolean } | null;
+  /** The buyer's photo, only when they agreed to show it (DEC-0289). */
+  readonly buyerAvatarFileId: string | null;
 }
 
 /** What this buyer has asked for. */
@@ -1323,8 +1331,10 @@ async function summaries(database: DbClient, scope: SQL, viewerId: string): Prom
       version: listingInquiries.version,
       createdAt: listingInquiries.createdAt,
       titleFa: animals.name,
+      buyerAvatarFileId: profiles.avatarFileId,
     })
     .from(listingInquiries)
+    .leftJoin(profiles, and(eq(profiles.accountId, listingInquiries.buyerAccountId), eq(profiles.avatarShared, true)))
     .innerJoin(animalListings, eq(animalListings.id, listingInquiries.listingId))
     .innerJoin(animals, eq(animals.id, animalListings.animalId))
     .where(scope)
@@ -1375,6 +1385,7 @@ async function summaries(database: DbClient, scope: SQL, viewerId: string): Prom
     paymentDeadlineAt: row.paymentDeadlineAt,
     version: row.version,
     createdAt: row.createdAt,
+    buyerAvatarFileId: row.buyerAvatarFileId,
   }));
 }
 

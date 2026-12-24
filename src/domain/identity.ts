@@ -22,6 +22,11 @@ export function toLatinDigits(input: string): string {
   return out;
 }
 
+/** For text labels that hold digits, such as a rule version: «1.2» reads «۱.۲». */
+export function toPersianDigits(input: string): string {
+  return input.replace(/[0-9]/g, (digit) => String.fromCodePoint(PERSIAN_ZERO + Number(digit)));
+}
+
 /**
  * Canonical mobile form is `09XXXXXXXXX`.
  *

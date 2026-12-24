@@ -26,5 +26,13 @@ export default async function LoginPage({
 
   // K8 footer «پشتیبانی: …»: only the hours an operator entered (KPUB-043).
   const hours = await readSetting(db(), 'contact.hours_fa').catch(() => null);
-  return <LoginForm next={safeNext} supportHoursFa={hours?.configured ? String(hours.value) : null} />;
+  // The acceptance sentence appears only once there is a text to accept (DEC-0287).
+  const terms = await readSetting(db(), 'guide_text.terms_of_use').catch(() => null);
+  return (
+    <LoginForm
+      next={safeNext}
+      supportHoursFa={hours?.configured ? String(hours.value) : null}
+      termsPublished={terms?.configured ?? false}
+    />
+  );
 }

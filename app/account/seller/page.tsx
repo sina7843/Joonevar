@@ -289,7 +289,7 @@ export default async function SellerPage() {
 
           {roleAllows(role, 'STORE_MEMBERS') ? (
             <Card>
-              <SectionHeader size="sm" title="همکاران فروشگاه" count={members.length.toLocaleString('fa-IR')} />
+              <SectionHeader size="sm" title="همکاران فروشگاه" countNoun="همکار" count={members.length.toLocaleString('fa-IR')} />
               <p className="mt-2xs text-caption text-text-secondary">
                 نقش هر همکار فقط در همین فروشگاه معنی دارد و هیچ دسترسی‌ای به فروشگاه دیگری نمی‌دهد.
               </p>

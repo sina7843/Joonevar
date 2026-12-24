@@ -8,6 +8,8 @@ import { renderDocumentPdf, type DocumentSpec } from '../../../../../../src/docu
 import { sheetForOwner } from '../../../../../../src/documents/registration-sheet.ts';
 import { pedigreeForOwner } from '../../../../../../src/documents/pedigree.ts';
 import { cardForOwner } from '../../../../../../src/mating/allocation.ts';
+import { permitForParty, permitView, type PermitAnimalView } from '../../../../../../src/mating/permits.ts';
+import { describeShare, RULE_TYPE_FA, SIDE_FA, type AllocationSide } from '../../../../../../src/domain/allocation.ts';
 import { formatCivilDateFa } from '../../../../../../src/domain/calendar.ts';
 import { eq } from 'drizzle-orm';
 import { animals } from '../../../../../../src/db/schema/animals.ts';
@@ -20,6 +22,9 @@ export const dynamic = 'force-dynamic';
 
 const FOOTER =
   'این خروجی، چاپ داده‌های ثبت‌شده در هم‌زیست است و قالب رسمی چاپی انجمن نیست. اعتبار سند از پرونده همان حیوان در سامانه بررسی می‌شود.';
+
+const PERMIT_FOOTER =
+  'این خروجی، چاپ داده‌های ثبت‌شده در هم‌زیست است و قالب رسمی چاپی انجمن نیست. اعتبار مجوز از همان پرونده در سامانه بررسی می‌شود.';
 
 const day = (value: Date) => formatCivilDateFa(value);
 
@@ -38,10 +43,17 @@ async function animalFields(animalId: string) {
   ];
 }
 
-/** Signature slots on every animal document; names come from the issuance record when it keeps them. */
-const SIGNERS = [
-  { roleFa: 'کارشناس صادرکننده', nameFa: null },
-  { roleFa: 'دامپزشک تأییدکننده', nameFa: null },
+/** Signature slots; a name is what the issued record itself keeps, otherwise «—» (DEC-0288). */
+const signers = (names: { issuer?: string | null; vet?: string | null }) => [
+  { roleFa: 'کارشناس صادرکننده', nameFa: names.issuer ?? null },
+  { roleFa: 'دامپزشک تأییدکننده', nameFa: names.vet ?? null },
+];
+
+/** One side of a permit: the animal, its pedigree code and its owner's shortened name. */
+const sideFields = (side: PermitAnimalView) => [
+  { labelFa: 'نام', value: side.name ?? 'بدون نام' },
+  { labelFa: 'کد شجره‌نامه', value: side.pedigreeCode ?? '—' },
+  { labelFa: 'مالک', value: side.ownerName },
 ];
 
 const verifyUrl = (code: string) => site().origin + '/verify?code=' + encodeURIComponent(code);
@@ -91,7 +103,7 @@ export async function GET(
             ],
           },
         ],
-        signers: SIGNERS,
+        signers: signers({ vet: sheet.vetNameFa }),
         verifyUrl: sheet.sheetNo ? verifyUrl(sheet.sheetNo) : null,
         footerFa: FOOTER,
       };
@@ -106,7 +118,7 @@ export async function GET(
         issuedFa: pedigree.issuedAt ? 'صادرشده در ' + day(pedigree.issuedAt) : null,
         fields: await animalFields(pedigree.animalId),
         pedigree: await pedigreeSheetOf(db(), { animalId: pedigree.animalId, sireAnimalId: pedigree.sireAnimalId, damAnimalId: pedigree.damAnimalId }),
-        signers: SIGNERS,
+        signers: signers({ vet: pedigree.vetNameFa }),
         verifyUrl: verifyUrl(pedigree.pedigreeCode),
         footerFa: FOOTER,
       };
@@ -124,9 +136,46 @@ export async function GET(
           { labelFa: 'نام', value: view.puppy.nameFa ?? 'بدون نام' },
           { labelFa: 'نسخه تخصیص', value: String(view.card.allocationVersion) },
         ],
-        signers: SIGNERS,
+        signers: signers({}),
         verifyUrl: verifyUrl(view.card.cardNo),
         footerFa: FOOTER,
+      };
+    } else if (kind === 'mating-permit') {
+      // Either party of the case may print it, once it is issued.
+      const permit = await permitForParty(db(), actor, id);
+      if (permit.status !== 'ISSUED' || !permit.permitNo) throw notFound('مجوز این پرونده هنوز صادر نشده است.');
+      const view = await permitView(db(), permit);
+      const share = (side: AllocationSide) => {
+        const row = view.shares.find((entry) => entry.side === side);
+        return permit.ruleType ? describeShare(permit.ruleType, { side, fixedCount: row?.fixedCount ?? null, percent: row?.percent ?? null }) : '—';
+      };
+      spec = {
+        titleFa: 'مجوز جفت‌گیری',
+        docTypeFa: 'مجوز جفت‌گیری',
+        subtitleFa: 'مجوز رسمی جفت‌گیری میان دو حیوان زیر',
+        identifierLabelFa: 'شماره مجوز',
+        identifier: permit.permitNo,
+        issuedFa: permit.issuedAt ? 'صادرشده در ' + day(permit.issuedAt) : null,
+        fields: [
+          { labelFa: 'آغازکننده', value: view.initiatorName },
+          { labelFa: 'طرف مقابل', value: view.counterpartyName },
+        ],
+        sections: [
+          { titleFa: 'حیوان نر', fields: sideFields(view.sire) },
+          { titleFa: 'حیوان ماده', fields: sideFields(view.dam) },
+          {
+            titleFa: 'توافق تقسیم توله‌ها',
+            fields: [
+              { labelFa: 'نوع توافق', value: permit.ruleType ? RULE_TYPE_FA[permit.ruleType] : '—' },
+              { labelFa: SIDE_FA.SIRE_SIDE, value: share('SIRE_SIDE') },
+              { labelFa: SIDE_FA.DAM_SIDE, value: share('DAM_SIDE') },
+            ],
+          },
+        ],
+        signers: signers({ issuer: permit.issuerNameFa }).slice(0, 1),
+        // The public verification answers for three document kinds; a permit is not one of them.
+        verifyUrl: null,
+        footerFa: PERMIT_FOOTER,
       };
     } else {
       throw notFound('نوع سند شناخته نشد.');

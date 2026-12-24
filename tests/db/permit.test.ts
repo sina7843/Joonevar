@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { profiles } from '../../src/db/schema/identity.ts';
 import assert from 'node:assert/strict';
 import { and, eq } from 'drizzle-orm';
 import { auditEvents, notifications } from '../../src/db/schema/core.ts';
@@ -250,6 +251,13 @@ test('the association issues the permit once, and the official case reaches both
     const queue = await permitQueue(ctx.testDb.db, ctx.association.actor);
     assert.equal(queue.length, 1);
 
+    await ctx.testDb.db.insert(profiles).values({
+      accountId: ctx.association.actor.accountId,
+      firstName: 'کارشناس',
+      lastName: 'آزمایشی',
+      nationalId: '0000000000',
+      birthDate: '1990-01-01',
+    });
     const issued = await reviewPermit(ctx.testDb.db, ctx.association.actor, {
       permitId: permit.id,
       decision: 'ISSUED',
@@ -258,6 +266,7 @@ test('the association issues the permit once, and the official case reaches both
     assert.equal(issued.status, 'ISSUED');
     assert.match(issued.permitNo ?? '', /^MP-[A-Z0-9]{8}$/);
     assert.ok(issued.issuedAt);
+    assert.equal(issued.issuerNameFa, 'کارشناس آزمایشی', 'the operator who issued it is kept on the permit');
 
     // Issuing again is refused: the case is no longer under review.
     await assert.rejects(

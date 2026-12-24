@@ -108,7 +108,7 @@ export default async function GeneticsReceiptPage({ params }: { params: Promise<
           {receipt.payerNoteFa ? <p className="text-body-sm">{'توضیح پرداخت‌کننده: ' + receipt.payerNoteFa}</p> : null}
         </Panel>
 
-        <Panel title="کدهای نمونه این فیش" count={items.length.toLocaleString('fa-IR')}>
+        <Panel title="کدهای نمونه این فیش" countNoun="کد" count={items.length.toLocaleString('fa-IR')}>
           <ul className="hz-kv" data-testid="centre-receipt-samples">
             {items.map((item) => {
               const sample = sampleRows.find((s) => s.id === item.sampleId);

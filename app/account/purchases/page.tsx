@@ -99,7 +99,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
       ) : null}
 
       <section className="space-y-md" aria-labelledby="my-inquiries-title">
-        <SectionHeader id="my-inquiries-title" title="درخواست‌های من" count={mine.length > 0 ? fa(mine.length) : undefined} />
+        <SectionHeader id="my-inquiries-title" title="درخواست‌های من" countNoun="درخواست" count={mine.length > 0 ? fa(mine.length) : undefined} />
         {mine.length === 0 ? (
           <EmptyState
             icon="chatCircleDots"
@@ -127,6 +127,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
         <SectionHeader
           id="incoming-inquiries-title"
           title="درخواست‌های رسیده به آگهی‌های من"
+          countNoun="درخواست"
           count={incoming.length > 0 ? fa(incoming.length) : undefined}
         />
         {incoming.length === 0 ? (

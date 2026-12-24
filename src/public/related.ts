@@ -5,7 +5,7 @@
  * beside itself. When there is nothing related, the caller gets an empty list
  * and shows nothing: a column of filler is worse than a narrower page.
  */
-import { and, desc, eq, isNull, lte, ne } from 'drizzle-orm';
+import { and, desc, eq, isNull, lte, ne, sql } from 'drizzle-orm';
 import type { DbClient } from '../db/client.ts';
 import { contentItems } from '../db/schema/content.ts';
 import { readMinutes } from '../content/model.ts';
@@ -29,7 +29,7 @@ const CONTENT_PATH: Record<string, string> = {
 
 const KIND_FA: Record<string, string> = { ARTICLE: 'آموزش', NEWS: 'خبر', ANNOUNCEMENT: 'اطلاعیه' };
 
-/** Visible content, newest first, optionally narrowed to one kind. */
+/** Visible content: the category of the page being read first (KPUB-019), then newest; optionally one kind. */
 export async function relatedContent(
   database: DbClient,
   options: { excludeId?: string; kind?: 'ARTICLE' | 'NEWS' | 'ANNOUNCEMENT'; limit?: number; now?: Date } = {},
@@ -55,7 +55,12 @@ export async function relatedContent(
         options.excludeId ? ne(contentItems.id, options.excludeId) : undefined,
       ),
     )
-    .orderBy(desc(contentItems.publishAt))
+    .orderBy(
+      ...(options.excludeId
+        ? [sql`(${contentItems.categoryId} = (select c.category_id from content_item c where c.id = ${options.excludeId})) desc nulls last`]
+        : []),
+      desc(contentItems.publishAt),
+    )
     .limit(options.limit ?? 4);
 
   return rows.map((row) => ({
